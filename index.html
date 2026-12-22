@@ -714,7 +714,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.12.9</footer>
+<footer id="appVersion">Ver. 0.12.10</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2682,6 +2682,10 @@ function updateWizard(v,r){
     ['Pensão completa dos RH',!tapCovered(S)?['Não aplicável']:isDate(S.fullManual)?['Indicada · '+fd(S.fullManual),'official']:['Pendente','est'],3]
   ];
   $('ssBadge').innerHTML=badge(...docs[0][1]);
+  if(importedSS){
+    uploadState('ss','loaded','Extrato carregado · substituir abaixo');
+    if(!$('ssStatus').textContent)$('ssStatus').textContent='✓ Extrato já aplicado ao perfil. Usa o botão abaixo para o substituir.';
+  }else resetUploadVisual('ss');
    $('payBadge').innerHTML=badge(...docs[1][1])+' '+badge(S.rbHist.length+' meses no histórico','calc');
    $('dateHint').textContent=importedSS?'Período do extrato · '+importedSS+'. Confirma o primeiro dia de descontos. Um total anual não permite determinar o dia.':'Indica as datas do regime geral. Uma largada não demonstra o início dos descontos.';
    $('profileTap').hidden=!S.annex;
@@ -3118,6 +3122,7 @@ function closePay(){
   $('payPreview').hidden=true;$('payStatus').textContent='';$('paySummary').textContent='';
 }
 function uploadState(key,state,label){
+  if(typeof document.querySelector!=='function')return;
   const zone=document.querySelector('[data-drop="'+key+'"]');
   if(!zone)return;
   zone.classList.remove('loaded','error');
@@ -3132,6 +3137,7 @@ function uploadState(key,state,label){
   if(status){status.classList.toggle('upload-ok',state==='loaded');status.classList.toggle('upload-error',state==='error');}
 }
 function resetUploadVisual(key){
+  if(typeof document.querySelector!=='function')return;
   const zone=document.querySelector('[data-drop="'+key+'"]');
   if(zone)zone.hidden=false;
   const replace=$(key+'Replace');
