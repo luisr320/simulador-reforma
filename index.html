@@ -271,7 +271,13 @@ nav.tabs button{font-size:14px;border:0;padding:9px 16px}
 #viewSetup .duo h3{margin:0}
 #viewSetup .docrow{padding:16px 0;border-bottom:1px solid var(--line)}
 #viewSetup .docrow:last-child{border:0}
-#viewSetup .docrow b{flex:1;min-width:155px}
+#viewSetup .docrow .duo{gap:8px}
+#viewSetup .docrow .duo b{flex:1;min-width:min(100%,210px)}
+#viewSetup .docrow p{margin:6px 0;white-space:pre-line}
+#viewSetup .docQuery{padding:10px 12px;margin:10px 0;background:var(--bg);border-radius:10px;overflow-wrap:anywhere}
+#viewSetup .docQuery details{margin:6px 0}
+#viewSetup .docQuery summary{cursor:pointer;color:var(--mint)}
+#viewSetup .docQuery .sentText{white-space:pre-wrap}
 :is(#viewSetup,#simBody) .actions button,.dock button{padding:11px 18px;font-weight:650}
 #viewSetup .dock{position:fixed;bottom:24px;left:0;right:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 25px #102d450b;padding:14px 24px calc(14px + env(safe-area-inset-bottom,0px))}
 #viewSetup .dockInner{max-width:1152px;margin:auto;display:flex;gap:16px;align-items:center}
@@ -716,7 +722,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.12.16</footer>
+<footer id="appVersion">Ver. 0.13.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -741,7 +747,7 @@ const roundYears = months => { const y=Math.floor(months/12), r=months%12; retur
 const clamp = (x,a,b) => Math.min(b, Math.max(a,x));
 const DEFAULT_STATE = {
   queries:[],
-  ssSource:'',paySource:'',faChecked:false,
+  ssSource:'',paySource:'',faChecked:false,faEvidence:'',
   name:'',role:'',birth:'',ssStart:'',tapStart:'',pilotStart:'',R:'',refYear:2026,presets:[],
   otherAirline:false,serviceEnd:'',unworkedMonths:0,requestDate:'',preDeal:false,preBase:null,
    nextAnnuity:'',milService:false,milStart:'',milDisp:'',cgaStart:'',faYears:0,annex:false,
@@ -2262,6 +2268,7 @@ const SETUP=[
  {id:'datas',title:'2 · Datas da carreira e da reforma',fields:[
   {k:'birth',l:'Data de nascimento',t:'date',req:1,src:'Cartão de cidadão.'},
   {k:'faChecked',l:'Já conferiste este tempo com a certidão militar ou da CGA?',t:'bool',h:'Esta resposta serve para te lembrares do que já verificaste. Só o CNP pode confirmar o tempo que vai contar para a tua pensão.'},
+  {k:'faEvidence',l:'Tempo indicado no documento (opcional)',t:'text',h:'Anota a entidade, a data e o tempo certificado. Esta nota não altera os anos usados na simulação.'},
   {k:'milService',l:'Tens serviço militar ou tempo reconhecido noutro regime?',t:'bool',h:'Inclui apenas os períodos elegíveis sem sobreposição com a Segurança Social.',src:'Certidão militar e carta da CGA (contagem de tempo).'},
   {k:'milStart',l:'Quando começaste o serviço militar?',t:'date',h:'Na certidão militar, procura a data de incorporação. Deixa em branco se não fizeste serviço militar.',src:'Certidão da Força Aérea, Exército ou Marinha (campo «Incorporado em»).'},
   {k:'cgaStart',l:'Início dos descontos para a CGA',t:'date',h:'Vazio se não descontaste para a CGA. Pode ser depois da incorporação.',src:'Carta da CGA (contagem de tempo) ou certidão militar.'},
@@ -2574,7 +2581,7 @@ function buildSetup(){
     card('Identificação e reforma',fields('birth','R')+fold('Nome e função (opcionais)',fields('name','role')))+
     card('Admissão e largadas','<p class="guide">Introduz as datas manualmente. A admissão e a primeira largada podem ocorrer em dias diferentes.</p>'+fields('tapStart','copRelease','cmdRelease'))+
     card('Descontos para a Segurança Social',fields('ssStart','pilotStart')+status('dateHint'))+
-     card('Outros períodos de serviço',fields('milService')+'<div id="milDetails">'+fields('milStart','cgaStart','milDisp','faYears','faChecked')+'</div>')+
+     card('Outros períodos de serviço',fields('milService')+'<div id="milDetails">'+fields('milStart','cgaStart','milDisp','faYears','faEvidence','faChecked')+'</div>')+
      card('Enquadramento na TAP',fields('annex')+'<div id="profileTap">'+fields('otherPension','unified','adiantRecebido')+'<div id="resgateFields">'+fields('baseResgatada','resgateDate','premioResgatado')+'</div></div>'),
     card('Registos anuais',status('careerStats')+fields('continuous')+'<button data-step="6">Importar extrato</button>')+
      fold('Ainda faltam salários no extrato da Segurança Social?',partialPanel(),'id="partialBox"')+
@@ -2596,7 +2603,7 @@ function buildSetup(){
     fold('Dedução e tabelas de IRS',fields('dedEsp')+table('irs')+table('irsSol')),
     '<div id="docInputs" class="documentPair">'+upload('ss')+upload('pay')+'</div>'+
      card('Ano de partida da simulação',status('projectionDates')+fields('refYear'))+
-     card('Outros dados que podem ajudar','<p class="guide">Só se se aplicarem ao teu caso. Transcreve os dados confirmados. Aqui não precisamos de outros ficheiros.</p>'+status('docList')+
+     card('Outros dados que podem ajudar','<p class="guide">Confere os dados do perfil e as estimativas. Quando receberes uma resposta, regista-a aqui e atualiza os valores confirmados para recalcular a simulação.</p>'+status('docList')+
      '<details><summary>Onde obter as confirmações?</summary><p>Pede à Caixa Geral de Aposentações ou à unidade militar a certidão de tempo de serviço. Solicita à Segurança Social a data de acesso no teu regime e à TAP o enquadramento, o início dos acréscimos e o saldo do jubileu. Para um resgate anterior, consulta a declaração ou o comprovativo da seguradora.</p></details>'),
      card('Que salários entram no cálculo da pensão?','<p class="guide">O simulador calcula os salários de referência a partir do extrato. A RR1 e a RR2 são valores usados nas fórmulas. Não tens de escolher uma delas nem de as calcular à mão.</p>'+fields('rrMode','futureI','futureII','mapDate','mapRem','rrRevalue','rrScale')+table('rrPts'))+
     fold('Ajustar o cálculo com uma simulação oficial da Segurança Social',fields('IAS','nMax','penMonthly','fsApply','fsDefault','calDate','calValue')+table('FS')+status('calnote2'))+
@@ -2657,6 +2664,59 @@ function drawLive(v,r){
     '<div class="todo"><small>Estimativa indisponível</small>'+esc(v.errors[0]?.msg||'Verifica os dados introduzidos.')+'</div>';
   $('btnToSim').textContent=step===8&&!r?'Rever dados →':nextLabel(step);
 }
+function renderDocumentReview(r){
+  const tap=tapCovered(S);
+  const queries=S.queries.map((q,i)=>({q,i,key:queryKey(q)}));
+  function consultation({q,i}){
+    return '<div class="docQuery"><div class="duo"><b>'+esc(q.to)+'</b>'+
+      badge(q.answered?'Resposta recebida':'A aguardar resposta',q.answered?'ok':'est')+'</div>'+
+      '<p>'+esc(q.subject)+'<br>'+esc(queryWhen(q))+'</p>'+
+      '<details><summary>Ver consulta enviada'+(q.reply?' e resposta ou notas':'')+'</summary>'+
+      '<p class="sentText">'+esc(q.body)+'</p>'+(q.reply?'<b>Resposta ou notas</b><p class="sentText">'+esc(q.reply)+'</p>':'')+'</details>'+
+      '<button data-response="'+i+'">'+(q.answered?'Editar resposta':'Registar resposta')+'</button></div>';
+  }
+  function row(id,title,key,status,kind,lines,linked,action){
+    return '<section class="docrow"><div class="duo"><b>'+title+'</b>'+badge(status,kind)+'</div>'+
+      '<p>'+lines.filter(Boolean).map(esc).join('<br>')+'</p>'+
+      linked.map(consultation).join('')+
+      '<button data-doc="'+id+'" data-manual="'+key+'">'+action+' →</button></section>';
+  }
+  const service=queries.filter(({q,key})=>key==='p2'||(key==='p100'&&/militar|\bCGA\b/i.test(q.body)));
+  const dates=[['Incorporação',S.milStart],['Início dos descontos para a CGA',S.cgaStart],['Disponibilidade',S.milDisp]]
+    .filter(([,d])=>isDate(d)).map(([label,d])=>label+' · '+fd(d));
+  const hasService=!!(S.faEvidence||dates.length||S.faYears||S.faChecked);
+  const rows=[row(2,'Serviço militar ou Caixa Geral de Aposentações',S.milService?'faYears':'milService',
+    !S.milService?'Se aplicável':S.faChecked?'Conferido por ti':S.faEvidence?'Documentado':hasService?'Dados do perfil':'Por preencher',
+    S.milService&&S.faChecked?'ok':'calc',[
+      S.faEvidence,...dates,S.milService?'Anos adicionais usados na simulação · '+faY(S):'Sem tempo adicional na simulação.',
+      S.milService?'A contagem definitiva para a pensão depende do Centro Nacional de Pensões.':''
+    ],service,hasService?'Consultar dados':'Preencher')];
+  function dateRow(id,title,key,estimate,source,keys,extra=''){
+    const entered=isDate(S[key]);
+    const linked=queries.filter(x=>keys.includes(x.key));
+    const estimated=estimate&&Number.isFinite(+estimate);
+    rows.push(row(id,title,key,entered?'Data indicada':estimated?'Estimativa':'Por confirmar',entered?'ok':'est',[
+      entered?source+' · '+fd(S[key]):estimated?'Simulador · '+fd(estimate):'Sem data indicada por '+source+'.',
+      !entered&&extra
+    ],linked,entered?'Consultar dados':estimated||linked.length||extra?'Indicar data confirmada':'Preencher'));
+  }
+  dateRow(3,'Data de acesso do CNP','ippvManual',r?.ippv,'Centro Nacional de Pensões',['p1','p100','p101','p105']);
+  if(tap||S.fullManual||S.previousFullDate||queries.some(x=>x.key==='p3'))
+    dateRow(4,'Pensão completa dos RH','fullManual',tap&&r?.Dfull,'Recursos Humanos da TAP',['p3'],
+      isDate(S.previousFullDate)?'Data antiga do perfil · '+fd(S.previousFullDate)+' (inativa, sem efeito no cálculo).':'');
+  const receipts=queries.filter(x=>x.key==='resgate');
+  if(S.annex||S.adiantRecebido||receipts.length){
+    rows.push(row(5,'Resgate antecipado do jubileu',!S.annex?'annex':S.adiantRecebido?'baseResgatada':'adiantRecebido',
+      S.adiantRecebido?'Dados do perfil':'Se aplicável','calc',S.adiantRecebido?[
+        isDate(S.resgateDate)&&'Pagamento indicado · '+fd(S.resgateDate),
+        S.premioResgatado>0&&'Valor indicado · '+eur(S.premioResgatado,2),
+        S.baseResgatada?'A simulação assume que já recebeste os 16 meses de base. Confere o número de meses com a seguradora.':'O perfil indica um resgate parcial.'
+      ]:['Sem resgate indicado.'],receipts,S.adiantRecebido?'Consultar dados':'Preencher'));
+  }
+  if(tap||S.jubileeManual||queries.some(x=>['p103','p106'].includes(x.key)))
+    dateRow(6,'Início dos acréscimos do jubileu','jubileeManual',tap&&r?.jubileeStart,'TAP',['p103','p106']);
+  $('docList').innerHTML=rows.join('');
+}
 function updateWizard(v,r){
   stepErrors=v.errors;
   const issues=v.errors.map(e=>Number(targetFor(e.k)?.closest('[data-page]')?.dataset.page??7));
@@ -2684,9 +2744,6 @@ function updateWizard(v,r){
   const docs=[
     ['Extrato da Segurança Social',importedSS?['Importado · '+importedSS,'ok']:Object.keys(S.rem).length?['Dados do perfil']:['Em falta','miss'],1],
     ['Recibo TAP',importedPay?['Importado · '+importedPay,'ok']:salary?['Dados do perfil']:['Opcional'],2],
-    ['Serviço militar ou Caixa Geral de Aposentações',!S.milService?['Se aplicável']:S.faChecked?['Confirmado por ti','official']:['Por confirmar','est'],0],
-    ['Data de acesso do CNP',S.ippvManual&&isDate(S.ippvManual)?['Indicada · '+fd(S.ippvManual),'official']:['Pendente','est'],3],
-    ['Pensão completa dos RH',!tapCovered(S)?['Não aplicável']:isDate(S.fullManual)?['Indicada · '+fd(S.fullManual),'official']:['Pendente','est'],3]
   ];
   $('ssBadge').innerHTML=badge(...docs[0][1]);
   if(importedSS){
@@ -2697,10 +2754,7 @@ function updateWizard(v,r){
    $('dateHint').textContent=importedSS?'Período do extrato · '+importedSS+'. Confirma o primeiro dia de descontos. Um total anual não permite determinar o dia.':'Indica as datas do regime geral. Uma largada não demonstra o início dos descontos.';
    $('profileTap').hidden=!S.annex;
    const waiting=S.queries.filter(q=>!q.answered).length;
-   if(!S.ippvManual)docs[3][1]=S.queries.some(q=>q.jubilee&&!q.answered)?['Consulta pendente','est']:['Opcional'];
-   docs.push(['Resgate antecipado do jubileu',S.adiantRecebido?['Registado','ok']:['Se aplicável'],0]);
-   docs.push(['Início dos acréscimos do jubileu',S.jubileeManual?['Indicado','official']:['Por confirmar','est'],3]);
-   $('docList').innerHTML=docs.map(([title,state,i],idx)=>idx<2?'':'<div class="duo docrow"><b>'+title+'</b>'+badge(...state)+'<button data-doc="'+idx+'" data-step="'+i+'">Preencher →</button></div>').join('');
+   renderDocumentReview(r);
    const review=(label,value,source,key,kind='')=>'<div class="reviewRow"><div><small>'+label+'</small><b>'+esc(value||'Por preencher')+'</b></div>'+badge(source,kind)+'<button data-manual="'+key+'" aria-label="Rever '+label+'">Rever →</button></div>';
    const date=d=>isDate(d)?fd(d):'';
   $('reviewRetirementDate').textContent=isDate(S.R)?'Reforma em '+fd(S.R)+' · Alterar data':'Escolher data da reforma';
@@ -2819,6 +2873,8 @@ function onSetupChange(e){
   save(); refreshStatus();
 }
 function onSetupClick(e){
+   const response=e.target.closest?.('[data-response]');
+   if(response){editQuery(+response.dataset.response);return;}
    if(e.target.id==='restoreRaise'){
      S.gRB=4;S.legacyRaise=false;syncInputs();refreshStatus();save();return;
    }
@@ -2840,11 +2896,6 @@ function onSetupClick(e){
   if(btn){
     if(btn.dataset.problem!=null){jump(stepErrors[+btn.dataset.problem].k);return;}
     seen.add(step);showStep(+btn.dataset.step,true);
-    if(+btn.dataset.doc===2)jump('milService');
-    if(+btn.dataset.doc===5)jump(S.annex?'adiantRecebido':'annex');
-     if([3,4,6].includes(+btn.dataset.doc)){
-       $('bonusAdvanced').open=true;jump(+btn.dataset.doc===3?'ippvManual':tapCovered(S)?(+btn.dataset.doc===4?'fullManual':'jubileeManual'):'annex');
-     }
     return;
   }
   if(e.target.id==='cnpInfo'){
