@@ -262,9 +262,6 @@ nav.tabs button{font-size:14px;border:0;padding:9px 16px}
 
 #viewSetup .drop .btn{display:flex;gap:8px;align-items:center;justify-content:center;flex-direction:column;padding:22px 10px;border:1.5px dashed var(--mint);background:var(--soft);color:var(--mint);font-weight:650;text-align:center;margin:14px 0}
 #viewSetup .drop .btn.hot{outline:3px solid var(--mint)}
-#viewSetup .drop .btn.loaded{border-style:solid;border-color:var(--good);background:var(--goodbg);color:var(--good)}
-#viewSetup .drop .btn.loaded .ico{stroke:currentColor}
-#viewSetup .drop .btn.error{border-color:var(--bad);color:var(--bad)}
 #viewSetup .drop [role="status"]{display:block;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--infobg);color:var(--ink);font-weight:600;white-space:pre-line}
 #viewSetup .drop [role="status"]:empty{display:none}
 #viewSetup .drop .upload-ok{background:var(--goodbg);color:var(--good);border:1px solid var(--good)}
@@ -685,6 +682,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
      <p>Serve para calcular o salário de referência, as progressões e os benefícios da companhia.</p>
      <details><summary>Que recibos devo escolher?</summary><p>Usa o <strong>recibo mais recente que tiveres</strong> com vencimento de categoria, anuidades técnicas e senioridade. Se já tiveres o de dezembro do último ano completo, podes usá-lo para conferir os valores.</p><p>Podes simular a reforma antes de receberes os recibos desse ano. O simulador estima o vencimento até à data da reforma que indicares em Perfil.</p></details>
      <label class="btn" role="button" tabindex="0" data-drop="pay"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg><span>Arrasta ou escolhe os recibos</span><small>PDF com texto selecionável · leitura local</small><input id="payFile" multiple type="file" accept=".pdf,application/pdf" hidden></label>
+    <button id="payReplace" class="replace-upload" hidden>Adicionar ou substituir recibos de vencimento</button>
     <span id="payStatus" role="status"></span>
     <div id="payPreview" hidden><div id="paySummary"></div><label>Qual o recibo a usar nos cálculos? <select id="payChoice"></select></label>
       <button id="payApply" class="on">Guardar recibos e aplicar seleção</button> <button id="payCancel">Cancelar</button>
@@ -740,7 +738,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.14.0</footer>
+<footer id="appVersion">Ver. 0.14.1</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2841,11 +2839,9 @@ function updateWizard(v,r){
     ['Recibo TAP',importedPay?['Importado · '+importedPay,'ok']:salary?['Dados do perfil']:['Opcional'],2],
   ];
   $('ssBadge').innerHTML=badge(...docs[0][1]);
-  if(importedSS){
-    uploadState('ss','loaded','Extrato carregado · substituir abaixo');
-    if(!$('ssStatus').textContent)$('ssStatus').textContent='✓ Extrato já aplicado ao perfil. Usa o botão acima para o substituir.';
-  }else resetUploadVisual('ss');
-   $('payBadge').innerHTML=badge(...docs[1][1])+' '+badge(S.rbHist.length+' meses no histórico','calc');
+  $('payBadge').innerHTML=badge(...docs[1][1])+(S.rbHist.length?' '+badge(S.rbHist.length+(S.rbHist.length===1?' mês':' meses')+' no histórico','calc'):'');
+  renderUpload('ss');
+  renderUpload('pay');
    $('dateHint').textContent=importedSS?'Período do extrato · '+importedSS+'. Confirma o primeiro dia de descontos. Um total anual não permite determinar o dia.':'Indica as datas do regime geral. Uma largada não demonstra o início dos descontos.';
    $('profileTap').hidden=!S.annex;
    const waiting=S.queries.filter(q=>!q.answered).length;
@@ -3077,7 +3073,7 @@ function applyIdentity(){
 function setMsg(t,cls){ $('setupMsg').innerHTML=t?`<span class="flag ${cls||'info'}" style="display:inline-block">${esc(t)}</span>`:''; }
 function resetProfile(){
   step=6;seen.clear();clearTimeout(previewTimer);
-  closeStatement();closePay();resetUploadVisual('pay');
+  closeStatement();closePay();
   queryBadge();buildSetup();refreshStatus();syncInputs();setMsg('');
   for(const id of ['rrDetail','pensionMap','pdfStatus','mapSource','resumoTxt','flags','tiles','tilesNote','jubileeChoices','jubileeDetails','presets','chart1','chart2','monthlyBars','awardBars','cmpTable','projTable','projNote','events','ruler','sensTable','calnote']) $(id).replaceChildren();
 }
@@ -3253,6 +3249,7 @@ $('viewSetup').addEventListener('input',e=>{
 });
 document.querySelectorAll('[data-drop]').forEach(zone=>{
   const key=zone.dataset.drop;
+  $(key+'Replace').onclick=()=>$(key+'File').click();
   zone.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();$(key+'File').click();}});
   zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('hot');});
   zone.addEventListener('dragleave',()=>zone.classList.remove('hot'));
@@ -3274,34 +3271,27 @@ let pendingPay=null,payId=0;
 function closePay(){
   payId++;pendingPay=null;
   $('payPreview').hidden=true;$('payStatus').textContent='';$('paySummary').textContent='';
+  $('payChoice').replaceChildren();
+  renderUpload('pay','idle');
 }
-function uploadState(key,state,label){
-  if(typeof document.querySelector!=='function')return;
-  const zone=document.querySelector('[data-drop="'+key+'"]');
-  if(!zone)return;
-  zone.classList.remove('loaded','error');
-  if(state==='loaded')zone.classList.add('loaded');
-  if(state==='error')zone.classList.add('error');
-  const title=zone.querySelector('span');
-  if(title&&label)title.textContent=label;
-  const replace=$(key+'Replace');
-  if(replace)replace.hidden=state!=='loaded';
-  if(key==='ss')zone.hidden=state==='loaded';
+function renderUpload(key,phase){
+  const box=$(key+'Import');
+  if(!box.querySelector)return;
+  if(phase)box.dataset.phase=phase;
+  const reading=box.dataset.phase==='reading',preview=!$(key+'Preview').hidden;
+  const applied=!!S[key+'Source'];
+  const compact=reading||preview||applied;
+  for(const el of box.querySelectorAll(':scope > p,:scope > details,[data-drop],.manualEntry'))el.hidden=compact;
+  $(key+'Replace').hidden=reading||preview||!applied;
   const status=$(key+'Status');
-  if(status){status.classList.toggle('upload-ok',state==='loaded');status.classList.toggle('upload-error',state==='error');}
-}
-function resetUploadVisual(key){
-  if(typeof document.querySelector!=='function')return;
-  const zone=document.querySelector('[data-drop="'+key+'"]');
-  if(zone)zone.hidden=false;
-  const replace=$(key+'Replace');
-  if(replace)replace.hidden=true;
-  uploadState(key,'',key==='ss'?'Arrasta ou escolhe o extrato':'Arrasta ou escolhe os recibos');
+  status.classList.toggle('upload-ok',preview&&box.dataset.phase!=='error');
+  status.classList.toggle('upload-error',box.dataset.phase==='error');
 }
 $('payCancel').addEventListener('click',closePay);
 $('payFile').addEventListener('change',async e=>{
   const files=Array.from(e.target.files);e.target.value='';closePay();
-  uploadState('pay','',files.length?'A ler recibos…':'');
+  if(!files.length)return;
+  renderUpload('pay','reading');
   const id=payId,results=new Map(),errors=[],duplicates=new Set();
   for(const [i,file] of files.entries()){
     if(id!==payId)return;
@@ -3314,9 +3304,8 @@ $('payFile').addEventListener('change',async e=>{
   }
   if(id!==payId)return;
   for(const period of duplicates){results.delete(period);errors.push(period+' repetido. Escolhe só um recibo desse mês.');}
-  $('payStatus').textContent=errors.length?'Não foi possível ler alguns recibos. '+errors.join('\n'):'✓ '+files.length+' recibo(s) carregado(s). Escolhe abaixo o recibo que será usado no cálculo.\n'+files.map(f=>f.name).join('\n');
-  uploadState('pay',results.size?'loaded':'error',results.size?'Recibos carregados · escolher abaixo':'Não foi possível carregar os recibos');
-  if(!results.size)return;
+  $('payStatus').textContent=errors.length?errors.join('\n'):results.size===1?'Confere os valores do recibo antes de aplicar.':results.size+' recibos lidos. Escolhe o mês a usar no cálculo.';
+  if(!results.size){renderUpload('pay','error');return;}
   pendingPay=[...results.values()].sort((a,b)=>b.period.localeCompare(a.period));
   const choice=$('payChoice');choice.replaceChildren(new Option('Apenas histórico · manter o vencimento atual',''));
   $('paySummary').textContent=pendingPay.map(p=>{
@@ -3328,6 +3317,7 @@ $('payFile').addEventListener('change',async e=>{
   if(recent&&(!latest||recent.period>=latest))choice.value=recent.period;
   else if(!recent&&pendingPay[0])choice.value=pendingPay[0].period;
   $('payPreview').hidden=false;
+  renderUpload('pay',errors.length?'error':'preview');
 });
 $('payApply').addEventListener('click',()=>{
   if(!pendingPay)return;
@@ -3342,9 +3332,8 @@ $('payApply').addEventListener('click',()=>{
    const hist=new Map(S.rbHist.map(row=>[row.m,row]));
   for(const x of pendingPay)hist.set(x.period,{m:x.period,vb:x.VB,ve:x.VE,vs:x.VS});
   S.rbHist=[...hist.values()].sort((a,b)=>a.m.localeCompare(b.m));
-  const count=pendingPay.length,errors=$('payStatus').textContent;
   closePay();rebuildTable('rbHist');renderRbHist();syncInputs();refreshStatus();save();
-  $('payStatus').textContent=count+' mês(es) no histórico. '+(p?'Vencimento de '+p.period+'. Confirma as largadas em Perfil e as contagens em Remuneração.':'Vencimento atual mantido.')+(errors?'\n'+errors:'');
+  if(!p)$('payStatus').textContent='Histórico atualizado. O vencimento usado na simulação mantém-se.';
 });
 let readerModule=null, pendingStatement=null, statementId=0;
 async function pdfReader(){
@@ -3388,7 +3377,7 @@ function closeStatement(){
   $('ssMonth').value='';
   $('ssGaps').checked=false;
   $('ssGapLabel').hidden=true;
-  resetUploadVisual('ss');
+  renderUpload('ss','idle');
 }
 function suggestAnnual(){
   const m=+$('ssMonth').value;
@@ -3408,12 +3397,11 @@ function previewAnnual(){
 $('ssRemaining').addEventListener('input',previewAnnual);
 $('ssMonth').addEventListener('change',suggestAnnual);
 $('ssCancel').addEventListener('click',closeStatement);
-$('ssReplace').addEventListener('click',()=>{$('ssFile').click();});
 $('ssFile').addEventListener('change',async e=>{
   const file=e.target.files[0]; if(!file) return;
   e.target.value='';closeStatement();
   const id=statementId;
-  uploadState('ss','', 'A ler o extrato…');
+  renderUpload('ss','reading');
   $('ssStatus').textContent='A ler o extrato neste dispositivo…';
   try{
     const report=await readStatement(file);
@@ -3428,10 +3416,10 @@ $('ssFile').addEventListener('change',async e=>{
     $('ssPeriod').textContent='Até que mês de '+last+' há salários declarados?';
     suggestAnnual();
     $('ssStatus').textContent='✓ Extrato carregado: '+file.name+'\nConfirma abaixo o período antes de aplicar.';
-    uploadState('ss','loaded','Extrato carregado · confirmar abaixo');
     $('ssPreview').hidden=false;
+    renderUpload('ss','preview');
   }catch(err){
-    if(id===statementId){ $('ssStatus').textContent='Não foi possível ler o extrato. '+err.message+' Podes preencher os anos em Carreira.'; uploadState('ss','error','Não foi possível carregar o extrato'); }
+    if(id===statementId){ $('ssStatus').textContent='Não foi possível ler o extrato. '+err.message+' Podes preencher os anos em Carreira.'; renderUpload('ss','error'); }
   }
 });
 $('ssApply').addEventListener('click',()=>{
@@ -3443,10 +3431,9 @@ $('ssApply').addEventListener('click',()=>{
     if(month&&(remaining===''||+remaining<0)) throw new Error('Indica quanto falta declarar até dezembro. Se não falta nada, escreve 0.');
     const total=annualSum(pendingStatement.rows.at(-1).pay,+remaining);
     const next=applyStatement(S,pendingStatement,month,total,$('ssGaps').checked);
-    const msg='Extrato aplicado. Confirma em Perfil as datas dos primeiros descontos e do início como piloto. Podes rever os valores em Carreira.';
     closeStatement();
-    next.ssSource=pendingRange;S=next;buildSetup();syncInputs();refreshStatus();setMsg(msg,'good');save();
-  }catch(e){$('ssStatus').textContent=e.message;}
+    next.ssSource=pendingRange;S=next;buildSetup();syncInputs();refreshStatus();save();
+  }catch(e){$('ssStatus').textContent=e.message;renderUpload('ss','error');}
 });
 
 $('saveProfile').addEventListener('click',()=>{ flushProfile(); const slug=(S.name||'novo').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'novo'; download('perfil-simreforma-'+slug+'.json',exportProfile(S)); $('exportNotice').showModal(); });
