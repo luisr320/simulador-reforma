@@ -695,7 +695,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <button type="button" id="cnpPdf">Descarregar pedido em PDF</button>
   <p class="note" id="cnpPdfNote" role="status"></p>
 </dialog>
-<footer id="appVersion">Ver. 0.12.1</footer>
+<footer id="appVersion">Ver. 0.12.2</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -3251,7 +3251,7 @@ $('fileImport').addEventListener('change',e=>{ const f=e.target.files&&e.target.
       const loaded=importProfile(String(rd.result));
 
       if(!confirm('Abrir '+f.name+' com '+loaded.queries.length+' consulta(s)? Este perfil ficará guardado neste navegador para a próxima abertura e substituirá a cópia local anterior.'))return;
-      resetProfile(loaded,'Perfil carregado. Ao guardar em ficheiro, inclui todos os dados e consultas.', 'Ficheiro aberto · '+f.name);
+      resetProfile(loaded,'', 'Ficheiro aberto · '+f.name);
       save(true);
       if(!validateSetup(loaded).errors.length)showView('sim');
       else showView('setup');
