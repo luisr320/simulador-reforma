@@ -745,7 +745,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.16.0</footer>
+<footer id="appVersion">Ver. 0.16.1</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -770,7 +770,7 @@ const roundYears = months => { const y=Math.floor(months/12), r=months%12; retur
 const clamp = (x,a,b) => Math.min(b, Math.max(a,x));
 const DEFAULT_STATE = {
   queries:[],
-  ssSource:'',ssThrough:'',paySource:'',faChecked:false,faEvidence:'',
+  ssSource:'',ssThrough:'',ssComplete:false,paySource:'',faChecked:false,faEvidence:'',
   name:'',role:'',birth:'',ssStart:'',tapStart:'',pilotStart:'',R:'',refYear:2026,presets:[],
   otherAirline:false,serviceEnd:'',unworkedMonths:0,requestDate:'',preDeal:false,preBase:null,
    nextAnnuity:'',milService:false,milStart:'',milDisp:'',cgaStart:'',faYears:0,annex:false,
@@ -901,6 +901,7 @@ function applyStatement(s,report,month,estimate,zeroGaps){
   for(const y of report.missing){x.reportedDays[y]=0;x.rem[y]=0;}
   if(last>x.refYear) x.refYear=last;
   x.ssThrough=last+'-'+String(month||12).padStart(2,'0');
+  x.ssComplete=!month;
   if(month){
     x.partialMonth=last+'-'+String(month).padStart(2,'0');
     x.partialAmount=report.rows.at(-1).pay;
@@ -2624,14 +2625,16 @@ function nextLabel(i){
 }
  let step=6, stepErrors=[], seen=new Set(), setupResult=null;
 function partialPanel(){
-  return '<p>Se o extrato da Segurança Social já inclui todos os salários do ano, podes saltar esta parte. Se importaste o PDF, confere os valores preenchidos.</p>'+
-    '<h3>1. O que já foi declarado à Segurança Social</h3><div class="params">'+fieldHTML(FIELD.partialMonth)+fieldHTML(FIELD.partialAmount)+
+  return '<h3>1. O que já foi declarado à Segurança Social</h3>'+
+    '<div id="statementSummary" hidden><div class="params"><label>Até que mês há salários no extrato?<input id="statementMonth" readonly></label><label>Valor bruto que já aparece no extrato (€)<input id="statementAmount" readonly></label><label>Dias de descontos no extrato<input id="statementDays" readonly></label></div>'+
+    '<p class="guide" id="statementHint"></p><button id="useStatement">Ainda faltam salários</button></div>'+
+    '<div id="partialEditor"><div class="params">'+fieldHTML(FIELD.partialMonth)+fieldHTML(FIELD.partialAmount)+
     '<label><span>Dias de descontos no extrato</span><input id="partialDays" data-partial="reportedDays" type="number" step="1" min="0"><span class="h">Copia o número de dias da mesma linha do extrato, mesmo que seja superior a 360. Não uses os dias de voo.</span></label></div>'+
     '<h3>2. O que falta declarar até ao fim do ano</h3><div class="params">'+
     '<label><span id="remainingLabel">Quanto esperas receber pelos meses em falta? (€)</span><input id="partialRemaining" data-partial="remaining" type="number" step="0.01" min="0" aria-describedby="remainingHint"><span class="h" id="remainingHint">Soma apenas os valores brutos sujeitos a descontos que ainda não aparecem no extrato. Inclui salários, subsídios e prémios em falta. Se não falta nada, escreve 0.</span></label>'+
     '<div class="partialExample" id="partialBalance" role="status"></div></div>'+
     '<p><b>Exemplo</b> · Se o extrato vai até novembro e já mostra 55 000 €, e esperas 5 000 € em dezembro, escreve apenas <b>5 000 €</b>. O simulador calcula o total de 60 000 €.</p>'+
-    '<details><summary>Quando tiveres o extrato completo</summary><p>Importa o novo PDF e escolhe «Ano completo». Se preferires preencher à mão, apaga primeiro o mês e o valor já declarado. Depois, corrige o total anual e os dias na tabela «Salários e dias de descontos por ano».</p></details>';
+    '<details><summary>Quando tiveres o extrato completo</summary><p>Importa o novo PDF e escolhe «Ano completo». Se preferires preencher à mão, apaga primeiro o mês e o valor já declarado. Depois, corrige o total anual e os dias na tabela «Salários e dias de descontos por ano».</p></details></div>';
 }
 function remainingPeriod(month){
   const names=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -2647,7 +2650,37 @@ function showAnnualSum(el,year,paid,remaining){
   }
   el.textContent='Total bruto previsto para '+year+' · '+eur(annualSum(paid,+remaining),2)+'\n'+eur(paid,2)+' já declarados + '+eur(+remaining,2)+' por declarar.';
 }
+function suggestedStatementMonth(s,year,days,first){
+  if(!s.continuous||!(days>0)||days%30||days>=360)return 0;
+  const start=isDate(s.ssStart)&&+s.ssStart.slice(0,4)===year?+s.ssStart.slice(5,7):0;
+  if(first===year&&!start)return 0;
+  const month=days/30+(start?start-1:0);
+  return month<12?month:0;
+}
+function statementSummary(s){
+  const range=/^(\d{4})\s*[-–]\s*(\d{4})$/.exec(s.ssSource);
+  if(!range||s.partialMonth||s.partialAmount)return null;
+  const year=+range[2],days=s.reportedDays[year],pay=s.rem[year];
+  if(days==null||!(pay>0)||year>s.refYear)return null;
+  const explicit=s.ssThrough.slice(0,4)===range[2]&&isDate(s.ssThrough+'-01')?+s.ssThrough.slice(5):0;
+  const guess=s.ssComplete?0:suggestedStatementMonth(s,year,days,+range[1]);
+  return {year,days,pay,month:explicit&&explicit<12?explicit:guess||explicit||(days>=360?12:0),estimated:!!guess&&(!explicit||explicit===12)};
+}
 function updatePartialPanel(){
+  const summary=statementSummary(S);
+  $('statementSummary').hidden=!summary;
+  $('partialEditor').hidden=!!summary;
+  if(summary){
+    const {year,days,pay,month,estimated}=summary;
+    const label=month?documentMonth(year,month):String(year);
+    $('statementMonth').value=label+(estimated?' (estimado)':month?'':' (mês por confirmar)');
+    $('statementAmount').value=eur(pay,2);
+    $('statementDays').value=days;
+    $('statementHint').textContent=estimated?'O perfil usa o valor declarado como total do ano. Os '+days+' dias sugerem '+label+', mas o extrato anual não identifica o último mês. Se já está tudo declarado, mantém o valor atual.':
+      'O perfil usa o valor declarado como total do ano. Se já está tudo declarado, não precisas de fazer mais nada.';
+    $('useStatement').textContent=estimated?'Confirmar ou corrigir o mês e indicar o que falta':'Ainda faltam salários';
+    return;
+  }
   const y=S.partialMonth.slice(0,4), m=+S.partialMonth.slice(5);
   const valid=/^\d{4}-(0[1-9]|1[0-2])$/.test(S.partialMonth)&&+y<=S.refYear&&+y>=1900&&(!isDate(S.ssStart)||S.partialMonth>=S.ssStart.slice(0,7));
   const total=S.rem[y], paid=S.partialAmount, input=$('partialRemaining'), out=$('partialBalance');
@@ -2874,7 +2907,9 @@ function statementPeriod(s,now=new Date()){
     const inferred=days/30+(first===last?start-1:0);
     if(inferred<=12)end=inferred;
   }
-  const estimated=!explicit&&end&&days!==360;
+  const summary=statementSummary(s);
+  if(summary?.estimated)end=summary.month;
+  const estimated=summary?.estimated||(!explicit&&end&&days!==360);
   const label=(start?documentMonth(first,start):first+' (mês inicial por indicar)')+' – '+
     (end?documentMonth(last,end)+(estimated?' (estimado)':''):last+' (mês final por confirmar)');
   const missing=missingMonth(last,end||12,now);
@@ -3056,6 +3091,16 @@ function onSetupChange(e,typing=false){
   save(); refreshStatus();
 }
 function onSetupClick(e){
+  if(e.target.id==='useStatement'){
+    const summary=statementSummary(S);
+    if(!summary)return;
+    const {year,month,pay}=summary;
+    S.partialMonth=month&&month<12?year+'-'+String(month).padStart(2,'0'):'';
+    S.partialAmount=pay;
+    syncInputs();rebuildTable('rem');refreshStatus();save();
+    document.querySelector('[data-k="partialMonth"]').focus();
+    return;
+  }
   if(e.target.id==='toggleDocs'){
     const expand=!syncDocToggle();
     document.querySelectorAll('#docSections .docrow').forEach(row=>row.open=expand);
@@ -3573,7 +3618,9 @@ $('ssFile').addEventListener('change',async e=>{
     $('ssRows').innerHTML=rows.slice().reverse().map(r=>'<tr><td>'+r.y+'</td><td>'+r.days+'</td><td>'+eur(r.pay,2)+'</td></tr>').join('');
     $('ssGapLabel').hidden=!missing.length;
     $('ssGapText').textContent='Confirmo que não há remunerações nos anos ausentes ('+missing.join(', ')+').';
-    $('ssMonth').value=latest.days>=360||report.issuedYear>last?'0':'';
+    const suggested=suggestedStatementMonth(S,last,latest.days,first);
+    $('ssMonth').value=latest.days>=360||report.issuedYear>last?'0':suggested?String(suggested):'';
+    if(suggested&&$('ssMonth').value!=='0')$('ssSummary').textContent+=' O mês sugerido é uma estimativa pelos dias declarados. Confere-o antes de aplicar.';
     $('ssPeriod').textContent='Até que mês de '+last+' há salários declarados?';
     suggestAnnual();
     $('ssStatus').textContent='✓ Extrato carregado: '+file.name+'\nConfirma abaixo o período antes de aplicar.';
