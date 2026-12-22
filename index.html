@@ -278,8 +278,16 @@ nav.tabs button{font-size:14px;border:0;padding:9px 16px}
 #viewSetup .badge.official{background:#eee9fc;color:#60419c}
 #viewSetup .duo,:is(#viewSetup,#simBody) .actions{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 #viewSetup .duo h3{margin:0}
-#viewSetup .docrow{padding:16px 0;border-bottom:1px solid var(--line)}
-#viewSetup .docrow:last-child{border:0}
+#viewSetup .docrow{padding:4px 0;border-bottom:1px solid var(--line)}
+#viewSetup .docrow[open]{padding-bottom:16px}
+#viewSetup .docrow>summary{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;color:var(--ink);list-style:none}
+#viewSetup .docrow>summary::-webkit-details-marker{display:none}
+#viewSetup .docrow>summary::before{content:'';width:7px;height:7px;border:solid var(--mint);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+#viewSetup .docrow[open]>summary::before{transform:rotate(45deg)}
+@media(max-width:540px){
+ #viewSetup .docrow>summary{grid-template-columns:12px minmax(0,1fr);gap:6px 10px}
+ #viewSetup .docrow>summary .badge{grid-column:2;justify-self:start}
+}
 #viewSetup .docrow .duo{gap:8px}
 #viewSetup .docrow .duo b{flex:1;min-width:min(100%,210px)}
 #viewSetup .docrow p{margin:6px 0;white-space:pre-line}
@@ -739,7 +747,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.14.2</footer>
+<footer id="appVersion">Ver. 0.14.3</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2700,8 +2708,8 @@ function buildSetup(){
     fold('Dedução e tabelas de IRS',fields('dedEsp')+table('irs')+table('irsSol')),
     '<div id="docInputs" class="documentPair">'+upload('ss')+upload('pay')+'</div>'+
      card('Ano de partida da simulação',status('projectionDates')+fields('refYear'))+
-     card('Outros dados que podem ajudar','<p class="guide">Confere os dados do perfil e as estimativas. Quando receberes uma resposta, regista-a aqui e atualiza os valores confirmados para recalcular a simulação.</p>'+status('docList')+
-     '<details><summary>Onde obter as confirmações?</summary><p>Pede à Caixa Geral de Aposentações ou à unidade militar a certidão de tempo de serviço. Solicita à Segurança Social a data de acesso no teu regime e à TAP o enquadramento, o início dos acréscimos e o saldo do jubileu. Para um resgate anterior, consulta a declaração ou o comprovativo da seguradora.</p></details>'),
+     card('Outros dados que podem ajudar','<button id="toggleDocs" aria-controls="docSections">Expande todas</button><p class="guide">Confere os dados do perfil e as estimativas. Quando receberes uma resposta, regista-a aqui e atualiza os valores confirmados para recalcular a simulação.</p><div id="docSections">'+status('docList')+
+     '<details class="docrow"><summary>Onde obter as confirmações?</summary><p>Pede à Caixa Geral de Aposentações ou à unidade militar a certidão de tempo de serviço. Solicita à Segurança Social a data de acesso no teu regime e à TAP o enquadramento, o início dos acréscimos e o saldo do jubileu. Para um resgate anterior, consulta a declaração ou o comprovativo da seguradora.</p></details></div>'),
      card('Que salários entram no cálculo da pensão?','<p class="guide">O simulador calcula os salários de referência a partir do extrato. A RR1 e a RR2 são valores usados nas fórmulas. Não tens de escolher uma delas nem de as calcular à mão.</p>'+fields('rrMode','futureI','futureII','mapDate','mapRem','rrRevalue','rrScale')+table('rrPts'))+
     fold('Ajustar o cálculo com uma simulação oficial da Segurança Social',fields('IAS','nMax','penMonthly','fsApply','fsDefault','calDate','calValue')+table('FS')+status('calnote2'))+
     fold('Marcos e contactos',fields('spacContact')+table('events')),
@@ -2761,6 +2769,12 @@ function drawLive(v,r){
     '<div class="todo"><small>Estimativa indisponível</small>'+esc(v.errors[0]?.msg||'Verifica os dados introduzidos.')+'</div>';
   $('btnToSim').textContent=step===8&&!r?'Rever dados →':nextLabel(step);
 }
+function syncDocToggle(){
+  const rows=document.querySelectorAll('#docSections .docrow');
+  const expanded=rows.length>0&&Array.from(rows).every(row=>row.open);
+  $('toggleDocs').textContent=expanded?'Recolhe todas':'Expande todas';
+  return expanded;
+}
 function renderDocumentReview(r){
   const tap=tapCovered(S);
   const queries=S.queries.map((q,i)=>({q,i,key:queryKey(q)}));
@@ -2773,10 +2787,10 @@ function renderDocumentReview(r){
       '<button data-response="'+i+'">'+(q.answered?'Editar resposta':'Registar resposta')+'</button></div>';
   }
   function row(id,title,key,status,kind,lines,linked,action){
-    return '<section class="docrow"><div class="duo"><b>'+title+'</b>'+badge(status,kind)+'</div>'+
+    return '<details class="docrow" id="docRow'+id+'"'+($('docRow'+id)?.open?' open':'')+'><summary><b>'+title+'</b>'+badge(status,kind)+'</summary>'+
       '<p>'+lines.filter(Boolean).map(esc).join('<br>')+'</p>'+
       linked.map(consultation).join('')+
-      '<button data-doc="'+id+'" data-manual="'+key+'">'+action+' →</button></section>';
+      '<button data-doc="'+id+'" data-manual="'+key+'">'+action+' →</button></details>';
   }
   const service=queries.filter(({q,key})=>key==='p2'||(key==='p100'&&/militar|\bCGA\b/i.test(q.body)));
   const dates=[['Incorporação',S.milStart],['Início dos descontos para a CGA',S.cgaStart],['Disponibilidade',S.milDisp]]
@@ -2811,6 +2825,7 @@ function renderDocumentReview(r){
   if(tap||S.jubileeManual||queries.some(x=>['p103','p106'].includes(x.key)))
     dateRow(6,'Início dos acréscimos do jubileu','jubileeManual',tap&&r?.jubileeStart,'TAP',['p103','p106']);
   $('docList').innerHTML=rows.join('');
+  syncDocToggle();
 }
 function statementPeriod(s,now=new Date()){
   const range=/^(\d{4})\s*[-–]\s*(\d{4})$/.exec(s.ssSource);
@@ -3007,6 +3022,12 @@ function onSetupChange(e,typing=false){
   save(); refreshStatus();
 }
 function onSetupClick(e){
+  if(e.target.id==='toggleDocs'){
+    const expand=!syncDocToggle();
+    document.querySelectorAll('#docSections .docrow').forEach(row=>row.open=expand);
+    syncDocToggle();
+    return;
+  }
    const response=e.target.closest?.('[data-response]');
    if(response){editQuery(+response.dataset.response);return;}
    if(e.target.id==='restoreRaise'){
@@ -3299,6 +3320,9 @@ document.querySelectorAll('[data-drop]').forEach(zone=>{
 $('incomplete').addEventListener('click',e=>{ if(e.target&&e.target.dataset&&e.target.dataset.act==='setup') showView('setup'); });
 $('viewSetup').addEventListener('change',onSetupChange);
 $('viewSetup').addEventListener('click',onSetupClick);
+$('viewSetup').addEventListener('toggle',e=>{
+  if(e.target.matches('#docSections .docrow'))syncDocToggle();
+},true);
 $('btnBlank').addEventListener('click',()=>{
   switchProfile(()=>createProfile(blankState()));
 });
