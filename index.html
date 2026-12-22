@@ -661,6 +661,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <div id="uploadPool" hidden>
   <div class="sum" id="ssImport">
     <div class="cap">01 · Carreira contributiva</div><h3>Extrato anual da Segurança Social</h3><div id="ssBadge"></div>
+    <div id="ssUpdate" class="flag warn" role="note" hidden></div>
     <p>Serve para calcular a pensão a partir dos salários e dos dias declarados em cada ano.</p>
      <details><summary>Como obter o extrato?</summary><p>Na Segurança Social Direta, procura «Carreira contributiva». Abre a consulta e prime em <strong>Descarregar extrato anual por período</strong>, para obteres o extrato em PDF.</p></details>
      <label class="btn" role="button" tabindex="0" data-drop="ss"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg><span>Arrasta ou escolhe o extrato</span><small>PDF com texto selecionável · leitura local</small><input id="ssFile" type="file" accept=".pdf,application/pdf" hidden></label>
@@ -738,7 +739,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.14.1</footer>
+<footer id="appVersion">Ver. 0.14.2</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -763,7 +764,7 @@ const roundYears = months => { const y=Math.floor(months/12), r=months%12; retur
 const clamp = (x,a,b) => Math.min(b, Math.max(a,x));
 const DEFAULT_STATE = {
   queries:[],
-  ssSource:'',paySource:'',faChecked:false,faEvidence:'',
+  ssSource:'',ssThrough:'',paySource:'',faChecked:false,faEvidence:'',
   name:'',role:'',birth:'',ssStart:'',tapStart:'',pilotStart:'',R:'',refYear:2026,presets:[],
   otherAirline:false,serviceEnd:'',unworkedMonths:0,requestDate:'',preDeal:false,preBase:null,
    nextAnnuity:'',milService:false,milStart:'',milDisp:'',cgaStart:'',faYears:0,annex:false,
@@ -892,6 +893,7 @@ function applyStatement(s,report,month,estimate,zeroGaps){
   }
   for(const y of report.missing){x.reportedDays[y]=0;x.rem[y]=0;}
   if(last>x.refYear) x.refYear=last;
+  x.ssThrough=last+'-'+String(month||12).padStart(2,'0');
   if(month){
     x.partialMonth=last+'-'+String(month).padStart(2,'0');
     x.partialAmount=report.rows.at(-1).pay;
@@ -2810,6 +2812,39 @@ function renderDocumentReview(r){
     dateRow(6,'Início dos acréscimos do jubileu','jubileeManual',tap&&r?.jubileeStart,'TAP',['p103','p106']);
   $('docList').innerHTML=rows.join('');
 }
+function statementPeriod(s,now=new Date()){
+  const range=/^(\d{4})\s*[-–]\s*(\d{4})$/.exec(s.ssSource);
+  if(!range)return {label:s.ssSource,notice:''};
+  const [,first,last]=range;
+  const monthName=m=>['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][m-1];
+  const format=(year,m)=>monthName(m)+' de '+year;
+  const start=isDate(s.ssStart)&&s.ssStart.slice(0,4)===first?Number(s.ssStart.slice(5,7)):0;
+  const explicit=[s.partialMonth,s.ssThrough].find(v=>v?.slice(0,4)===last&&isDate(v+'-01'));
+  const days=s.reportedDays[last];
+  let end=explicit?Number(explicit.slice(5)):0;
+  if(!end&&days===360)end=12;
+  if(!end&&s.continuous&&days>0&&days<360&&days%30===0&&(first!==last||start)){
+    const inferred=days/30+(first===last?start-1:0);
+    if(inferred<=12)end=inferred;
+  }
+  const estimated=!explicit&&end&&days!==360;
+  const label=(start?format(first,start):first+' (mês inicial por indicar)')+' – '+
+    (end?format(last,end)+(estimated?' (estimado)':''):last+' (mês final por confirmar)');
+  const previous=new Date(now.getFullYear(),now.getMonth()-1,1);
+  const target=previous.getFullYear()*12+previous.getMonth()+1;
+  let notice='';
+  if(Number(last)*12+(end||12)<target){
+    const missing=format(previous.getFullYear(),previous.getMonth()+1);
+    notice='Já terminou '+missing+'. Quando a Segurança Social mostrar os salários até esse mês, descarrega o extrato atualizado e escolhe «Substituir extrato carregado».';
+  }else if(!end)notice='Confirma até que mês há salários declarados ao substituir o extrato.';
+  return {label,notice};
+}
+function refreshStatementBadge(){
+  const {label,notice}=statementPeriod(S);
+  if(S.ssSource)$('ssBadge').innerHTML=badge('Importado · '+label,notice?'est':'ok');
+  $('ssUpdate').textContent=notice;
+  $('ssUpdate').hidden=!notice;
+}
 function updateWizard(v,r){
   stepErrors=v.errors;
   const issues=v.errors.map(e=>Number(targetFor(e.k)?.closest('[data-page]')?.dataset.page??7));
@@ -2839,6 +2874,7 @@ function updateWizard(v,r){
     ['Recibo TAP',importedPay?['Importado · '+importedPay,'ok']:salary?['Dados do perfil']:['Opcional'],2],
   ];
   $('ssBadge').innerHTML=badge(...docs[0][1]);
+  refreshStatementBadge();
   $('payBadge').innerHTML=badge(...docs[1][1])+(S.rbHist.length?' '+badge(S.rbHist.length+(S.rbHist.length===1?' mês':' meses')+' no histórico','calc'):'');
   renderUpload('ss');
   renderUpload('pay');
@@ -3432,7 +3468,8 @@ $('ssApply').addEventListener('click',()=>{
     const total=annualSum(pendingStatement.rows.at(-1).pay,+remaining);
     const next=applyStatement(S,pendingStatement,month,total,$('ssGaps').checked);
     closeStatement();
-    next.ssSource=pendingRange;S=next;buildSetup();syncInputs();refreshStatus();save();
+    next.ssSource=pendingRange;
+    S=next;buildSetup();syncInputs();refreshStatus();save();
   }catch(e){$('ssStatus').textContent=e.message;renderUpload('ss','error');}
 });
 
@@ -3450,6 +3487,14 @@ $('fileImport').addEventListener('change',e=>{ const f=e.target.files&&e.target.
   rd.onerror=()=>alert('Não foi possível ler o ficheiro.'); rd.readAsText(f); e.target.value=''; });
 if(typeof window!=='undefined'&&window.addEventListener) window.addEventListener('hashchange',()=>{ const w=(location.hash==='#setup')?'setup':'sim'; if(w!==VIEW) showView(w); });
 buildSetup(); renderRbHist(); showView(wantedView());
+if(typeof window!=='undefined'){
+  window.addEventListener('focus',refreshStatementBadge);
+  function checkStatementAtMidnight(){
+    const now=new Date(),midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+    setTimeout(()=>{refreshStatementBadge();checkStatementAtMidnight();},midnight-now+1000);
+  }
+  checkStatementAtMidnight();
+}
 if(typeof ResizeObserver!=='undefined'){
   const dock=document.querySelector('#viewSetup .dock');
   const reserve=()=>{
