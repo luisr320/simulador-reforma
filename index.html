@@ -716,7 +716,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.12.15</footer>
+<footer id="appVersion">Ver. 0.12.16</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2595,7 +2595,6 @@ function buildSetup(){
     card('Como entregas o IRS?',fields('quociente'))+fold('Pensão da CGA ou outros rendimentos',fields('other','cga'),'id="otherIncome"')+
     fold('Dedução e tabelas de IRS',fields('dedEsp')+table('irs')+table('irsSol')),
     '<div id="docInputs" class="documentPair">'+upload('ss')+upload('pay')+'</div>'+
-     '<div class="row"><button id="skipDocs">Continuar sem ficheiros →</button></div>'+
      card('Ano de partida da simulação',status('projectionDates')+fields('refYear'))+
      card('Outros dados que podem ajudar','<p class="guide">Só se se aplicarem ao teu caso. Transcreve os dados confirmados. Aqui não precisamos de outros ficheiros.</p>'+status('docList')+
      '<details><summary>Onde obter as confirmações?</summary><p>Pede à Caixa Geral de Aposentações ou à unidade militar a certidão de tempo de serviço. Solicita à Segurança Social a data de acesso no teu regime e à TAP o enquadramento, o início dos acréscimos e o saldo do jubileu. Para um resgate anterior, consulta a declaração ou o comprovativo da seguradora.</p></details>'),
@@ -2823,7 +2822,6 @@ function onSetupClick(e){
    if(e.target.id==='restoreRaise'){
      S.gRB=4;S.legacyRaise=false;syncInputs();refreshStatus();save();return;
    }
-  if(e.target.closest?.('#skipDocs')){nextSetupStep();return;}
   const action=e.target.closest?.('[data-edit-query],[data-new-task],[data-complete-task],[data-remove-query],#setupNewQuery');
   if(action){
     const d=action.dataset;
