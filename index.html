@@ -26,7 +26,8 @@
 body{margin:0;background:var(--page);color:var(--ink);font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{padding:28px 20px 8px;max-width:1120px;margin:0 auto}
 #profileBar{width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
-#profileOrigin{overflow-wrap:anywhere;flex:1 1 270px}
+#profileInfo{overflow-wrap:anywhere;flex:1 1 270px}
+#profileActions{display:flex;gap:6px}
 @media print{#profileBar{display:none}}
 h1{font-size:26px;margin:0 0 4px;font-weight:650}
 h2{font-size:19px;margin:0 0 10px;font-weight:650}
@@ -241,10 +242,7 @@ nav.tabs button{font-size:14px;border:0;padding:9px 16px}
 #viewSetup .params input:not(.invalid),#viewSetup select:not(.invalid){border-color:var(--line);background:var(--page)}
 #viewSetup :focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 #viewSetup details>summary{cursor:pointer;color:var(--mint);padding:7px 0}
-#viewSetup .tools{padding:10px 18px}
-#viewSetup .tools summary{font-size:14px}
-#viewSetup .tools .row{margin:12px 0}
-#viewSetup .tools p{font-size:13px;color:var(--ink2)}
+
 #viewSetup .drop .btn{display:flex;gap:8px;align-items:center;justify-content:center;flex-direction:column;padding:22px 10px;border:1.5px dashed var(--mint);background:var(--soft);color:var(--mint);font-weight:650;text-align:center;margin:14px 0}
 #viewSetup .drop .btn.hot{outline:3px solid var(--mint)}
 #viewSetup .drop .ico{width:28px;height:28px}
@@ -309,7 +307,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
  #viewSetup .params :is(input,select){font-size:16px}
 }
 @media(max-height:540px){:is(#viewSetup,#simBody) .rail{position:static;max-height:none}#viewSetup .dock{position:static;padding:12px;border-radius:12px}#viewSetup{padding-bottom:32px}}
-@media print{#viewSetup .dock,:is(#viewSetup,#simBody) .rail,#viewSetup .tools,:is(#viewSetup,#simBody) .actions{display:none}}
+@media print{#viewSetup .dock,:is(#viewSetup,#simBody) .rail,:is(#viewSetup,#simBody) .actions{display:none}}
 .termHelp{color:inherit;text-decoration:underline dotted;text-decoration-color:currentColor;text-underline-offset:.2em;text-decoration-thickness:1px;cursor:help;white-space:nowrap}
 .termHelp.termInControl{cursor:inherit}
 .termHelp:hover,.termHelp:focus-visible,.termHelp[aria-describedby]{background:rgba(38,173,153,.18);border-radius:3px}
@@ -442,8 +440,9 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
  header{gap:10px}
  header nav.tabs{width:100%;display:grid;grid-template-columns:repeat(2,1fr)}
  #profileBar{gap:6px}
- #profileOrigin{flex-basis:100%}
- #profileBar button{flex:auto}
+ #profileInfo{flex-basis:100%}
+ #profileActions{width:100%}
+ #profileActions button{flex:auto;padding-inline:4px}
  #simBody .hero{flex-wrap:wrap}
 }
 @media(max-width:540px){
@@ -504,9 +503,13 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <h1 id="hTitle">Simulador de Reforma</h1>
   <nav class="tabs" aria-label="Menu principal"><button id="navSetup">Configuração</button><button id="navSim" class="on">Simulação</button></nav>
   <div id="profileBar">
-    <span id="profileOrigin" role="status"></span>
+    <div id="profileInfo"><span id="profileOrigin" role="status"></span> · <span id="storageState">Por guardar</span></div>
+    <div id="profileActions">
+    <button id="btnBlank">Novo perfil</button>
     <button id="openProfile">Abrir perfil</button>
     <button id="saveProfile">Guardar perfil</button>
+    </div>
+    <input type="file" id="fileImport" accept=".json,application/json" hidden>
   </div>
 </header>
 <main id="viewSim">
@@ -656,17 +659,6 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   </div>
   </div>
   <div id="setupBody"></div>
-  <details class="tools panel" id="setupTop"><summary>Gravação no navegador e novo perfil</summary>
-  <p>Os dados ficam nesta sessão, salvo se ativares a gravação local. Exporta o perfil para guardares uma cópia. * indica um campo obrigatório.</p>
-  <div class="row">
-    <button id="btnBlank">Novo perfil</button>
-    <label><input id="remember" type="checkbox"> Guardar neste navegador</label>
-    <button id="forget">Apagar cópia do navegador</button>
-    <button id="btnExport" hidden>Exportar perfil</button>
-    <input type="file" id="fileImport" accept=".json,application/json" hidden>
-
-  </div>
-  </details>
   <div id="setupStatus" class="stack"></div>
 </div>
 <div class="dock"><div class="dockInner">
@@ -703,7 +695,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <button type="button" id="cnpPdf">Descarregar pedido em PDF</button>
   <p class="note" id="cnpPdfNote" role="status"></p>
 </dialog>
-<footer id="appVersion">Ver. 0.12.0</footer>
+<footer id="appVersion">Ver. 0.12.1</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1663,44 +1655,31 @@ const mm = x => Math.abs(x-Math.round(x))<0.05?String(Math.round(x)):x.toFixed(1
 const pct = (x,d=0) => (x*100).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KEY='simreforma.pilotos.v6';
-let S=blankState(),profileOrigin='Perfil novo';
+let S=blankState(),profileOrigin='Perfil novo',savedCopy=null,autoSave=false,storageError='';
 function describeProfile(){
-  $('profileOrigin').textContent=profileOrigin+' · '+S.queries.length+(S.queries.length===1?' consulta':' consultas')+
-    ($('remember').checked?' · Gravação no navegador ativa':' · Só nesta sessão');
+  $('profileOrigin').textContent=profileOrigin+' · '+S.queries.length+(S.queries.length===1?' consulta':' consultas');
+  $('storageState').textContent=storageError||(autoSave?'Guardado neste navegador':'Por guardar');
 }
 try{
-  const saved=localStorage.getItem(KEY);
-  if(saved){S=importProfile(saved);profileOrigin='Perfil recuperado do navegador';$('remember').checked=true;}
-}catch(e){setMsg('Não foi possível recuperar o perfil. Podes importar uma cópia JSON.','warn');}
-function save(){
-  if(!$('remember').checked) return;
-  try{localStorage.setItem(KEY,exportProfile(S));}
-  catch(e){$('remember').checked=false;describeProfile();setMsg('Não foi possível guardar. Exporta o perfil.','warn');}
-}
-$('remember').addEventListener('change',()=>{
-  if(!$('remember').checked){
-    setMsg('Gravação suspensa. A última cópia guardada mantém-se no navegador.','info');
-    return;
-  }
+  savedCopy=localStorage.getItem(KEY);
+  if(savedCopy){S=importProfile(savedCopy);profileOrigin='Perfil recuperado do navegador';autoSave=true;}
+}catch(e){storageError='Não foi possível recuperar a cópia local';}
+function save(explicit=false){
+  if(!explicit&&!autoSave)return;
   try{
-    if(localStorage.getItem(KEY)&&!confirm('Substituir a cópia guardada neste navegador pelos dados atuais?')){
-      $('remember').checked=false;return;
+    const previous=localStorage.getItem(KEY);
+    if(previous!==savedCopy&&(!explicit||!confirm('A cópia do navegador mudou noutra janela. Substituí-la pelo perfil atual?'))){
+      autoSave=false;storageError='Outra janela alterou a cópia. Guarda o perfil antes de sair.';describeProfile();return;
     }
-  }catch(e){}
-  save();
-});
-$('forget').addEventListener('click',()=>{
-  if(!confirm('Apagar a cópia guardada neste navegador? Os dados no ecrã ficam disponíveis até fechares esta página.')) return;
-  try{
-    localStorage.removeItem(KEY);
-    $('remember').checked=false;
-    setMsg('Cópia do navegador apagada. A gravação automática está desligada.','good');
-  }catch(e){setMsg('Não foi possível apagar a cópia do navegador.','bad');}
-});
-$('remember').addEventListener('change',describeProfile);
-$('forget').addEventListener('click',describeProfile);
+    const copy=exportProfile(S);
+    localStorage.setItem(KEY,copy);
+    savedCopy=copy;autoSave=true;storageError='';
+  }catch(e){
+    autoSave=false;storageError='Não foi possível guardar neste navegador. Guarda o ficheiro antes de sair.';
+  }
+  describeProfile();
+}
 $('openProfile').onclick=()=>$('fileImport').click();
-$('saveProfile').onclick=()=>$('btnExport').click();
 const TODAY = new Date(Date.UTC(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()));
 function birthday65(){ return iso(addMonths(D(S.birth),Math.round(S.ipp*12))); }
 function presetList(){ return presetDates(S).map(p=>({l:p.l,d:p.d})); }
@@ -2918,9 +2897,9 @@ function applyIdentity(){
 function setMsg(t,cls){ $('setupMsg').innerHTML=t?`<span class="flag ${cls||'info'}" style="display:inline-block">${esc(t)}</span>`:''; }
 function resetProfile(ns,msg,origin='Perfil novo'){
   profileOrigin=origin;
-  step=6;seen.clear();$('setupTop').open=false;
+  step=6;seen.clear();
   closeStatement();closePay();
-  $('remember').checked=false;
+  autoSave=false;storageError='';
   replaceState(ns,msg);
   for(const id of ['rrDetail','pensionMap','pdfStatus','mapSource','resumoTxt','flags','tiles','tilesNote','jubileeChoices','jubileeDetails','presets','chart1','chart2','monthlyBars','awardBars','cmpTable','projTable','projNote','events','ruler','sensTable','calnote']) $(id).replaceChildren();
 }
@@ -3110,8 +3089,9 @@ $('incomplete').addEventListener('click',e=>{ if(e.target&&e.target.dataset&&e.t
 $('viewSetup').addEventListener('change',onSetupChange);
 $('viewSetup').addEventListener('click',onSetupClick);
 $('btnBlank').addEventListener('click',()=>{
-  if(confirm('Limpar apenas os dados desta sessão? A cópia guardada mantém-se. Exporta primeiro alterações que ainda não guardaste.'))
-    resetProfile(blankState(),'Sessão em branco. Reabre a página para recuperar o perfil anterior.');
+  if(!confirm('Criar um perfil em branco? As alterações por guardar serão perdidas. Os ficheiros e a cópia do navegador mantêm-se.'))return;
+  resetProfile(blankState(),'Usa «Guardar perfil» para abrir este perfil na próxima visita.');
+  showView('setup');
 });
 // PDF.js é carregado apenas quando se escolhe um extrato. PDF e texto ficam em memória.
 let pendingPay=null,payId=0;
@@ -3264,17 +3244,15 @@ $('ssApply').addEventListener('click',()=>{
   }catch(e){$('ssStatus').textContent=e.message;}
 });
 
-$('btnExport').addEventListener('click',()=>{ const slug=(S.name||'novo').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'novo'; download('perfil-simreforma-'+slug+'.json',exportProfile(S)); setMsg('Perfil exportado. O ficheiro contém os teus dados pessoais e financeiros: guarda-o em local seguro.','warn'); });
+$('saveProfile').addEventListener('click',()=>{ const slug=(S.name||'novo').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'novo'; download('perfil-simreforma-'+slug+'.json',exportProfile(S)); save(true); setMsg('Perfil exportado. O ficheiro contém os teus dados pessoais e financeiros: guarda-o em local seguro.','warn'); });
 $('fileImport').addEventListener('change',e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; const rd=new FileReader();
   rd.onload=()=>{
     try{
       const loaded=importProfile(String(rd.result));
-      const saved=$('remember').checked;
-      if(!confirm('Abrir '+f.name+' com '+loaded.queries.length+' consulta(s)? As alterações por guardar nesta sessão serão perdidas.'))return;
+
+      if(!confirm('Abrir '+f.name+' com '+loaded.queries.length+' consulta(s)? Este perfil ficará guardado neste navegador para a próxima abertura e substituirá a cópia local anterior.'))return;
       resetProfile(loaded,'Perfil carregado. Ao guardar em ficheiro, inclui todos os dados e consultas.', 'Ficheiro aberto · '+f.name);
-      if(saved&&confirm('Usar este perfil também na próxima abertura? Isto substitui a cópia anterior guardada neste navegador.')){
-        $('remember').checked=true;save();describeProfile();
-      }
+      save(true);
       if(!validateSetup(loaded).errors.length)showView('sim');
       else showView('setup');
     }catch(err){alert(err.message);}
