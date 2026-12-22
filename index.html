@@ -745,7 +745,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.15.1</footer>
+<footer id="appVersion">Ver. 0.16.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -785,6 +785,7 @@ const DEFAULT_STATE = {
   fsApply:false,FS:[{y:2026,f:0.8237}],fsDefault:1,penMonthly:0.5,
   cga:0,other:0,calDate:'',calValue:0,quociente:false,dedEsp:4587.09,
   adiantRecebido:false,baseResgatada:false,premioResgatado:0,resgateDate:'',hrConfirmDate:'',
+  resgateMonth:'',resgateConfirmed:false,
   infl:2,gTab:0,ssUpdate:0,updateAbove:false,iasGrowth:0,rbHist:[],events:[],spacContact:'',done:{},
   gPctPerYear:3.2, gMin:40, gMax:80, nSenMax:20,         // Anexo 2 do RRRGS: pensão garantida = 3,2% × (n+n′) da RB, entre 40% e 80%; n máx. 20
   premioBase:16, premioExtra:[{m:6},{m:5},{m:4},{m:3},{m:2}],   // prémio de jubilação: 16 meses de RB + acréscimos por até 5 anos de serviço bonificado
@@ -1109,6 +1110,8 @@ function validateSetup(S){
   if(!resgOn(S)&&(S.baseResgatada||Number(S.premioResgatado)>0||S.resgateDate)) warn('adiantRecebido','Tens «Não» no adiantamento: o valor, a data e a opção «valor base» preenchidos não entram na simulação.');
   if(resgOn(S)&&!S.baseResgatada&&!(Number(S.premioResgatado)>0)) err('premioResgatado','Disseste que recebeste o adiantamento, mas não indicaste o valor.');
   if(S.resgateDate && !isDate(S.resgateDate)) err('resgateDate','Data do resgate: data inválida.');
+  if(resgOn(S)&&S.resgateMonth&&!isDate(S.resgateMonth+'-01'))err('resgateMonth','Indica um mês válido para o recibo do resgate.');
+  if(resgOn(S)&&!S.resgateConfirmed)warn('resgateConfirmed','O jubileu é uma estimativa. Confirma com a seguradora se o adiantamento cobriu os 16 meses de base.');
   if(S.hrConfirmDate && !isDate(S.hrConfirmDate)) err('hrConfirmDate','Data da confirmação do RH: data inválida.');
   (S.presets||[]).forEach((p,i)=>{ if(!empty(p)&&!isDate(p.d)) err('presets','Datas a comparar: a linha '+(i+1)+' tem uma data inválida.'); });
   (S.events||[]).forEach((e,i)=>{ if(!empty(e)&&!isDate(e.d)) err('events','Marcos pessoais: a linha '+(i+1)+' tem uma data inválida.'); });
@@ -1964,7 +1967,8 @@ function renderTasks(){
    box.innerHTML='<details><summary>Como foi calculado o valor do resumo? Comparar datas de início</summary><p class="note">'+
      (S.jubileeManual?'Usámos a data que indicaste para o jubileu.':r.rule.assumed?'O cenário aplica a equiparação especial do Anexo 2. Confirma o enquadramento com a TAP.':'A TAP ainda não confirmou o início dos acréscimos. O valor em destaque é uma hipótese. A data da pensão completa, por si só, não confirma cinco anos de serviço bonificado.')+
      ' Contamos até cinco anos completos, com acréscimos sucessivos de 6, 5, 4, 3 e 2 remunerações base. '+
-     (resgOn(S)&&S.baseResgatada?'Os 16 meses iniciais já recebidos estão excluídos.':resgOn(S)?'Descontámos o adiantamento registado.':'O valor inclui o prémio inicial quando devido.')+
+     (resgOn(S)&&S.baseResgatada?'O cálculo exclui os 16 meses iniciais.':resgOn(S)?'Descontámos o adiantamento registado.':'O valor inclui o prémio inicial quando devido.')+
+     (resgOn(S)&&!S.resgateConfirmed?' Estimativa até confirmares com a seguradora o que recebeste.':'')+
      '</p><p>Base mensal de '+eur(r.RB,2)+' · '+(rates.length?'Aumentos gerais previstos em '+rates.join(' e '):'Sem aumentos gerais')+
      (S.legacyRaise?' · Retirámos o pressuposto antigo de 4%. Podes repô-lo em Remuneração.':'')+
      '</p><div class="tbl"><table><thead><tr><th>Cenário</th><th>Início</th><th>Anos (máx. 5)</th><th>Meses adicionais</th><th>Bruto a receber</th>'+(rates.length?'<th>Sem aumentos gerais</th>':'')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div></details>';
@@ -2343,14 +2347,23 @@ function renderStatic(r){
     'Os valores de IAS e IRS iniciais são de 2026. A projeção aplica taxas constantes e deve ser revista com a legislação de cada ano.'
   ].map(t=>'<li>'+t+'</li>').join('');
 }
+function redemptionReceipt(s){
+  const paid=isDate(s.resgateDate)?s.resgateDate.slice(0,7):'';
+  const month=isDate(s.resgateMonth+'-01')?s.resgateMonth:paid;
+  const label=month?documentMonth(...month.split('-')):'';
+  const rows=s.rbHist.filter(r=>month&&r.m===month);
+  const row=rows.length===1?rows[0]:null;
+  const base=row&&[row.vb,row.ve,row.vs].every(Number.isFinite)?row.vb+row.ve+row.vs:0;
+  const comparison=base>0&&s.premioResgatado>0?'O valor bruto recebido equivale a '+(s.premioResgatado/base).toFixed(2).replace('.',',')+' meses de remuneração base de '+label+'. Nesse mês, 16 remunerações base somavam '+eur(16*base,2)+'.':'';
+  return {month,label,base,comparison};
+}
 function renderRbHist(){
   const mY=m=>{ const [y,mo]=m.split('-').map(Number); return y+(mo-1)/12; }, mmYY=m=>m.split('-').reverse().join('-');
   const H=(S.rbHist||[]).filter(r=>/^\d{4}-\d{2}$/.test(String(r.m))).map(r=>({m:r.m,rb:(Number(r.vb)||0)+(Number(r.ve)||0)+(Number(r.vs)||0)})).filter(r=>r.rb>0).sort((a,b)=>a.m<b.m?-1:a.m>b.m?1:0);
   if(!H.length){ $('rbhistNote').innerHTML=''; return; }
   const b=H[H.length-1], win=H.filter(x=>mY(x.m)>=mY(b.m)-3.01), a=win[0], yrs=mY(b.m)-mY(a.m);
   let t=yrs>=0.5?`RB nas folhas dos últimos 3 anos: ${eur(a.rb,2)} (${mmYY(a.m)}) → ${eur(b.rb,2)} (${mmYY(b.m)}), crescimento médio <b>${pct(Math.pow(b.rb/a.rb,1/yrs)-1,1)} ao ano</b> (a taxa geral da tabela é ${String(S.gRB).replace('.',',')}%).`:`Última RB nas folhas: ${eur(b.rb,2)} (${mmYY(b.m)}).`;
-  if(resgOn(S)&&Number(S.premioResgatado)>0 && isDate(S.resgateDate)){ const ym=S.resgateDate.slice(0,7), c=H.filter(x=>x.m<=ym).pop();
-    if(c) t+=` O resgate antecipado (≈ ${eur(S.premioResgatado)}) equivale a ${(S.premioResgatado/c.rb).toFixed(1).replace('.',',')} meses da RB de ${mmYY(c.m)} (${eur(c.rb,2)}), por comparação com ${Number(S.premioBase)} meses (≈ ${eur(Number(S.premioBase)*c.rb)}).`; }
+  if(resgOn(S))t+=' '+redemptionReceipt(S).comparison;
   $('rbhistNote').innerHTML=t;
 }
 function renderProjection(r){
@@ -2456,7 +2469,9 @@ const SETUP=[
   {k:'nSenMax',lock:1,l:'Máximo de anos de antiguidade que a TAP conta para a garantia',t:'number',step:1,u:'anos',req:1,h:'Este limite aplica-se à antiguidade na companhia.'},
   {k:'premioBase',lock:1,l:'Parte inicial do prémio de jubilação',t:'number',step:1,u:'meses',req:1,h:'Valor expresso em meses de remuneração base, antes dos acréscimos por anos de serviço.'},
   {k:'adiantRecebido',l:'Já recebeste parte do prémio de jubilação antes da reforma?',t:'bool',h:'Escolhe «Sim» se recebeste um adiantamento ou fizeste um resgate antecipado. O simulador calcula quanto fica por receber.',src:'Cheques e recibos da seguradora / declaração de IRS do ano do resgate.'},
-  {k:'baseResgatada',l:'Recebeste antecipadamente os 16 meses de vencimento base?',t:'bool',h:'Escolhe «Sim» se o adiantamento correspondeu à totalidade desses 16 meses. Caso contrário, indica «Não» e preenche o valor que recebeste.'},
+  {k:'resgateMonth',l:'Mês do vencimento indicado pela seguradora',t:'month',h:'Opcional. Se deixares em branco, comparamos com o mês do pagamento. Se a seguradora usou outro mês, indica-o aqui.'},
+  {k:'baseResgatada',l:'Recebeste os 16 meses de remuneração base por inteiro?',t:'bool',h:'Com «Sim», ficam apenas os acréscimos. Com «Não», descontamos o valor bruto recebido. Se ainda não sabes, escolhe a hipótese a simular.'},
+  {k:'resgateConfirmed',l:'A seguradora confirmou se recebeste os 16 meses por inteiro?',t:'bool',h:'Só escolhe «Sim» se já conferiste a resposta anterior com a seguradora. A comparação com o recibo, por si só, não confirma o pagamento.'},
   {k:'premioResgatado',l:'Valor bruto do adiantamento recebido',t:'number',step:0.01,u:'€',h:'Montante bruto recebido (antes de IRS). 0 se não houve adiantamento. Não entra na conta do prémio final com «valor base» = Sim.',src:'Declaração de IRS do ano do resgate (2.º pagador) / recibos da seguradora.'},
   {k:'resgateDate',l:'Data do pagamento do adiantamento',t:'date',h:'Vazio se não houve adiantamento.'},
   {k:'hrConfirmDate',l:'Em que dia os RH te comunicaram que já tinhas direito à pensão completa?',t:'date',h:'Opcional. Aqui conta a data da comunicação. A data em que cumpriste as condições é indicada em Reforma, nas opções avançadas.'}],
@@ -2685,7 +2700,10 @@ function buildSetup(){
     card('Admissão e largadas','<p class="guide">Introduz as datas manualmente. A admissão e a primeira largada podem ocorrer em dias diferentes.</p>'+fields('tapStart','copRelease','cmdRelease'))+
     card('Descontos para a Segurança Social',fields('ssStart','pilotStart')+status('dateHint'))+
      card('Outros períodos de serviço',fields('milService')+'<div id="milDetails">'+fields('milStart','cgaStart','milDisp','faYears','faEvidence','faChecked')+'</div>')+
-     card('Enquadramento na TAP',fields('annex')+'<div id="profileTap">'+fields('otherPension','unified','adiantRecebido')+'<div id="resgateFields">'+fields('baseResgatada','resgateDate','premioResgatado')+'</div></div>'),
+     card('Enquadramento na TAP',fields('annex')+'<div id="profileTap">'+fields('otherPension','unified','adiantRecebido')+'<div id="resgateFields"><h3>Resgate antecipado do jubileu</h3>'+
+       fields('resgateDate','premioResgatado','resgateMonth')+
+       '<div class="drop" id="resgateImport"><h4>Recibo de vencimento da época</h4><p id="resgateInfo"></p><label class="btn" role="button" tabindex="0" data-drop="resgate" hidden>Arrasta ou escolhe o recibo em PDF<input id="resgateFile" type="file" accept=".pdf,application/pdf" hidden></label><button id="resgateReplace" class="replace-upload" hidden>Substituir recibo da época</button><span id="resgateStatus" role="status"></span></div>'+
+       fields('baseResgatada','resgateConfirmed')+'<p class="flag warn" id="resgateEstimate">Jubileu estimado até confirmares com a seguradora o que recebeste.</p></div></div>'),
     card('Registos anuais',status('careerStats')+fields('continuous')+'<button data-step="6">Importar extrato</button>')+
      fold('Ainda faltam salários no extrato da Segurança Social?',partialPanel(),'id="partialBox"')+
     fold('Salários e dias de descontos por ano',table('rem'),'id="annualBox"')+
@@ -2719,6 +2737,8 @@ function buildSetup(){
   const uploads=[$('ssImport'),$('payImport')];
   $('setupBody').innerHTML=pages.map((body,i)=>'<div class="stack" id="step'+i+'" data-page="'+i+'" hidden>'+body+'</div>').join('');
   uploads.forEach((box,i)=>$(i?'paySlot':'ssSlot').append?.(box));
+  const zone=$('resgateImport').querySelector?.('[data-drop]');
+  if(zone){bindDrop(zone);$('resgateFile').addEventListener('change',readRedemptionReceipt);}
   $('setupIndex').innerHTML=navigation.map(i=>'<button data-step="'+i+'">'+icon(steps[i][3])+steps[i][0]+'<span class="state"></span></button>').join('');
    $('mobileStep').innerHTML=navigation.map(i=>'<option value="'+i+'">'+(flow.includes(i)?(flow.indexOf(i)+1)+' · ':'')+steps[i][0]+'</option>').join('');
    showStep(step);
@@ -2817,10 +2837,11 @@ function renderDocumentReview(r){
   const receipts=queries.filter(x=>x.key==='resgate');
   if(S.annex||S.adiantRecebido||receipts.length){
     rows.push(row(5,'Resgate antecipado do jubileu',!S.annex?'annex':S.adiantRecebido?'baseResgatada':'adiantRecebido',
-      S.adiantRecebido?'Dados do perfil':'Se aplicável','calc',S.adiantRecebido?[
+      S.adiantRecebido?(S.resgateConfirmed?'Confirmado':'Estimativa'):'Se aplicável',S.adiantRecebido&&!S.resgateConfirmed?'est':'calc',S.adiantRecebido?[
         isDate(S.resgateDate)&&'Pagamento indicado · '+fd(S.resgateDate),
         S.premioResgatado>0&&'Valor indicado · '+eur(S.premioResgatado,2),
-        S.baseResgatada?'A simulação assume que já recebeste os 16 meses de base. Confere o número de meses com a seguradora.':'O perfil indica um resgate parcial.'
+        S.baseResgatada?'O cálculo exclui os 16 meses iniciais.':'O cálculo desconta o valor bruto indicado.',
+        redemptionReceipt(S).comparison
       ]:['Sem resgate indicado.'],receipts,S.adiantRecebido?'Consultar dados':'Preencher'));
   }
   if(tap||S.jubileeManual)
@@ -2939,7 +2960,7 @@ function updateWizard(v,r){
      review('Complemento e jubileu TAP',tapCovered(S)?'Anexo 2 incluído':'Anexo 2 excluído','Perfil','annex'),
      ...(tapCovered(S)?[review('Anos adicionais no complemento',r?String(r.nPrime):'',r?.rule.special?'Regime especial':'Estimativa','otherPension','calc'),
        review('Início dos acréscimos do jubileu',r?fd(r.jubileeStart):'',S.jubileeManual?'Indicado':'Estimativa','jubileeManual','est'),
-       review('Adiantamento do jubileu',S.adiantRecebido?(S.baseResgatada?'16 meses recebidos':eur(S.premioResgatado,2)):'Sem adiantamento','Perfil','adiantRecebido')]:[]),
+       review('Adiantamento do jubileu',S.adiantRecebido?(S.resgateConfirmed?'Confirmado · ':'Estimativa · ')+(S.baseResgatada?'16 meses recebidos':eur(S.premioResgatado,2)):'Sem adiantamento','Perfil','adiantRecebido')]:[]),
      review('Tributação',S.quociente?'Conjunta':'Individual','Perfil','quociente')
    ].join('');
    $('reviewPending').innerHTML='<p>'+(errors.length?errors.length+' campos impedem a simulação.':'Os dados permitem calcular uma estimativa.')+' '+waiting+' consulta(s) sem resposta.</p>'+errors.join('')+
@@ -2956,6 +2977,7 @@ function updateWizard(v,r){
    $('schemeNote').textContent='O Anexo 2 exige admissão até 31/12/2007 e inscrição como piloto na Segurança Social em 31/05/2007. Confirma a inscrição nessa data, sobretudo se houve interrupções. Fora desse regime, o plano complementar TAP é de contribuição definida (7,5% da base, 14 vezes por ano, 80% da contribuição pela TAP e 20% pelo piloto). O saldo desse fundo não está incluído na pensão estimada.';
    if(v.errors.some(e=>['requestDate','serviceEnd','unworkedMonths','preBase'].includes(e.k)))$('workRules').open=true;
   $('resgateFields').hidden=!S.adiantRecebido;
+  renderRedemption();
   updatePartialPanel();
   if((S.partialMonth||S.partialAmount)&&$('partialBox').dataset&&!$('partialBox').dataset.shown){$('partialBox').open=true;$('partialBox').dataset.shown='1';}
 
@@ -2988,6 +3010,11 @@ function onSetupChange(e,typing=false){
        S.events=S.events.filter(event=>event.t!==title||event.d!==S[d.k]||event.x!=='Data indicada pelo piloto.');
      }
      S[d.k]=readField(d.k,el);
+     if(['baseResgatada','resgateDate','premioResgatado','resgateMonth'].includes(d.k)){
+       S.resgateConfirmed=false;
+       const confirmed=document.querySelector('[data-k="resgateConfirmed"]');
+       if(confirmed)confirmed.value='false';
+     }
     if(d.k==='gRB')S.legacyRaise=false;
      if(['VB','VE','VS','copRelease','cmdRelease','refYear'].includes(d.k)){
        updateProgression(S,['VB','VE','VS'].includes(d.k)||(!S.cmdRelease&&!S.copRelease));if(!typing)syncInputs();
@@ -3325,7 +3352,7 @@ $('viewSetup').addEventListener('input',e=>{
     drawLive(v,v.errors.length?null:compute(tmp,tmp.R));
   },180);
 });
-document.querySelectorAll('[data-drop]').forEach(zone=>{
+function bindDrop(zone){
   const key=zone.dataset.drop;
   $(key+'Replace').onclick=()=>$(key+'File').click();
   zone.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();$(key+'File').click();}});
@@ -3337,7 +3364,60 @@ document.querySelectorAll('[data-drop]').forEach(zone=>{
     if((key==='ss'&&files.length!==1)||!files.length||Array.from(files).some(f=>!f.name.toLowerCase().endsWith('.pdf'))){$(key+'Status').textContent='Escolhe apenas ficheiros PDF. Para a carreira usa um só extrato.';return;}
     const input=$(key+'File');input.files=files;input.dispatchEvent(new Event('change'));
   });
-});
+}
+document.querySelectorAll('[data-drop]').forEach(bindDrop);
+function renderRedemption(){
+  const box=$('resgateImport');
+  if(!box.querySelector)return;
+  const {month,label,base,comparison}=redemptionReceipt(S);
+  const key=resgOn(S)&&S.annex?month:'';
+  if(box.dataset.month!==key){
+    box.dataset.month=key;
+    box.reading=null;
+    $('resgateStatus').textContent='';
+  }
+  $('resgateEstimate').hidden=S.resgateConfirmed;
+  $('resgateInfo').textContent=!month?'Indica a data do pagamento para procurarmos o recibo no histórico.':
+    (base>0?'Recibo de '+label+' encontrado no histórico. Remuneração base de '+eur(base,2)+'. '+comparison:
+    'Para conferir o valor recebido, podes carregar o recibo de '+label+'. O vencimento usado para projetar a reforma mantém-se.');
+  if(month&&!S.resgateMonth&&!(base>0)){
+    const [year,m]=month.split('-').map(Number);
+    const prior=(m===1?year-1:year)+'-'+String(m===1?12:m-1).padStart(2,'0');
+    if(S.rbHist.some(r=>r.m===prior))$('resgateInfo').textContent+=' Tens o recibo de '+documentMonth(...prior.split('-'))+' no histórico. Se a seguradora confirmar que usou esse mês, seleciona-o no campo acima.';
+  }
+  box.querySelector('[data-drop]').hidden=!key||base>0||!!box.reading;
+  $('resgateReplace').hidden=!key||!(base>0)||!!box.reading;
+}
+async function readRedemptionReceipt(e){
+  const input=e.target,files=Array.from(input.files);
+  input.value='';
+  if(!files.length)return;
+  const box=$('resgateImport'),status=$('resgateStatus'),profile=S;
+  const {month,label}=redemptionReceipt(S);
+  const job=box.reading={};
+  const current=()=>input.isConnected&&box.reading===job&&S===profile&&resgOn(S)&&S.annex&&redemptionReceipt(S).month===month;
+  renderRedemption();
+  status.classList.remove('upload-error');
+  status.textContent='A ler o recibo…';
+  try{
+    if(files.length!==1)throw new Error('Escolhe apenas o recibo de '+label+'.');
+    const p=await readStatement(files[0],parsePaySlip);
+    if(!current())return;
+    if(p.period!==month)throw new Error('O recibo é de '+documentMonth(...p.period.split('-'))+'. Escolhe o de '+label+' ou verifica o mês indicado pela seguradora.');
+    const {VB,VE,VS}=p;
+    if(![VB,VE,VS].every(Number.isFinite)||VB+VE+VS<=0)throw new Error('Não foi possível conferir a remuneração base deste recibo.');
+    if(!confirm('Guardar o recibo de '+label+' no histórico?\nCategoria '+eur(VB,2)+' · Anuidades '+eur(VE,2)+' · Senioridade '+eur(VS,2)+'\nTotal '+eur(VB+VE+VS,2)+'\nO vencimento usado para projetar a reforma mantém-se.')){
+      status.textContent='';return;
+    }
+    S.rbHist=[...S.rbHist.filter(r=>r.m!==month),{m:month,vb:VB,ve:VE,vs:VS}].sort((a,b)=>a.m.localeCompare(b.m));
+    status.textContent='';
+    rebuildTable('rbHist');refreshStatus();save();
+  }catch(error){
+    if(current()){status.classList.add('upload-error');status.textContent=error.message;}
+  }finally{
+    if(box.reading===job){box.reading=null;if(input.isConnected)renderRedemption();}
+  }
+}
 $('incomplete').addEventListener('click',e=>{ if(e.target&&e.target.dataset&&e.target.dataset.act==='setup') showView('setup'); });
 $('viewSetup').addEventListener('change',onSetupChange);
 $('viewSetup').addEventListener('click',onSetupClick);
