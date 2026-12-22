@@ -347,7 +347,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
  #viewSetup .documentPair .btn{margin-top:auto}
  #viewSetup .documentPair .btn>span{display:block}
  #viewSetup .documentPair .params{grid-template-columns:minmax(0,1fr)}
- #viewSetup .alternatives{gap:10px}
+ #viewSetup .documentPair .manualEntry{align-self:flex-start;margin-top:12px;max-width:100%;white-space:normal}
  #viewSetup .reviewRow{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
  #viewSetup .reviewRow small{display:block;color:var(--ink2)}
  #viewSetup:is([data-current="6"],[data-current="8"]) #setupStatus{display:none}
@@ -660,6 +660,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
       <p class="note">Aplicar substitui os salários e dias do extrato neste período e ativa o cálculo pela carreira. As correções manuais dos dias mantêm-se. Para outra pessoa, começa um perfil novo antes de importar.</p>
       <div class="row"><button id="ssApply" class="on">Aplicar ao perfil</button><button id="ssCancel">Cancelar</button></div>
     </div>
+    <button class="manualEntry" data-manual="rem">Inserir salários por ano à mão</button>
   </div>
   <div class="sum" id="payImport">
     <div class="cap">02 · Vencimento</div><h3>Recibo de vencimento TAP</h3><div id="payBadge"></div>
@@ -670,6 +671,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
     <div id="payPreview" hidden><div id="paySummary"></div><label>Qual o recibo a usar nos cálculos? <select id="payChoice"></select></label>
       <button id="payApply" class="on">Guardar recibos e aplicar seleção</button> <button id="payCancel">Cancelar</button>
     </div>
+    <button class="manualEntry" data-manual="VB">Inserir recibos de vencimento à mão</button>
   </div>
   </div>
   <div id="setupBody"></div>
@@ -714,7 +716,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.12.14</footer>
+<footer id="appVersion">Ver. 0.12.15</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2593,7 +2595,7 @@ function buildSetup(){
     card('Como entregas o IRS?',fields('quociente'))+fold('Pensão da CGA ou outros rendimentos',fields('other','cga'),'id="otherIncome"')+
     fold('Dedução e tabelas de IRS',fields('dedEsp')+table('irs')+table('irsSol')),
     '<div id="docInputs" class="documentPair">'+upload('ss')+upload('pay')+'</div>'+
-     '<div class="row alternatives"><button id="skipDocs">Continuar sem ficheiros →</button><button data-manual="rem">Inserir salários por ano</button><button data-manual="VB">Inserir recibo à mão</button></div>'+
+     '<div class="row"><button id="skipDocs">Continuar sem ficheiros →</button></div>'+
      card('Ano de partida da simulação',status('projectionDates')+fields('refYear'))+
      card('Outros dados que podem ajudar','<p class="guide">Só se se aplicarem ao teu caso. Transcreve os dados confirmados. Aqui não precisamos de outros ficheiros.</p>'+status('docList')+
      '<details><summary>Onde obter as confirmações?</summary><p>Pede à Caixa Geral de Aposentações ou à unidade militar a certidão de tempo de serviço. Solicita à Segurança Social a data de acesso no teu regime e à TAP o enquadramento, o início dos acréscimos e o saldo do jubileu. Para um resgate anterior, consulta a declaração ou o comprovativo da seguradora.</p></details>'),
