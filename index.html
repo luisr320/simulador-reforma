@@ -252,6 +252,7 @@ nav.tabs button{font-size:14px;border:0;padding:9px 16px}
 #viewSetup .drop [role="status"]:empty{display:none}
 #viewSetup .drop .upload-ok{background:var(--goodbg);color:var(--good);border:1px solid var(--good)}
 #viewSetup .drop .upload-error{background:var(--badbg);color:var(--bad);border:1px solid var(--bad)}
+#viewSetup .replace-upload{width:100%;margin-top:12px}
 #viewSetup .drop .ico{width:28px;height:28px}
 #viewSetup .drop p,#viewSetup .panel p{font-size:13px;color:var(--ink2)}
 #viewSetup .drop .sum{border:0;padding:0;margin:0;background:none}
@@ -643,6 +644,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
     <p>Serve para calcular a pensão a partir dos salários e dos dias declarados em cada ano.</p>
      <details><summary>Como obter o extrato?</summary><p>Na Segurança Social Direta, procura «Carreira contributiva». Abre a consulta e prime em <strong>Descarregar extrato anual por período</strong>, para obteres o extrato em PDF.</p></details>
      <label class="btn" role="button" tabindex="0" data-drop="ss"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg><span>Arrasta ou escolhe o extrato</span><small>PDF com texto selecionável · leitura local</small><input id="ssFile" type="file" accept=".pdf,application/pdf" hidden></label>
+    <button id="ssReplace" class="replace-upload" hidden>Substituir extrato carregado</button>
     <span id="ssStatus" role="status"></span>
     <div id="ssPreview" hidden>
       <p id="ssSummary"></p>
@@ -702,7 +704,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <button type="button" id="cnpPdf">Descarregar pedido em PDF</button>
   <p class="note" id="cnpPdfNote" role="status"></p>
 </dialog>
-<footer id="appVersion">Ver. 0.12.7</footer>
+<footer id="appVersion">Ver. 0.12.8</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -3113,8 +3115,18 @@ function uploadState(key,state,label){
   if(state==='error')zone.classList.add('error');
   const title=zone.querySelector('span');
   if(title&&label)title.textContent=label;
+  const replace=$(key+'Replace');
+  if(replace)replace.hidden=state==='loaded';
+  if(key==='ss')zone.hidden=state==='loaded';
   const status=$(key+'Status');
   if(status){status.classList.toggle('upload-ok',state==='loaded');status.classList.toggle('upload-error',state==='error');}
+}
+function resetUploadVisual(key){
+  const zone=document.querySelector('[data-drop="'+key+'"]');
+  if(zone)zone.hidden=false;
+  const replace=$(key+'Replace');
+  if(replace)replace.hidden=true;
+  uploadState(key,'',key==='ss'?'Arrasta ou escolhe o extrato':'Arrasta ou escolhe os recibos');
 }
 $('payCancel').addEventListener('click',closePay);
 $('payFile').addEventListener('change',async e=>{
@@ -3206,6 +3218,7 @@ function closeStatement(){
   $('ssMonth').value='';
   $('ssGaps').checked=false;
   $('ssGapLabel').hidden=true;
+  resetUploadVisual('ss');
 }
 function suggestAnnual(){
   const m=+$('ssMonth').value;
@@ -3225,6 +3238,7 @@ function previewAnnual(){
 $('ssRemaining').addEventListener('input',previewAnnual);
 $('ssMonth').addEventListener('change',suggestAnnual);
 $('ssCancel').addEventListener('click',closeStatement);
+$('ssReplace').addEventListener('click',()=>{$('ssFile').click();});
 $('ssFile').addEventListener('change',async e=>{
   const file=e.target.files[0]; if(!file) return;
   e.target.value='';closeStatement();
