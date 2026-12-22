@@ -664,7 +664,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <div class="sum" id="payImport">
     <div class="cap">02 · Vencimento</div><h3>Recibo de vencimento TAP</h3><div id="payBadge"></div>
      <p>Serve para calcular o salário de referência, as progressões e os benefícios da companhia.</p>
-     <details><summary>Que recibos devo escolher?</summary><p>Obtém o original em PDF no serviço de pessoal. Se já existir, usa o mês mais recente do ano de referência. Enquanto esse recibo não estiver disponível, podes usar o recibo mais recente que tiveres. O simulador projeta uma estimativa até ao ano de referência e permite substituir o recibo quando o receberes. Dezembro e janeiro ajudam a conferir progressões. Seleciona apenas recibos do mesmo piloto. Ignoramos acertos de meses anteriores.</p></details>
+     <details><summary>Que recibos devo escolher?</summary><h4>Recibo mais recente disponível</h4><ul><li>Preferencialmente dezembro do último ano completo.</li><li>Se ainda não existir o recibo do ano de referência, usa o mais recente que tiveres.</li><li>Deve mostrar vencimento de categoria, anuidades técnicas e senioridade.</li></ul></details>
      <label class="btn" role="button" tabindex="0" data-drop="pay"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg><span>Arrasta ou escolhe os recibos</span><small>PDF com texto selecionável · leitura local</small><input id="payFile" multiple type="file" accept=".pdf,application/pdf" hidden></label>
     <span id="payStatus" role="status"></span>
     <div id="payPreview" hidden><div id="paySummary"></div><label>Qual o recibo a usar nos cálculos? <select id="payChoice"></select></label>
@@ -714,7 +714,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.12.12</footer>
+<footer id="appVersion">Ver. 0.12.13</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
