@@ -324,7 +324,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 #partialBalance::first-line,#ssTotal::first-line{font-weight:700}
 #viewSetup .guide{padding:12px 14px;border-radius:10px;background:var(--soft);color:var(--ink);font-size:14px}
 #viewSetup .guide p:last-child{margin-bottom:0}
-#viewSetup .documentPair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;min-width:0}
+#viewSetup .documentPair{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
  #viewSetup .documentPair .drop{display:flex;flex-direction:column;min-width:0}
  #viewSetup .documentPair .sum{display:flex;flex-direction:column;flex:1}
  #viewSetup .documentPair .cap{color:var(--mint);margin-bottom:6px}
@@ -695,7 +695,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <button type="button" id="cnpPdf">Descarregar pedido em PDF</button>
   <p class="note" id="cnpPdfNote" role="status"></p>
 </dialog>
-<footer id="appVersion">Ver. 0.12.2</footer>
+<footer id="appVersion">Ver. 0.12.3</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
