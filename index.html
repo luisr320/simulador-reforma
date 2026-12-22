@@ -714,7 +714,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.12.11</footer>
+<footer id="appVersion">Ver. 0.12.12</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2684,7 +2684,7 @@ function updateWizard(v,r){
   $('ssBadge').innerHTML=badge(...docs[0][1]);
   if(importedSS){
     uploadState('ss','loaded','Extrato carregado · substituir abaixo');
-    if(!$('ssStatus').textContent)$('ssStatus').textContent='✓ Extrato já aplicado ao perfil. Usa o botão abaixo para o substituir.';
+    if(!$('ssStatus').textContent)$('ssStatus').textContent='✓ Extrato já aplicado ao perfil. Usa o botão acima para o substituir.';
   }else resetUploadVisual('ss');
    $('payBadge').innerHTML=badge(...docs[1][1])+' '+badge(S.rbHist.length+' meses no histórico','calc');
    $('dateHint').textContent=importedSS?'Período do extrato · '+importedSS+'. Confirma o primeiro dia de descontos. Um total anual não permite determinar o dia.':'Indica as datas do regime geral. Uma largada não demonstra o início dos descontos.';
