@@ -7,24 +7,23 @@
 <style>
 :root{
   color-scheme: light;
-  --page:#f9f9f9; --surface:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2;
-  --ring:rgba(11,11,11,.10);
-  --s1:#257de0; --s2:#f47230; --s3:#00b894;
-  --good:#006c10; --warn:#9a6a00; --bad:#c0292b; --accent:#257de0;
+  --page:#f3f6f8;--surface:#fff;--ink:#172e42;--ink2:#53697a;--line:#d7e2e8;--axis:#b7c8d1;
+  --ring:var(--line);--grid:var(--line);--primary:#076c61;--mint:#087569;--soft:#e5f5f0;
+  --accent:var(--mint);--navy:#102d45;--s1:#246abb;--s2:#cf5a20;--s3:#008275;
+  --good:#086c52;--warn:#865600;--bad:#b12930;
   --warnbg:#fff6e0; --badbg:#fdecec; --infobg:#eaf3fd; --goodbg:#e9f6ec;
 }
 @media (prefers-color-scheme: dark){
   :root{
     color-scheme: dark;
-    --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
-    --ring:rgba(255,255,255,.10);
-    --s1:#338ced; --s2:#e76624; --s3:#00a888;
-    --good:#53c556; --warn:#fbb315; --bad:#eb6263; --accent:#338ced;
+    --page:#0d1924;--surface:#152533;--ink:#ecf4fa;--ink2:#afc3d1;--line:#314859;--axis:#516a7b;
+    --mint:#72daca;--soft:#123732;--s1:#77b7ff;--s2:#ff9657;--s3:#4de2c2;
+    --good:#65dfb8;--warn:#ffc465;--bad:#ff9090;
     --warnbg:#2a2312; --badbg:#2d1818; --infobg:#142233; --goodbg:#14261a;
   }
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{padding:28px 20px 8px;max-width:1120px;margin:0 auto}
 #profileBar{width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
 #profileOrigin{overflow-wrap:anywhere;flex:1 1 270px}
@@ -45,8 +44,17 @@ section{background:var(--surface);border:1px solid var(--ring);border-radius:12p
 .tile .s{font-size:12.5px;color:var(--ink2);margin-top:4px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 button,.btn{font:inherit;border:1px solid var(--axis);background:var(--surface);color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer}
-button:hover{background:var(--infobg)}
-button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+button.on,button.on:hover{background:var(--primary);border-color:var(--primary);color:white}
+button.on:hover{filter:brightness(1.1)}
+button,.btn{font-weight:600;transition:background .12s}
+button:hover,.btn:hover{background:var(--soft);border-color:var(--mint)}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+input[type=checkbox],progress{accent-color:var(--primary)}
+summary{color:var(--mint)}
+input,select,textarea{background:var(--page);border-color:var(--line);padding:8px 10px;border-radius:9px}
+input[type=date]{width:165px}
+h2,h3{letter-spacing:-.3px}
 input,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--axis);border-radius:6px;padding:5px 8px}
 input.calcv{width:150px;border-style:dashed;background:transparent;color:var(--ink);font-weight:600}
 input[type=number]{width:120px}
@@ -115,8 +123,8 @@ a{color:var(--accent)}
 .src li{margin:3px 0;font-size:13px}
 .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--axis);color:var(--ink2)}
 [hidden]{display:none!important}
-nav.tabs{display:flex;gap:8px;margin:14px 0 10px;flex-wrap:wrap}
-nav.tabs button{padding:8px 16px;font-weight:600}
+nav.tabs{display:flex;flex-wrap:wrap}
+
 /* ---- página Setup ---- */
 #viewSetup .params{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 #viewSetup .params input[type=text],#viewSetup .params select{width:100%}
@@ -138,7 +146,7 @@ input.invalid,select.invalid,textarea.invalid{border-color:var(--bad)!important;
 .ed td.lab{color:var(--ink2);white-space:nowrap}
 .ed .del{padding:2px 9px}
 .sgroup h2{margin-bottom:4px}
-#setupIndex button{font-size:12.5px;padding:3px 9px}
+:is(#setupIndex,#resultsIndex) button{font-size:12.5px;padding:3px 9px}
 #setupMsg{margin-top:6px}
 @media print{ button,nav.tabs,.live{display:none} section{break-inside:avoid} }
 input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
@@ -183,7 +191,6 @@ input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 #cnpHelp .row{justify-content:space-between}
 #cnpHelp p:last-child{margin-bottom:0}
 
-#viewSetup #stepNext{margin-left:auto}
 #viewSetup #stepTitle:focus{outline:none}
 #viewSetup #setupBody .params .h.src{display:block;color:var(--ink2);font-size:11.5px}
 #viewSetup #step0 .params .h.src{display:none}
@@ -198,35 +205,36 @@ input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 #viewSetup #annualBox tr th:first-child{position:sticky;left:0;background:var(--surface)}
 #viewSetup #annualBox tr:first-child th:first-child{z-index:2}
 /* Configuração por etapas */
-body:has(#viewSetup:not([hidden])),#viewSetup{--navy:#102d45;--mint:#087569;--soft:#e5f5f0;--line:#dce4e9;--ink:#172e42;--ink2:#53697a;--surface:#fff;--page:#f3f6f8;--accent:var(--mint);background:var(--page);color:var(--ink)}
-body:has(#viewSetup:not([hidden])) header{max-width:1200px;display:flex;align-items:center;gap:12px;padding:22px 24px;flex-wrap:wrap}
-body:has(#viewSetup:not([hidden])) header h1{font-size:20px;letter-spacing:-.6px;max-width:100%;overflow-wrap:anywhere}
-body:has(#viewSetup:not([hidden])) header :is(.sub,.note){display:none}
-body:has(#viewSetup:not([hidden])) header nav{margin:0 0 0 auto;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:4px;gap:3px}
-body:has(#viewSetup:not([hidden])) nav.tabs button{font-size:13px;border:0;padding:8px 18px}
-#privateNote{width:100%;margin:0}
-#viewSetup{max-width:1200px;padding:0 24px 155px;display:grid;grid-template-columns:244px minmax(0,1fr);align-items:start;gap:24px;font-size:14px;line-height:1.55}
-#viewSetup :is(section,.panel,.drop){margin:0;padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 8px #132f4304}
+header{max-width:1200px;display:flex;align-items:center;gap:12px;padding:22px 24px;flex-wrap:wrap}
+header h1{font-size:20px;letter-spacing:-.6px;max-width:100%;overflow-wrap:anywhere;display:flex;align-items:center;gap:10px}
+header h1:before{content:"";width:34px;height:34px;flex:none;border-radius:10px;background:var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='white' transform='rotate(40 16 16)' d='M15 5q1-4 2 0l1 7 10 6v2l-10-3-1 7 4 3v1l-5-1-5 1v-1l4-3-1-7-10 3v-2l10-6z'/%3E%3C/svg%3E") center/27px no-repeat}
+header nav.tabs{margin:0 0 0 auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;gap:3px}
+nav.tabs button{font-size:14px;border:0;padding:9px 16px}
+#profileOrigin{color:var(--ink2);font-size:13px}
+#profileBar button{font-size:13px}
+#viewSetup{max-width:1200px;padding:0 24px 155px}
+#viewSetup,#simBody{display:grid;grid-template-columns:244px minmax(0,1fr);align-items:start;gap:24px;font-size:14px;line-height:1.55}
+:is(#viewSetup,#simBody) :is(section,.panel,.drop){margin:0;padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 8px #132f4304}
 #viewSetup :is(h2,h3,p){margin:0 0 10px}
 #viewSetup h3{margin-top:16px;font-size:16px;letter-spacing:-.2px}
 #viewSetup h3:first-child{margin-top:0}
-#viewSetup .stack{display:grid;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr)}
-#viewSetup .rail{position:sticky;top:12px;max-height:calc(100dvh - 146px);overflow:auto;padding:16px 12px}
-#viewSetup .railhead{padding:0 8px 12px}
-#viewSetup .cap{font-size:11px;letter-spacing:1.4px;font-weight:750;text-transform:uppercase}
+:is(#viewSetup,#simBody) .stack{display:grid;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr)}
+:is(#viewSetup,#simBody) .rail{position:sticky;top:12px;max-height:calc(100dvh - 146px);overflow:auto;padding:16px 12px}
+:is(#viewSetup,#simBody) .railhead{padding:0 8px 12px}
+:is(#viewSetup,#simBody) .cap{font-size:11px;letter-spacing:1.4px;font-weight:750;text-transform:uppercase}
 #viewSetup progress{display:block;width:100%;height:6px;border:0;border-radius:4px;overflow:hidden;accent-color:var(--mint);margin:10px 0 6px;background:var(--line)}
 #viewSetup progress::-webkit-progress-bar{background:var(--line)}
 #viewSetup progress::-webkit-progress-value{background:var(--mint)}
-#setupIndex button{border:0;display:flex;align-items:center;gap:11px;font-size:14px;text-align:left;width:100%;padding:11px 10px;font-weight:550;margin:2px 0}
-#setupIndex button[aria-current]{background:var(--soft);color:var(--mint);font-weight:700}
-#setupIndex button[data-step="1"]{border-top:1px solid var(--line);margin-top:12px;padding-top:16px}
-#viewSetup .ico{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#setupIndex .state{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink2)}
-#setupIndex .done{font-weight:bold;color:var(--mint)}
-#viewSetup .hero{position:relative;overflow:hidden;background:linear-gradient(112deg,#102b45,#124955);padding:24px 26px;color:white;border-radius:17px}
-#viewSetup .hero h2{font-size:26px;letter-spacing:-.6px;line-height:1.25;margin:6px 0}
-#viewSetup .hero .cap{color:#8ce4cf}
-#viewSetup .hero p{margin:0;color:#daeaed;max-width:78%}
+:is(#setupIndex,#resultsIndex) button{border:0;display:flex;align-items:center;gap:11px;font-size:14px;text-align:left;width:100%;padding:11px 10px;font-weight:550;margin:2px 0}
+:is(#setupIndex,#resultsIndex) button[aria-current]{background:var(--soft);color:var(--mint);font-weight:700}
+:is(#setupIndex,#resultsIndex) button[data-step="1"]{border-top:1px solid var(--line);margin-top:12px;padding-top:16px}
+:is(#viewSetup,#simBody) .ico{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:is(#setupIndex,#resultsIndex) .state{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink2)}
+:is(#setupIndex,#resultsIndex) .done{font-weight:bold;color:var(--mint)}
+:is(#viewSetup,#simBody) .hero{position:relative;overflow:hidden;background:linear-gradient(112deg,#102b45,#124955);padding:24px 26px;color:white;border-radius:17px}
+:is(#viewSetup,#simBody) .hero h2{font-size:26px;letter-spacing:-.6px;line-height:1.25;margin:6px 0}
+:is(#viewSetup,#simBody) .hero .cap{color:#8ce4cf}
+:is(#viewSetup,#simBody) .hero p{margin:0;color:#daeaed;max-width:78%}
 #viewSetup .route{position:absolute;width:170px;height:105px;right:4px;top:10px;pointer-events:none}
 #viewSetup .params{grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:18px 20px;margin-top:12px}
 #viewSetup .params>*{min-width:0}
@@ -252,56 +260,57 @@ body:has(#viewSetup:not([hidden])) nav.tabs button{font-size:13px;border:0;paddi
 #viewSetup .badge.est{background:var(--warnbg);color:var(--warn)}
 #viewSetup .badge.miss{background:var(--badbg);color:var(--bad)}
 #viewSetup .badge.official{background:#eee9fc;color:#60419c}
-#viewSetup .duo,#viewSetup .actions{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#viewSetup .duo,:is(#viewSetup,#simBody) .actions{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 #viewSetup .duo h3{margin:0}
 #viewSetup .docrow{padding:16px 0;border-bottom:1px solid var(--line)}
 #viewSetup .docrow:last-child{border:0}
 #viewSetup .docrow b{flex:1;min-width:155px}
-#viewSetup .actions button,.dock button{padding:11px 18px;font-weight:650}
+:is(#viewSetup,#simBody) .actions button,.dock button{padding:11px 18px;font-weight:650}
 #viewSetup .dock{position:fixed;bottom:24px;left:0;right:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 25px #102d450b;padding:14px 24px calc(14px + env(safe-area-inset-bottom,0px))}
 #viewSetup .dockInner{max-width:1152px;margin:auto;display:flex;gap:16px;align-items:center}
 #setupLive{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;font-variant-numeric:tabular-nums}
 #setupLive small{display:block;color:var(--ink2);font-size:12px}
 #setupLive b{font-size:18px}
 #setupLive b.em{color:var(--mint)}
-#viewSetup .dock .on,#viewSetup .actions .on,#viewSetup .drop .on{background:#076c61;border-color:#076c61}
+#viewSetup .dock .on,:is(#viewSetup,#simBody) .actions .on,#viewSetup .drop .on{background:#076c61;border-color:#076c61}
 #viewSetup .todo{grid-column:1/-1}
 #viewSetup .problem{display:block;text-align:left;color:var(--bad);border:0;background:var(--badbg);width:100%;margin-top:5px}
 #viewSetup .tbl{max-width:100%;overflow:auto}
 #viewSetup #setupStatus:empty,#viewSetup #setupMsg:empty,#viewSetup #ippvNote:empty{display:none}
 #viewSetup :is(.panel,.drop,summary){min-width:0;overflow-wrap:anywhere}
 #viewSetup input,#viewSetup select{scroll-margin:100px}
-#viewSetup .mobileNav{display:none}
-@media(prefers-color-scheme:dark){
- body:has(#viewSetup:not([hidden])),#viewSetup{--mint:#72daca;--soft:#123732;--line:#334757;--ink:#ecf4fa;--ink2:#a9bccb;--surface:#152533;--page:#0d1924}
- body:has(#viewSetup:not([hidden])) nav.tabs .on{background:#076c61}
-}
+:is(#viewSetup,#simBody) .mobileNav{display:none}
 @media(max-width:850px){
- #viewSetup{grid-template-columns:minmax(0,1fr);gap:12px;padding:0 14px 195px}
- #viewSetup .rail{position:static;max-height:none;overflow:visible;padding:12px 16px}
- #viewSetup .railhead{padding:0}
- #viewSetup .mobileNav{display:block;width:100%;margin:6px 0}
- #setupIndex{display:none}
- #viewSetup .hero{padding:18px}
- #viewSetup .hero h2{font-size:23px}
- #viewSetup .hero p{max-width:100%}
+ #viewSetup,#simBody{grid-template-columns:minmax(0,1fr);gap:12px}
+ #viewSetup{padding:0 14px 195px}
+ :is(#viewSetup,#simBody) .rail{position:static;max-height:none;overflow:visible;padding:12px 16px}
+ :is(#viewSetup,#simBody) .railhead{padding:0}
+ :is(#viewSetup,#simBody) .mobileNav{display:block;width:100%;margin:6px 0}
+ :is(#setupIndex,#resultsIndex){display:none}
+ :is(#viewSetup,#simBody) .hero{padding:18px}
+ :is(#viewSetup,#simBody) .hero h2{font-size:23px}
+ :is(#viewSetup,#simBody) .hero p{max-width:100%}
  #viewSetup .route{display:none}
  #viewSetup .dock{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
  #setupLive{grid-template-columns:repeat(2,1fr);gap:3px 10px}
  #setupLive b{font-size:14px}
  #viewSetup .dockInner{gap:6px}
+ #viewSetup .dock .actions{gap:6px}
+ #viewSetup .dock .actions button{font-size:13px;padding:8px}
  #viewSetup .dock button{font-size:13px;padding:9px}
- body:has(#viewSetup:not([hidden])) header{padding:12px 14px}
- #viewSetup :is(section,.panel,.drop){padding:16px}
+ header{padding:12px 14px}
+ :is(#viewSetup,#simBody) :is(section,.panel,.drop){padding:16px}
 }
 @media(max-width:520px){
- #viewSetup .dockInner{display:grid}
- #viewSetup .dock button{width:100%}
+ #viewSetup .dockInner{display:grid;grid-template-columns:minmax(0,1fr)}
+ #viewSetup .dock .actions{display:flex;flex-wrap:nowrap;gap:6px}
+ #viewSetup .dock button{flex:1;padding:9px 5px}
+ #viewSetup .dock button.on{flex:1.55}
  #viewSetup .params{grid-template-columns:minmax(0,1fr)}
  #viewSetup .params :is(input,select){font-size:16px}
 }
-@media(max-height:540px){#viewSetup .rail{position:static;max-height:none}#viewSetup .dock{position:static;padding:12px;border-radius:12px}#viewSetup{padding-bottom:32px}}
-@media print{#viewSetup .dock,#viewSetup .rail,#viewSetup .tools,#viewSetup .actions{display:none}}
+@media(max-height:540px){:is(#viewSetup,#simBody) .rail{position:static;max-height:none}#viewSetup .dock{position:static;padding:12px;border-radius:12px}#viewSetup{padding-bottom:32px}}
+@media print{#viewSetup .dock,:is(#viewSetup,#simBody) .rail,#viewSetup .tools,:is(#viewSetup,#simBody) .actions{display:none}}
 .termHelp{color:inherit;text-decoration:underline dotted;text-decoration-color:currentColor;text-underline-offset:.2em;text-decoration-thickness:1px;cursor:help;white-space:nowrap}
 .termHelp.termInControl{cursor:inherit}
 .termHelp:hover,.termHelp:focus-visible,.termHelp[aria-describedby]{background:rgba(38,173,153,.18);border-radius:3px}
@@ -326,6 +335,7 @@ body:has(#viewSetup:not([hidden])) nav.tabs button{font-size:13px;border:0;paddi
  #viewSetup .documentPair p{margin:12px 0}
  #viewSetup .documentPair details{margin-bottom:12px}
  #viewSetup .documentPair .btn{margin-top:auto}
+ #viewSetup .documentPair .btn>span{display:block}
  #viewSetup .documentPair .params{grid-template-columns:minmax(0,1fr)}
  #viewSetup .alternatives{gap:10px}
  #viewSetup .reviewRow{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
@@ -339,7 +349,7 @@ body:has(#viewSetup:not([hidden])) nav.tabs button{font-size:13px;border:0;paddi
   #viewSetup .reviewRow{grid-template-columns:1fr auto}
   #viewSetup .reviewRow div{grid-column:1/-1}
   #viewSetup .documentPair{grid-template-columns:minmax(0,1fr)}
-  body:has(#viewSetup:not([hidden])) nav.tabs button{padding:8px 10px}
+  nav.tabs button{padding:8px 10px}
  }
  #paySummary,#payStatus{white-space:pre-line;overflow-wrap:anywhere;line-height:1.7}
 #paySummary{max-height:14rem;overflow:auto}
@@ -359,63 +369,162 @@ body:has(#viewSetup:not([hidden])) nav.tabs button{font-size:13px;border:0;paddi
  @media(max-width:980px){#jubileeChoices .cases{grid-template-columns:1fr}}
  #payForecast td{white-space:nowrap}
 #payForecast,#payAdvice{margin-top:12px;min-width:0}
+/* Navegação e resultados */
+#viewSim{max-width:1200px;padding:0 24px 64px}
+#simBody h2{margin-bottom:8px}
+#simBody section>p:first-of-type{margin-top:5px}
+#simBody .hero{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#simBody .hero p{max-width:none;font-size:13px}
+#simBody .hero label{font-size:13px;font-weight:600;color:#e3faf6}
+#Rdate{display:block;margin-top:5px;border:1px solid #ffffff59;background:#0b283cb3;color:white;color-scheme:dark;font-size:15px;font-weight:600}
+#resultTitle:focus{outline:none}
+#resultsIndex button[data-result="6"]{margin-top:10px;border-top:1px solid var(--line)}
+.railFoot{margin:12px 8px 0;padding-top:16px;border-top:1px solid var(--line)}
+.railFoot p{margin:10px 0;overflow-wrap:anywhere}
+#resultsIndex{margin-top:4px}
+#resultNext{margin-left:auto}
+#dateShortcuts{font-size:13px;color:var(--ink2)}
+#presets{gap:6px}
+#presets button{font-size:13px;padding:7px 10px}
+#alertsBox{border:1px solid var(--line);border-radius:10px;margin:14px 0;background:var(--warnbg);padding:10px 14px}
+#alertsBox summary{color:var(--warn)}
+#alertsBox .flag{border:none;border-top:1px solid var(--line);border-radius:0;padding:10px 0;margin:0}
+#tiles{grid-template-columns:repeat(2,minmax(0,1fr));font-variant-numeric:tabular-nums}
+#tiles .tile{padding:16px;border-radius:12px;overflow-wrap:anywhere}
+#tiles .tile:nth-child(-n+2){background:var(--soft);border-color:transparent}
+#tiles .tile:nth-child(-n+2) .v{color:var(--mint);font-size:30px}
+#tiles .k{font-size:14px;font-weight:600;color:var(--ink)}
+#tiles .v{font-size:24px;margin:6px 0}
+#tiles .s{font-size:13px}
+#tilesNote{margin:16px 0 0}
+#reviewDocsMobile{display:none}
+@media screen and (max-width:850px){#reviewDocsMobile{display:block;margin-top:12px}}
+#chart1,#chart2,#ruler{overflow:auto}
+#chart1 svg,#chart2 svg,#ruler svg{display:block;min-width:540px}
+#viewSim section{min-width:0;overflow-wrap:anywhere}
+#viewSim .tbl,#viewSim section>div[style*="overflow-x"]{max-width:100%}
+#viewSim th,#viewSim td{overflow-wrap:normal}
+#viewSim h3{font-size:16px}
+#viewSim .sum{background:var(--soft);border-color:transparent}
+#jubileeSteps{margin:0 0 18px}
+#jubileeSteps>summary{font-size:17px}
+#jubileeSteps .progress{margin-top:10px}
+#jubileeSteps .task,#checklist .task{padding:14px 0;cursor:pointer}
+#jubileeSteps .task:has(:disabled){cursor:default}
+#jubileeSteps .task:has(:checked),#checklist .task:has(:checked){color:var(--mint)}
+#jubileeChoices .tile{background:var(--page);border-radius:12px}
+#jubileeChoices .tile:first-child{background:var(--soft)}
+#jubileeChoices .tile .amount{font-size:22px}
+#jubileeChoices .tile dd{max-width:100%;overflow-wrap:normal}
+#queries,#cnpHelp{border-color:var(--line);padding:22px;border-radius:16px}
+#queries article{background:var(--page);padding:16px}
+#queries h3{font-size:16px;margin-top:8px}
+#queries button,#cnpHelp button{font-size:14px}
+#queries #qEditor button{margin-top:4px}
+#queries label{font-weight:600}
+#queries input:not([type=checkbox]){background:var(--page);border-color:var(--line)}
+#queries #qTools{border-top:1px solid var(--line);margin-top:16px}
+#navQueries #qCount{font-size:0}
+#navQueries #qCount:not(:empty):after{content:attr(data-total);font-size:12px;border-radius:20px;display:inline-block;min-width:19px;padding:0 4px;margin-left:5px;background:var(--soft);color:var(--mint)}
+@media(max-width:980px){
+ header nav.tabs{margin:0}
+ #viewSim{padding:0 14px 48px}
+}
+@media(max-width:850px){
+ .railFoot{display:none}
+ #simBody .rail .cap{display:none}
+ #simBody .rail{padding:6px 12px}
+ header{gap:10px}
+ header nav.tabs{width:100%;display:grid;grid-template-columns:repeat(4,1fr)}
+ #profileBar{gap:6px}
+ #profileOrigin{flex-basis:100%}
+ #profileBar button{flex:auto}
+ #simBody .hero{flex-wrap:wrap}
+}
+@media(max-width:540px){
+ #viewSim,#viewSetup{padding-inline:10px}
+ header{padding:14px 10px}
+ header h1{font-size:18px}
+ header nav.tabs{grid-template-columns:repeat(2,1fr)}
+ header nav.tabs button{font-size:14px;padding:9px 5px}
+ #tiles{grid-template-columns:1fr}
+ #simBody .hero label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+ #simBody .hero input{margin:0}
+ #resultActions button{font-size:13px;padding:9px}
+ #queries,#cnpHelp{padding:14px}
+ #queries input,#queries textarea{font-size:16px}
+ #queries button{margin:5px 0}
+ #dateShortcuts{align-items:flex-start}
+}
+@media print{
+ #simBody{display:block}
+ #simBody .rail,#resultActions,#dateShortcuts{display:none}
+ #resultsBody>section[hidden]:not(#jubileu),#simBody.hasJubilee #jubileu{display:block!important}
+ #simBody .hero,#simBody .hero :is(.cap,p,label),#simBody #Rdate{color:var(--ink);background:none}
+ #jubileeSteps .taskMessage{display:none}
+}
 </style>
 </head>
 <body>
 <header>
   <h1 id="hTitle">Simulador de Reforma</h1>
-  <p class="sub" id="hSub"></p>
-  <nav class="tabs"><button id="navSim" class="on">Simulação</button><button id="navSetup">Configuração</button><button id="navTasks">Diligências</button><button id="navQueries">Consultas<span id="qCount" aria-live="polite"></span></button></nav>
+  <nav class="tabs" aria-label="Menu principal"><button id="navSetup">Configuração</button><button id="navSim" class="on">Simulação</button><button id="navTasks">Diligências</button><button id="navQueries">Consultas<span id="qCount" aria-live="polite"></span></button></nav>
   <div id="profileBar">
     <span id="profileOrigin" role="status"></span>
     <button id="openProfile">Abrir perfil</button>
-    <button id="saveProfile">Guardar perfil em ficheiro</button>
+    <button id="saveProfile">Guardar perfil</button>
   </div>
-  <p class="note">Esta é uma estimativa para planeares a reforma. Confirma as datas e a pensão com a Segurança Social e os benefícios da companhia com os Recursos Humanos. Podes rever os valores em <b>Configuração</b>.</p>
 </header>
 <main id="viewSim">
 <section id="incomplete" hidden></section>
 <div id="simBody">
-<section id="resumo">
-  <h2>1 · Quanto podes receber na reforma?</h2>
-   <div class="row"><button id="reviewDocs">Rever documentos</button><span class="note" id="sourceStatus"></span></div>
-  <div class="row" style="margin-bottom:10px">
-    <label>Data em que pretendes iniciar a reforma
-      <input type="date" id="Rdate"></label>
-    <span class="note">Atalhos:</span>
-    <span id="presets" class="row"></span>
+<aside class="rail panel">
+  <div class="railhead"><div class="cap">Simulação</div>
+    <select id="mobileResults" class="mobileNav" aria-label="Escolher resultado"></select>
   </div>
-  <div class="sum" id="resumoTxt"></div>
-  <div id="flags"></div>
+  <nav id="resultsIndex" aria-label="Resultados"></nav>
+  <div class="railFoot"><button id="reviewDocs">Rever documentos</button><p class="note" id="sourceStatus"></p></div>
+</aside>
+<div class="stack" id="resultsBody">
+  <div class="hero">
+    <div><div class="cap" id="resultCap">Simulação</div><h2 id="resultTitle" tabindex="-1">Resumo da reforma</h2><p id="resumoTxt"></p></div>
+    <label>Início da reforma<input type="date" id="Rdate"></label>
+  </div>
+  <div class="row" id="dateShortcuts"><span>Datas rápidas</span><span id="presets" class="row"></span></div>
+<section id="resumo">
+  <h2>Quanto podes receber?</h2>
+  <p class="note">Estimativa para planeamento. Confirma a pensão com a Segurança Social e os benefícios com a companhia.</p>
+  <details id="alertsBox"><summary id="alertCount">Pontos a confirmar</summary><div id="flags"></div></details>
   <div class="grid g4" id="tiles"></div>
-  <div id="jubileeChoices"></div>
-   <div id="jubileeDetails"></div>
+
   <p class="note" id="tilesNote"></p>
+  <button id="reviewDocsMobile">Rever documentos</button>
 </section>
+<section id="jubileu"><h2>Prémio de jubilação</h2><div id="jubileeChoices"></div><div id="jubileeDetails"></div></section>
 <section id="comparacao">
-  <h2>2 · Comparar datas de reforma</h2>
+  <h2>Pensão mensal por data</h2>
   <p class="note">Valor antes de impostos, pago 14 vezes por ano. Cada cor mostra quem paga essa parte. A TAP só entra nos perfis elegíveis. Uma penalização pode reduzir o total abaixo da garantia.</p>
   <div class="legend" id="legend1"></div>
   <div id="chart1"></div>
   <h3 id="chart2Title">Prémio de jubilação a receber, por data</h3>
   <div id="chart2"></div>
-  <h3>Tabela (mesmos dados)</h3>
+  <h3>Valores por data</h3>
   <div style="overflow-x:auto"><table id="cmpTable"></table></div>
 </section>
 <section id="projecao">
-  <h2>2-B · O que vale a tua reforma ao longo dos anos</h2>
+  <h2>O que vale a tua reforma ao longo dos anos</h2>
   <p class="note">Compara o valor mensal antes de impostos com o que esse dinheiro permitiria comprar a preços de hoje.</p>
   <div style="overflow-x:auto"><table id="projTable"></table></div>
   <p id="projNote"></p>
 </section>
 <section id="sens">
-  <h2>3 · Quanto muda a pensão se as estimativas mudarem?</h2>
-  <p class="note">Para a data escolhida em cima: como muda o resultado conforme a bonificação do tempo de piloto e o ajuste das remunerações de referência. Isto define a <b>idade pessoal de acesso</b> (a partir da qual não há penalizações), a formação da pensão completa, o n′ e os meses extra do prémio.</p>
+  <h2>Quanto muda a pensão se as estimativas mudarem?</h2>
+  <p class="note">Compara o efeito do tempo adicional como piloto e da atualização dos salários na pensão e no prémio de jubilação.</p>
   <div style="overflow-x:auto"><table id="sensTable"></table></div>
   <p class="note" id="sensNote"></p>
 </section>
 <section id="mapa">
-  <h2>3-B · Mapa de pensão por data e bonificação</h2>
+  <h2>Mapa de pensão por data e bonificação</h2>
   <p>Simulação própria segundo a estrutura do mapa Barrias / SPAC. Valores em euros. A coluna destacada corresponde à tua seleção.</p>
   <div class="row">
     <button class="on" type="button" id="btnMapPdf">Descarregar mapa em PDF</button>
@@ -428,35 +537,36 @@ body:has(#viewSetup:not([hidden])) nav.tabs button{font-size:13px;border:0;paddi
   <p class="note">A percentagem mais alta mostra o que aconteceria se comprasses tempo adicional de piloto. O financiamento pela TAP é analisado em Benefícios. A tabela não deduz o custo da aquisição. Confirma o montante e quem o suporta. O travessão indica que o limite não se aplica ou que falta a RR1. As datas manuais e a calibração mantêm-se nas comparações.</p>
 </section>
 <section id="timeline">
-  <h2>4 · Linha do tempo</h2>
+  <h2>Percurso profissional e reforma</h2>
   <div id="ruler"></div>
   <h3>Todos os eventos</h3>
   <div class="tl" id="events"></div>
 </section>
 <section id="plano">
-  <h2>5 · Plano de ação, passo a passo</h2>
-  <p class="note">As datas contam a partir da data de reforma escolhida lá em cima. Marca o que já fizeste: podes exportar o progresso com o perfil.</p>
+  <details id="jubileeSteps" open></details>
+  <h2>Outros passos até à reforma</h2>
+  <p class="note">Marca o que já fizeste. O progresso fica incluído quando guardas o perfil.</p>
   <div id="checklist"></div>
 </section>
 <section id="alertas">
-  <h2>6 · Armadilhas a evitar</h2>
+  <h2>Cuidados a ter</h2>
   <div id="traps"></div>
 </section>
 <section id="perguntas">
-  <h2>7 · Perguntas em aberto (mudam os números)</h2>
+  <h2>O que ainda pode mudar os valores?</h2>
   <ol id="qs"></ol>
 </section>
 <section id="parametros">
-  <h2>8 · Como alterar os dados da simulação</h2>
+  <h2>Como alterar os dados da simulação</h2>
   <p class="note">Abre a Configuração para rever os teus dados, comparar datas ou alterar as previsões de salários. Quando voltares à Simulação, os valores já estarão atualizados.</p>
   <div class="row"><button id="goSetup">Abrir a Configuração</button><span class="note" id="calnote"></span></div>
 </section>
 <section id="limites">
-  <h2>9 · O que este simulador simplifica</h2>
+  <h2>O que este simulador simplifica</h2>
   <ul class="small" id="limits"></ul>
 </section>
 <section id="fontes">
-  <h2>10 · Fontes</h2>
+  <h2>Fontes</h2>
   <ul class="src">
     <li>Remunerações de referência · <a href="https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2007-34524275-48497075">artigo 28.º do DL 187/2007</a>. Coeficientes dos anexos I e II das portarias de <a href="https://diariodarepublica.pt/dr/detalhe/portaria/170-2024-869420874">2024</a>, <a href="https://diariodarepublica.pt/dr/detalhe/portaria/83-2025-909595553">2025</a> e <a href="https://diariodarepublica.pt/dr/detalhe/portaria/88-2026-1057506185">2026</a>.</li>
     <li>Decreto-Lei n.º 156/2009 (pilotos: idade de acesso 65 anos; bonificação 15%/10% oficiosa + até 25%/30% mediante pagamento) · <a href="https://diariodarepublica.pt/dr/detalhe/decreto-lei/156-2009-492405">Diário da República</a>.</li>
@@ -470,6 +580,8 @@ body:has(#viewSetup:not([hidden])) nav.tabs button{font-size:13px;border:0;paddi
     <li><a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/Cirs_Rep/Pages/irs68.aspx">AT · IRS, artigo 68.º</a></li>
   </ul>
 </section>
+<div class="actions" id="resultActions"><button id="resultPrev"></button><button id="resultNext" class="on"></button></div>
+</div>
 </div>
 </main>
 <main id="viewSetup" hidden>
@@ -483,14 +595,14 @@ body:has(#viewSetup:not([hidden])) nav.tabs button{font-size:13px;border:0;paddi
     <svg class="route" viewBox="0 0 170 105" aria-hidden="true"><g fill="none" stroke="#90eed5"><path d="M5 92Q64 100 74 61T131 32" stroke-width="1.5" stroke-dasharray="4 5"/><circle cx="7" cy="92" r="4"/><circle cx="141" cy="31" r="25" opacity=".3"/></g><path fill="#adf4e7" transform="translate(141 31) rotate(54)" d="M0 -19 Q3 -18 3 -8 L3 -3 17 6 17 9 3 6 2 14 7 18 7 20 0 18 -7 20 -7 18 -2 14 -3 6 -17 9 -17 6 -3 -3 -3 -8Q-3 -18 0 -19"/></svg>
     <div id="stepCount" class="cap"></div><h2 tabindex="-1" id="stepTitle"></h2><p id="stepDesc"></p>
   </div>
-  <details class="tools panel" id="setupTop"><summary>Guardar, importar ou mudar de perfil</summary>
+  <details class="tools panel" id="setupTop"><summary>Gravação no navegador e novo perfil</summary>
   <p>Os dados ficam nesta sessão, salvo se ativares a gravação local. Exporta o perfil para guardares uma cópia. * indica um campo obrigatório.</p>
   <div class="row">
     <button id="btnBlank">Novo perfil</button>
     <label><input id="remember" type="checkbox"> Guardar neste navegador</label>
     <button id="forget">Apagar cópia do navegador</button>
-    <button id="btnExport">Exportar perfil (.json)</button>
-    <label class="btn">Importar perfil…<input type="file" id="fileImport" accept=".json,application/json" hidden></label>
+    <button id="btnExport" hidden>Exportar perfil</button>
+    <input type="file" id="fileImport" accept=".json,application/json" hidden>
 
   </div>
   </details>
@@ -500,7 +612,7 @@ body:has(#viewSetup:not([hidden])) nav.tabs button{font-size:13px;border:0;paddi
     <div class="cap">01 · Carreira contributiva</div><h3>Extrato anual da Segurança Social</h3><div id="ssBadge"></div>
     <p>Serve para calcular a pensão a partir dos salários e dos dias declarados em cada ano.</p>
      <details><summary>Como obter o extrato?</summary><p>Na Segurança Social Direta, procura «Carreira contributiva». Abre a consulta e obtém o extrato anual de toda a carreira em PDF, com anos, dias e remunerações. Uma captura da visão geral não tem estes valores.</p></details>
-     <label class="btn" role="button" tabindex="0" data-drop="ss"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg>Arrasta o extrato ou escolhe um PDF<small>Leitura local · texto selecionável</small><input id="ssFile" type="file" accept=".pdf,application/pdf" hidden></label>
+     <label class="btn" role="button" tabindex="0" data-drop="ss"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg><span>Arrasta ou escolhe o extrato</span><small>PDF com texto selecionável · leitura local</small><input id="ssFile" type="file" accept=".pdf,application/pdf" hidden></label>
     <span id="ssStatus" role="status"></span>
     <div id="ssPreview" hidden>
       <p id="ssSummary"></p>
@@ -516,7 +628,7 @@ body:has(#viewSetup:not([hidden])) nav.tabs button{font-size:13px;border:0;paddi
     <div class="cap">02 · Vencimento</div><h3>Recibo de vencimento TAP</h3><div id="payBadge"></div>
      <p>Serve para calcular o salário de referência, as progressões e os benefícios da companhia.</p>
      <details><summary>Que recibos devo escolher?</summary><p>Obtém o original em PDF no serviço de pessoal. Usa o mês mais recente do ano de referência. Os recibos anteriores são opcionais. Dezembro e janeiro ajudam a conferir progressões. Seleciona apenas recibos do mesmo piloto. Ignoramos acertos de meses anteriores.</p></details>
-     <label class="btn" role="button" tabindex="0" data-drop="pay"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg>Arrasta ou escolhe um ou mais recibos<small>Leitura local · texto selecionável</small><input id="payFile" multiple type="file" accept=".pdf,application/pdf" hidden></label>
+     <label class="btn" role="button" tabindex="0" data-drop="pay"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg><span>Arrasta ou escolhe os recibos</span><small>PDF com texto selecionável · leitura local</small><input id="payFile" multiple type="file" accept=".pdf,application/pdf" hidden></label>
     <span id="payStatus" role="status"></span>
     <div id="payPreview" hidden><div id="paySummary"></div><label>Qual o recibo a usar nos cálculos? <select id="payChoice"></select></label>
       <button id="payApply" class="on">Guardar recibos e aplicar seleção</button> <button id="payCancel">Cancelar</button>
@@ -524,11 +636,10 @@ body:has(#viewSetup:not([hidden])) nav.tabs button{font-size:13px;border:0;paddi
   </div>
   </div>
   <div id="setupBody"></div>
-  <div class="actions"><button id="stepPrev">← Anterior</button><button id="stepNext" class="on">Seguinte →</button></div>
   <div id="setupStatus" class="stack"></div>
 </div>
 <div class="dock"><div class="dockInner">
-  <div id="setupLive" aria-live="polite"></div><button id="btnToSim" class="on">Ver simulação →</button>
+  <div id="setupLive" aria-live="polite"></div><div class="actions"><button id="stepPrev">← Anterior</button><button id="btnToSim" class="on">Ver simulação →</button></div>
 </div></div>
 </main>
 
@@ -536,7 +647,7 @@ body:has(#viewSetup:not([hidden])) nav.tabs button{font-size:13px;border:0;paddi
   <div class="row"><h2 id="queriesTitle">As minhas consultas</h2><button id="qClose">Fechar</button></div>
   <div id="qOverview">
     <p>Regista aqui os pedidos que já enviaste. Quando receberes uma resposta, marca o pedido como respondido. O simulador não envia mensagens nem consulta a tua caixa de correio.</p>
-    <button id="qNew">+ Registar consulta</button>
+    <button id="qNew" class="on">+ Registar consulta</button>
     <div id="qList"></div>
   </div>
   <form id="qEditor" hidden>
@@ -550,7 +661,7 @@ body:has(#viewSetup:not([hidden])) nav.tabs button{font-size:13px;border:0;paddi
     <label><input id="qJubilee" type="checkbox"> Consulta ao Centro Nacional de Pensões sobre a aquisição de tempo para o jubileu</label>
     <label><input id="qResgate" type="checkbox"> Pedido de comprovativos do resgate do prémio de jubilação</label>
     <label><input id="qAnswered" type="checkbox"> Já recebi resposta</label>
-    <div class="row"><button id="qCancel" type="button">Cancelar</button><button type="submit">Guardar consulta</button></div>
+    <div class="row"><button id="qCancel" type="button">Cancelar</button><button type="submit" class="on">Guardar consulta</button></div>
   </form>
   <div id="qTools"><p id="qStorage" role="status"></p>
   <button id="qRemember">Ativar gravação do perfil neste navegador</button>
@@ -569,7 +680,7 @@ body:has(#viewSetup:not([hidden])) nav.tabs button{font-size:13px;border:0;paddi
   <button type="button" id="cnpPdf">Descarregar pedido em PDF</button>
   <p class="note" id="cnpPdfNote" role="status"></p>
 </dialog>
-<footer id="appVersion">Ver. 0.10.1</footer>
+<footer id="appVersion">Ver. 0.11.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1598,26 +1709,26 @@ const jubileeTasks=[
    const insurance=S.queries.filter(q=>q.resgate&&!q.jubilee);
    const done=jubileeTasks.map((_,i)=>linked.length&&i<2?(i===0||linked.every(q=>q.answered)):!!S.done['p'+(100+i)]);
    const progress=done.concat(insurance.flatMap(q=>[true,q.answered]));
-   target.innerHTML='<summary>Diligências para a reforma · '+progress.filter(Boolean).length+' de '+progress.length+' concluídas</summary>'+
+   const covered=tapCovered(S);
+   target.innerHTML='<summary>'+(covered?'Diligências para a reforma · '+progress.filter(Boolean).length+' de '+progress.length+' concluídas':'Consultas e respostas')+'</summary>'+
      '<div class="row progress"><button id="openJubileeQueries">Consultas</button></div>'+
      (S.queries.length?'<h3>Pedidos enviados · '+S.queries.length+' · Sem resposta · '+S.queries.filter(q=>!q.answered).length+'</h3>'+S.queries.map(taskMessage).join(''):
        '<p>Ainda não há pedidos registados. Podes adicioná-los em Configuração → Consultas.</p>')+
-     '<h3>Segurança Social e aquisição de tempo</h3>'+
+     (covered?'<h3>Segurança Social e aquisição de tempo</h3>'+
      jubileeTasks.map((label,i)=>'<label class="task'+(done[i]?' done':'')+'"><input type="checkbox" data-jtask="p'+(100+i)+'" '+(done[i]?'checked ':'')+(linked.length&&i<2?'disabled':'')+'><span>'+label+'</span></label>').join('')+
      (insurance.length?'<h3>Resgate do prémio de jubilação</h3>'+insurance.map(q=>
        '<label class="task"><input type="checkbox" disabled checked><span>Pedir comprovativos · '+esc(q.to)+'</span></label>'+
        '<label class="task"><input type="checkbox" disabled '+(q.answered?'checked':'')+'><span>Receber resposta · '+esc(q.subject)+
        (q.requestedBy&&!q.answered?' · até '+q.requestedBy.split('-').reverse().join('/'):'')+'</span></label>').join(''):'')+
-     '<p class="note">Regista as respostas em Consultas. O pedido de esclarecimento ao Centro Nacional de Pensões é distinto do requerimento de aquisição de tempo ao pedir a pensão.</p>';
+     '<p class="note">Regista as respostas em Consultas. O pedido de esclarecimento ao Centro Nacional de Pensões é distinto do requerimento de aquisição de tempo ao pedir a pensão.</p>':'');
  }
  function renderJubileeChoices(){
    const box=$('jubileeChoices'),model=jubileeScenarios(S);
    box.innerHTML='';
-   if(!model){if(S.queries.length){box.innerHTML='<details id="jubileeSteps"></details>';jubileeProgress();}return;}
+   if(!model)return;
    const {rows,finance}=model;
    if(!rows.length){
-     box.innerHTML='<p class="note">'+esc(finance.status)+'. A comparação da compra de tempo não se aplica a este enquadramento.</p><details id="jubileeSteps"></details>';
-     jubileeProgress();
+     box.innerHTML='<p class="note">'+esc(finance.status)+'. A comparação da compra de tempo não se aplica a este enquadramento.</p>';
      return;
    }
    const titles=['1 · Sem aquisição','2 · Aquisição aceite','3 · Aquisição recusada, com reconhecimento pela TAP'];
@@ -1655,9 +1766,7 @@ const jubileeTasks=[
      (model.rate===30?' Inclui os 5% indicados como pagos pelo piloto.':'')+
      (S.ippvManual||S.fullManual||S.jubileeManual?' As datas oficiais do perfil têm prioridade. Confirma se se aplicam a cada hipótese.':'')+
      (S.extraBonus?' O resumo principal mantém a aquisição que registaste. A diferença acima usa como referência o cenário sem aquisição.':'')+
-     ' <a href="https://diariodarepublica.pt/dr/detalhe/decreto-lei/156-2009-492405" target="_blank" rel="noopener">Artigo 6.º</a> · <a href="https://files.diariodarepublica.pt/bases_especiais/regtrab/2023/08/08/220186744.pdf#page=64" target="_blank" rel="noopener">Anexo 2 do acordo</a></p>'+
-     '<details id="jubileeSteps"></details>';
-   jubileeProgress();
+     ' <a href="https://diariodarepublica.pt/dr/detalhe/decreto-lei/156-2009-492405" target="_blank" rel="noopener">Artigo 6.º</a> · <a href="https://files.diariodarepublica.pt/bases_especiais/regtrab/2023/08/08/220186744.pdf#page=64" target="_blank" rel="noopener">Anexo 2 do acordo</a></p>';
  }
  function renderJubilee(r){
    renderJubileeChoices();
@@ -1707,7 +1816,7 @@ const jubileeTasks=[
   if(r.cga) tile('CGA',eur(r.cga),'Prestação indicada no perfil');
   $('tiles').innerHTML=t.join('');
   $('tilesNote').textContent='Pensão da Segurança Social antes de somar bonificações ou descontar penalizações mensais · '+eur(sc.base,2)+' · RR2 '+eur(sc.RR2,2)+(sc.RR1?' · RR1 '+eur(sc.RR1,2):'')+' · '+sc.rg+' anos do regime geral, dos quais '+sc.pilots+' de piloto. A pensão líquida desconta o IRS adicional da pensão e exclui os outros rendimentos.';
-  $('resumoTxt').textContent='Reforma em '+fd(r.R)+' · '+r.lastYearDays+' dias no último ano · '+(r.penalized?r.monthsEarly+' meses de antecipação':r.a9m+' meses de bonificação')+'.';
+  $('resumoTxt').textContent='Reforma em '+fd(r.R)+' · '+r.lastYearDays+(r.lastYearDays===1?' dia':' dias')+' no último ano · '+(r.penalized?r.monthsEarly+' meses de antecipação':r.a9m+' meses de bonificação')+'.';
 }
 function flagsFor(r){
   const flags=validateSetup(S).warns.map(x=>x.msg);
@@ -1733,6 +1842,9 @@ function flagsFor(r){
   if(S.rrMode==='map'&&S.rrRevalue) flags.push('Confirma que o mapa ainda não inclui esta revalorização.');
   if(r.earned&&hasResg()) flags.push('Já recebeste parte do prémio. Se recebeste a totalidade dos 16 meses de base, ficam por receber '+eur(r.premio20)+'. Se a TAP descontar o valor exato que recebeste, ficam '+eur(r.premio36)+'. Confirma o teu caso com os RH.');
   if(S.fsApply&&r.penalized&&r.fs===1) flags.push('Fator de sustentabilidade igual a 1. Verifica a tabela do ano.');
+  $('alertsBox').hidden=!flags.length;
+  if(r.penalized||r.unknownBase)$('alertsBox').open=true;
+  $('alertCount').textContent=flags.length===1?'1 ponto a confirmar':flags.length+' pontos a confirmar';
   $('flags').innerHTML=flags.map(x=>'<div class="flag warn">'+esc(x)+'</div>').join('');
 }
 function chart1(rs){
@@ -2185,12 +2297,12 @@ const SETUP=[
   {k:'updateAbove',l:'Aplicar também a atualização acima de 12 IAS?',t:'bool',h:'Confirma a aplicação das exceções do artigo 102.º do DL 187/2007.'},
   {k:'iasGrowth',l:'Subida anual do IAS',t:'number',step:0.1,u:'%',h:'Hipótese usada na projeção após a reforma.'}]},
  {id:'extra',title:'10 · Marcos pessoais e contactos',fields:[
-  {k:'spacContact',l:'Contacto do sindicato / associação',t:'text',h:'Aparece no plano de ação (secção 5).'},
+  {k:'spacContact',l:'Contacto do sindicato / associação',t:'text',h:'Aparece em Diligências, no final da lista de tarefas.'},
   ],
   tables:['events']}
 ];
 const TABLES={
- presets:{title:'Datas de reforma a comparar',note:'Aparecem no gráfico e na tabela da secção 2 da simulação. A data em que fazes a idade de acesso entra sempre. A etiqueta é opcional (vazia, mostra a data).',cols:[{f:'d',l:'Data',t:'date'},{f:'l',l:'Etiqueta (opcional)',t:'text'}],blank:{d:'',l:''}},
+ presets:{title:'Datas de reforma a comparar',note:'Aparecem nos gráficos e na tabela em Simulação → Comparar datas. A data em que fazes a idade de acesso entra sempre. A etiqueta é opcional (vazia, mostra a data).',cols:[{f:'d',l:'Data',t:'date'},{f:'l',l:'Etiqueta (opcional)',t:'text'}],blank:{d:'',l:''}},
  salaryRates:{title:'Variações salariais por ano',note:'Cada linha substitui as taxas gerais apenas nesse ano. A taxa da tabela aplica-se à remuneração base ou, após a reforma, ao complemento TAP. O bruto anual inclui a parte variável. Indica 0 para manter o valor anterior ou deixa uma taxa vazia para usar a taxa geral.',cols:[{f:'y',l:'Ano',t:'number',step:1},{f:'base',l:'Tabela salarial (%)',t:'number',step:0.1},{f:'gross',l:'Bruto anual (%)',t:'number',step:0.1}],blank:{y:null,base:null,gross:null}},
  rbHist:{title:'Histórico das folhas de vencimento (informativo)',note:'Só serve para comparar o crescimento real da RB com o pressuposto. Uma linha por folha relevante (mês, VB, VE, VS).',cols:[{f:'m',l:'Mês',t:'month'},{f:'vb',l:'VB (€)',t:'number',step:0.01},{f:'ve',l:'VE (€)',t:'number',step:0.01},{f:'vs',l:'VS (€)',t:'number',step:0.01}],blank:{m:'',vb:null,ve:null,vs:null}},
  rrPts:{title:'Mapa externo · RR1 e RR2 por data de reforma',note:'Para inscrições desde 2002 basta RR2. RR1 = remuneração de referência da fórmula P1 (10 melhores anos dos últimos 15); RR2 = a da carreira completa (P2). Copia-as do mapa/simulação da pensão (linhas «RR1» e «RR2», uma coluna por data de reforma simulada). O simulador interpola entre datas e, depois da última, mantém o valor.',cols:[{f:'d',l:'Data de reforma da coluna',t:'date'},{f:'rr1',l:'RR1 (€/mês)',t:'number',step:0.01},{f:'rr2',l:'RR2 (€/mês)',t:'number',step:0.01}],blank:{d:'',rr1:null,rr2:null}},
@@ -2198,7 +2310,7 @@ const TABLES={
  premioExtra:{lock:true,fixed:true,title:'Acréscimos do prémio de jubilação (Anexo 2, n.º 5.2)',note:'Meses de remuneração base por cada ano completo de serviço bonificado. Confirma a data de início com a TAP.',lab:i=>`${i+1}.º ano`,cols:[{f:'m',l:'Meses de RB',t:'number',step:1}],blank:{m:0}},
  irs:{title:'Escalões de IRS',req:true,fixed:true,note:'Limites superiores e taxas marginais do ano de referência. O último escalão não tem limite.',lab:i=>`${i+1}.º escalão`,cols:[{f:'lim',l:'Até (€/ano)',t:'number',step:1,nullLabel:'sem limite'},{f:'rate',l:'Taxa (%)',t:'number',step:0.1}]},
  irsSol:{title:'Taxa adicional de solidariedade',note:'Taxa marginal extra sobre o rendimento colectável acima de cada patamar.',cols:[{f:'from',l:'A partir de (€/ano)',t:'number',step:1},{f:'rate',l:'Taxa adicional (%)',t:'number',step:0.1}],blank:{from:null,rate:null}},
- events:{title:'Marcos pessoais da linha do tempo',note:'Datas e factos próprios que aparecem na linha do tempo (secção 4): contratos, simulações pedidas, emails importantes, resgates… Texto livre. «Destaque» põe o marco a laranja. As datas do serviço militar (incorporação, descontos para a CGA e passagem à disponibilidade) não estão aqui: têm campos próprios na secção 2 e aparecem na linha do tempo sem as repetires.',cols:[{f:'d',l:'Data',t:'date'},{f:'t',l:'Título',t:'text'},{f:'x',l:'Detalhe',t:'textarea'},{f:'k',l:'Destaque',t:'bool'}],blank:{d:'',t:'',x:'',k:false}}
+ events:{title:'Marcos pessoais da linha do tempo',note:'Acrescenta contratos, consultas ou resgates à Cronologia. «Destaque» marca o evento a laranja. As datas de serviço militar indicadas no Perfil aparecem automaticamente.',cols:[{f:'d',l:'Data',t:'date'},{f:'t',l:'Título',t:'text'},{f:'x',l:'Detalhe',t:'textarea'},{f:'k',l:'Destaque',t:'bool'}],blank:{d:'',t:'',x:'',k:false}}
 };
 const FIELD={}; SETUP.forEach(g=>(g.fields||[]).forEach(f=>{ FIELD[f.k]=f; }));
 function fieldHTML(f){
@@ -2442,8 +2554,7 @@ function showStep(i,scroll=false){
     if(+b.dataset.step===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
   });
   $('stepPrev').hidden=i===6;
-   $('stepPrev').textContent=position<0?'← Confirmar dados':'← Anterior';
-   $('stepNext').textContent=i===6?'Preencher perfil →':i===0?'Consultas →':i===8?'Ver simulação →':'Confirmar dados →';
+   $('stepPrev').textContent=position<0?'← Perfil':'← Anterior';
    $('btnToSim').textContent=i===6?'Preencher perfil →':i===0?'Consultas →':i===8?'Ver simulação →':'Confirmar dados →';
    $('viewSetup').setAttribute?.('data-current',String(i));
    if(scroll){
@@ -2718,9 +2829,9 @@ function refreshStatus(){
   renderRbHist(); applyIdentity();
 }
 function applyIdentity(){
-  const nm=(S.name||'').trim(), role=(S.role||'').trim();
-  $('hTitle').textContent='Simulador de Reforma — '+(nm||'novo perfil');
-  $('hSub').textContent=(role?role+' · ':'')+'plano de reforma com datas, valores e linha do tempo · valores em euros, brutos salvo indicação.';
+  const nm=(S.name||'').trim();
+  $('hTitle').textContent='Simulador de Reforma'+(nm?' — '+nm:'');
+
   document.title='Simulador de Reforma'+(nm?' — '+nm:'');
 }
 function setMsg(t,cls){ $('setupMsg').innerHTML=t?`<span class="flag ${cls||'info'}" style="display:inline-block">${esc(t)}</span>`:''; }
@@ -2730,15 +2841,76 @@ function resetProfile(ns,msg,origin='Perfil novo'){
   closeStatement();closePay();
   $('remember').checked=false;
   replaceState(ns,msg);
-  for(const id of ['rrDetail','pensionMap','pdfStatus','mapSource','resumoTxt','flags','tiles','tilesNote','jubileeChoices','jubileeDetails','presets','chart1','chart2','cmpTable','projTable','projNote','events','ruler','checklist','sensTable','calnote']) $(id).replaceChildren();
+  for(const id of ['rrDetail','pensionMap','pdfStatus','mapSource','resumoTxt','flags','tiles','tilesNote','jubileeChoices','jubileeDetails','jubileeSteps','presets','chart1','chart2','cmpTable','projTable','projNote','events','ruler','checklist','sensTable','calnote']) $(id).replaceChildren();
 }
 function replaceState(ns,msg){ S=ns; queryBadge(); buildSetup(); refreshStatus(); syncInputs(); setMsg(msg,'good'); }
 function download(name,text,type='application/json'){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
-let VIEW='sim';
+let VIEW='sim',resultPage=0;
+const resultSections=[
+  ['Resumo','A tua reforma',['resumo'],8],
+  ['Jubileu','Cenários de jubilação',['jubileu'],4],
+  ['Comparar datas','Comparar datas de reforma',['comparacao'],3],
+  ['Projeção','Evolução da pensão',['projecao'],1],
+  ['Cenários','Testar pressupostos',['sens'],7],
+  ['Mapa de pensão','Mapa de pensão',['mapa'],6],
+  ['Diligências','Pedidos e tarefas',['plano'],9],
+  ['Cronologia','Datas importantes',['timeline'],3],
+  ['Guia e fontes','Como interpretar a simulação',['alertas','perguntas','parametros','limites','fontes'],6]
+];
+function resultPages(){
+  return resultSections.map((_,i)=>i).filter(i=>i!==1||tapCovered(S));
+}
+function selectResult(num,scroll=true){
+  const pages=resultPages();
+  resultPage=pages.includes(num)?num:0;
+  $('simBody').classList?.toggle('hasJubilee',pages.includes(1));
+  const idx=pages.indexOf(resultPage);
+  const [,title,ids]=resultSections[resultPage];
+  for(const [,,group] of resultSections)for(const id of group)$(id).hidden=!ids.includes(id);
+  $('resultTitle').textContent=title;
+  $('resultCap').textContent=resultPage===6?'Diligências':'Simulação';
+  $('dateShortcuts').hidden=resultPage>=6||!presetList().some(p=>p.d!==S.R);
+  $('navTasks').className=resultPage===6?'on':'';
+  $('navSim').className=resultPage===6?'':'on';
+  markCurrentTab();
+  if(resultPage===6&&scroll)$('jubileeSteps').open=true;
+  const menu=$('resultsIndex');
+  if(menu.dataset?.pages!==pages.join()){
+    menu.innerHTML=pages.map(i=>'<button data-result="'+i+'">'+icon(steps[resultSections[i][3]][3])+resultSections[i][0]+'</button>').join('');
+    $('mobileResults').innerHTML=pages.map(i=>'<option value="'+i+'">'+resultSections[i][0]+'</option>').join('');
+    if(menu.dataset)menu.dataset.pages=pages.join();
+  }
+  $('mobileResults').value=String(resultPage);
+  document.querySelectorAll('[data-result]').forEach(b=>{
+    if(+b.dataset.result===resultPage)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  });
+  const prev=pages[idx-1],next=pages[idx+1];
+  $('resultPrev').hidden=prev==null;
+  $('resultPrev').textContent=prev==null?'':'← '+resultSections[prev][0];
+  $('resultNext').textContent=resultSections[next??0][0]+' →';
+  if(scroll){
+    $('resultTitle').focus?.({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+}
+$('resultsIndex').addEventListener('click',e=>{
+  const item=e.target.closest('[data-result]');
+  if(item)selectResult(+item.dataset.result);
+});
+$('mobileResults').addEventListener('change',e=>selectResult(+e.target.value));
+$('resultPrev').onclick=()=>selectResult(resultPages()[resultPages().indexOf(resultPage)-1]);
+$('resultNext').onclick=()=>selectResult(resultPages()[resultPages().indexOf(resultPage)+1]??0);
+function markCurrentTab(){
+  document.querySelectorAll('nav.tabs button').forEach(button=>{
+    if(button.classList.contains('on'))button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
+  });
+}
 function showView(v){
   VIEW=v; $('viewSim').hidden=(v!=='sim'); $('viewSetup').hidden=(v!=='setup');
   $('navSim').className=v==='sim'?'on':''; $('navSetup').className=v==='setup'?'on':'';
-  if(v==='sim') render(); else { syncInputs(); refreshStatus(); }
+  if(v==='sim'){resultPage=0;render();} else { $('navTasks').className='';syncInputs(); refreshStatus(); }
+  markCurrentTab();
   try{ if(typeof location!=='undefined'){ const h=(v==='setup')?'#setup':''; if(location.hash!==h) location.hash=h; } if(typeof window!=='undefined'&&window.scrollTo) window.scrollTo(0,0); }catch(e){}
 }
 const wantedView = () => (validateSetup(S).errors.length || (typeof location!=='undefined' && location.hash==='#setup')) ? 'setup' : 'sim';
@@ -2760,7 +2932,7 @@ function render(){
   $('chart2Title').textContent='Prémio de jubilação a receber, por data'+(resgOn(S)&&S.baseResgatada?' (só os meses acrescentados: o valor base já foi resgatado'+(resgY()?' em '+resgY():'')+')':'');
   list.sort((a,b)=>a.R-b.R);
   chart1(list); chart2(list); cmpTable(list,R); sensTable(); renderPensionMap();
-  renderEvents(r); renderChecklist(r); renderProjection(r); renderStatic(r);
+  renderEvents(r); renderChecklist(r); renderProjection(r); renderStatic(r); jubileeProgress();selectResult(resultPage,false);
   const f=calFactor(S); $('calnote').textContent=f!==1?`Ajuste pela simulação oficial · multiplicador de ${f.toFixed(3).replace('.',',')} sobre a pensão SS do modelo.`:'';
 }
 $('Rdate').addEventListener('change',e=>{ if(e.target.value){ S.R=e.target.value; rebuildTable('rem'); save(); render(); syncInputs(); } });
@@ -2769,7 +2941,9 @@ $('checklist').addEventListener('change',e=>{ const t=e.target.dataset&&e.target
 function queryBadge(){
   describeProfile();
   const n=S.queries.filter(q=>!q.answered).length;
+  $('qCount').setAttribute?.('data-total',String(n));
   $('qCount').textContent=n?' · '+n+' sem resposta':'';
+  $('navQueries').setAttribute?.('aria-label',n?'Consultas · '+n+' sem resposta':'Consultas');
 }
 function queryStorage(){
   const active=$('remember').checked;
@@ -2837,10 +3011,10 @@ $('qResgate').onchange=()=>{if($('qResgate').checked)$('qJubilee').checked=false
 $('qCancel').onclick=listQueries;
 $('queries').oncancel=e=>{if(!$('qEditor').hidden&&!confirm('Fechar sem guardar a consulta?'))e.preventDefault();};
 $('qClose').onclick=()=>{if($('qEditor').hidden||confirm('Fechar sem guardar a consulta?'))$('queries').close();};
-$('jubileeChoices').addEventListener('click',e=>{
+$('jubileeSteps').addEventListener('click',e=>{
    if(e.target.closest?.('#openJubileeQueries'))$('navQueries').click();
  });
- $('jubileeChoices').addEventListener('change',e=>{
+ $('jubileeSteps').addEventListener('change',e=>{
    const key=e.target.dataset.jtask;if(!key)return;
    S.done[key]=e.target.checked;save();jubileeProgress();
    $('jubileeSteps').querySelector('[data-jtask="'+key+'"]').focus({preventScroll:true});
@@ -2852,13 +3026,11 @@ queryBadge();
 $('navTasks').addEventListener('click',()=>{
    if(validateSetup(S).errors.length){showView('setup');showStep(9,true);return;}
    showView('sim');
-   const list=$('jubileeSteps')||$('checklist');
-   if(list.tagName==='DETAILS')list.open=true;
-   list.scrollIntoView({block:'start'});
+   selectResult(6);
  });
  $('navSim').addEventListener('click',()=>{if(validateSetup(S).errors.length){showView('setup');showStep(8,true);}else showView('sim');});
 $('navSetup').addEventListener('click',()=>showView('setup'));
-$('reviewDocs').addEventListener('click',()=>{showView('setup');showStep(6,true);});
+for(const id of ['reviewDocs','reviewDocsMobile'])$(id).addEventListener('click',()=>{showView('setup');showStep(6,true);});
  $('goSetup').addEventListener('click',()=>showView('setup'));
 function openSimulation(){
   refreshStatus();
@@ -2876,8 +3048,7 @@ function nextSetupStep(){
    seen.add(step);showStep(step===6?0:step===0?9:8,true);refreshStatus();
  }
  $('btnToSim').addEventListener('click',nextSetupStep);
- $('stepNext').addEventListener('click',nextSetupStep);
- $('stepPrev').addEventListener('click',()=>showStep(step===0?6:step===9?0:step===8?9:8,true));
+ $('stepPrev').addEventListener('click',()=>showStep(step===0?6:step===9?0:step===8?9:0,true));
  $('mobileStep').addEventListener('change',e=>showStep(+e.target.value,true));
 let previewTimer;
 $('viewSetup').addEventListener('input',e=>{
@@ -3126,7 +3297,7 @@ function installGlossary(){
   const tip=document.createElement('div');
   tip.id='termTip';tip.hidden=true;tip.setAttribute('role','tooltip');
   document.body.append(tip);
-  const skip='#qList,script,style,svg,template,textarea,select,.termHelp,#termTip,[contenteditable],#hTitle,#hSub';
+  const skip='#qList,script,style,svg,template,textarea,select,.termHelp,#termTip,[contenteditable],#hTitle';
   function decorate(text){
     const parent=text.parentElement;
     if(!parent||parent.closest(skip)||!/[A-Z]{2}|[PC][1-4]/.test(text.data))return;
