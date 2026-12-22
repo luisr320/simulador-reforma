@@ -745,7 +745,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.16.1</footer>
+<footer id="appVersion">Ver. 0.17.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -779,7 +779,7 @@ const DEFAULT_STATE = {
   otherPension:'unknown',unified:'unknown',tapFunding:'unknown',fiveStatus:'unknown',
   tapOnly:false,tapQuote:null,fiveQuote:null,priorQuote:null,
   copRelease:'',cmdRelease:'',
-  payMode:'off',includeSteps:false,payCop:null,payCmd:null,paySen:null,senMonth:0,techLimit:32,
+  payMode:'off',includeSteps:true,grossAdjusted:false,payCop:null,payCmd:null,paySen:null,senMonth:0,techLimit:32,
   VB:null,VE:null,VS:null,gRB:0,salaryRates:[],partialMonth:'',partialAmount:0,rem:{},days:{},reportedDays:{},pilotDays:{},continuous:false,gRem:0,
   rrMode:'career',futureI:2.5,futureII:2.5,mapDate:'',mapRem:0,rrPts:[],rrScale:1,rrRevalue:0,nMax:40,IAS:537.13,
   fsApply:false,FS:[{y:2026,f:0.8237}],fsDefault:1,penMonthly:0.5,
@@ -1181,6 +1181,16 @@ function importProfile(text){
      s.legacyRaise=true;s.gRB=0;
    }
    updateProgression(s);
+   s.gRB??=0;
+   s.gRem??=0;
+   // Só migrar uma vez. Preservar taxas anuais e escolhas já revistas.
+   if(!Object.hasOwn(st,'grossAdjusted')&&!s.includeSteps&&!s.salaryRates.some(row=>row.gross!=null)){
+     if(s.legacyRaise&&s.gRB===0&&s.gRem===3&&s.payMode!=='off'&&!payProblem(s)){
+       s.gRem=0;
+       s.grossAdjusted=true;
+     }
+     if(s.gRem===0)s.includeSteps=true;
+   }
    s.bonus=pilotBonus(s).rate;
   return s;
 }
@@ -1971,7 +1981,6 @@ function renderTasks(){
      (resgOn(S)&&S.baseResgatada?'O cálculo exclui os 16 meses iniciais.':resgOn(S)?'Descontámos o adiantamento registado.':'O valor inclui o prémio inicial quando devido.')+
      (resgOn(S)&&!S.resgateConfirmed?' Estimativa até confirmares com a seguradora o que recebeste.':'')+
      '</p><p>Base mensal de '+eur(r.RB,2)+' · '+(rates.length?'Aumentos gerais previstos em '+rates.join(' e '):'Sem aumentos gerais')+
-     (S.legacyRaise?' · Retirámos o pressuposto antigo de 4%. Podes repô-lo em Remuneração.':'')+
      '</p><div class="tbl"><table><thead><tr><th>Cenário</th><th>Início</th><th>Anos (máx. 5)</th><th>Meses adicionais</th><th>Bruto a receber</th>'+(rates.length?'<th>Sem aumentos gerais</th>':'')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div></details>';
  }
  function renderTiles(r){
@@ -2419,18 +2428,18 @@ const SETUP=[
   {k:'payCop',l:'Anuidades de copiloto',t:'number',step:1},
   {k:'payCmd',l:'Anuidades de comandante',t:'number',step:1},
   {k:'paySen',l:'Senioridades no recibo',t:'number',step:1,h:'Quantidade indicada na linha 1091.'},
-  {k:'includeSteps',l:'Somar a progressão ao bruto anual usado pela Segurança Social?',t:'bool',h:'Escolhe Sim apenas se excluíste as anuidades e senioridades das taxas de crescimento do bruto. Estimativa para anos futuros com 14 pagamentos e atualização proporcional ao mês da senioridade.'},
+  {k:'includeSteps',l:'Somar as anuidades e a senioridade ao bruto anual?',t:'bool',h:'Escolhe «Não» se já incluíste essas progressões nas taxas do bruto anual. Esta opção não altera a remuneração mensal da companhia.'},
    {k:'techLimit',l:'Recebeste a anuidade técnica adicional de 2024?',t:'select',opts:[['32','Não · limite de 32'],['33','Sim · limite de 33']],h:'Com 33 anuidades identificadas no recibo, o simulador já considera a adicional.'},
   {k:'senMonth',l:'Mês da senioridade',t:'number',step:1,h:'0 usa o mês da primeira largada na companhia ou, se faltar, o da admissão. Se o recibo confirmar outro mês, indica 1 para janeiro, 2 para fevereiro e assim sucessivamente.'},
    {k:'nextAnnuity',l:'Próxima anuidade se foi adiada',t:'month',h:'Opcional. Indica o mês comunicado pela companhia, já com o adiamento. Depois de outubro, a projeção salta o janeiro seguinte.'},
-  {k:'gRB',l:'Quanto esperas que aumente a tabela salarial por ano?',t:'number',step:0.1,u:'%/ano',h:'Indica só o aumento geral. Com 0%, as progressões que ativaste continuam a contar.'}],
+  {k:'gRB',l:'Aumento anual da tabela salarial',t:'number',step:0.1,u:'%',h:'Se não prevês aumentos gerais, mantém 0%. As anuidades e a senioridade são calculadas à parte.'}],
   tables:['salaryRates','rbHist'],after:'<p class="note" id="rbhistNote"></p>'},
  {id:'rem',title:'5 · Dias e remunerações da Segurança Social',fields:[
   {k:'partialMonth',l:'Até que mês há salários no extrato?',t:'month',h:'Escolhe o mês do último salário registado e o respetivo ano. A data em que descarregaste o PDF pode ser posterior.'},
   {k:'partialAmount',l:'Valor bruto que já aparece no extrato (€)',t:'number',step:0.01,h:'Copia a soma das remunerações desse ano até ao mês indicado. Usa o valor antes de impostos e descontos.'},
   {k:'continuous',l:'Posso contar como completos os anos sem indicação dos dias de descontos?',t:'bool',h:'Escolhe «Sim» só se descontaste sem interrupções nesses anos. Caso contrário, escolhe «Não» e preenche os dias na tabela. Escreve 0 nos anos em que não descontaste.'},
 
-  {k:'gRem',l:'Quanto esperas que aumente o teu salário bruto anual?',t:'number',step:0.1,u:'%/ano',h:'Inclui a parte variável sujeita a descontos. Usa 0 se não esperas aumentos. Em Remuneração podes indicar uma percentagem diferente para cada ano.'}],rem:true},
+  {k:'gRem',l:'Variação do bruto anual sujeito a descontos',t:'number',step:0.1,u:'%/ano',h:'Estima a variação do total declarado à Segurança Social, incluindo a parte variável. A taxa da tabela salarial não é aplicada automaticamente ao total.'}],rem:true},
  {id:'ss',title:'6 · Remunerações de referência e pensão da SS',note:'O cálculo pela carreira usa a etapa Carreira. Para reproduzir uma simulação externa podes escolher o modo de mapa.',fields:[
   {k:'rrMode',l:'Como queres obter os salários de referência para calcular a pensão?',h:'Usa a carreira da Segurança Social, a menos que tenhas um mapa com os valores de RR1 e RR2 para as datas que queres comparar.',t:'select',opts:[['career','Usar o extrato de salários'],['map','Usar um mapa de pensão']]},
   {k:'futureI',l:'Atualização anual dos salários antigos pelo Anexo I após 2026',t:'number',step:0.1,u:'%',h:'Estimativa usada para calcular a RR1 e, na RR2, os salários anteriores a 2002. Não é um aumento do vencimento.'},
@@ -2698,7 +2707,10 @@ function showDocuments(){
   if(!$('payForecast'))return;
   const enabled=S.payMode!=='off';
   $('payCounts').hidden=!enabled;
-  $('legacyNote').hidden=!S.legacyRaise;
+  $('grossAdjusted').hidden=!S.grossAdjusted;
+  $('stepOption').hidden=!enabled;
+  const steps=enabled&&S.includeSteps&&!payProblem(S);
+  $('grossAdvice').textContent=steps?'O bruto anual inclui as progressões estimadas em 14 pagamentos. Não as voltes a incluir nas percentagens do bruto.':'O bruto anual usa apenas as taxas que indicares para a Segurança Social.';
   const found=suggestPay(S,S.payMode==='cmd');
   const exact=found&&found.payCmd===S.payCmd&&found.payCop===S.payCop&&found.paySen===S.paySen;
    $('payAdvice').textContent=enabled?(S.payMode==='cmd'?'Comandante':'Copiloto')+' · '+(payProblem(S)||
@@ -2711,14 +2723,16 @@ function showDocuments(){
    $('payForecast').textContent='Preenche o vencimento, o ano de partida e a data de reforma para veres a projeção.';
   if(payProblem(S)||!isDate(S.R)||!S.VB||!(S.refYear>=1900&&S.refYear<=2200))return;
   const y=+S.R.slice(0,4),ref=+S.refYear;
-  if(y<ref)return;
-  const flat={...S,gRB:0,salaryRates:[]};
-  const years=Array.from(new Set([ref,...Array.from({length:Math.min(5,y-ref)},(_,i)=>ref+i+1),y]));
-  $('payForecast').innerHTML='<p class="guide">Remuneração base bruta até à reforma. Cada linha mostra dezembro ou o mês da reforma. A última coluna exclui os aumentos gerais.</p><div style="overflow:auto"><table><thead><tr><th>Mês</th><th>Categoria</th><th>Anuidades</th><th>Senioridade</th><th>Total</th><th>Tabela congelada</th></tr></thead><tbody>'+
+  if(y<ref||y>2200||!Number.isInteger(ref))return;
+  const years=Array.from({length:y-ref+1},(_,i)=>ref+i);
+  let previous=null;
+  $('payForecast').innerHTML='<p class="guide">Valores brutos mensais em dezembro de cada ano e no mês da reforma. A diferença compara o total com a linha anterior.</p><div class="tbl"><table><thead><tr><th>Mês</th><th>Tabela</th><th>Categoria</th><th>Anuidades</th><th>Senioridade</th><th>Total mensal</th><th>Diferença</th></tr></thead><tbody>'+
     years.map(year=>{
       const d=D(year===y?S.R:year+'-12-31'),p=projectedPay(S,d);
-      return '<tr><td>'+iso(d).slice(0,7)+'</td><td>'+eur(p.VB,2)+'</td><td>'+eur(p.VE,2)+(enabled?'<br>'+p.cop+' de copiloto + '+p.cmd+' de comandante':'')+'</td><td>'+eur(p.VS,2)+(enabled?'<br>'+p.sen+' anos':'')+'</td><td><b>'+eur(p.RB,2)+'</b></td><td>'+eur(projectedPay(flat,d).RB,2)+'</td></tr>';
-    }).join('')+'</tbody></table></div><p class="note">'+(enabled?'A estimativa mantém a função atual. Em janeiro, depois de atingido o limite, cada nova anuidade de comandante substitui uma de copiloto. Usamos a tabela de referência da TAP e arredondamos cada unidade ao cêntimo antes de aplicar aumentos gerais. Confirma se tens direito à progressão anual. ':'')+''+(enabled&&S.includeSteps?'A estimativa do bruto anual já soma as progressões. Exclui-as das taxas anuais.':'A Segurança Social usa a previsão separada do bruto anual. Inclui aí a progressão se ainda não estiver prevista.')+'</p>';
+      const diff=previous===null?null:p.RB-previous;
+      previous=p.RB;
+      return '<tr><td>'+iso(d).slice(0,7)+'</td><td>'+(year===ref?'—':pct(salaryRate(S,year,'base',S.gRB)/100,1))+'</td><td>'+eur(p.VB,2)+'</td><td>'+eur(p.VE,2)+(enabled?'<br>'+p.cop+' de copiloto + '+p.cmd+' de comandante':'')+'</td><td>'+eur(p.VS,2)+(enabled?'<br>'+p.sen+' anos':'')+'</td><td><b>'+eur(p.RB,2)+'</b></td><td>'+(diff===null?'—':(diff>0?'+':'')+eur(diff,2))+'</td></tr>';
+    }).join('')+'</tbody></table></div><p class="note">'+(enabled?'A estimativa mantém a função atual. Quando atinges o limite de anuidades, cada nova anuidade de comandante substitui uma de copiloto. ':'')+'Para a Segurança Social, a variação anual prevista é de '+pct(S.gRem/100,1)+(steps?', mais as progressões.':'.')+(S.salaryRates.length?' Confere as exceções nas opções avançadas.':'')+'</p>';
 }
 function buildSetup(){
   const fields=(...keys)=>'<div class="params">'+keys.map(k=>fieldHTML(FIELD[k])).join('')+'</div>';
@@ -2739,14 +2753,14 @@ function buildSetup(){
        fields('baseResgatada','resgateConfirmed')+'<p class="flag warn" id="resgateEstimate">Jubileu estimado até confirmares com a seguradora o que recebeste.</p></div></div>'),
     card('Registos anuais',status('careerStats')+fields('continuous')+'<button data-step="6">Importar extrato</button>')+
      fold('Ainda faltam salários no extrato da Segurança Social?',partialPanel(),'id="partialBox"')+
-    fold('Salários e dias de descontos por ano',table('rem'),'id="annualBox"')+
-    card('Quanto esperas ganhar nos próximos anos?',fields('gRem')),
+    fold('Salários e dias de descontos por ano',table('rem'),'id="annualBox"'),
     card('Os três valores do recibo','<button data-step="6">Importar recibos</button>'+'<p class="guide">Copia os valores do mês, antes de descontos. Deixa de fora ajudas de custo, horas extra e acertos de outros meses. Não uses o valor que entrou na conta.</p>'+fields('VB','VE','VS')+status('payStats'))+
     card('Progressão na companhia',status('payAdvice')+'<div id="payCounts">'+
     '<p class="guide">Confirma os números do recibo atual. As datas de largada, por si só, não indicam quantas anuidades foram pagas.</p>'+
-    fields('payCop','payCmd','paySen','techLimit','senMonth','nextAnnuity','includeSteps')+
+    fields('payCop','payCmd','paySen','techLimit','senMonth','nextAnnuity')+
      '<details><summary>Quando ganho uma anuidade?</summary><p>A primeira pressupõe um ano de serviço e vence no janeiro seguinte. A primeira como comandante vence em janeiro após a passagem a comando. Em regra são precisas 75% das horas médias ponderadas na mesma função e equipamento, considerando créditos e impedimentos imputáveis à companhia. Se faltarem horas, a anuidade passa para o primeiro dia do mês seguinte ao cumprimento. A média seguinte é proporcional e exige pelo menos três meses. <a href="https://bte.dgcp.mtsss.gov.pt/documentos/2025/17/02940296.pdf" target="_blank" rel="noopener">Consultar a deliberação de maio de 2025</a>. Sem informação sobre adiamentos, estimamos serviço efetivo normal.</p><p>A reposição histórica de senioridades e a unidade adicional de 2024 podem já constar do recibo. Não as voltes a somar.</p></details>'+'</div>')+
-     card('Aumentos gerais',fields('gRB')+'<p id="legacyNote" hidden>A versão anterior usava 4% ao ano. A projeção passou para 0% e mantém as taxas específicas por ano. <button id="restoreRaise">Voltar a usar 4%</button></p>'+table('salaryRates'))+
+     card('Aumentos gerais',fields('gRB')+'<p id="grossAdjusted" class="guide" hidden>O perfil previa 3% de crescimento do bruto anual. Passámos a usar apenas as progressões calculadas. Podes rever a previsão nas opções avançadas.</p>'+
+       '<details id="salaryOptions"><summary>Opções avançadas · Variações salariais por ano</summary>'+fields('gRem')+'<div id="stepOption">'+fields('includeSteps')+'</div><p class="guide" id="grossAdvice"></p>'+table('salaryRates')+'</details>')+
     card('Quanto vou receber por mês?',status('payForecast'))+
     fold('Histórico de recibos',table('rbHist')+status('rbhistNote')),
     card('Datas de acesso','<button id="reviewRetirementDate" data-manual="R">Escolher data da reforma</button>'+bonusSetup()+group('bonus').after,'sg_bonus')+
@@ -3050,7 +3064,9 @@ function onSetupChange(e,typing=false){
        const confirmed=document.querySelector('[data-k="resgateConfirmed"]');
        if(confirmed)confirmed.value='false';
      }
+    if(!typing&&['gRB','gRem'].includes(d.k)&&el.value==='')el.value='0';
     if(d.k==='gRB')S.legacyRaise=false;
+    if(['includeSteps','gRem'].includes(d.k))S.grossAdjusted=false;
      if(['VB','VE','VS','copRelease','cmdRelease','refYear'].includes(d.k)){
        updateProgression(S,['VB','VE','VS'].includes(d.k)||(!S.cmdRelease&&!S.copRelease));if(!typing)syncInputs();
      }
@@ -3114,9 +3130,6 @@ function onSetupClick(e){
      details.querySelector('summary').focus();
      details.parentElement.scrollIntoView({block:'start'});
      return;
-   }
-   if(e.target.id==='restoreRaise'){
-     S.gRB=4;S.legacyRaise=false;syncInputs();refreshStatus();save();return;
    }
   const action=e.target.closest?.('[data-edit-query],[data-new-task],[data-complete-task],[data-remove-query],#setupNewQuery');
   if(action){
