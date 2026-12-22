@@ -248,6 +248,10 @@ nav.tabs button{font-size:14px;border:0;padding:9px 16px}
 #viewSetup .drop .btn.loaded{border-style:solid;border-color:var(--good);background:var(--goodbg);color:var(--good)}
 #viewSetup .drop .btn.loaded .ico{stroke:currentColor}
 #viewSetup .drop .btn.error{border-color:var(--bad);color:var(--bad)}
+#viewSetup .drop [role="status"]{display:block;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--infobg);color:var(--ink);font-weight:600;white-space:pre-line}
+#viewSetup .drop [role="status"]:empty{display:none}
+#viewSetup .drop .upload-ok{background:var(--goodbg);color:var(--good);border:1px solid var(--good)}
+#viewSetup .drop .upload-error{background:var(--badbg);color:var(--bad);border:1px solid var(--bad)}
 #viewSetup .drop .ico{width:28px;height:28px}
 #viewSetup .drop p,#viewSetup .panel p{font-size:13px;color:var(--ink2)}
 #viewSetup .drop .sum{border:0;padding:0;margin:0;background:none}
@@ -698,7 +702,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <button type="button" id="cnpPdf">Descarregar pedido em PDF</button>
   <p class="note" id="cnpPdfNote" role="status"></p>
 </dialog>
-<footer id="appVersion">Ver. 0.12.6</footer>
+<footer id="appVersion">Ver. 0.12.7</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -3109,6 +3113,8 @@ function uploadState(key,state,label){
   if(state==='error')zone.classList.add('error');
   const title=zone.querySelector('span');
   if(title&&label)title.textContent=label;
+  const status=$(key+'Status');
+  if(status){status.classList.toggle('upload-ok',state==='loaded');status.classList.toggle('upload-error',state==='error');}
 }
 $('payCancel').addEventListener('click',closePay);
 $('payFile').addEventListener('change',async e=>{
@@ -3126,7 +3132,7 @@ $('payFile').addEventListener('change',async e=>{
   }
   if(id!==payId)return;
   for(const period of duplicates){results.delete(period);errors.push(period+' repetido. Escolhe só um recibo desse mês.');}
-  $('payStatus').textContent=errors.length?'Não foi possível ler alguns recibos. '+errors.join('\n'):'✓ Recibos lidos. Escolhe abaixo o recibo que será usado no cálculo.';
+  $('payStatus').textContent=errors.length?'Não foi possível ler alguns recibos. '+errors.join('\n'):'✓ '+files.length+' recibo(s) carregado(s). Escolhe abaixo o recibo que será usado no cálculo.\n'+files.map(f=>f.name).join('\n');
   uploadState('pay',results.size?'loaded':'error',results.size?'Recibos carregados · escolher abaixo':'Não foi possível carregar os recibos');
   if(!results.size)return;
   pendingPay=[...results.values()].sort((a,b)=>b.period.localeCompare(a.period));
@@ -3237,7 +3243,7 @@ $('ssFile').addEventListener('change',async e=>{
     $('ssMonth').value=latest.days>=360||report.issuedYear>last?'0':'';
     $('ssPeriod').textContent='Até que mês de '+last+' há salários declarados?';
     suggestAnnual();
-    $('ssStatus').textContent='✓ Extrato lido. Confirma abaixo o período antes de aplicar.';
+    $('ssStatus').textContent='✓ Extrato carregado: '+file.name+'\nConfirma abaixo o período antes de aplicar.';
     uploadState('ss','loaded','Extrato carregado · confirmar abaixo');
     $('ssPreview').hidden=false;
   }catch(err){
