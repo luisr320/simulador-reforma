@@ -714,7 +714,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.12.10</footer>
+<footer id="appVersion">Ver. 0.12.11</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -3131,7 +3131,7 @@ function uploadState(key,state,label){
   const title=zone.querySelector('span');
   if(title&&label)title.textContent=label;
   const replace=$(key+'Replace');
-  if(replace)replace.hidden=state==='loaded';
+  if(replace)replace.hidden=state!=='loaded';
   if(key==='ss')zone.hidden=state==='loaded';
   const status=$(key+'Status');
   if(status){status.classList.toggle('upload-ok',state==='loaded');status.classList.toggle('upload-error',state==='error');}
