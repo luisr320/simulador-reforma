@@ -278,7 +278,10 @@ nav.tabs button{font-size:14px;border:0;padding:9px 16px}
 #viewSetup .tbl{max-width:100%;overflow:auto}
 #viewSetup #setupStatus:empty,#viewSetup #setupMsg:empty,#viewSetup #ippvNote:empty{display:none}
 #viewSetup :is(.panel,.drop,summary){min-width:0;overflow-wrap:anywhere}
-#viewSetup input,#viewSetup select{scroll-margin:100px}
+html{scroll-padding-bottom:32px}
+html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200px)}
+#viewSetup input,#viewSetup select{scroll-margin-block:10px}
+#viewSetup{padding-bottom:max(155px,var(--bottom-space,200px))}
 :is(#viewSetup,#simBody) .mobileNav{display:none}
 @media(max-width:850px){
  #viewSetup,#simBody{grid-template-columns:minmax(0,1fr);gap:12px}
@@ -463,6 +466,36 @@ nav.tabs button{font-size:14px;border:0;padding:9px 16px}
  #simBody .hero,#simBody .hero :is(.cap,p,label),#simBody #Rdate{color:var(--ink);background:none}
  #jubileeSteps .taskMessage{display:none}
 }
+#cmpTable tr>:first-child{position:sticky;left:0;background:var(--surface);text-align:left;font-weight:550;min-width:122px}
+#cmpTable tr>:not(:first-child){white-space:nowrap;font-variant-numeric:tabular-nums}
+#cmpTable .chosenDate{background:var(--soft);color:var(--mint);font-weight:650}
+.mobileBars,.swipeHint{display:none}
+@media screen and (max-width:680px){
+ #chart1,#chart2{display:none}
+ .mobileBars,.swipeHint{display:block}
+ .barRow{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:16px 0}
+ .barTrack{grid-column:1/-1;display:flex;overflow:hidden;border-radius:4px;height:12px;background:var(--line)}
+ .barRow b{font-variant-numeric:tabular-nums;white-space:nowrap}
+ .barRow small{color:var(--ink2);grid-column:1/-1}
+ #cmpTable tr>:first-child{width:125px;max-width:125px;font-size:12px}
+ #viewSetup .railhead :is(.cap,progress,small){display:none}
+ #viewSetup .rail{padding:5px 10px}
+ #viewSetup .hero{padding:14px 16px}
+ #viewSetup .hero h2{font-size:20px;margin-top:0}
+ #viewSetup .hero .cap{display:none}
+ #viewSetup .hero p{font-size:13px}
+ #viewSetup .stack{gap:10px}
+ #viewSetup .documentPair .drop{padding:14px}
+ #viewSetup .documentPair .cap{display:none}
+ #viewSetup .documentPair h3{font-size:16px;margin-bottom:6px}
+ #viewSetup .documentPair .sum>p{margin:6px 0}
+ #viewSetup .documentPair details{margin-bottom:0}
+ #viewSetup .documentPair .btn{order:-1;display:grid;grid-template-columns:26px 1fr;padding:10px;margin:6px 0;text-align:left;gap:1px 9px}
+ #viewSetup .documentPair .btn .ico{grid-row:span 2;width:22px}
+ #viewSetup .documentPair .sum>h3{order:-2}
+ #viewSetup .documentPair .btn small{grid-column:2;font-weight:450}
+ #viewSetup #setupBody .params label{scroll-margin-bottom:12px}
+}
 </style>
 </head>
 <body>
@@ -505,11 +538,12 @@ nav.tabs button{font-size:14px;border:0;padding:9px 16px}
   <h2>Pensão mensal por data</h2>
   <p class="note">Valor antes de impostos, pago 14 vezes por ano. Cada cor mostra quem paga essa parte. A TAP só entra nos perfis elegíveis. Uma penalização pode reduzir o total abaixo da garantia.</p>
   <div class="legend" id="legend1"></div>
-  <div id="chart1"></div>
+  <div id="chart1"></div><div class="mobileBars" id="monthlyBars"></div>
   <h3 id="chart2Title">Prémio de jubilação a receber, por data</h3>
-  <div id="chart2"></div>
+  <div id="chart2"></div><div class="mobileBars" id="awardBars"></div>
   <h3>Valores por data</h3>
-  <div style="overflow-x:auto"><table id="cmpTable"></table></div>
+  <p class="note swipeHint">Desliza a tabela para ver as restantes datas.</p>
+  <div class="tbl" tabindex="0" role="region" aria-label="Valores por data de reforma"><table id="cmpTable"></table></div>
 </section>
 <section id="projecao">
   <h2>O que vale a tua reforma ao longo dos anos</h2>
@@ -533,12 +567,13 @@ nav.tabs button{font-size:14px;border:0;padding:9px 16px}
   </div>
   <p class="note" id="mapSource"></p>
   <div id="rrDetail"></div>
-  <div class="tbl" tabindex="0"><table id="pensionMap"></table></div>
+  <p class="note swipeHint">Desliza a tabela para consultar as restantes colunas.</p>
+  <div class="tbl" tabindex="0" role="region" aria-label="Mapa de pensão"><table id="pensionMap"></table></div>
   <p class="note">A percentagem mais alta mostra o que aconteceria se comprasses tempo adicional de piloto. O financiamento pela TAP é analisado em Benefícios. A tabela não deduz o custo da aquisição. Confirma o montante e quem o suporta. O travessão indica que o limite não se aplica ou que falta a RR1. As datas manuais e a calibração mantêm-se nas comparações.</p>
 </section>
 <section id="timeline">
   <h2>Percurso profissional e reforma</h2>
-  <div id="ruler"></div>
+  <div id="ruler" tabindex="0" role="region" aria-label="Cronologia da carreira"></div>
   <h3>Todos os eventos</h3>
   <div class="tl" id="events"></div>
 </section>
@@ -595,17 +630,6 @@ nav.tabs button{font-size:14px;border:0;padding:9px 16px}
     <svg class="route" viewBox="0 0 170 105" aria-hidden="true"><g fill="none" stroke="#90eed5"><path d="M5 92Q64 100 74 61T131 32" stroke-width="1.5" stroke-dasharray="4 5"/><circle cx="7" cy="92" r="4"/><circle cx="141" cy="31" r="25" opacity=".3"/></g><path fill="#adf4e7" transform="translate(141 31) rotate(54)" d="M0 -19 Q3 -18 3 -8 L3 -3 17 6 17 9 3 6 2 14 7 18 7 20 0 18 -7 20 -7 18 -2 14 -3 6 -17 9 -17 6 -3 -3 -3 -8Q-3 -18 0 -19"/></svg>
     <div id="stepCount" class="cap"></div><h2 tabindex="-1" id="stepTitle"></h2><p id="stepDesc"></p>
   </div>
-  <details class="tools panel" id="setupTop"><summary>Gravação no navegador e novo perfil</summary>
-  <p>Os dados ficam nesta sessão, salvo se ativares a gravação local. Exporta o perfil para guardares uma cópia. * indica um campo obrigatório.</p>
-  <div class="row">
-    <button id="btnBlank">Novo perfil</button>
-    <label><input id="remember" type="checkbox"> Guardar neste navegador</label>
-    <button id="forget">Apagar cópia do navegador</button>
-    <button id="btnExport" hidden>Exportar perfil</button>
-    <input type="file" id="fileImport" accept=".json,application/json" hidden>
-
-  </div>
-  </details>
   <div id="setupMsg" role="status"></div>
   <div id="uploadPool" hidden>
   <div class="sum" id="ssImport">
@@ -636,6 +660,17 @@ nav.tabs button{font-size:14px;border:0;padding:9px 16px}
   </div>
   </div>
   <div id="setupBody"></div>
+  <details class="tools panel" id="setupTop"><summary>Gravação no navegador e novo perfil</summary>
+  <p>Os dados ficam nesta sessão, salvo se ativares a gravação local. Exporta o perfil para guardares uma cópia. * indica um campo obrigatório.</p>
+  <div class="row">
+    <button id="btnBlank">Novo perfil</button>
+    <label><input id="remember" type="checkbox"> Guardar neste navegador</label>
+    <button id="forget">Apagar cópia do navegador</button>
+    <button id="btnExport" hidden>Exportar perfil</button>
+    <input type="file" id="fileImport" accept=".json,application/json" hidden>
+
+  </div>
+  </details>
   <div id="setupStatus" class="stack"></div>
 </div>
 <div class="dock"><div class="dockInner">
@@ -680,7 +715,7 @@ nav.tabs button{font-size:14px;border:0;padding:9px 16px}
   <button type="button" id="cnpPdf">Descarregar pedido em PDF</button>
   <p class="note" id="cnpPdfNote" role="status"></p>
 </dialog>
-<footer id="appVersion">Ver. 0.11.0</footer>
+<footer id="appVersion">Ver. 0.11.1</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1847,7 +1882,19 @@ function flagsFor(r){
   $('alertCount').textContent=flags.length===1?'1 ponto a confirmar':flags.length+' pontos a confirmar';
   $('flags').innerHTML=flags.map(x=>'<div class="flag warn">'+esc(x)+'</div>').join('');
 }
+function renderCompactBars(rs,award=false){
+  const total=r=>award?r.premio:r.total;
+  const max=Math.max(1,...rs.map(total));
+  const html=rs.map(r=>{
+    const segments=award?[r.premio]:[r.ssPaid,r.complemento,r.cga];
+    const label=award?mm(r.premioMesesReceber)+' meses de base':mm(r.age)+' anos'+(r.penalized?' · com penalização':'');
+    const parts=segments.map((v,i)=>'<span style="width:'+100*Math.max(0,v)/max+'%;background:var(--s'+(i+1)+')"></span>').join('');
+    return '<div class="barRow"><span>'+esc(r.label)+'</span><b>'+eur(total(r))+'</b><div class="barTrack" aria-hidden="true">'+parts+'</div><small>'+label+'</small></div>';
+  }).join('');
+  $(award?'awardBars':'monthlyBars').innerHTML=html;
+}
 function chart1(rs){
+  renderCompactBars(rs);
   const W=760,H=320,ml=62,mr=16,mt=26,mb=58, pw=W-ml-mr, ph=H-mt-mb;
   const max=Math.max(1,...rs.map(r=>r.total))*1.12; const step=(function(){const raw=max/4; const p=Math.pow(10,Math.floor(Math.log10(raw))); const m=[1,2,2.5,5,10].find(x=>x*p>=raw); return m*p;})();
   const top=Math.ceil(max/step)*step; const y=v=>mt+ph-(v/top)*ph;
@@ -1869,6 +1916,7 @@ function chart1(rs){
   $('legend1').innerHTML=`<span><span class="sw" style="background:var(--s1)"></span>Pensão da Segurança Social</span><span><span class="sw" style="background:var(--s2)"></span>Complemento TAP (Anexo 2)</span>${rs.some(r=>r.cga>0)?'<span><span class="sw" style="background:var(--s3)"></span>Pensão CGA</span>':''}`;
 }
 function chart2(rs){
+  renderCompactBars(rs,true);
   const W=760,H=190,ml=62,mr=16,mt=22,mb=44,pw=W-ml-mr,ph=H-mt-mb; const top=Math.max(1,...rs.map(r=>r.premio),...rs.map(r=>r.premioMaxMonths*r.RB))*1.1; const y=v=>mt+ph-(v/top)*ph; let g='';
   [0,0.5,1].forEach(f=>{ const v=top*f; g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${ml-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--ink2)">${Math.round(v/1000)} k</text>`; });
   const n=rs.length, slot=pw/n, bw=Math.min(84,slot*0.55);
@@ -1905,8 +1953,8 @@ function cmpTable(rs,selStr){
     ['Prémio a receber (bruto)',r=>eur(r.premio)],
     ['Prémio a receber (líquido, est.)',r=>eur(r.premioNet)]
   ];
-  let h='<thead><tr><th></th>'+rs.map(r=>`<th>${esc(r.label)}</th>`).join('')+'</tr></thead><tbody>';
-  rows.forEach(([n,fn])=>{ h+=`<tr><td>${n}</td>`+rs.map(r=>`<td>${fn(r)}</td>`).join('')+'</tr>'; });
+  let h='<thead><tr><th scope="col">Indicador</th>'+rs.map(r=>`<th scope="col" ${r.Rstr===selStr?'class="chosenDate"':''}>${esc(r.label)}</th>`).join('')+'</tr></thead><tbody>';
+  rows.forEach(([n,fn])=>{ h+=`<tr><th scope="row">${n}</th>`+rs.map(r=>`<td ${r.Rstr===selStr?'class="chosenDate"':''}>${fn(r)}</td>`).join('')+'</tr>'; });
   $('cmpTable').innerHTML=h+'</tbody>';
 }
 function currentMap(s){
@@ -1917,7 +1965,7 @@ function mapNumber(v,t){
   if(v==null) return '—';
   if(t==='text') return String(v);
   if(!Number.isFinite(v)) throw new Error('Revê os valores do mapa antes de exportar.');
-  return v.toLocaleString('pt-PT',{useGrouping:'always',minimumFractionDigits:t==='coef'?4:t==='eur'?2:0,maximumFractionDigits:t==='coef'?4:2});
+  return (v===0?0:v).toLocaleString('pt-PT',{useGrouping:'always',minimumFractionDigits:t==='coef'?4:t==='eur'?2:0,maximumFractionDigits:t==='coef'?4:2});
 }
 function mapArchive(s){return null;}
 
@@ -2414,7 +2462,7 @@ const steps=[
  ['Perfil','O teu percurso profissional','Indica o nascimento, a admissão e as datas de largada que se aplicam ao teu percurso. O nome e a função são opcionais.','M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2 M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0'],
  ['Carreira','Os teus descontos para a reforma','Confere os anos e dias declarados. Para importar outro extrato, abre Documentos.','M3 8h18v13H3z M8 8V4h8v4 M3 13q9 4 18 0 M12 13v3'],
  ['Remuneração','Recibos e remuneração','Confere os valores brutos do mês. Podes importar ou substituir recibos em Documentos.','M19 5a8 9 0 1 0 0 14 M3 10h12 M3 14h10'],
- ['Reforma','Quando queres reformar-te?','Define a data principal e acrescenta outras datas para comparar os resultados.','M3 5h18v16H3z M7 3v5 M17 3v5 M3 11h18 M8 16h3'],
+ ['Reforma','Datas de acesso e bonificações','Confere a data de acesso, introduz as confirmações que recebeste e escolhe outras datas para comparar.','M3 5h18v16H3z M7 3v5 M17 3v5 M3 11h18 M8 16h3'],
  ['Benefícios','Benefícios da companhia','Verifica se tens direito a um complemento mensal ou a um prémio pago uma única vez pela TAP.','M12 2l9 4v6q0 6-9 10Q3 18 3 12V6z M8 12l3 3 5-6'],
  ['Fiscalidade','Fiscalidade e rendimentos','Indica se entregas o IRS em conjunto e se tens outros rendimentos. Estes dados ajudam a estimar quanto recebes depois do imposto.','M5 2h14v20H5z M8 6h8v4H8z M9 14h1 M14 14h1 M9 18h1 M14 18h1'],
  ['Documentos','Vamos preparar a tua reforma','Começa pelo extrato da Segurança Social e pelo recibo mais recente. Os ficheiros são lidos só neste dispositivo. Se não os tens contigo, podes preencher os valores à mão.','M3 5h7l3 3h8v12H3z M3 11h18'],
@@ -2515,7 +2563,7 @@ function buildSetup(){
      card('Aumentos gerais',fields('gRB')+'<p id="legacyNote" hidden>A versão anterior usava 4% ao ano. A projeção passou para 0% e mantém as taxas específicas por ano. <button id="restoreRaise">Voltar a usar 4%</button></p>'+table('salaryRates'))+
     card('Quanto vou receber por mês?',status('payForecast'))+
     fold('Histórico de recibos',table('rbHist')+status('rbhistNote')),
-    card('Datas de acesso','<button data-step="0">Alterar a data da reforma em Perfil</button>'+bonusSetup()+group('bonus').after,'sg_bonus')+
+    card('Datas de acesso','<button id="reviewRetirementDate" data-manual="R">Escolher data da reforma</button>'+bonusSetup()+group('bonus').after,'sg_bonus')+
     fold('Comparar outras datas',table('presets'))+
     fold('Depois da reforma',fields(...group('after').fields.map(f=>f.k))),
     card('Compra de tempo de piloto','<p class="guide">A Segurança Social pode contar tempo extra de piloto sem te cobrar. Essa parte é automática. Se não compraste tempo, deixa o campo abaixo a zero.</p>'+fields('extraBonus'))+card('Complemento mensal e prémio de jubilação da TAP',tapSetup(group('tap')),'sg_tap'),
@@ -2620,6 +2668,7 @@ function updateWizard(v,r){
    $('docList').innerHTML=docs.map(([title,state,i],idx)=>idx<2?'':'<div class="duo docrow"><b>'+title+'</b>'+badge(...state)+'<button data-doc="'+idx+'" data-step="'+i+'">Preencher →</button></div>').join('');
    const review=(label,value,source,key,kind='')=>'<div class="reviewRow"><div><small>'+label+'</small><b>'+esc(value||'Por preencher')+'</b></div>'+badge(source,kind)+'<button data-manual="'+key+'" aria-label="Rever '+label+'">Rever →</button></div>';
    const date=d=>isDate(d)?fd(d):'';
+  $('reviewRetirementDate').textContent=isDate(S.R)?'Reforma em '+fd(S.R)+' · Alterar data':'Escolher data da reforma';
    const base=salary?eur(S.VB+S.VE+S.VS,2):'';
    const moneySource=importedPay?'Recibo '+importedPay:'Perfil';
    $('setupQueries').innerHTML=S.queries.length?'<p>'+S.queries.length+' pedidos · '+waiting+' sem resposta</p>'+
@@ -2841,7 +2890,7 @@ function resetProfile(ns,msg,origin='Perfil novo'){
   closeStatement();closePay();
   $('remember').checked=false;
   replaceState(ns,msg);
-  for(const id of ['rrDetail','pensionMap','pdfStatus','mapSource','resumoTxt','flags','tiles','tilesNote','jubileeChoices','jubileeDetails','jubileeSteps','presets','chart1','chart2','cmpTable','projTable','projNote','events','ruler','checklist','sensTable','calnote']) $(id).replaceChildren();
+  for(const id of ['rrDetail','pensionMap','pdfStatus','mapSource','resumoTxt','flags','tiles','tilesNote','jubileeChoices','jubileeDetails','jubileeSteps','presets','chart1','chart2','monthlyBars','awardBars','cmpTable','projTable','projNote','events','ruler','checklist','sensTable','calnote']) $(id).replaceChildren();
 }
 function replaceState(ns,msg){ S=ns; queryBadge(); buildSetup(); refreshStatus(); syncInputs(); setMsg(msg,'good'); }
 function download(name,text,type='application/json'){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
@@ -3254,6 +3303,19 @@ $('fileImport').addEventListener('change',e=>{ const f=e.target.files&&e.target.
   rd.onerror=()=>alert('Não foi possível ler o ficheiro.'); rd.readAsText(f); e.target.value=''; });
 if(typeof window!=='undefined'&&window.addEventListener) window.addEventListener('hashchange',()=>{ const w=(location.hash==='#setup')?'setup':'sim'; if(w!==VIEW) showView(w); });
 buildSetup(); renderRbHist(); showView(wantedView());
+if(typeof ResizeObserver!=='undefined'){
+  const dock=document.querySelector('#viewSetup .dock');
+  const reserve=()=>{
+    const top=dock.getBoundingClientRect().top;
+    const space=getComputedStyle(dock).position==='fixed'&&top>0?innerHeight-top+16:40;
+    document.documentElement.style.setProperty('--bottom-space',space+'px');
+  };
+  const observer=new ResizeObserver(reserve);
+  observer.observe(dock);
+  observer.observe($('appVersion'));
+  window.addEventListener('resize',reserve);
+  reserve();
+}
 // Glossário comum à configuração e aos resultados. Não altera os valores dos campos.
 function installGlossary(){
   if(typeof MutationObserver==='undefined')return;
