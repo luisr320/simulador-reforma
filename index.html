@@ -685,6 +685,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   </div>
   <div class="sum" id="payImport">
     <div class="cap">02 · Vencimento</div><h3>Recibo de vencimento TAP</h3><div id="payBadge"></div>
+    <div id="payUpdate" class="flag warn" role="note" hidden></div>
      <p>Serve para calcular o salário de referência, as progressões e os benefícios da companhia.</p>
      <details><summary>Que recibos devo escolher?</summary><p>Usa o <strong>recibo mais recente que tiveres</strong> com vencimento de categoria, anuidades técnicas e senioridade. Se já tiveres o de dezembro do último ano completo, podes usá-lo para conferir os valores.</p><p>Podes simular a reforma antes de receberes os recibos desse ano. O simulador estima o vencimento até à data da reforma que indicares em Perfil.</p></details>
      <label class="btn" role="button" tabindex="0" data-drop="pay"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg><span>Arrasta ou escolhe os recibos</span><small>PDF com texto selecionável · leitura local</small><input id="payFile" multiple type="file" accept=".pdf,application/pdf" hidden></label>
@@ -744,7 +745,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.15.0</footer>
+<footer id="appVersion">Ver. 0.15.1</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2831,12 +2832,18 @@ function renderDocumentReview(r){
   $('docList').innerHTML=rows.join('');
   syncDocToggle();
 }
+function documentMonth(year,month){
+  return ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][month-1]+' de '+year;
+}
+function missingMonth(year,month,now){
+  const previous=new Date(now.getFullYear(),now.getMonth()-1,1);
+  const y=previous.getFullYear(),m=previous.getMonth()+1;
+  return Number(year)*12+Number(month)<y*12+m?documentMonth(y,m):'';
+}
 function statementPeriod(s,now=new Date()){
   const range=/^(\d{4})\s*[-–]\s*(\d{4})$/.exec(s.ssSource);
   if(!range)return {label:s.ssSource,notice:''};
   const [,first,last]=range;
-  const monthName=m=>['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][m-1];
-  const format=(year,m)=>monthName(m)+' de '+year;
   const start=isDate(s.ssStart)&&s.ssStart.slice(0,4)===first?Number(s.ssStart.slice(5,7)):0;
   const explicit=[s.partialMonth,s.ssThrough].find(v=>v?.slice(0,4)===last&&isDate(v+'-01'));
   const days=s.reportedDays[last];
@@ -2847,22 +2854,30 @@ function statementPeriod(s,now=new Date()){
     if(inferred<=12)end=inferred;
   }
   const estimated=!explicit&&end&&days!==360;
-  const label=(start?format(first,start):first+' (mês inicial por indicar)')+' – '+
-    (end?format(last,end)+(estimated?' (estimado)':''):last+' (mês final por confirmar)');
-  const previous=new Date(now.getFullYear(),now.getMonth()-1,1);
-  const target=previous.getFullYear()*12+previous.getMonth()+1;
+  const label=(start?documentMonth(first,start):first+' (mês inicial por indicar)')+' – '+
+    (end?documentMonth(last,end)+(estimated?' (estimado)':''):last+' (mês final por confirmar)');
+  const missing=missingMonth(last,end||12,now);
   let notice='';
-  if(Number(last)*12+(end||12)<target){
-    const missing=format(previous.getFullYear(),previous.getMonth()+1);
+  if(missing){
     notice='Já terminou '+missing+'. Quando a Segurança Social mostrar os salários até esse mês, descarrega o extrato atualizado e escolhe «Substituir extrato carregado».';
   }else if(!end)notice='Confirma até que mês há salários declarados ao substituir o extrato.';
   return {label,notice};
 }
-function refreshStatementBadge(){
-  const {label,notice}=statementPeriod(S);
+function refreshDocumentBadges(now=new Date()){
+  const {label,notice}=statementPeriod(S,now);
   if(S.ssSource)$('ssBadge').innerHTML=badge('Importado · '+label,notice?'est':'ok');
   $('ssUpdate').textContent=notice;
   $('ssUpdate').hidden=!notice;
+  let payNotice='';
+  if(S.paySource&&isDate(S.paySource+'-01')){
+    const [year,month]=S.paySource.split('-');
+    const missing=missingMonth(year,month,now);
+    const active=documentMonth(year,month);
+    if(missing)payNotice='Já terminou '+missing+'. Quando receberes o recibo desse mês, escolhe «Adicionar ou substituir recibos de vencimento». Até lá, a simulação continua a usar o recibo de '+active+'.';
+    $('payBadge').innerHTML=badge('Importado · '+active,missing?'est':'ok');
+  }
+  $('payUpdate').textContent=payNotice;
+  $('payUpdate').hidden=!payNotice;
 }
 function updateWizard(v,r){
   stepErrors=v.errors;
@@ -2893,8 +2908,8 @@ function updateWizard(v,r){
     ['Recibo TAP',importedPay?['Importado · '+importedPay,'ok']:salary?['Dados do perfil']:['Opcional'],2],
   ];
   $('ssBadge').innerHTML=badge(...docs[0][1]);
-  refreshStatementBadge();
-  $('payBadge').innerHTML=badge(...docs[1][1])+(S.rbHist.length?' '+badge(S.rbHist.length+(S.rbHist.length===1?' mês':' meses')+' no histórico','calc'):'');
+  $('payBadge').innerHTML=badge(...docs[1][1]);
+  refreshDocumentBadges();
   renderUpload('ss');
   renderUpload('pay');
    $('dateHint').textContent=importedSS?'Período do extrato · '+importedSS+'. Confirma o primeiro dia de descontos. Um total anual não permite determinar o dia.':'Indica as datas do regime geral. Uma largada não demonstra o início dos descontos.';
@@ -3518,10 +3533,10 @@ $('fileImport').addEventListener('change',e=>{ const f=e.target.files&&e.target.
 if(typeof window!=='undefined'&&window.addEventListener) window.addEventListener('hashchange',()=>{ const w=(location.hash==='#setup')?'setup':'sim'; if(w!==VIEW) showView(w); });
 buildSetup(); renderRbHist(); showView(wantedView());
 if(typeof window!=='undefined'){
-  window.addEventListener('focus',refreshStatementBadge);
+  window.addEventListener('focus',()=>refreshDocumentBadges());
   function checkStatementAtMidnight(){
     const now=new Date(),midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
-    setTimeout(()=>{refreshStatementBadge();checkStatementAtMidnight();},midnight-now+1000);
+    setTimeout(()=>{refreshDocumentBadges();checkStatementAtMidnight();},midnight-now+1000);
   }
   checkStatementAtMidnight();
 }
