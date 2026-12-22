@@ -634,7 +634,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <div class="sum" id="ssImport">
     <div class="cap">01 · Carreira contributiva</div><h3>Extrato anual da Segurança Social</h3><div id="ssBadge"></div>
     <p>Serve para calcular a pensão a partir dos salários e dos dias declarados em cada ano.</p>
-     <details><summary>Como obter o extrato?</summary><p>Na Segurança Social Direta, procura «Carreira contributiva». Abre a consulta e obtém o extrato anual de toda a carreira em PDF, com anos, dias e remunerações. Uma captura da visão geral não tem estes valores.</p></details>
+     <details><summary>Como obter o extrato?</summary><p>Na Segurança Social Direta, procura «Carreira contributiva». Abre a consulta e prime em <strong>Descarregar extrato anual por período</strong>, para obteres o extrato em PDF.</p></details>
      <label class="btn" role="button" tabindex="0" data-drop="ss"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg><span>Arrasta ou escolhe o extrato</span><small>PDF com texto selecionável · leitura local</small><input id="ssFile" type="file" accept=".pdf,application/pdf" hidden></label>
     <span id="ssStatus" role="status"></span>
     <div id="ssPreview" hidden>
@@ -695,7 +695,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <button type="button" id="cnpPdf">Descarregar pedido em PDF</button>
   <p class="note" id="cnpPdfNote" role="status"></p>
 </dialog>
-<footer id="appVersion">Ver. 0.12.3</footer>
+<footer id="appVersion">Ver. 0.12.4</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
