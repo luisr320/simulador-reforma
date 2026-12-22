@@ -664,7 +664,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <div class="sum" id="payImport">
     <div class="cap">02 · Vencimento</div><h3>Recibo de vencimento TAP</h3><div id="payBadge"></div>
      <p>Serve para calcular o salário de referência, as progressões e os benefícios da companhia.</p>
-     <details><summary>Que recibos devo escolher?</summary><h4>Recibo mais recente disponível</h4><ul><li>Preferencialmente dezembro do último ano completo.</li><li>Se ainda não existir o recibo do ano de referência, usa o mais recente que tiveres.</li><li>Deve mostrar vencimento de categoria, anuidades técnicas e senioridade.</li></ul></details>
+     <details><summary>Que recibos devo escolher?</summary><p>Usa o <strong>recibo mais recente que tiveres</strong> com vencimento de categoria, anuidades técnicas e senioridade. Se já tiveres o de dezembro do último ano completo, podes usá-lo para conferir os valores.</p><p>Podes simular a reforma antes de receberes os recibos desse ano. O simulador estima o vencimento até à data da reforma que indicares em Perfil.</p></details>
      <label class="btn" role="button" tabindex="0" data-drop="pay"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg><span>Arrasta ou escolhe os recibos</span><small>PDF com texto selecionável · leitura local</small><input id="payFile" multiple type="file" accept=".pdf,application/pdf" hidden></label>
     <span id="payStatus" role="status"></span>
     <div id="payPreview" hidden><div id="paySummary"></div><label>Qual o recibo a usar nos cálculos? <select id="payChoice"></select></label>
@@ -714,7 +714,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.12.13</footer>
+<footer id="appVersion">Ver. 0.12.14</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -913,7 +913,7 @@ function validateSetup(S){
   const empty=o=>Object.keys(o).every(f=>o[f]===''||o[f]===null||o[f]===undefined||o[f]===false);
   const date=(k,l,req)=>{ if(!S[k]){ if(req) err(k,'Preenche o campo «'+l+'».'); return false; } if(!isDate(S[k])){ err(k,'Verifica a data em «'+l+'».'); return false; } return true; };
   const okB=date('birth','Data de nascimento',true), okS=date('ssStart','Quando começaste a descontar para a Segurança Social?',true), okT=date('tapStart','Data de admissão na companhia',true), okR=date('R','Em que dia queres começar a receber a pensão?',true);
-  const ry=Number(S.refYear); if(!(ry>=2000&&ry<=2100)) err('refYear','Ano de referência: indica um ano entre 2000 e 2100.');
+  const ry=Number(S.refYear); if(!(ry>=2000&&ry<=2100)) err('refYear','Indica um ano de partida entre 2000 e 2100.');
   if(okB&&okR&&D(S.R)<=D(S.birth)) err('R','A data de reforma tem de ser depois do nascimento.');
   if(okB&&okS&&D(S.ssStart)<=D(S.birth)) err('ssStart','Os descontos para a SS têm de começar depois do nascimento.');
   if(okB&&okT&&D(S.tapStart)<=D(S.birth)) err('tapStart','A entrada na companhia tem de ser depois do nascimento.');
@@ -939,7 +939,7 @@ function validateSetup(S){
   }
   [['VB','Vencimento de categoria'],['VE','Vencimento de exercício'],['VS','Vencimento de senioridade']].forEach(([k,l])=>{ const v=num(S[k]); if(isNaN(v)) err(k,'Indica o valor de «'+l+'» no recibo. Se não recebes esta parcela, escreve 0.'); else if(v<0) err(k,l+': não pode ser negativo.'); });
   if(!isNaN(num(S.VB))&&!isNaN(num(S.VE))&&!isNaN(num(S.VS))&&num(S.VB)+num(S.VE)+num(S.VS)<=0) err('VB','A remuneração base (VB+VE+VS) tem de ser maior que zero.');
-  if(!(num(S.IAS)>0)) err('IAS','IAS: indica o valor do ano de referência.');
+  if(!(num(S.IAS)>0)) err('IAS','Indica o valor do IAS do ano de partida.');
   const auto=pilotBonus(S), bonus=auto.rate;
   if(!(num(S.ipp)>0)) err('ipp','Idade de acesso: indica um valor positivo.');
   if(S.ippvManual && !isDate(S.ippvManual)) err('ippvManual','Idade pessoal (data manual): data inválida.');
@@ -983,7 +983,7 @@ function validateSetup(S){
   if(S.partialMonth||S.partialAmount){
     const y=S.partialMonth.slice(0,4);
     if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(S.partialMonth)||+y>ry||okS&&S.partialMonth<S.ssStart.slice(0,7))
-      err('partialMonth','Indica o último mês do extrato parcial, até ao ano de referência.');
+      err('partialMonth','Indica o último mês do extrato parcial, até ao ano de partida.');
     else if(!(S.partialAmount>0)||S.reportedDays[y]==null)
       err('partialAmount','Indica o total bruto já declarado e os dias do extrato para esse ano.');
     else {
@@ -2267,7 +2267,7 @@ const SETUP=[
   {k:'ssStart',l:'Quando começaste a descontar para a Segurança Social?',t:'date',req:1,h:'Indica o primeiro dia de descontos, mesmo que ainda não fosses piloto. Confirma a data na tua carreira contributiva.',src:'Segurança Social Direta › Carreira contributiva (primeiro registo).'},
   {k:'tapStart',l:'Data de admissão na companhia',t:'date',req:1,h:'Usa a data que os Recursos Humanos reconhecem para contar a tua antiguidade. Pode ser diferente da data em que começaste a voar.'},
   {k:'R',l:'Em que dia queres começar a receber a pensão?',t:'date',req:1,h:'Escolhe uma data para simular. Podes alterá-la sem fazer qualquer pedido à Segurança Social.'},
-  {k:'refYear',l:'De que ano são os valores que vais usar?',t:'number',step:1,req:1,h:'Usa o ano do vencimento que vais indicar. Se o mudares, confere também os valores de IRS e IAS.'}],
+  {k:'refYear',l:'De que ano são os salários que vais usar como ponto de partida?',t:'number',step:1,req:1,h:'Por exemplo, se usas salários de 2026 e queres reformar-te em 2028, indica aqui 2026. Em Perfil, escolhe a data da reforma em 2028. Se mudares o ano de partida, confere também o IAS e as tabelas de IRS.'}],
   tables:['presets']},
  {id:'bonus',title:'3 · Tempo de piloto e acesso à reforma',fields:[
   {k:'pilotStart',l:'Quando começaste a descontar como piloto?',t:'date',req:1,h:'Indica o primeiro dia em que descontaste para a Segurança Social como piloto, mesmo noutra companhia. O serviço militar é indicado à parte.'},
@@ -2315,7 +2315,7 @@ const SETUP=[
 
   {k:'rrScale',l:'Multiplicador dos valores do mapa',t:'number',step:0.01,h:'Deixa 1 para manter os valores. Por exemplo, 1,05 aumenta todas as remunerações de referência em 5%.'},
   {k:'nMax',lock:2,l:'Máximo de anos usados para calcular a taxa da pensão',t:'number',step:1,u:'anos',h:'O cálculo da taxa usa até 40 anos. Outros cálculos podem contar mais anos.'},
-  {k:'IAS',l:'IAS do ano de referência',t:'number',step:0.01,u:'€',req:1,h:'537,13 € em 2026.',src:'Portaria do IAS (Diário da República).'},
+  {k:'IAS',l:'IAS do ano de partida',t:'number',step:0.01,u:'€',req:1,h:'537,13 € em 2026.',src:'Portaria do IAS (Diário da República).'},
   {k:'penMonthly',lock:2,l:'Penalização por mês de antecipação',t:'number',step:0.025,u:'%',h:'0,5% (art. 36.º DL 187/2007).'},
   {k:'fsApply',l:'Aplicar o fator de sustentabilidade',t:'bool',h:'Só conta em reformas antes da idade pessoal. Confirma a aplicação com o CNP.'},
   {k:'fsDefault',l:'Fator a usar nos anos que faltam na tabela',t:'number',step:0.0001,h:'Só se aplica se ativares a opção de sustentabilidade. O valor 1 mantém a pensão. O valor 0,90 reduz a pensão em 10%.'},
@@ -2373,7 +2373,7 @@ const TABLES={
  rrPts:{title:'Mapa externo · RR1 e RR2 por data de reforma',note:'Para inscrições desde 2002 basta RR2. RR1 = remuneração de referência da fórmula P1 (10 melhores anos dos últimos 15); RR2 = a da carreira completa (P2). Copia-as do mapa/simulação da pensão (linhas «RR1» e «RR2», uma coluna por data de reforma simulada). O simulador interpola entre datas e, depois da última, mantém o valor.',cols:[{f:'d',l:'Data de reforma da coluna',t:'date'},{f:'rr1',l:'RR1 (€/mês)',t:'number',step:0.01},{f:'rr2',l:'RR2 (€/mês)',t:'number',step:0.01}],blank:{d:'',rr1:null,rr2:null}},
  FS:{title:'Fator de sustentabilidade por ano',note:'Só se aplica a reformas antes da idade pessoal e com a opção ligada. Anos sem valor usam o fator por defeito.',cols:[{f:'y',l:'Ano',t:'number',step:1},{f:'f',l:'Fator',t:'number',step:0.0001}],blank:{y:null,f:null}},
  premioExtra:{lock:true,fixed:true,title:'Acréscimos do prémio de jubilação (Anexo 2, n.º 5.2)',note:'Meses de remuneração base por cada ano completo de serviço bonificado. Confirma a data de início com a TAP.',lab:i=>`${i+1}.º ano`,cols:[{f:'m',l:'Meses de RB',t:'number',step:1}],blank:{m:0}},
- irs:{title:'Escalões de IRS',req:true,fixed:true,note:'Limites superiores e taxas marginais do ano de referência. O último escalão não tem limite.',lab:i=>`${i+1}.º escalão`,cols:[{f:'lim',l:'Até (€/ano)',t:'number',step:1,nullLabel:'sem limite'},{f:'rate',l:'Taxa (%)',t:'number',step:0.1}]},
+ irs:{title:'Escalões de IRS',req:true,fixed:true,note:'Limites superiores e taxas marginais do ano de partida. O último escalão não tem limite.',lab:i=>`${i+1}.º escalão`,cols:[{f:'lim',l:'Até (€/ano)',t:'number',step:1,nullLabel:'sem limite'},{f:'rate',l:'Taxa (%)',t:'number',step:0.1}]},
  irsSol:{title:'Taxa adicional de solidariedade',note:'Taxa marginal extra sobre o rendimento colectável acima de cada patamar.',cols:[{f:'from',l:'A partir de (€/ano)',t:'number',step:1},{f:'rate',l:'Taxa adicional (%)',t:'number',step:0.1}],blank:{from:null,rate:null}},
  events:{title:'Marcos pessoais da linha do tempo',note:'Acrescenta contratos, consultas ou resgates à Cronologia. «Destaque» marca o evento a laranja. As datas de serviço militar indicadas no Perfil aparecem automaticamente.',cols:[{f:'d',l:'Data',t:'date'},{f:'t',l:'Título',t:'text'},{f:'x',l:'Detalhe',t:'textarea'},{f:'k',l:'Destaque',t:'bool'}],blank:{d:'',t:'',x:'',k:false}}
 };
@@ -2407,7 +2407,7 @@ function tableHTML(tn){
 }
 function remHTML(){
   const ry=Number(S.refYear);
-  if(!Number.isInteger(ry)||ry<2000||ry>2100) return 'Preenche o ano de referência.';
+  if(!Number.isInteger(ry)||ry<2000||ry>2100) return 'Preenche o ano de partida.';
   const first=isDate(S.ssStart)?Math.min(ry,Math.max(1900,+S.ssStart.slice(0,4))):ry;
   const last=isDate(S.R)?Math.min(2150,Math.max(ry,+S.R.slice(0,4))):ry;
   const totals=isDate(S.ssStart)&&isDate(S.R)&&S.R<='2150-12-31'?new Map(careerRecords(S,D(S.R)).map(row=>[row.y,row.days])):new Map();
@@ -2548,7 +2548,7 @@ function showDocuments(){
    if(cmdInput)cmdInput.readOnly=S.payMode==='cop';
    const limit=document.querySelector?.('[data-k="techLimit"]');
    if(limit)limit.disabled=!!exact&&found.payCop+found.payCmd===33&&S.techLimit===33;
-   $('payForecast').textContent='Preenche o vencimento, o ano de referência e a data de reforma para veres a projeção.';
+   $('payForecast').textContent='Preenche o vencimento, o ano de partida e a data de reforma para veres a projeção.';
   if(payProblem(S)||!isDate(S.R)||!S.VB||!(S.refYear>=1900&&S.refYear<=2200))return;
   const y=+S.R.slice(0,4),ref=+S.refYear;
   if(y<ref)return;
@@ -2594,7 +2594,7 @@ function buildSetup(){
     fold('Dedução e tabelas de IRS',fields('dedEsp')+table('irs')+table('irsSol')),
     '<div id="docInputs" class="documentPair">'+upload('ss')+upload('pay')+'</div>'+
      '<div class="row alternatives"><button id="skipDocs">Continuar sem ficheiros →</button><button data-manual="rem">Inserir salários por ano</button><button data-manual="VB">Inserir recibo à mão</button></div>'+
-     fold('Ano de referência dos documentos',fields('refYear'))+
+     card('Ano de partida da simulação',status('projectionDates')+fields('refYear'))+
      card('Outros dados que podem ajudar','<p class="guide">Só se se aplicarem ao teu caso. Transcreve os dados confirmados. Aqui não precisamos de outros ficheiros.</p>'+status('docList')+
      '<details><summary>Onde obter as confirmações?</summary><p>Pede à Caixa Geral de Aposentações ou à unidade militar a certidão de tempo de serviço. Solicita à Segurança Social a data de acesso no teu regime e à TAP o enquadramento, o início dos acréscimos e o saldo do jubileu. Para um resgate anterior, consulta a declaração ou o comprovativo da seguradora.</p></details>'),
      card('Que salários entram no cálculo da pensão?','<p class="guide">O simulador calcula os salários de referência a partir do extrato. A RR1 e a RR2 são valores usados nas fórmulas. Não tens de escolher uma delas nem de as calcular à mão.</p>'+fields('rrMode','futureI','futureII','mapDate','mapRem','rrRevalue','rrScale')+table('rrPts'))+
@@ -2674,6 +2674,12 @@ function updateWizard(v,r){
     (v.warns.length?'<details class="panel" id="advice" '+($('advice')?.open?'open':'')+'><summary>A confirmar ('+v.warns.length+')</summary>'+v.warns.map(e=>'<p>'+esc(e.msg)+'</p>').join('')+'</details>':'');
   drawLive(v,r);
   const importedSS=S.ssSource, importedPay=S.paySource, salary=['VB','VE','VS'].every(k=>Number.isFinite(S[k]));
+  const differentYear=importedPay&&Number(importedPay.slice(0,4))!==Number(S.refYear);
+  $('projectionDates').innerHTML='<p class="guide">'+esc([
+    importedPay?'Recibo escolhido · '+importedPay.slice(5,7)+'/'+importedPay.slice(0,4):'',
+    isDate(S.R)?'Reforma prevista · '+fd(S.R):'Escolhe a data da reforma em Perfil.'
+  ].filter(Boolean).join('   |   '))+'</p>'+
+    (differentYear?'<div class="flag warn">O recibo é de '+esc(importedPay.slice(0,4))+'. O simulador usa os valores desse recibo como se fossem de '+esc(String(S.refYear))+'. Confere o ano de partida e os salários em Carreira.</div>':'');
   const docs=[
     ['Extrato da Segurança Social',importedSS?['Importado · '+importedSS,'ok']:Object.keys(S.rem).length?['Dados do perfil']:['Em falta','miss'],1],
     ['Recibo TAP',importedPay?['Importado · '+importedPay,'ok']:salary?['Dados do perfil']:['Opcional'],2],
