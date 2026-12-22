@@ -722,7 +722,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.13.0</footer>
+<footer id="appVersion">Ver. 0.13.1</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2691,19 +2691,17 @@ function renderDocumentReview(r){
       S.faEvidence,...dates,S.milService?'Anos adicionais usados na simulação · '+faY(S):'Sem tempo adicional na simulação.',
       S.milService?'A contagem definitiva para a pensão depende do Centro Nacional de Pensões.':''
     ],service,hasService?'Consultar dados':'Preencher')];
-  function dateRow(id,title,key,estimate,source,keys,extra=''){
+  function dateRow(id,title,key,estimate,source,keys){
     const entered=isDate(S[key]);
     const linked=queries.filter(x=>keys.includes(x.key));
     const estimated=estimate&&Number.isFinite(+estimate);
     rows.push(row(id,title,key,entered?'Data indicada':estimated?'Estimativa':'Por confirmar',entered?'ok':'est',[
-      entered?source+' · '+fd(S[key]):estimated?'Simulador · '+fd(estimate):'Sem data indicada por '+source+'.',
-      !entered&&extra
-    ],linked,entered?'Consultar dados':estimated||linked.length||extra?'Indicar data confirmada':'Preencher'));
+      entered?source+' · '+fd(S[key]):estimated?'Simulador · '+fd(estimate):'Sem data indicada por '+source+'.'
+    ],linked,entered?'Consultar dados':estimated||linked.length?'Indicar data confirmada':'Preencher'));
   }
   dateRow(3,'Data de acesso do CNP','ippvManual',r?.ippv,'Centro Nacional de Pensões',['p1','p100','p101','p105']);
-  if(tap||S.fullManual||S.previousFullDate||queries.some(x=>x.key==='p3'))
-    dateRow(4,'Pensão completa dos RH','fullManual',tap&&r?.Dfull,'Recursos Humanos da TAP',['p3'],
-      isDate(S.previousFullDate)?'Data antiga do perfil · '+fd(S.previousFullDate)+' (inativa, sem efeito no cálculo).':'');
+  if(tap||S.fullManual||queries.some(x=>x.key==='p3'))
+    dateRow(4,'Data em que completaste os 40 anos de carreira bonificada','fullManual',tap&&r?.Dfull,'Recursos Humanos da TAP',['p3']);
   const receipts=queries.filter(x=>x.key==='resgate');
   if(S.annex||S.adiantRecebido||receipts.length){
     rows.push(row(5,'Resgate antecipado do jubileu',!S.annex?'annex':S.adiantRecebido?'baseResgatada':'adiantRecebido',
@@ -2960,7 +2958,6 @@ function refreshStatus(){
   });
   const notes=[];
   if(dates&&tapCovered(S)) notes.push(setupResult.rule.label+' · Confere o enquadramento e o financiamento em Benefícios.');
-  if(tapCovered(S)&&S.previousFullDate&&isDate(S.previousFullDate)&&!S.fullManual) notes.push('A data de '+fd(S.previousFullDate)+' estava inativa. Só a introduzas se confirmada pelos RH.');
   if(info.uncertain&&info.other) notes.push('Confirma com o CNP os anos da FA/CGA até 2001.');
   if(!dates) notes.push('As datas aparecem quando os dados obrigatórios estiverem completos.');
   else if(S.mapMethod&&!S.ippvManual) notes.push('Referência do mapa para o ajuste mensal em '+fd(referenceDate(S,D(S.R)))+'.');
