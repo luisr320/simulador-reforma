@@ -291,10 +291,7 @@ nav.tabs button{font-size:14px;border:0;padding:9px 16px}
 #viewSetup .docrow .duo{gap:8px}
 #viewSetup .docrow .duo b{flex:1;min-width:min(100%,210px)}
 #viewSetup .docrow p{margin:6px 0;white-space:pre-line}
-#viewSetup .docQuery{padding:10px 12px;margin:10px 0;background:var(--bg);border-radius:10px;overflow-wrap:anywhere}
-#viewSetup .docQuery details{margin:6px 0}
-#viewSetup .docQuery summary{cursor:pointer;color:var(--mint)}
-#viewSetup .docQuery .sentText{white-space:pre-wrap}
+#viewSetup .docQuery{display:block;text-align:left;overflow-wrap:anywhere;white-space:normal;max-width:100%}
 :is(#viewSetup,#simBody) .actions button,.dock button{padding:11px 18px;font-weight:650}
 #viewSetup .dock{position:fixed;bottom:24px;left:0;right:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 25px #102d450b;padding:14px 24px calc(14px + env(safe-area-inset-bottom,0px))}
 #viewSetup .dockInner{max-width:1152px;margin:auto;display:flex;gap:16px;align-items:center}
@@ -747,7 +744,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.14.3</footer>
+<footer id="appVersion">Ver. 0.15.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1878,7 +1875,7 @@ function renderTasks(){
     const key=queryKey(q);
     const task=definitions.find(t=>t.key===key);
     const fields=q.resgate?[S.adiantRecebido?'baseResgatada':'adiantRecebido']:task?.fields||[];
-    return '<article class="taskMessage"><div class="taskHeading"><b>'+esc(q.subject)+'</b>'+
+    return '<article class="taskMessage" id="sentQuery'+i+'"><div class="taskHeading"><b>'+esc(q.subject)+'</b>'+
       (q.answered?'<span class="complete">✓ Concluída</span>':'<span class="waiting">A aguardar resposta</span>')+'</div>'+
       '<div>'+esc(q.to)+'</div><small>'+esc(queryWhen(q))+'</small>'+
       '<details><summary>Ver texto enviado'+(q.reply?' e resposta ou notas':'')+'</summary><p class="sentText">'+esc(q.body)+'</p>'+
@@ -2599,7 +2596,7 @@ const steps=[
  ['Documentos','Vamos preparar a tua reforma','Começa pelo extrato da Segurança Social e pelo recibo mais recente. Os ficheiros são lidos só neste dispositivo. Se não os tens contigo, podes preencher os valores à mão.','M3 5h7l3 3h8v12H3z M3 11h18'],
  ['Avançado','Configurações avançadas','Podes manter os valores iniciais. Altera-os se tiveres um mapa de pensão, uma simulação oficial ou valores atualizados.','M4 6h16 M4 12h16 M4 18h16 M8 4v4 M16 10v4 M10 16v4'],
   ['Confirmar dados','Está tudo certo?','Confere os valores e a origem de cada dado. Podes corrigir qualquer campo antes de veres a estimativa.','M4 12l5 5L20 6 M3 3h18v18H3z'],
-   ['Diligências e consultas','Diligências e consultas','Acompanha os pedidos enviados e o que ainda falta fazer. Podes simular enquanto aguardas respostas.','M3 4h18v13H9l-6 4z M7 9h10 M7 13h6']
+   ['Diligências e confirmações','Diligências e confirmações','Confere os dados do teu perfil e acompanha os pedidos enviados. Podes simular enquanto aguardas respostas.','M3 4h18v13H9l-6 4z M7 9h10 M7 13h6']
  ];
 const icon=d=>'<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
 const flow=[6,0,1,2,3,4,5,9,8], navigation=[...flow,7];
@@ -2707,17 +2704,16 @@ function buildSetup(){
     card('Como entregas o IRS?',fields('quociente'))+fold('Pensão da CGA ou outros rendimentos',fields('other','cga'),'id="otherIncome"')+
     fold('Dedução e tabelas de IRS',fields('dedEsp')+table('irs')+table('irsSol')),
     '<div id="docInputs" class="documentPair">'+upload('ss')+upload('pay')+'</div>'+
-     card('Ano de partida da simulação',status('projectionDates')+fields('refYear'))+
-     card('Outros dados que podem ajudar','<button id="toggleDocs" aria-controls="docSections">Expande todas</button><p class="guide">Confere os dados do perfil e as estimativas. Quando receberes uma resposta, regista-a aqui e atualiza os valores confirmados para recalcular a simulação.</p><div id="docSections">'+status('docList')+
-     '<details class="docrow"><summary>Onde obter as confirmações?</summary><p>Pede à Caixa Geral de Aposentações ou à unidade militar a certidão de tempo de serviço. Solicita à Segurança Social a data de acesso no teu regime e à TAP o enquadramento, o início dos acréscimos e o saldo do jubileu. Para um resgate anterior, consulta a declaração ou o comprovativo da seguradora.</p></details></div>'),
+     card('Ano de partida da simulação',status('projectionDates')+fields('refYear')),
      card('Que salários entram no cálculo da pensão?','<p class="guide">O simulador calcula os salários de referência a partir do extrato. A RR1 e a RR2 são valores usados nas fórmulas. Não tens de escolher uma delas nem de as calcular à mão.</p>'+fields('rrMode','futureI','futureII','mapDate','mapRem','rrRevalue','rrScale')+table('rrPts'))+
     fold('Ajustar o cálculo com uma simulação oficial da Segurança Social',fields('IAS','nMax','penMonthly','fsApply','fsDefault','calDate','calValue')+table('FS')+status('calnote2'))+
     fold('Marcos e contactos',fields('spacContact')+table('events')),
      card('Dados usados no cálculo',status('reviewData'))+
-     card('O que falta esclarecer?',status('reviewPending')+'<button data-step="9">Diligências e consultas</button>'),
-     card('Estado das diligências',status('taskOverview')+'<button id="setupNewQuery" class="on">+ Registar pedido enviado</button>'+status('setupQueries'))+
-     card('Próximos passos',status('checklist'))+
-      card('O que muda na simulação?', '<p class="guide">Marcar uma resposta como recebida atualiza as diligências. Para recalcular a estimativa, introduz os valores confirmados nos campos abaixo. O simulador não interpreta o texto das respostas.</p>'+status('responseInputs'))
+     card('O que falta esclarecer?',status('reviewPending')+'<button data-step="9">Diligências e confirmações</button>'),
+     card('Dados a confirmar','<div class="duo">'+status('taskOverview')+'<button id="toggleDocs" aria-controls="docSections">Expande todas</button></div><p class="guide">Quando receberes uma resposta, regista-a na consulta e atualiza os campos correspondentes. Só os valores introduzidos entram no cálculo.</p><div id="docSections">'+status('docList')+
+     '<details class="docrow"><summary>Onde obter as confirmações?</summary><p id="confirmationHelp"></p></details></div>')+
+     card('Consultas enviadas','<button id="setupNewQuery" class="on">+ Registar pedido enviado</button>'+status('setupQueries'))+
+     card('Próximos passos',status('checklist'))
    ];
   const uploads=[$('ssImport'),$('payImport')];
   $('setupBody').innerHTML=pages.map((body,i)=>'<div class="stack" id="step'+i+'" data-page="'+i+'" hidden>'+body+'</div>').join('');
@@ -2726,7 +2722,9 @@ function buildSetup(){
    $('mobileStep').innerHTML=navigation.map(i=>'<option value="'+i+'">'+(flow.includes(i)?(flow.indexOf(i)+1)+' · ':'')+steps[i][0]+'</option>').join('');
    showStep(step);
 }
+let returnToChecks=false;
 function showStep(i,scroll=false){
+  returnToChecks=false;
   step=i;
   const [title,heading,summary]=steps[i];
   $('mobileStep').value=String(i);
@@ -2778,13 +2776,14 @@ function syncDocToggle(){
 function renderDocumentReview(r){
   const tap=tapCovered(S);
   const queries=S.queries.map((q,i)=>({q,i,key:queryKey(q)}));
+  $('confirmationHelp').textContent=[
+    S.milService?'Pede a certidão de tempo de serviço à Caixa Geral de Aposentações ou à unidade militar.':'',
+    'Pede à Segurança Social a data de acesso à pensão no teu regime de piloto.',
+    tap?'Pede aos Recursos Humanos da TAP a data da pensão completa, as condições de financiamento e o início dos acréscimos do jubileu.':'',
+    S.adiantRecebido?'Pede à seguradora o comprovativo do resgate anterior.':''
+  ].filter(Boolean).join(' ');
   function consultation({q,i}){
-    return '<div class="docQuery"><div class="duo"><b>'+esc(q.to)+'</b>'+
-      badge(q.answered?'Resposta recebida':'A aguardar resposta',q.answered?'ok':'est')+'</div>'+
-      '<p>'+esc(q.subject)+'<br>'+esc(queryWhen(q))+'</p>'+
-      '<details><summary>Ver consulta enviada'+(q.reply?' e resposta ou notas':'')+'</summary>'+
-      '<p class="sentText">'+esc(q.body)+'</p>'+(q.reply?'<b>Resposta ou notas</b><p class="sentText">'+esc(q.reply)+'</p>':'')+'</details>'+
-      '<button data-response="'+i+'">'+(q.answered?'Editar resposta':'Registar resposta')+'</button></div>';
+    return '<button class="taskLink docQuery" data-view-query="'+i+'">'+(q.answered?'Ver resposta':'Ver consulta enviada')+' · '+esc(q.to)+' →</button>';
   }
   function row(id,title,key,status,kind,lines,linked,action){
     return '<details class="docrow" id="docRow'+id+'"'+($('docRow'+id)?.open?' open':'')+'><summary><b>'+title+'</b>'+badge(status,kind)+'</summary>'+
@@ -2796,12 +2795,13 @@ function renderDocumentReview(r){
   const dates=[['Incorporação',S.milStart],['Início dos descontos para a CGA',S.cgaStart],['Disponibilidade',S.milDisp]]
     .filter(([,d])=>isDate(d)).map(([label,d])=>label+' · '+fd(d));
   const hasService=!!(S.faEvidence||dates.length||S.faYears||S.faChecked);
-  const rows=[row(2,'Serviço militar ou Caixa Geral de Aposentações',S.milService?'faYears':'milService',
+  const rows=[];
+  if(S.milService||hasService||service.length)rows.push(row(2,'Serviço militar ou Caixa Geral de Aposentações',S.milService?'faYears':'milService',
     !S.milService?'Se aplicável':S.faChecked?'Conferido por ti':S.faEvidence?'Documentado':hasService?'Dados do perfil':'Por preencher',
     S.milService&&S.faChecked?'ok':'calc',[
       S.faEvidence,...dates,S.milService?'Anos adicionais usados na simulação · '+faY(S):'Sem tempo adicional na simulação.',
       S.milService?'A contagem definitiva para a pensão depende do Centro Nacional de Pensões.':''
-    ],service,hasService?'Consultar dados':'Preencher')];
+    ],service,hasService?'Consultar dados':'Preencher'));
   function dateRow(id,title,key,estimate,source,keys){
     const entered=isDate(S[key]);
     const linked=queries.filter(x=>keys.includes(x.key));
@@ -2811,7 +2811,7 @@ function renderDocumentReview(r){
     ],linked,entered?'Consultar dados':estimated||linked.length?'Indicar data confirmada':'Preencher'));
   }
   dateRow(3,'Data de acesso do CNP','ippvManual',r?.ippv,'Centro Nacional de Pensões',['p1','p100','p101','p105']);
-  if(tap||S.fullManual||queries.some(x=>x.key==='p3'))
+  if(tap||S.fullManual)
     dateRow(4,'Data em que completaste os 40 anos de carreira bonificada','fullManual',tap&&r?.Dfull,'Recursos Humanos da TAP',['p3']);
   const receipts=queries.filter(x=>x.key==='resgate');
   if(S.annex||S.adiantRecebido||receipts.length){
@@ -2822,8 +2822,12 @@ function renderDocumentReview(r){
         S.baseResgatada?'A simulação assume que já recebeste os 16 meses de base. Confere o número de meses com a seguradora.':'O perfil indica um resgate parcial.'
       ]:['Sem resgate indicado.'],receipts,S.adiantRecebido?'Consultar dados':'Preencher'));
   }
-  if(tap||S.jubileeManual||queries.some(x=>['p103','p106'].includes(x.key)))
+  if(tap||S.jubileeManual)
     dateRow(6,'Início dos acréscimos do jubileu','jubileeManual',tap&&r?.jubileeStart,'TAP',['p103','p106']);
+  if(tap)rows.push(row(7,'Financiamento da compra de tempo','tapFunding',
+    S.tapFunding==='yes'?'Confirmado':S.tapFunding==='no'?'Recusado':'Por confirmar',S.tapFunding==='unknown'?'est':'calc',
+    [S.tapQuote==null?'Custo da aquisição por confirmar.':'Custo indicado · '+eur(S.tapQuote,2)],
+    queries.filter(x=>x.key==='p102'),'Rever financiamento e custo'));
   $('docList').innerHTML=rows.join('');
   syncDocToggle();
 }
@@ -2903,18 +2907,6 @@ function updateWizard(v,r){
    const base=salary?eur(S.VB+S.VE+S.VS,2):'';
    const moneySource=importedPay?'Recibo '+importedPay:'Perfil';
    renderTasks();
-   const confirmedDate=value=>date(value)||'A estimar';
-   $('responseInputs').innerHTML=[
-     review('Primeiro dia sem penalização',confirmedDate(S.ippvManual),'Segurança Social','ippvManual'),
-     review('Serviço militar e outros regimes',S.milService?S.faYears+' anos adicionais':'Sem tempo indicado','Carreira','milService'),
-     ...(tapCovered(S)?[
-       review('Data de pensão completa',confirmedDate(S.fullManual),'TAP','fullManual'),
-       review('Início dos acréscimos do jubileu',confirmedDate(S.jubileeManual),'TAP','jubileeManual'),
-       review('Financiamento da compra de tempo',S.tapFunding==='yes'?'Confirmado':S.tapFunding==='no'?'Recusado':'Por confirmar','TAP','tapFunding'),
-       review('Custo da aquisição',S.tapQuote==null?'Por confirmar':eur(S.tapQuote,2),'Contribuições','tapQuote'),
-       review('Resgate do prémio',!S.adiantRecebido?'Sem adiantamento':S.baseResgatada?'16 meses de base':eur(S.premioResgatado,2),'Seguradora',S.adiantRecebido?'baseResgatada':'adiantRecebido')
-     ]:[review('Enquadramento na companhia','Verificar o Anexo 2','TAP','annex')])
-   ].join('');
    $('reviewData').innerHTML=[
      review('Nascimento',date(S.birth),'Perfil','birth'),
      review('Admissão na TAP',date(S.tapStart),'Perfil','tapStart'),
@@ -3028,8 +3020,14 @@ function onSetupClick(e){
     syncDocToggle();
     return;
   }
-   const response=e.target.closest?.('[data-response]');
-   if(response){editQuery(+response.dataset.response);return;}
+   const link=e.target.closest?.('[data-view-query]');
+   if(link){
+     const details=$('sentQuery'+link.dataset.viewQuery).querySelector('details');
+     details.open=true;
+     details.querySelector('summary').focus();
+     details.parentElement.scrollIntoView({block:'start'});
+     return;
+   }
    if(e.target.id==='restoreRaise'){
      S.gRB=4;S.legacyRaise=false;syncInputs();refreshStatus();save();return;
    }
@@ -3046,7 +3044,15 @@ function onSetupClick(e){
     return;
   }
    const manual=e.target.closest?.('[data-manual]')?.dataset.manual;
-   if(manual){seen.add(step);jump(manual);return;}
+   if(manual){
+     const fromChecks=step===9;
+     seen.add(step);jump(manual);
+     if(fromChecks&&step!==9){
+       returnToChecks=true;
+       $('stepPrev').textContent='← Diligências';
+     }
+     return;
+   }
    const btn=e.target.closest?.('[data-step],[data-problem]');
   if(btn){
     if(btn.dataset.problem!=null){jump(stepErrors[+btn.dataset.problem].k);return;}
@@ -3285,7 +3291,7 @@ function nextSetupStep(){
    seen.add(step);showStep(step===7?8:flow[flow.indexOf(step)+1],true);refreshStatus();
  }
  $('btnToSim').addEventListener('click',nextSetupStep);
- $('stepPrev').addEventListener('click',()=>showStep(step===7?8:flow[Math.max(0,flow.indexOf(step)-1)],true));
+ $('stepPrev').addEventListener('click',()=>showStep(returnToChecks?9:step===7?8:flow[Math.max(0,flow.indexOf(step)-1)],true));
  $('mobileStep').addEventListener('change',e=>showStep(+e.target.value,true));
 let previewTimer;
 $('viewSetup').addEventListener('input',e=>{
