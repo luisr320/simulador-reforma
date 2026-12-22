@@ -177,11 +177,7 @@ input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 #queries label{display:block;margin:12px 0}
 #queries :is(input:not([type=checkbox]),textarea){display:block;width:100%;box-sizing:border-box;margin-top:5px}
 #queries textarea{font:inherit;line-height:1.45;color:inherit;background:var(--bg);border:1px solid var(--ring);border-radius:10px;padding:10px;resize:vertical}
-#queries article{margin:14px 0;padding:14px;border:1px solid var(--ring);border-radius:12px;overflow-wrap:anywhere}
 #queries summary{cursor:pointer;color:var(--accent);margin-top:10px}
-#queries article p{white-space:pre-wrap;line-height:1.5}
-#queries article strong,#navQueries span{color:var(--accent)}
-#queries article button{margin:12px 6px 0 0}
 #cnpHelp{box-sizing:border-box;width:min(620px,94vw);max-height:88vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px}
 #cnpHelp::backdrop{background:rgba(0,0,0,.52)}
 #cnpHelp h2{margin:0}
@@ -227,7 +223,7 @@ nav.tabs button{font-size:14px;border:0;padding:9px 16px}
 #viewSetup progress::-webkit-progress-value{background:var(--mint)}
 :is(#setupIndex,#resultsIndex) button{border:0;display:flex;align-items:center;gap:11px;font-size:14px;text-align:left;width:100%;padding:11px 10px;font-weight:550;margin:2px 0}
 :is(#setupIndex,#resultsIndex) button[aria-current]{background:var(--soft);color:var(--mint);font-weight:700}
-:is(#setupIndex,#resultsIndex) button[data-step="1"]{border-top:1px solid var(--line);margin-top:12px;padding-top:16px}
+:is(#setupIndex,#resultsIndex) button[data-step="7"]{border-top:1px solid var(--line);margin-top:12px;padding-top:16px}
 :is(#viewSetup,#simBody) .ico{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 :is(#setupIndex,#resultsIndex) .state{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink2)}
 :is(#setupIndex,#resultsIndex) .done{font-weight:bold;color:var(--mint)}
@@ -409,26 +405,32 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 #viewSim th,#viewSim td{overflow-wrap:normal}
 #viewSim h3{font-size:16px}
 #viewSim .sum{background:var(--soft);border-color:transparent}
-#jubileeSteps{margin:0 0 18px}
-#jubileeSteps>summary{font-size:17px}
-#jubileeSteps .progress{margin-top:10px}
-#jubileeSteps .task,#checklist .task{padding:14px 0;cursor:pointer}
-#jubileeSteps .task:has(:disabled){cursor:default}
-#jubileeSteps .task:has(:checked),#checklist .task:has(:checked){color:var(--mint)}
 #jubileeChoices .tile{background:var(--page);border-radius:12px}
 #jubileeChoices .tile:first-child{background:var(--soft)}
 #jubileeChoices .tile .amount{font-size:22px}
 #jubileeChoices .tile dd{max-width:100%;overflow-wrap:normal}
 #queries,#cnpHelp{border-color:var(--line);padding:22px;border-radius:16px}
-#queries article{background:var(--page);padding:16px}
 #queries h3{font-size:16px;margin-top:8px}
 #queries button,#cnpHelp button{font-size:14px}
 #queries #qEditor button{margin-top:4px}
 #queries label{font-weight:600}
 #queries input:not([type=checkbox]){background:var(--page);border-color:var(--line)}
-#queries #qTools{border-top:1px solid var(--line);margin-top:16px}
-#navQueries #qCount{font-size:0}
-#navQueries #qCount:not(:empty):after{content:attr(data-total);font-size:12px;border-radius:20px;display:inline-block;min-width:19px;padding:0 4px;margin-left:5px;background:var(--soft);color:var(--mint)}
+#pendingTasks{color:var(--mint);background:var(--soft);border-color:transparent;text-align:left;width:100%;padding:11px 14px}
+#viewSetup .taskMessage{border-top:1px solid var(--line);margin-top:16px;padding:16px 0 0;overflow-wrap:anywhere}
+#viewSetup .taskMessage:first-child{margin-top:0}
+#viewSetup .taskMessage small{color:var(--ink2);font-size:13px}
+#viewSetup .taskMessage .sentText{white-space:pre-wrap;color:var(--ink);font-size:14px}
+.taskHeading,.taskCounts{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.taskHeading b{flex:1 1 270px}
+.taskHeading span,.taskCounts span{font-size:12px;border-radius:20px;padding:5px 10px;background:var(--page);color:var(--ink2);font-weight:650}
+.taskCounts{justify-content:flex-start;margin:12px 0 16px}
+#step9 .waiting{background:var(--warnbg);color:var(--warn)}
+#step9 .complete{background:var(--soft);color:var(--mint)}
+#step9 .taskLink,#step9 .removeQuery{font-size:13px;background:transparent;border:none;color:var(--mint);padding:7px 4px}
+#step9 .removeQuery{color:var(--bad);margin-left:auto}
+#step9 .taskLink:hover,#step9 .removeQuery:hover{text-decoration:underline}
+#step9 .row{gap:7px 12px}
+#queries #queryTask{max-width:100%;width:100%;display:block;margin-top:6px}
 @media(max-width:980px){
  header nav.tabs{margin:0}
  #viewSim{padding:0 14px 48px}
@@ -438,7 +440,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
  #simBody .rail .cap{display:none}
  #simBody .rail{padding:6px 12px}
  header{gap:10px}
- header nav.tabs{width:100%;display:grid;grid-template-columns:repeat(4,1fr)}
+ header nav.tabs{width:100%;display:grid;grid-template-columns:repeat(2,1fr)}
  #profileBar{gap:6px}
  #profileOrigin{flex-basis:100%}
  #profileBar button{flex:auto}
@@ -464,7 +466,6 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
  #simBody .rail,#resultActions,#dateShortcuts{display:none}
  #resultsBody>section[hidden]:not(#jubileu),#simBody.hasJubilee #jubileu{display:block!important}
  #simBody .hero,#simBody .hero :is(.cap,p,label),#simBody #Rdate{color:var(--ink);background:none}
- #jubileeSteps .taskMessage{display:none}
 }
 #cmpTable tr>:first-child{position:sticky;left:0;background:var(--surface);text-align:left;font-weight:550;min-width:122px}
 #cmpTable tr>:not(:first-child){white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -501,7 +502,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 <body>
 <header>
   <h1 id="hTitle">Simulador de Reforma</h1>
-  <nav class="tabs" aria-label="Menu principal"><button id="navSetup">Configuração</button><button id="navSim" class="on">Simulação</button><button id="navTasks">Diligências</button><button id="navQueries">Consultas<span id="qCount" aria-live="polite"></span></button></nav>
+  <nav class="tabs" aria-label="Menu principal"><button id="navSetup">Configuração</button><button id="navSim" class="on">Simulação</button></nav>
   <div id="profileBar">
     <span id="profileOrigin" role="status"></span>
     <button id="openProfile">Abrir perfil</button>
@@ -527,6 +528,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 <section id="resumo">
   <h2>Quanto podes receber?</h2>
   <p class="note">Estimativa para planeamento. Confirma a pensão com a Segurança Social e os benefícios com a companhia.</p>
+  <button id="pendingTasks"></button>
   <details id="alertsBox"><summary id="alertCount">Pontos a confirmar</summary><div id="flags"></div></details>
   <div class="grid g4" id="tiles"></div>
 
@@ -577,12 +579,6 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <h3>Todos os eventos</h3>
   <div class="tl" id="events"></div>
 </section>
-<section id="plano">
-  <details id="jubileeSteps" open></details>
-  <h2>Outros passos até à reforma</h2>
-  <p class="note">Marca o que já fizeste. O progresso fica incluído quando guardas o perfil.</p>
-  <div id="checklist"></div>
-</section>
 <section id="alertas">
   <h2>Cuidados a ter</h2>
   <div id="traps"></div>
@@ -621,7 +617,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 </main>
 <main id="viewSetup" hidden>
 <aside class="rail panel">
-  <div class="railhead"><div class="cap">Configuração</div><progress id="setupProgress" max="4" value="0"></progress><small id="progressText"></small>
+  <div class="railhead"><div class="cap">Configuração</div><progress id="setupProgress" max="9" value="0"></progress><small id="progressText"></small>
   <select id="mobileStep" class="mobileNav" aria-label="Ir para uma etapa"></select></div>
   <nav id="setupIndex" aria-label="Etapas e ferramentas"></nav>
 </aside>
@@ -680,12 +676,9 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 
 <dialog id="queries" aria-labelledby="queriesTitle">
   <div class="row"><h2 id="queriesTitle">As minhas consultas</h2><button id="qClose">Fechar</button></div>
-  <div id="qOverview">
-    <p>Regista aqui os pedidos que já enviaste. Quando receberes uma resposta, marca o pedido como respondido. O simulador não envia mensagens nem consulta a tua caixa de correio.</p>
-    <button id="qNew" class="on">+ Registar consulta</button>
-    <div id="qList"></div>
-  </div>
-  <form id="qEditor" hidden>
+  <form id="qEditor">
+    <p class="note">Regista uma mensagem já enviada. O simulador não envia pedidos.</p>
+    <label>Diligência<select id="queryTask"></select></label>
     <label>A quem enviaste o pedido?<input id="qTo" required placeholder="Entidade ou pessoa"></label>
     <label>Assunto<input id="qSubject" required></label>
     <label>Data de envio (se souberes)<input type="date" id="qSent"></label>
@@ -693,15 +686,10 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
     <label>Até quando pediste resposta? (opcional)<input type="date" id="qRequestedBy"></label>
     <label>Texto que enviaste<textarea id="qBody" rows="7" required></textarea></label>
     <label>Resposta recebida ou notas (opcional)<textarea id="qReply" rows="3"></textarea></label>
-    <label><input id="qJubilee" type="checkbox"> Consulta ao Centro Nacional de Pensões sobre a aquisição de tempo para o jubileu</label>
-    <label><input id="qResgate" type="checkbox"> Pedido de comprovativos do resgate do prémio de jubilação</label>
     <label><input id="qAnswered" type="checkbox"> Já recebi resposta</label>
     <div class="row"><button id="qCancel" type="button">Cancelar</button><button type="submit" class="on">Guardar consulta</button></div>
   </form>
-  <div id="qTools"><p id="qStorage" role="status"></p>
-  <button id="qRemember">Ativar gravação do perfil neste navegador</button>
-  <button id="qExport">Exportar perfil com consultas</button>
-</div></dialog>
+</dialog>
 <dialog id="cnpHelp" aria-labelledby="cnpTitle">
   <div class="row"><h2 id="cnpTitle">Como obter a data de acesso</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
   <p>Deixa o campo vazio para usar a estimativa. Preenche-o quando o Centro Nacional de Pensões (CNP) confirmar a primeira data de acesso sem penalização para o teu regime de piloto.</p>
@@ -715,7 +703,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <button type="button" id="cnpPdf">Descarregar pedido em PDF</button>
   <p class="note" id="cnpPdfNote" role="status"></p>
 </dialog>
-<footer id="appVersion">Ver. 0.11.1</footer>
+<footer id="appVersion">Ver. 0.12.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1104,6 +1092,7 @@ function importProfile(text){
            const linked=q.jubilee??(/centro nacional de pensões|segurança social|\bcnp\b/i.test(to)&&/aquisição da bonificação adicional/i.test(body));
            return {to,subject,sent,body,reply,answered,...(linked?{jubilee:true}:q.jubilee===false?{jubilee:false}:{}),
              ...(q.resgate===true?{resgate:true}:{}),
+             ...(typeof q.task==='string'&&/^p(?:[0-8]|10[0-6])$/.test(q.task)?{task:q.task}:{}),
              ...(typeof q.sentTime==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(q.sentTime)?{sentTime:q.sentTime}:{}),
              ...(typeof q.requestedBy==='string'&&isDate(q.requestedBy)?{requestedBy:q.requestedBy}:{})};
         });
@@ -1731,32 +1720,72 @@ const jubileeTasks=[
    const sent=q.sent?q.sent.split('-').reverse().join('/')+(q.sentTime?' às '+q.sentTime:''):'Data de envio por indicar';
    return sent+(q.requestedBy?' · Resposta pedida até '+q.requestedBy.split('-').reverse().join('/'):'');
  }
- function taskMessage(q){
-   return '<div class="panel taskMessage" style="overflow-wrap:anywhere;padding:12px;margin:8px 0">'+
-     '<b style="color:var(--accent)">✓ Enviado</b> · <b>'+esc(q.to)+'</b><br>'+esc(q.subject)+
-     '<div class="note">'+(q.answered?'Resposta recebida':'A aguardar resposta')+' · '+esc(queryWhen(q))+'</div>'+
-     '<details><summary>Ver texto enviado'+(q.reply?' e resposta':'')+'</summary><p style="white-space:pre-wrap">'+esc(q.body)+'</p>'+
-     (q.reply?'<b>Resposta ou notas</b><p style="white-space:pre-wrap">'+esc(q.reply)+'</p>':'')+'</details></div>';
- }
- function jubileeProgress(){
-   const target=$('jubileeSteps');if(!target)return;
-   const linked=S.queries.filter(q=>q.jubilee);
-   const insurance=S.queries.filter(q=>q.resgate&&!q.jubilee);
-   const done=jubileeTasks.map((_,i)=>linked.length&&i<2?(i===0||linked.every(q=>q.answered)):!!S.done['p'+(100+i)]);
-   const progress=done.concat(insurance.flatMap(q=>[true,q.answered]));
-   const covered=tapCovered(S);
-   target.innerHTML='<summary>'+(covered?'Diligências para a reforma · '+progress.filter(Boolean).length+' de '+progress.length+' concluídas':'Consultas e respostas')+'</summary>'+
-     '<div class="row progress"><button id="openJubileeQueries">Consultas</button></div>'+
-     (S.queries.length?'<h3>Pedidos enviados · '+S.queries.length+' · Sem resposta · '+S.queries.filter(q=>!q.answered).length+'</h3>'+S.queries.map(taskMessage).join(''):
-       '<p>Ainda não há pedidos registados. Podes adicioná-los em Configuração → Consultas.</p>')+
-     (covered?'<h3>Segurança Social e aquisição de tempo</h3>'+
-     jubileeTasks.map((label,i)=>'<label class="task'+(done[i]?' done':'')+'"><input type="checkbox" data-jtask="p'+(100+i)+'" '+(done[i]?'checked ':'')+(linked.length&&i<2?'disabled':'')+'><span>'+label+'</span></label>').join('')+
-     (insurance.length?'<h3>Resgate do prémio de jubilação</h3>'+insurance.map(q=>
-       '<label class="task"><input type="checkbox" disabled checked><span>Pedir comprovativos · '+esc(q.to)+'</span></label>'+
-       '<label class="task"><input type="checkbox" disabled '+(q.answered?'checked':'')+'><span>Receber resposta · '+esc(q.subject)+
-       (q.requestedBy&&!q.answered?' · até '+q.requestedBy.split('-').reverse().join('/'):'')+'</span></label>').join(''):'')+
-     '<p class="note">Regista as respostas em Consultas. O pedido de esclarecimento ao Centro Nacional de Pensões é distinto do requerimento de aquisição de tempo ao pedir a pensão.</p>':'');
- }
+function taskDefinitions(all=false){
+  const tap=all||tapCovered(S);
+  const cnp='Centro Nacional de Pensões',hr=tapCovered(S)?'Recursos Humanos da TAP':'Recursos Humanos da companhia';
+  const tasks=[];
+  function add(id,title,to,fields){tasks.push({key:'p'+id,title,to,fields});}
+  add(0,'Conferir a carreira contributiva e as interrupções','Segurança Social',['rem','ssStart']);
+  add(1,'Verificar a data de acesso e as remunerações na simulação oficial',cnp,['ippvManual','rrMode']);
+  add(2,'Conferir bonificações e períodos de outros regimes',cnp,['milService','pilotStart']);
+  add(3,tap?'Confirmar a data da pensão completa e o saldo do jubileu':'Verificar os benefícios da companhia',hr,tap?['fullManual','adiantRecebido']:['annex']);
+  add(4,'Confirmar as datas do requerimento, da licença e do pagamento',hr,['R','requestDate']);
+  add(5,'Rever impostos e guardar os comprovativos','',['quociente']);
+  if(tap){
+    add(6,'Comunicar à TAP a formalização do pedido de reforma',hr,['R','requestDate']);
+    add(7,'Conferir a base do requerimento e acertar adiantamentos após os retroativos',hr,['VB','requestDate']);
+    if(all||!S.adiantRecebido)add(8,'Verificar as coberturas de invalidez e perda de licença antes do resgate único',hr,['adiantRecebido']);
+    const links=[['ippvManual','extraBonus','milService'],['ippvManual','extraBonus'],['tapFunding','tapQuote'],['jubileeManual'],['extraBonus'],['rrMode','ippvManual'],['jubileeManual','fullManual']];
+    jubileeTasks.forEach((title,i)=>add(100+i,title,[0,1,4,5].includes(i)?cnp:hr,links[i]));
+  }
+  return tasks;
+}
+function queryKey(q){return q.jubilee?'p100':q.resgate?'resgate':q.task||'';}
+function taskModel(){
+  const linked=new Set(S.queries.map(queryKey));
+  const manual=taskDefinitions().filter(t=>!linked.has(t.key)&&!(t.key==='p101'&&linked.has('p100')));
+  const waiting=S.queries.filter(q=>!q.answered).length;
+  const todo=manual.filter(t=>!S.done[t.key]).length;
+  return {manual,waiting,todo,complete:S.queries.length-waiting+manual.length-todo};
+}
+function updateTaskNotice(){
+  const {todo,waiting,complete}=taskModel();
+  const button=$('pendingTasks');
+  button.textContent='Diligências · '+todo+' por executar · '+waiting+' a aguardar resposta →';
+  if(!todo&&!waiting)button.textContent='Diligências · '+complete+' concluídas →';
+}
+function taskLinks(fields){
+  const labels={rem:'Carreira',ssStart:'Início dos descontos',ippvManual:'Data de acesso',rrMode:'Remunerações de referência',milService:'Serviço militar',pilotStart:'Início como piloto',fullManual:'Pensão completa',adiantRecebido:'Resgate',baseResgatada:'Montante resgatado',annex:'Benefícios TAP',R:'Data da reforma',requestDate:'Requerimento',quociente:'Fiscalidade',VB:'Vencimento',extraBonus:'Tempo adquirido',tapFunding:'Financiamento',tapQuote:'Custo',jubileeManual:'Acréscimos do jubileu'};
+  const restricted=['fullManual','requestDate','baseResgatada','adiantRecebido','tapFunding','tapQuote','jubileeManual'];
+  const keys=new Set(fields.map(k=>!tapCovered(S)&&restricted.includes(k)?'annex':k));
+  return [...keys].map(k=>'<button class="taskLink" data-manual="'+k+'">'+labels[k]+' →</button>').join('');
+}
+function renderTasks(){
+  const {manual,todo,waiting,complete}=taskModel();
+  const definitions=[...taskDefinitions(),...taskDefinitions(true)];
+  $('taskOverview').innerHTML='<div class="taskCounts"><span>'+todo+' por executar</span><span class="waiting">'+waiting+' a aguardar resposta</span><span class="complete">'+complete+' concluídas</span></div>';
+  $('setupQueries').innerHTML=S.queries.length?S.queries.map((q,i)=>({q,i})).sort((a,b)=>a.q.answered-b.q.answered).map(({q,i})=>{
+    const key=queryKey(q);
+    const task=definitions.find(t=>t.key===key);
+    const fields=q.resgate?[S.adiantRecebido?'baseResgatada':'adiantRecebido']:task?.fields||[];
+    return '<article class="taskMessage"><div class="taskHeading"><b>'+esc(q.subject)+'</b>'+
+      (q.answered?'<span class="complete">✓ Concluída</span>':'<span class="waiting">A aguardar resposta</span>')+'</div>'+
+      '<div>'+esc(q.to)+'</div><small>'+esc(queryWhen(q))+'</small>'+
+      '<details><summary>Ver texto enviado'+(q.reply?' e resposta ou notas':'')+'</summary><p class="sentText">'+esc(q.body)+'</p>'+
+      (q.reply?'<b>Resposta ou notas</b><p class="sentText">'+esc(q.reply)+'</p>':'')+'</details>'+
+      '<div class="row"><button data-edit-query="'+i+'">'+(q.answered?'Editar resposta':'Registar resposta')+'</button>'+taskLinks(fields)+
+      '<button class="removeQuery" data-remove-query="'+i+'">Eliminar</button></div></article>';
+  }).join(''):'<p>Ainda não há pedidos registados.</p>';
+  $('checklist').innerHTML=manual.map(t=>{
+    const done=!!S.done[t.key];
+    return '<article class="taskMessage"><div class="taskHeading"><b>'+esc(t.title)+'</b>'+
+       (done?'<span class="complete">✓ Concluída</span>':'<span>Por executar</span>')+'</div>'+
+       (t.key==='p6'?'<p>Ao completar 65 anos, o acordo prevê um prazo máximo de 60 dias para requerer a reforma. Confirma o prazo em caso de cancelamento definitivo da licença.</p>':'')+
+       (t.key==='p104'?'<p>Um pedido de esclarecimento não substitui o requerimento de aquisição de tempo.</p>':'')+
+       '<div class="row"><button data-complete-task="'+t.key+'">'+(done?'Reabrir':'Marcar como concluída')+'</button>'+
+       (done?'':'<button data-new-task="'+t.key+'">Registar pedido</button>')+taskLinks(t.fields)+'</div></article>';
+  }).join('')+esc(S.spacContact);
+}
  function renderJubileeChoices(){
    const box=$('jubileeChoices'),model=jubileeScenarios(S);
    box.innerHTML='';
@@ -2192,15 +2221,6 @@ function renderEvents(r){
     s+=`<line x1="${x}" x2="${x}" y1="${ly[li]+6}" y2="${ax}" stroke="var(--s2)"/><circle cx="${x}" cy="${ax}" r="4.5" fill="var(--s2)"/><text x="${x+dx}" y="${ly[li]-6}" text-anchor="${anchor}" font-size="11.5" font-weight="600" fill="var(--ink)">${esc(fd(e.d))}</text><text x="${x+dx}" y="${ly[li]+7}" text-anchor="${anchor}" font-size="11" fill="var(--ink2)">${esc(short)}</text>`; });
   $('ruler').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Linha do tempo de ${start.getUTCFullYear()} a ${end.getUTCFullYear()}">${s}</svg>`;
 }
-function renderChecklist(r){
-  const tasks=['Conferir a carreira e as interrupções na Segurança Social Direta','Obter uma simulação com a idade pessoal e as remunerações de referência','Confirmar bonificações e outros regimes com o CNP',r.covered?'Pedir aos RH a data de pensão completa e o saldo do prémio':'Verificar os benefícios da companhia','Confirmar as datas do requerimento, da licença e do pagamento','Rever impostos e guardar os comprovativos'];
-  if(r.covered){
-     tasks.push('Comunicar à TAP a formalização do pedido de reforma. Ao completar 65 anos, o acordo prevê um prazo máximo de 60 dias para requerer a reforma. Confirma o prazo em caso de cancelamento definitivo da licença.');
-     tasks.push('Conferir a base no requerimento e os adiantamentos da TAP enquanto aguardas a pensão. Ao receber os retroativos, acerta-os com a companhia.');
-     if(!S.adiantRecebido)tasks.push('Se ponderares o resgate antecipado, confirma o efeito nas coberturas de invalidez e perda de licença antes de pedir. O resgate só pode ser antecipado uma vez.');
-   }
-   $('checklist').innerHTML=tasks.map((t,i)=>`<label class="task"><input type="checkbox" data-task="p${i}" ${S.done['p'+i]?'checked':''}>${t}</label>`).join('')+esc(S.spacContact);
-}
 function renderStatic(r){
   $('traps').textContent='Não somes o mesmo período na CGA e na SS. Confirma a base salarial no momento do requerimento. Um adiantamento do prémio pode alterar o saldo e as coberturas de seguro.';
   $('qs').innerHTML='<li>Que dias e bonificações foram reconhecidos pelo CNP?</li><li>Que teto se aplica à pensão bonificada?</li><li>Que regime e tabela salarial estarão em vigor na data do pedido?</li>';
@@ -2463,15 +2483,21 @@ const steps=[
  ['Carreira','Os teus descontos para a reforma','Confere os anos e dias declarados. Para importar outro extrato, abre Documentos.','M3 8h18v13H3z M8 8V4h8v4 M3 13q9 4 18 0 M12 13v3'],
  ['Remuneração','Recibos e remuneração','Confere os valores brutos do mês. Podes importar ou substituir recibos em Documentos.','M19 5a8 9 0 1 0 0 14 M3 10h12 M3 14h10'],
  ['Reforma','Datas de acesso e bonificações','Confere a data de acesso, introduz as confirmações que recebeste e escolhe outras datas para comparar.','M3 5h18v16H3z M7 3v5 M17 3v5 M3 11h18 M8 16h3'],
- ['Benefícios','Benefícios da companhia','Verifica se tens direito a um complemento mensal ou a um prémio pago uma única vez pela TAP.','M12 2l9 4v6q0 6-9 10Q3 18 3 12V6z M8 12l3 3 5-6'],
+ ['Benefícios TAP','Benefícios da companhia','Verifica se tens direito a um complemento mensal ou a um prémio pago uma única vez pela TAP.','M12 2l9 4v6q0 6-9 10Q3 18 3 12V6z M8 12l3 3 5-6'],
  ['Fiscalidade','Fiscalidade e rendimentos','Indica se entregas o IRS em conjunto e se tens outros rendimentos. Estes dados ajudam a estimar quanto recebes depois do imposto.','M5 2h14v20H5z M8 6h8v4H8z M9 14h1 M14 14h1 M9 18h1 M14 18h1'],
  ['Documentos','Vamos preparar a tua reforma','Começa pelo extrato da Segurança Social e pelo recibo mais recente. Os ficheiros são lidos só neste dispositivo. Se não os tens contigo, podes preencher os valores à mão.','M3 5h7l3 3h8v12H3z M3 11h18'],
  ['Avançado','Configurações avançadas','Podes manter os valores iniciais. Altera-os se tiveres um mapa de pensão, uma simulação oficial ou valores atualizados.','M4 6h16 M4 12h16 M4 18h16 M8 4v4 M16 10v4 M10 16v4'],
   ['Confirmar dados','Está tudo certo?','Confere os valores e a origem de cada dado. Podes corrigir qualquer campo antes de veres a estimativa.','M4 12l5 5L20 6 M3 3h18v18H3z'],
-   ['Consultas','Pedidos e respostas','Regista o que perguntaste e o que te responderam. Podes avançar enquanto aguardas uma resposta.','M3 4h18v13H9l-6 4z M7 9h10 M7 13h6']
+   ['Diligências e consultas','Diligências e consultas','Acompanha os pedidos enviados e o que ainda falta fazer. Podes simular enquanto aguardas respostas.','M3 4h18v13H9l-6 4z M7 9h10 M7 13h6']
  ];
 const icon=d=>'<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
-const flow=[6,0,9,8], navigation=[...flow,1,2,3,4,5,7];
+const flow=[6,0,1,2,3,4,5,9,8], navigation=[...flow,7];
+function nextLabel(i){
+  if(i===8)return 'Ver simulação →';
+  if(i===7)return 'Confirmar dados →';
+  const next=flow[flow.indexOf(i)+1];
+  return (next===9?'Diligências':steps[next][0])+' →';
+}
  let step=6, stepErrors=[], seen=new Set(), setupResult=null;
 function partialPanel(){
   return '<p>Se o extrato da Segurança Social já inclui todos os salários do ano, podes saltar esta parte. Se importaste o PDF, confere os valores preenchidos.</p>'+
@@ -2578,8 +2604,9 @@ function buildSetup(){
     fold('Ajustar o cálculo com uma simulação oficial da Segurança Social',fields('IAS','nMax','penMonthly','fsApply','fsDefault','calDate','calValue')+table('FS')+status('calnote2'))+
     fold('Marcos e contactos',fields('spacContact')+table('events')),
      card('Dados usados no cálculo',status('reviewData'))+
-     card('O que falta esclarecer?',status('reviewPending')+'<button data-step="9">Rever consultas</button>'),
-      card('Consultas enviadas','<div class="row"><button id="setupNewQuery">+ Registar consulta</button><button id="reviewQueries">Gerir consultas</button></div>'+status('setupQueries'))+
+     card('O que falta esclarecer?',status('reviewPending')+'<button data-step="9">Diligências e consultas</button>'),
+     card('Estado das diligências',status('taskOverview')+'<button id="setupNewQuery" class="on">+ Registar pedido enviado</button>'+status('setupQueries'))+
+     card('Próximos passos',status('checklist'))+
       card('O que muda na simulação?', '<p class="guide">Marcar uma resposta como recebida atualiza as diligências. Para recalcular a estimativa, introduz os valores confirmados nos campos abaixo. O simulador não interpreta o texto das respostas.</p>'+status('responseInputs'))
    ];
   const uploads=[$('ssImport'),$('payImport')];
@@ -2602,8 +2629,8 @@ function showStep(i,scroll=false){
     if(+b.dataset.step===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
   });
   $('stepPrev').hidden=i===6;
-   $('stepPrev').textContent=position<0?'← Perfil':'← Anterior';
-   $('btnToSim').textContent=i===6?'Preencher perfil →':i===0?'Consultas →':i===8?'Ver simulação →':'Confirmar dados →';
+   $('stepPrev').textContent=position<0?'← Confirmar dados':'← Anterior';
+   $('btnToSim').textContent=nextLabel(i);
    $('viewSetup').setAttribute?.('data-current',String(i));
    if(scroll){
     $('stepTitle').focus?.({preventScroll:true});
@@ -2630,12 +2657,12 @@ function drawLive(v,r){
   const metric=(label,value,em=false)=>'<div><small>'+label+'</small><b class="'+(em?'em':'')+'">'+eur(value)+'</b></div>';
   $('setupLive').innerHTML=r?metric('Pensão SS',r.ssPaid)+metric('Complemento TAP',r.complemento)+metric('Bruto mensal · 14×',r.total,true)+metric('Líquido estimado',r.net.perPay):
     '<div class="todo"><small>Estimativa indisponível</small>'+esc(v.errors[0]?.msg||'Verifica os dados introduzidos.')+'</div>';
-  $('btnToSim').textContent=step===6?'Preencher perfil →':step===0?'Consultas →':step===8?(r?'Ver simulação →':'Rever dados →'):'Confirmar dados →';
+  $('btnToSim').textContent=step===8&&!r?'Rever dados →':nextLabel(step);
 }
 function updateWizard(v,r){
   stepErrors=v.errors;
   const issues=v.errors.map(e=>Number(targetFor(e.k)?.closest('[data-page]')?.dataset.page??7));
-  const ready=[seen.has(6)||!!r||!!(S.ssSource&&S.paySource),!issues.includes(0),seen.has(9)||!!S.queries.length||!!r,!!r];
+  const ready=flow.map(i=>i===8?!!r:!issues.includes(i)&&(!!r||seen.has(i)||(i===6&&!!(S.ssSource&&S.paySource))||(i===9&&!!S.queries.length)));
    const count=ready.filter(Boolean).length;
    $('setupProgress').value=count;
    $('progressText').textContent=count+' de '+flow.length+' etapas preparadas';
@@ -2671,9 +2698,7 @@ function updateWizard(v,r){
   $('reviewRetirementDate').textContent=isDate(S.R)?'Reforma em '+fd(S.R)+' · Alterar data':'Escolher data da reforma';
    const base=salary?eur(S.VB+S.VE+S.VS,2):'';
    const moneySource=importedPay?'Recibo '+importedPay:'Perfil';
-   $('setupQueries').innerHTML=S.queries.length?'<p>'+S.queries.length+' pedidos · '+waiting+' sem resposta</p>'+
-     S.queries.map((q,i)=>'<div>'+taskMessage(q)+'<button data-edit-query="'+i+'">'+(q.answered?'Rever resposta':'Registar resposta')+'</button></div>').join(''):
-     '<p>Ainda não há consultas neste perfil. Se já tens os dados confirmados, podes introduzi-los diretamente.</p>';
+   renderTasks();
    const confirmedDate=value=>date(value)||'A estimar';
    $('responseInputs').innerHTML=[
      review('Primeiro dia sem penalização',confirmedDate(S.ippvManual),'Segurança Social','ippvManual'),
@@ -2790,11 +2815,18 @@ function onSetupClick(e){
      S.gRB=4;S.legacyRaise=false;syncInputs();refreshStatus();save();return;
    }
   if(e.target.closest?.('#skipDocs')){nextSetupStep();return;}
-  const edit=e.target.closest?.('[data-edit-query]');
-   if(edit||e.target.closest?.('#setupNewQuery')){
-     $('navQueries').click();editQuery(edit?Number(edit.dataset.editQuery):-1);return;
-   }
-   if(e.target.closest?.('#reviewQueries')){$('navQueries').click();return;}
+  const action=e.target.closest?.('[data-edit-query],[data-new-task],[data-complete-task],[data-remove-query],#setupNewQuery');
+  if(action){
+    const d=action.dataset;
+    if(d.completeTask){
+      const key=d.completeTask;
+      S.done[key]=!S.done[key];save();renderTasks();
+      $('checklist').querySelector('[data-complete-task="'+key+'"]')?.focus({preventScroll:true});
+    }else if(d.removeQuery!=null){
+      if(confirm('Eliminar esta consulta e as respetivas notas?')){S.queries.splice(+d.removeQuery,1);save();refreshStatus();queryBadge();}
+    }else editQuery(d.editQuery==null?-1:+d.editQuery,d.newTask);
+    return;
+  }
    const manual=e.target.closest?.('[data-manual]')?.dataset.manual;
    if(manual){seen.add(step);jump(manual);return;}
    const btn=e.target.closest?.('[data-step],[data-problem]');
@@ -2890,7 +2922,7 @@ function resetProfile(ns,msg,origin='Perfil novo'){
   closeStatement();closePay();
   $('remember').checked=false;
   replaceState(ns,msg);
-  for(const id of ['rrDetail','pensionMap','pdfStatus','mapSource','resumoTxt','flags','tiles','tilesNote','jubileeChoices','jubileeDetails','jubileeSteps','presets','chart1','chart2','monthlyBars','awardBars','cmpTable','projTable','projNote','events','ruler','checklist','sensTable','calnote']) $(id).replaceChildren();
+  for(const id of ['rrDetail','pensionMap','pdfStatus','mapSource','resumoTxt','flags','tiles','tilesNote','jubileeChoices','jubileeDetails','presets','chart1','chart2','monthlyBars','awardBars','cmpTable','projTable','projNote','events','ruler','sensTable','calnote']) $(id).replaceChildren();
 }
 function replaceState(ns,msg){ S=ns; queryBadge(); buildSetup(); refreshStatus(); syncInputs(); setMsg(msg,'good'); }
 function download(name,text,type='application/json'){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
@@ -2902,7 +2934,6 @@ const resultSections=[
   ['Projeção','Evolução da pensão',['projecao'],1],
   ['Cenários','Testar pressupostos',['sens'],7],
   ['Mapa de pensão','Mapa de pensão',['mapa'],6],
-  ['Diligências','Pedidos e tarefas',['plano'],9],
   ['Cronologia','Datas importantes',['timeline'],3],
   ['Guia e fontes','Como interpretar a simulação',['alertas','perguntas','parametros','limites','fontes'],6]
 ];
@@ -2917,12 +2948,8 @@ function selectResult(num,scroll=true){
   const [,title,ids]=resultSections[resultPage];
   for(const [,,group] of resultSections)for(const id of group)$(id).hidden=!ids.includes(id);
   $('resultTitle').textContent=title;
-  $('resultCap').textContent=resultPage===6?'Diligências':'Simulação';
   $('dateShortcuts').hidden=resultPage>=6||!presetList().some(p=>p.d!==S.R);
-  $('navTasks').className=resultPage===6?'on':'';
-  $('navSim').className=resultPage===6?'':'on';
   markCurrentTab();
-  if(resultPage===6&&scroll)$('jubileeSteps').open=true;
   const menu=$('resultsIndex');
   if(menu.dataset?.pages!==pages.join()){
     menu.innerHTML=pages.map(i=>'<button data-result="'+i+'">'+icon(steps[resultSections[i][3]][3])+resultSections[i][0]+'</button>').join('');
@@ -2958,7 +2985,7 @@ function markCurrentTab(){
 function showView(v){
   VIEW=v; $('viewSim').hidden=(v!=='sim'); $('viewSetup').hidden=(v!=='setup');
   $('navSim').className=v==='sim'?'on':''; $('navSetup').className=v==='setup'?'on':'';
-  if(v==='sim'){resultPage=0;render();} else { $('navTasks').className='';syncInputs(); refreshStatus(); }
+  if(v==='sim'){resultPage=0;render();} else {syncInputs(); refreshStatus(); }
   markCurrentTab();
   try{ if(typeof location!=='undefined'){ const h=(v==='setup')?'#setup':''; if(location.hash!==h) location.hash=h; } if(typeof window!=='undefined'&&window.scrollTo) window.scrollTo(0,0); }catch(e){}
 }
@@ -2981,102 +3008,54 @@ function render(){
   $('chart2Title').textContent='Prémio de jubilação a receber, por data'+(resgOn(S)&&S.baseResgatada?' (só os meses acrescentados: o valor base já foi resgatado'+(resgY()?' em '+resgY():'')+')':'');
   list.sort((a,b)=>a.R-b.R);
   chart1(list); chart2(list); cmpTable(list,R); sensTable(); renderPensionMap();
-  renderEvents(r); renderChecklist(r); renderProjection(r); renderStatic(r); jubileeProgress();selectResult(resultPage,false);
+  renderEvents(r); renderProjection(r); renderStatic(r); updateTaskNotice();selectResult(resultPage,false);
   const f=calFactor(S); $('calnote').textContent=f!==1?`Ajuste pela simulação oficial · multiplicador de ${f.toFixed(3).replace('.',',')} sobre a pensão SS do modelo.`:'';
 }
 $('Rdate').addEventListener('change',e=>{ if(e.target.value){ S.R=e.target.value; rebuildTable('rem'); save(); render(); syncInputs(); } });
-$('checklist').addEventListener('change',e=>{ const t=e.target.dataset&&e.target.dataset.task; if(!t) return; S.done=Object.assign({},S.done||{}); S.done[t]=e.target.checked; save(); e.target.closest('.task').classList.toggle('done',e.target.checked); });
-
-function queryBadge(){
-  describeProfile();
-  const n=S.queries.filter(q=>!q.answered).length;
-  $('qCount').setAttribute?.('data-total',String(n));
-  $('qCount').textContent=n?' · '+n+' sem resposta':'';
-  $('navQueries').setAttribute?.('aria-label',n?'Consultas · '+n+' sem resposta':'Consultas');
-}
-function queryStorage(){
-  const active=$('remember').checked;
-  $('qRemember').hidden=active;
-  $('qStorage').textContent=active?'As alterações ficam guardadas neste navegador com o teu perfil.':'As alterações perdem-se ao fechar a página. Ativa a gravação ou exporta o perfil depois de guardar a consulta.';
-}
+function queryBadge(){describeProfile();}
 let queryIndex=-1;
-function listQueries(){
-  queryBadge(); queryStorage(); $('qTools').hidden=false;
-  $('qEditor').hidden=true; $('qEditor').reset(); $('qOverview').hidden=false;
-  const list=$('qList');
-  list.replaceChildren();
-  if(!S.queries.length)list.textContent='Ainda não registaste nenhuma consulta.';
-  S.queries.map((q,i)=>({q,i})).sort((a,b)=>a.q.answered-b.q.answered||b.q.sent.localeCompare(a.q.sent)||b.i-a.i).forEach(({q,i})=>{
-    const card=document.createElement('article');
-    const add=(tag,text,parent=card)=>{
-      const el=document.createElement(tag);el.textContent=text;parent.appendChild(el);return el;
-    };
-    add('strong',q.answered?'Respondida':'A aguardar resposta');
-    add('h3',q.subject);
-    add('div',q.to+' · '+queryWhen(q));
-    const details=add('details','');
-    add('summary','Ver texto enviado'+(q.reply?' e notas':''),details);
-    add('p',q.body,details);
-    if(q.reply){add('b','Resposta ou notas',details);add('p',q.reply,details);}
-    add('button','Editar ou registar resposta').onclick=()=>editQuery(i);
-    add('button',q.answered?'Voltar a aguardar resposta':'Marcar como respondida').onclick=()=>{
-      q.answered=!q.answered;save();listQueries();
-    };
-    add('button','Eliminar').onclick=()=>{
-      if(confirm('Eliminar esta consulta e as respetivas notas?')){S.queries.splice(i,1);save();listQueries();}
-    };
-    list.appendChild(card);
-  });
-  $('queries').scrollTop=0;
-}
-function editQuery(i){
-  queryIndex=i; $('qTools').hidden=true;
-  const q=S.queries[i]||{};
-  $('qOverview').hidden=true;$('qEditor').hidden=false;
-  for(const key of ['To','Subject','Sent','Body','Reply'])$('q'+key).value=q[key.toLowerCase()]||'';
-  $('qAnswered').checked=!!q.answered; $('qJubilee').checked=!!q.jubilee;
-  $('qResgate').checked=!!q.resgate;
-  $('qSentTime').value=q.sentTime||''; $('qRequestedBy').value=q.requestedBy||'';
-  $('qTo').focus();$('queries').scrollTop=0;
+function editQuery(index,key){
+  queryIndex=index;
+  const q=S.queries[index]||{};
+  $('qEditor').reset();
+  $('queriesTitle').textContent=index<0?'Registar pedido enviado':'Pedido e resposta';
+  const options=taskDefinitions();
+  const previous=queryKey(q);
+  const oldTask=taskDefinitions(true).find(t=>t.key===previous);
+  if(oldTask&&!options.some(t=>t.key===previous))options.push(oldTask);
+  $('queryTask').innerHTML='<option value="">Outra consulta</option><option value="resgate">Comprovativos do resgate do jubileu</option>'+
+    options.map(t=>'<option value="'+t.key+'">'+esc(t.title)+'</option>').join('');
+  const selected=key||queryKey(q);
+  $('queryTask').value=selected;
+  const task=options.find(t=>t.key===selected);
+  for(const field of ['To','Subject','Sent','Body','Reply'])$('q'+field).value=q[field.toLowerCase()]||'';
+  if(index<0&&task){$('qSubject').value=task.title;$('qTo').value=task.to;}
+  $('qAnswered').checked=!!q.answered;
+  $('qSentTime').value=q.sentTime||'';$('qRequestedBy').value=q.requestedBy||'';
+  $('queries').showModal();$('queries').scrollTop=0;
+  if(index<0)$('qTo').focus();else $('qReply').focus();
 }
 $('qEditor').onsubmit=e=>{
   e.preventDefault();
-  const q={answered:$('qAnswered').checked,jubilee:$('qJubilee').checked};
-  if($('qResgate').checked)q.resgate=true;
+  const key=$('queryTask').value;
+  const q={answered:$('qAnswered').checked,jubilee:key==='p100'};
+  if(key==='resgate')q.resgate=true;
+  else if(key&&key!=='p100')q.task=key;
   if($('qSentTime').value)q.sentTime=$('qSentTime').value;
   if($('qRequestedBy').value)q.requestedBy=$('qRequestedBy').value;
-  for(const key of ['To','Subject','Sent','Body','Reply']){
-    const field=$('q'+key);
+  for(const name of ['To','Subject','Sent','Body','Reply']){
+    const field=$('q'+name);
     if(field.required&&!field.value.trim()){field.value='';field.reportValidity();return;}
-    q[key.toLowerCase()]=field.value;
+    q[name.toLowerCase()]=field.value;
   }
   if(queryIndex<0)S.queries.push(q);else S.queries[queryIndex]=q;
-  save();listQueries();
+  save();$('queries').close();queryBadge();refreshStatus();
 };
-$('navQueries').onclick=()=>{listQueries();$('queries').showModal();};
-$('qNew').onclick=()=>editQuery(-1);
-$('qJubilee').onchange=()=>{if($('qJubilee').checked)$('qResgate').checked=false;};
-$('qResgate').onchange=()=>{if($('qResgate').checked)$('qJubilee').checked=false;};
-$('qCancel').onclick=listQueries;
-$('queries').oncancel=e=>{if(!$('qEditor').hidden&&!confirm('Fechar sem guardar a consulta?'))e.preventDefault();};
-$('qClose').onclick=()=>{if($('qEditor').hidden||confirm('Fechar sem guardar a consulta?'))$('queries').close();};
-$('jubileeSteps').addEventListener('click',e=>{
-   if(e.target.closest?.('#openJubileeQueries'))$('navQueries').click();
- });
- $('jubileeSteps').addEventListener('change',e=>{
-   const key=e.target.dataset.jtask;if(!key)return;
-   S.done[key]=e.target.checked;save();jubileeProgress();
-   $('jubileeSteps').querySelector('[data-jtask="'+key+'"]').focus({preventScroll:true});
- });
- $('queries').onclose=()=>{jubileeProgress();if(VIEW==='setup')refreshStatus();$('qList').replaceChildren();$('qEditor').reset();};
-$('qRemember').onclick=()=>{if(!$('remember').checked)$('remember').click();queryStorage();};
-$('qExport').onclick=()=>$('btnExport').click();
+$('queries').oncancel=e=>{if(!confirm('Fechar sem guardar as alterações?'))e.preventDefault();};
+$('qCancel').onclick=$('qClose').onclick=()=>{if(confirm('Fechar sem guardar as alterações?'))$('queries').close();};
+$('queries').onclose=()=>$('qEditor').reset();
 queryBadge();
-$('navTasks').addEventListener('click',()=>{
-   if(validateSetup(S).errors.length){showView('setup');showStep(9,true);return;}
-   showView('sim');
-   selectResult(6);
- });
+$('pendingTasks').onclick=()=>{showView('setup');showStep(9,true);};
  $('navSim').addEventListener('click',()=>{if(validateSetup(S).errors.length){showView('setup');showStep(8,true);}else showView('sim');});
 $('navSetup').addEventListener('click',()=>showView('setup'));
 for(const id of ['reviewDocs','reviewDocsMobile'])$(id).addEventListener('click',()=>{showView('setup');showStep(6,true);});
@@ -3094,10 +3073,10 @@ function nextSetupStep(){
       $(id+'Status').textContent='Confirma os valores e aplica o documento ou escolhe Cancelar antes de continuar.';
       $(id+'Status').scrollIntoView({block:'center'});return;
     }
-   seen.add(step);showStep(step===6?0:step===0?9:8,true);refreshStatus();
+   seen.add(step);showStep(step===7?8:flow[flow.indexOf(step)+1],true);refreshStatus();
  }
  $('btnToSim').addEventListener('click',nextSetupStep);
- $('stepPrev').addEventListener('click',()=>showStep(step===0?6:step===9?0:step===8?9:0,true));
+ $('stepPrev').addEventListener('click',()=>showStep(step===7?8:flow[Math.max(0,flow.indexOf(step)-1)],true));
  $('mobileStep').addEventListener('change',e=>showStep(+e.target.value,true));
 let previewTimer;
 $('viewSetup').addEventListener('input',e=>{
@@ -3359,7 +3338,7 @@ function installGlossary(){
   const tip=document.createElement('div');
   tip.id='termTip';tip.hidden=true;tip.setAttribute('role','tooltip');
   document.body.append(tip);
-  const skip='#qList,script,style,svg,template,textarea,select,.termHelp,#termTip,[contenteditable],#hTitle';
+  const skip='script,style,svg,template,textarea,select,.termHelp,#termTip,[contenteditable],#hTitle';
   function decorate(text){
     const parent=text.parentElement;
     if(!parent||parent.closest(skip)||!/[A-Z]{2}|[PC][1-4]/.test(text.data))return;
