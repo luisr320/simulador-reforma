@@ -212,7 +212,19 @@ header h1{font-size:20px;letter-spacing:-.6px;max-width:100%;overflow-wrap:anywh
 header h1:before{content:"";width:34px;height:34px;flex:none;border-radius:10px;background:var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='white' transform='rotate(40 16 16)' d='M15 5q1-4 2 0l1 7 10 6v2l-10-3-1 7 4 3v1l-5-1-5 1v-1l4-3-1-7-10 3v-2l10-6z'/%3E%3C/svg%3E") center/27px no-repeat}
 header nav.tabs{margin:0 0 0 auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;gap:3px}
 nav.tabs button{font-size:14px;border:0;padding:9px 16px}
-#profileOrigin{color:var(--ink2);font-size:13px}
+#profileOrigin{font-weight:650;font-size:14px}
+#storageState{display:block;color:var(--good);font-size:13px}
+#storageState[data-state="pending"]{color:var(--warn)}
+#storageState[data-state="error"]{color:var(--bad);font-weight:650}
+#profilePicker{box-sizing:border-box;width:min(510px,94vw);max-height:88dvh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--ring);border-radius:16px;padding:20px}
+#profilePicker::backdrop{background:#0009}
+#profilePicker h2{margin:0}
+#profilePicker p,#profileList small{color:var(--ink2);font-size:13px}
+#profileList{display:grid;gap:8px;margin:16px 0}
+#profileList button{text-align:left;overflow-wrap:anywhere;white-space:normal;min-width:0;padding:12px}
+#profileList small{display:block;margin-top:4px}
+#profileList [aria-current]{background:var(--soft);border-color:var(--mint)}
+#profilePicker .row{justify-content:space-between}
 #profileBar button{font-size:13px}
 #viewSetup{max-width:1200px;padding:0 24px 155px}
 #viewSetup,#simBody{display:grid;grid-template-columns:244px minmax(0,1fr);align-items:start;gap:24px;font-size:14px;line-height:1.55}
@@ -522,11 +534,11 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <h1 id="hTitle">Simulador de Reforma</h1>
   <nav class="tabs" aria-label="Menu principal"><button id="navSetup">Configuração</button><button id="navSim" class="on">Simulação</button></nav>
   <div id="profileBar">
-    <div id="profileInfo"><span id="profileOrigin" role="status"></span> · <span id="storageState">Por guardar</span></div>
+    <div id="profileInfo"><span id="profileOrigin"></span><span id="storageState" role="status"></span></div>
     <div id="profileActions">
     <button id="btnBlank">Novo perfil</button>
-    <button id="openProfile">Abrir perfil</button>
-    <button id="saveProfile">Guardar perfil</button>
+    <button id="openProfile" aria-haspopup="dialog">Abrir perfil</button>
+    <button id="saveProfile">Exportar perfil</button>
     </div>
     <input type="file" id="fileImport" accept=".json,application/json" hidden>
   </div>
@@ -688,6 +700,12 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 </div></div>
 </main>
 
+<dialog id="profilePicker" aria-labelledby="profileTitle">
+  <h2 id="profileTitle">Abrir perfil</h2>
+  <p>Os perfis ficam guardados neste navegador. Para teres uma cópia fora deste dispositivo, usa «Exportar perfil».</p>
+  <div id="profileList"></div>
+  <div class="row"><button id="importProfileFile" class="on">Importar ficheiro JSON</button><form method="dialog"><button>Fechar</button></form></div>
+</dialog>
 <dialog id="queries" aria-labelledby="queriesTitle">
   <div class="row"><h2 id="queriesTitle">As minhas consultas</h2><button id="qClose">Fechar</button></div>
   <form id="qEditor">
@@ -722,7 +740,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.13.1</footer>
+<footer id="appVersion">Ver. 0.14.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1680,32 +1698,111 @@ const keur = x => (x/1000).toLocaleString('pt-PT',{minimumFractionDigits:1,maxim
 const mm = x => Math.abs(x-Math.round(x))<0.05?String(Math.round(x)):x.toFixed(1).replace('.',',');
 const pct = (x,d=0) => (x*100).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const KEY='simreforma.pilotos.v6';
-let S=blankState(),profileOrigin='Perfil novo',savedCopy=null,autoSave=false,storageError='';
+const KEY='simreforma.pilotos.v6', PROFILE_PREFIX='simreforma.profile.', ACTIVE_KEY='simreforma.active';
+let S=blankState(),activeId='',savedCopy=null,savedAt='',storageError='',savingTimer;
+const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+const profileLabel=(s,id)=>(s.name.trim()||'Sem nome')+(id?' · '+id.slice(0,6).toUpperCase():'');
 function describeProfile(){
-  $('profileOrigin').textContent=profileOrigin+' · '+S.queries.length+(S.queries.length===1?' consulta':' consultas');
-  $('storageState').textContent=storageError||(autoSave?'Guardado neste navegador':'Por guardar');
+  $('profileOrigin').textContent='Perfil ativo · '+profileLabel(S,activeId)+' · '+S.queries.length+(S.queries.length===1?' consulta':' consultas');
+  const status=$('storageState');
+  status.dataset.state=storageError?'error':savingTimer?'pending':'saved';
+  status.textContent=storageError||(savingTimer?'A guardar…':savedAt?'✓ Guardado às '+new Date(savedAt).toLocaleTimeString('pt-PT')+' neste navegador':'Por guardar');
 }
-try{
-  savedCopy=localStorage.getItem(KEY);
-  if(savedCopy){S=importProfile(savedCopy);profileOrigin='Perfil recuperado do navegador';autoSave=true;}
-}catch(e){storageError='Não foi possível recuperar a cópia local';}
-function save(explicit=false){
-  if(!explicit&&!autoSave)return;
+function profileRecord(state){
+  const copy=JSON.parse(exportProfile(state));
+  copy.updatedAt=new Date().toISOString();
+  return JSON.stringify(copy);
+}
+function activateProfile(id,state,raw){
+  const time=JSON.parse(raw).updatedAt;
+  localStorage.setItem(ACTIVE_KEY,id);
+  clearTimeout(savingTimer);savingTimer=null;
+  activeId=id;savedCopy=raw;savedAt=time;storageError='';S=state;
+}
+function createProfile(state){
+  const id=newId(),raw=profileRecord(state);
+  localStorage.setItem(PROFILE_PREFIX+id,raw);
+  activateProfile(id,state,raw);
+}
+function restoreProfile(id){
+  const raw=localStorage.getItem(PROFILE_PREFIX+id);
+  if(!raw)throw new Error('Não foi possível encontrar a cópia guardada.');
+  const state=importProfile(raw);
+  activateProfile(id,state,raw);
+}
+if(typeof window!=='undefined'){
   try{
-    const previous=localStorage.getItem(KEY);
-    if(previous!==savedCopy&&(!explicit||!confirm('A cópia do navegador mudou noutra janela. Substituí-la pelo perfil atual?'))){
-      autoSave=false;storageError='Outra janela alterou a cópia. Guarda o perfil antes de sair.';describeProfile();return;
+    const id=localStorage.getItem(ACTIVE_KEY);
+    if(id)restoreProfile(id);
+    else{
+      const legacy=localStorage.getItem(KEY);
+      if(legacy)S=importProfile(legacy);
+      createProfile(S);
     }
-    const copy=exportProfile(S);
-    localStorage.setItem(KEY,copy);
-    savedCopy=copy;autoSave=true;storageError='';
-  }catch(e){
-    autoSave=false;storageError='Não foi possível guardar neste navegador. Guarda o ficheiro antes de sair.';
-  }
+  }catch(e){storageError='Não foi possível abrir ou guardar o perfil neste navegador. Exporta os dados antes de sair.';}
+}
+function save(){
+  clearTimeout(savingTimer);savingTimer=null;
+  try{
+    if(!activeId)createProfile(S);
+    else if(localStorage.getItem(PROFILE_PREFIX+activeId)!==savedCopy){
+      storageError='Outra janela alterou este perfil. Exporta as tuas alterações antes de voltar a abri-lo.';
+    }else{
+      const raw=profileRecord(S);
+      localStorage.setItem(PROFILE_PREFIX+activeId,raw);
+      savedCopy=raw;savedAt=JSON.parse(raw).updatedAt;storageError='';
+    }
+  }catch(e){storageError='Erro ao guardar neste navegador. Exporta o perfil antes de sair.';}
   describeProfile();
 }
-$('openProfile').onclick=()=>$('fileImport').click();
+function flushProfile(){if(savingTimer)save();}
+function switchProfile(load){
+  flushProfile();
+  if(storageError&&!confirm('Há alterações que podem ficar por guardar. Queres continuar sem as exportar?'))return;
+  try{load();}catch(e){alert('Não foi possível abrir o perfil. '+e.message);return;}
+  $('profilePicker').close();
+  resetProfile();
+  showView(validateSetup(S).errors.length?'setup':'sim');
+}
+$('openProfile').onclick=()=>{
+  flushProfile();
+  const list=$('profileList');
+  list.replaceChildren();
+  try{
+    const records=[];
+    for(let i=0;i<localStorage.length;i++){
+      const key=localStorage.key(i);
+      if(!key?.startsWith(PROFILE_PREFIX))continue;
+      try{
+        const {state,updatedAt}=JSON.parse(localStorage.getItem(key));
+        records.push({id:key.slice(PROFILE_PREFIX.length),state,updatedAt});
+      }catch(e){continue;}
+    }
+    records.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+    for(const {id,state,updatedAt} of records){
+      const button=document.createElement('button');
+      if(id===activeId)button.setAttribute('aria-current','true');
+      button.textContent=profileLabel(state,id)+(id===activeId?' · Ativo':'');
+      const detail=document.createElement('small');
+      detail.textContent='Guardado em '+new Date(updatedAt).toLocaleString('pt-PT')+' · '+state.queries.length+(state.queries.length===1?' consulta':' consultas');
+      button.append(detail);
+      button.onclick=()=>switchProfile(()=>restoreProfile(id));
+      list.append(button);
+    }
+  }catch(e){list.textContent='Não foi possível listar os perfis deste navegador.';}
+  $('profilePicker').showModal();
+};
+$('importProfileFile').onclick=()=>$('fileImport').click();
+if(typeof window!=='undefined'){
+  window.addEventListener('pagehide',flushProfile);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushProfile();});
+  window.addEventListener('storage',e=>{
+    if((e.key===null||e.key===PROFILE_PREFIX+activeId)&&e.newValue!==savedCopy){
+      storageError='Este perfil mudou noutra janela. Abre-o novamente antes de continuar.';
+      describeProfile();
+    }
+  });
+}
 const TODAY = new Date(Date.UTC(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()));
 function birthday65(){ return iso(addMonths(D(S.birth),Math.round(S.ipp*12))); }
 function presetList(){ return presetDates(S).map(p=>({l:p.l,d:p.d})); }
@@ -2826,7 +2923,7 @@ function readField(k,el){ const f=FIELD[k]||{}, v=el.value;
   return v;
 }
 function readCell(el){ if(el.type==='checkbox') return !!el.checked; if(el.type==='number') return el.value===''?null:Number(el.value); return el.value; }
-function onSetupChange(e){
+function onSetupChange(e,typing=false){
 
   const el=e.target; if(!el||!el.dataset) return; const d=el.dataset;
   if(FIELD[d.k]?.lock||TABLES[d.t]?.lock) return;
@@ -2839,15 +2936,16 @@ function onSetupChange(e){
      S[d.k]=readField(d.k,el);
     if(d.k==='gRB')S.legacyRaise=false;
      if(['VB','VE','VS','copRelease','cmdRelease','refYear'].includes(d.k)){
-       updateProgression(S,['VB','VE','VS'].includes(d.k)||(!S.cmdRelease&&!S.copRelease));syncInputs();
+       updateProgression(S,['VB','VE','VS'].includes(d.k)||(!S.cmdRelease&&!S.copRelease));if(!typing)syncInputs();
      }
-     if(['ssStart','refYear','R','continuous','partialMonth'].includes(d.k)) rebuildTable('rem');
+     if(!typing&&['ssStart','refYear','R','continuous','partialMonth'].includes(d.k)) rebuildTable('rem');
   }else if(d.t){ const row=(S[d.t]||[])[Number(d.i)]; if(row) row[d.f]=readCell(el); }
   else if(d.partial){
     if(el.disabled)return;
     const year=S.partialMonth.slice(0,4);
     if(d.partial==='remaining'){
       if(el.value===''||Number(el.value)<0){
+        if(typing)return;
         updatePartialPanel();
         $('partialBalance').textContent='O total anual não foi alterado. Indica um valor positivo ou 0 se não falta nada.';
         return;
@@ -2857,7 +2955,7 @@ function onSetupChange(e){
       if(el.value==='')delete S[d.partial][year];else S[d.partial][year]=Number(el.value);
       S.ssSource='';
     }
-    rebuildTable('rem');
+    if(!typing)rebuildTable('rem');
   }
   else if(d.series){
     if(['reportedDays','rem'].includes(d.series))S.ssSource='';
@@ -2868,6 +2966,12 @@ function onSetupChange(e){
     }
   }
   else return;
+  if(typing){
+    clearTimeout(savingTimer);
+    savingTimer=setTimeout(save,200);
+    describeProfile();
+    return;
+  }
   save(); refreshStatus();
 }
 function onSetupClick(e){
@@ -2971,15 +3075,12 @@ function applyIdentity(){
   document.title='Simulador de Reforma'+(nm?' — '+nm:'');
 }
 function setMsg(t,cls){ $('setupMsg').innerHTML=t?`<span class="flag ${cls||'info'}" style="display:inline-block">${esc(t)}</span>`:''; }
-function resetProfile(ns,msg,origin='Perfil novo'){
-  profileOrigin=origin;
-  step=6;seen.clear();
-  closeStatement();closePay();
-  autoSave=false;storageError='';
-  replaceState(ns,msg);
+function resetProfile(){
+  step=6;seen.clear();clearTimeout(previewTimer);
+  closeStatement();closePay();resetUploadVisual('pay');
+  queryBadge();buildSetup();refreshStatus();syncInputs();setMsg('');
   for(const id of ['rrDetail','pensionMap','pdfStatus','mapSource','resumoTxt','flags','tiles','tilesNote','jubileeChoices','jubileeDetails','presets','chart1','chart2','monthlyBars','awardBars','cmpTable','projTable','projNote','events','ruler','sensTable','calnote']) $(id).replaceChildren();
 }
-function replaceState(ns,msg){ S=ns; queryBadge(); buildSetup(); refreshStatus(); syncInputs(); setMsg(msg,'good'); }
 function download(name,text,type='application/json'){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
 let VIEW='sim',resultPage=0;
 const resultSections=[
@@ -3136,6 +3237,7 @@ function nextSetupStep(){
 let previewTimer;
 $('viewSetup').addEventListener('input',e=>{
   const el=e.target;
+  if(!el.readOnly&&!el.disabled&&!el.validity?.badInput&&['text','number','textarea','date','month'].includes(el.type))onSetupChange(e,true);
   if(el.id==='partialRemaining'){
     showAnnualSum($('partialBalance'),S.partialMonth.slice(0,4),S.partialAmount,el.value);
     return;
@@ -3165,9 +3267,7 @@ $('incomplete').addEventListener('click',e=>{ if(e.target&&e.target.dataset&&e.t
 $('viewSetup').addEventListener('change',onSetupChange);
 $('viewSetup').addEventListener('click',onSetupClick);
 $('btnBlank').addEventListener('click',()=>{
-  if(!confirm('Criar um perfil em branco? As alterações por guardar serão perdidas. Os ficheiros e a cópia do navegador mantêm-se.'))return;
-  resetProfile(blankState(),'Usa «Guardar perfil» para abrir este perfil na próxima visita.');
-  showView('setup');
+  switchProfile(()=>createProfile(blankState()));
 });
 // PDF.js é carregado apenas quando se escolhe um extrato. PDF e texto ficam em memória.
 let pendingPay=null,payId=0;
@@ -3349,18 +3449,15 @@ $('ssApply').addEventListener('click',()=>{
   }catch(e){$('ssStatus').textContent=e.message;}
 });
 
-$('saveProfile').addEventListener('click',()=>{ const slug=(S.name||'novo').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'novo'; download('perfil-simreforma-'+slug+'.json',exportProfile(S)); save(true); $('exportNotice').showModal(); });
+$('saveProfile').addEventListener('click',()=>{ flushProfile(); const slug=(S.name||'novo').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'novo'; download('perfil-simreforma-'+slug+'.json',exportProfile(S)); $('exportNotice').showModal(); });
 $('closeExport').addEventListener('click',()=>$('exportNotice').close());
 $('fileImport').addEventListener('change',e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; const rd=new FileReader();
   rd.onload=()=>{
     try{
       const loaded=importProfile(String(rd.result));
 
-      if(!confirm('Abrir '+f.name+' com '+loaded.queries.length+' consulta(s)? Este perfil ficará guardado neste navegador para a próxima abertura e substituirá a cópia local anterior.'))return;
-      resetProfile(loaded,'', 'Ficheiro aberto · '+f.name);
-      save(true);
-      if(!validateSetup(loaded).errors.length)showView('sim');
-      else showView('setup');
+      if(!confirm('Importar '+f.name+' como um novo perfil neste navegador? Os outros perfis ficam guardados.'))return;
+      switchProfile(()=>createProfile(loaded));
     }catch(err){alert(err.message);}
   };
   rd.onerror=()=>alert('Não foi possível ler o ficheiro.'); rd.readAsText(f); e.target.value=''; });
