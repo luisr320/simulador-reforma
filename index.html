@@ -716,7 +716,7 @@ details.specialInfo li{margin:3px 0}
   <div id="setupMsg" role="status"></div>
   <div id="uploadPool" hidden>
   <div class="sum" id="ssImport">
-    <div class="cap">01 · Carreira contributiva</div><h3>Extrato anual da Segurança Social</h3><div id="ssBadge"></div>
+    <div class="cap">02 · Carreira contributiva</div><h3>Extrato anual da Segurança Social</h3><div id="ssBadge"></div>
     <div id="ssUpdate" class="flag warn" role="note" hidden></div>
     <p>Serve para calcular a pensão a partir dos salários e dos dias declarados em cada ano.</p>
      <details><summary>Como obter o extrato?</summary><p>Na Segurança Social Direta, procura «Carreira contributiva». Abre a consulta e prime em <strong>Descarregar extrato anual por período</strong>, para obteres o extrato em PDF.</p></details>
@@ -735,7 +735,7 @@ details.specialInfo li{margin:3px 0}
     <button class="manualEntry" data-manual="rem">Inserir salários por ano à mão</button>
   </div>
   <div class="sum" id="payImport">
-    <div class="cap">02 · Vencimento</div><h3>Recibo de vencimento TAP</h3><div id="payBadge"></div>
+    <div class="cap">01 · Vencimento</div><h3>Recibo de vencimento TAP</h3><div id="payBadge"></div>
     <div id="payUpdate" class="flag warn" role="note" hidden></div>
      <p>Serve para calcular o salário de referência, as progressões e os benefícios da companhia.</p>
      <details><summary>Que recibos devo escolher?</summary><p>Usa o <strong>recibo mais recente que tiveres</strong> com vencimento de categoria, anuidades técnicas e senioridade. Se já tiveres o de dezembro do último ano completo, podes usá-lo para conferir os valores.</p><p>Podes simular a reforma antes de receberes os recibos desse ano. O simulador estima o vencimento até à data da reforma que indicares em Perfil.</p></details>
@@ -797,7 +797,7 @@ details.specialInfo li{margin:3px 0}
     <div>
       <h3>Como usar</h3>
       <ol>
-        <li>Em <strong>Configuração</strong>, abre <strong>Documentos</strong> e importa o extrato e os recibos. Os ficheiros são lidos só neste dispositivo.</li>
+        <li>Em <strong>Configuração</strong>, abre <strong>Documentos</strong> e importa os recibos e o extrato. Os ficheiros são lidos só neste dispositivo.</li>
         <li>Confere <strong>Perfil</strong>, <strong>Carreira</strong>, <strong>Remuneração</strong> e <strong>Reforma</strong>. Os recibos completam o ano em curso automaticamente.</li>
         <li>Em <strong>Simulação</strong>, escolhe o <strong>Início da reforma</strong> e lê «Quanto podes receber?».</li>
         <li>Lê os <strong>Pontos a confirmar</strong>. Em <strong>Diligências</strong> regista os pedidos enviados e as respostas.</li>
@@ -857,7 +857,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.32.1</footer>
+<footer id="appVersion">Ver. 0.32.2</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1463,7 +1463,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.32.1';   // atualizada por tools/version.cjs
+const APP_VERSION='0.32.2';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -3193,7 +3193,7 @@ const steps=[
  ['Reforma','Datas de acesso e bonificações','Confere a data de acesso, introduz as confirmações que recebeste e escolhe outras datas para comparar.','M3 5h18v16H3z M7 3v5 M17 3v5 M3 11h18 M8 16h3'],
  ['Benefícios TAP','Benefícios da companhia','Verifica se tens direito a um complemento mensal ou a um prémio pago uma única vez pela TAP.','M12 2l9 4v6q0 6-9 10Q3 18 3 12V6z M8 12l3 3 5-6'],
  ['Fiscalidade','Fiscalidade e rendimentos','Indica se entregas o IRS em conjunto e se tens outros rendimentos. Estes dados ajudam a estimar quanto recebes depois do imposto.','M5 2h14v20H5z M8 6h8v4H8z M9 14h1 M14 14h1 M9 18h1 M14 18h1'],
- ['Documentos','Vamos preparar a tua reforma','Começa pelo extrato da Segurança Social e pelo recibo mais recente. Os ficheiros são lidos só neste dispositivo. Se não os tens contigo, podes preencher os valores à mão.','M3 5h7l3 3h8v12H3z M3 11h18'],
+ ['Documentos','Vamos preparar a tua reforma','Começa pelo recibo mais recente e pelo extrato da Segurança Social. Os ficheiros são lidos só neste dispositivo. Se não os tens contigo, podes preencher os valores à mão.','M3 5h7l3 3h8v12H3z M3 11h18'],
  ['Avançado','Configurações avançadas','Podes manter os valores iniciais. Altera-os se tiveres um mapa de pensão, uma simulação oficial ou valores atualizados.','M4 6h16 M4 12h16 M4 18h16 M8 4v4 M16 10v4 M10 16v4'],
   ['Confirmar dados','Está tudo certo?','Confere os valores e a origem de cada dado. Podes corrigir qualquer campo antes de veres a estimativa.','M4 12l5 5L20 6 M3 3h18v18H3z'],
    ['Diligências e confirmações','Diligências e confirmações','Confere os dados do teu perfil e acompanha os pedidos enviados. Podes simular enquanto aguardas respostas.','M3 4h18v13H9l-6 4z M7 9h10 M7 13h6']
@@ -3340,7 +3340,7 @@ function buildSetup(){
     card('Compra de tempo de piloto','<p class="guide">A Segurança Social pode contar tempo extra de piloto sem te cobrar. Essa parte é automática. Se não compraste tempo, deixa o campo abaixo a zero.</p>'+fields('extraBonus'))+card('Complemento mensal e prémio de jubilação da TAP',tapSetup(group('tap')),'sg_tap'),
     card('Como entregas o IRS?',fields('quociente'))+fold('Pensão da CGA ou outros rendimentos',fields('other','cga'),'id="otherIncome"')+
     fold('Dedução e tabelas de IRS',fields('dedEsp')+table('irs')+table('irsSol')),
-    '<div id="docInputs" class="documentPair">'+upload('ss')+upload('pay')+'</div>'+
+    '<div id="docInputs" class="documentPair">'+upload('pay')+upload('ss')+'</div>'+
     '<div id="docSim" class="documentPair">'+upload('sim')+'</div>'+
     '<p class="guide" id="autoYearDocs" role="status" hidden></p>'+
      card('Ano de partida da simulação',status('projectionDates')+fields('refYear')),
@@ -4344,7 +4344,7 @@ function suggestAnnual(){
   }catch(e){auto=null;}
   $('ssRemaining').value=auto?auto.est.amount.toFixed(2):existing!=null?((Math.round(existing*100)-Math.round(amount*100))/100).toFixed(2):(amount*(12-m)/m).toFixed(2);
   $('estimateHelp').textContent=auto?'Calculado automaticamente com os recibos que juntaste. '+(auto.est.read===auto.est.parts.length?'Todos os valores vêm dos recibos. ':auto.est.read+' de '+auto.est.parts.length+' parcelas vêm dos recibos e as restantes usam a média mensal da parte variável. ')+'Se alterares este valor, o ano passa a ficar fixado à mão.':
-    (existing!=null?'Calculado a partir da previsão que guardaste. ':'Sugestão baseada na média dos meses anteriores. Junta os recibos de vencimento em Documentos para o simulador calcular isto sozinho. ')+'Corrige este valor se necessário. Inclui apenas o bruto dos salários, subsídios e prémios que faltam no extrato.';
+    (existing!=null?'Calculado a partir da previsão que guardaste. ':'Estimativa pela média dos meses anteriores. Se juntares os recibos no cartão «Recibo de vencimento TAP», o simulador calcula este valor sozinho. ')+'Corrige este valor se necessário. Inclui apenas o bruto dos salários, subsídios e prémios que faltam no extrato.';
   previewAnnual();
 }
 function previewAnnual(){
