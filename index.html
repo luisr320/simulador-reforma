@@ -533,6 +533,11 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 #openGuide{grid-column:1/-1;grid-row:2;justify-self:center}
 @media(min-width:1100px){#profileBar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}#openGuide{grid-column:2;grid-row:1}#profileActions{grid-column:3}}
 @media(max-width:850px){#profileBar{grid-template-columns:minmax(0,1fr)}#profileInfo,#profileActions,#openGuide{grid-column:1;grid-row:auto}#openGuide{order:3}}
+#draftBar{flex:1 1 100%;width:100%;margin:0;padding:10px 14px;border-radius:10px;background:var(--warnbg);color:var(--ink);border:1px solid var(--warn);display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#draftBar[hidden]{display:none}
+#draftText{flex:1 1 380px}
+#draftBar .draftActions{display:flex;gap:8px;flex:none}
+#storageState[data-state="pending"]{font-weight:650}
 #legacy{box-sizing:border-box;width:min(560px,94vw);max-height:90dvh;overflow:auto;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
 #legacy::backdrop{background:rgba(0,0,0,.58)}
 #legacy h2{margin:0 0 10px}
@@ -575,6 +580,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
     </div>
     <input type="file" id="fileImport" accept=".json,application/json" hidden>
   </div>
+<div id="draftBar" role="status" hidden><span id="draftText"></span><span class="draftActions"><button id="draftSave" class="on">Guardar perfil</button><button id="draftDiscard">Descartar</button></span></div>
 </header>
 <main id="viewSim">
 <section id="incomplete" hidden></section>
@@ -741,7 +747,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p class="lead">Estima a pensão da Segurança Social e os benefícios do Anexo 2 do acordo TAP/SPAC para pilotos. Serve para planear. Os valores são estimativas e os teus dados não saem do teu computador.</p>
   <div class="save">
     <h3>Guardar a informação</h3>
-    <p>O simulador não guarda nada no navegador: <strong>o teu perfil é um ficheiro</strong>. <strong>Guardar perfil</strong> grava-o (no Chrome e no Edge escolhes o ficheiro uma vez e o simulador regrava-o sozinho a cada alteração; nos outros navegadores descarrega o ficheiro e repetes o passo depois de alterares). <strong>Abrir perfil</strong> carrega um ficheiro e <strong>Novo perfil</strong> começa em branco. Vários perfis são vários ficheiros. O ficheiro tem dados pessoais e financeiros: guarda-o num local seguro e não o envies por mensagem. Ao fechar o separador com alterações por guardar, o navegador avisa.</p>
+    <p><strong>O teu perfil é um ficheiro.</strong> <strong>Guardar perfil</strong> grava-o: no Chrome e no Edge escolhes o ficheiro uma vez e o simulador regrava-o a cada alteração; nos outros navegadores descarrega-o e repetes depois de alterares. Enquanto as alterações não estão no ficheiro, ficam só neste navegador e o topo avisa «Dados ainda não guardados»; ao guardares, deixam de ficar aqui. <strong>Abrir perfil</strong> carrega um ficheiro, <strong>Novo perfil</strong> começa em branco e vários perfis são vários ficheiros. O ficheiro tem dados pessoais e financeiros: guarda-o num local seguro.</p>
   </div>
   <div class="cols">
     <div>
@@ -817,7 +823,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.23.0</footer>
+<footer id="appVersion">Ver. 0.24.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1894,22 +1900,39 @@ const mm = x => Math.abs(x-Math.round(x))<0.05?String(Math.round(x)):x.toFixed(1
 const pct = (x,d=0) => (x*100).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LEGACY_PREFIX='simreforma.';
-let S=blankState(),fileHandle=null,fileName='',dirty=false,rev=0,savedAt='',storageError='',savingTimer,writing=false;
+const DRAFT_KEY='simreforma.draft.v1',TAB=Math.random().toString(36).slice(2);
+let S=blankState(),fileHandle=null,fileName='',dirty=false,rev=0,savedAt='',storageError='',savingTimer,writing=false,draftOk=true,recovered=false,otherWindow=false;
 const profileSlug=s=>(s.name||'novo').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'novo';
 const hasData=()=>exportProfile(S)!==exportProfile(blankState());
 const JSON_TYPES=[{description:'Perfil do simulador',accept:{'application/json':['.json']}}];
 const hhmm=iso=>new Date(iso).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
-// O perfil é um ficheiro. Nada fica guardado no navegador.
+// O perfil é um ficheiro. O navegador guarda apenas, e só até serem gravadas, as alterações que ainda não estão no ficheiro.
+function clearDraft(){try{localStorage.removeItem(DRAFT_KEY);}catch(e){}}
+function cacheDraft(){
+  try{
+    const text=exportProfile(S);
+    if(text===exportProfile(blankState())){clearDraft();draftOk=true;return;}
+    localStorage.setItem(DRAFT_KEY,JSON.stringify({v:1,tab:TAB,fileName,savedAt:new Date().toISOString(),state:text}));
+    draftOk=true;
+  }catch(e){draftOk=false;}
+}
 function describeProfile(){
   $('profileOrigin').textContent='Perfil · '+(S.name.trim()||'Sem nome')+' · '+(fileName?'«'+fileName+'»':'sem ficheiro')+' · '+S.queries.length+(S.queries.length===1?' consulta':' consultas');
   const status=$('storageState');
   let state='saved',text;
   if(storageError){state='error';text=storageError;}
   else if(savingTimer||writing){state='pending';text='A guardar…';}
-  else if(dirty&&hasData()){state='pending';text=fileHandle?'Alterações por guardar.':'Alterações por guardar. Usa «Guardar perfil».';}
+  else if(dirty&&hasData()){
+    state='pending';
+    const where=fileName?'no ficheiro «'+fileName+'»':'num ficheiro';
+    text=otherWindow?'⚠ Outra janela também está a alterar o rascunho. Guarda o perfil num ficheiro e usa só uma janela.':
+      draftOk?'⚠ Dados ainda não guardados '+where+'. Estão só neste navegador. Usa «Guardar perfil».':
+      '⚠ Dados ainda não guardados '+where+' e não foi possível mantê-los neste navegador. Usa «Guardar perfil» antes de sair.';
+  }
   else if(savedAt)text=(fileHandle?'✓ Gravado em «'+fileName+'» às ':'✓ Guardado como «'+fileName+'» às ')+hhmm(savedAt);
   else text=fileName?'Perfil aberto de «'+fileName+'».':'Perfil novo. Ainda não está guardado num ficheiro.';
   status.dataset.state=state;status.textContent=text;
+  $('draftBar').hidden=!(recovered&&dirty);
 }
 async function writeFile(){
   if(!fileHandle||writing)return;
@@ -1923,24 +1946,25 @@ async function writeFile(){
       await w.close();
       savedAt=new Date().toISOString();storageError='';
     }while(seen!==rev);
-    dirty=false;
-  }catch(e){storageError='Não foi possível gravar «'+fileName+'». Usa «Guardar perfil» para escolher outro ficheiro.';fileHandle=null;}
+    dirty=false;clearDraft();
+  }catch(e){storageError='Não foi possível gravar «'+fileName+'». As alterações continuam só neste navegador. Usa «Guardar perfil» para escolher outro ficheiro.';fileHandle=null;}
   writing=false;describeProfile();
 }
 function save(){
   clearTimeout(savingTimer);savingTimer=null;
   rev++;dirty=true;
+  cacheDraft();
   if(fileHandle)writeFile();
   describeProfile();
 }
 function flushProfile(){if(savingTimer)save();}
 function adopt(state,handle,name){
   clearTimeout(savingTimer);savingTimer=null;
-  S=state;fileHandle=handle;fileName=name;dirty=false;rev++;savedAt='';storageError='';
+  S=state;fileHandle=handle;fileName=name;dirty=false;rev++;savedAt='';storageError='';recovered=false;otherWindow=false;clearDraft();
 }
 function switchProfile(load){
   flushProfile();
-  if(dirty&&hasData()&&!confirm('Há alterações por guardar neste perfil. Queres continuar sem as guardar?'))return false;
+  if(dirty&&hasData()&&!confirm('Há alterações que ainda não estão guardadas num ficheiro. Se continuares, perdem-se. Queres continuar?'))return false;
   try{load();}catch(e){alert('Não foi possível abrir o perfil. '+e.message);return false;}
   resetProfile();
   showView(validateSetup(S).errors.length?'setup':'sim');
@@ -1963,7 +1987,7 @@ async function openProfileFile(){
 async function saveProfileFile(){
   flushProfile();
   if(!fileHandle&&window.showSaveFilePicker){
-    try{fileHandle=await showSaveFilePicker({suggestedName:'perfil-simreforma-'+profileSlug(S)+'.json',types:JSON_TYPES});fileName=fileHandle.name;}
+    try{fileHandle=await showSaveFilePicker({suggestedName:fileName||'perfil-simreforma-'+profileSlug(S)+'.json',types:JSON_TYPES});fileName=fileHandle.name;}
     catch(e){if(!e||e.name!=='AbortError'){storageError='Não foi possível escolher o ficheiro. '+(e&&e.message||'');describeProfile();}return;}
   }
   if(fileHandle){
@@ -1972,7 +1996,7 @@ async function saveProfileFile(){
   }else{
     const name='perfil-simreforma-'+profileSlug(S)+'.json';
     download(name,exportProfile(S));
-    fileName=name;savedAt=new Date().toISOString();dirty=false;
+    fileName=name;savedAt=new Date().toISOString();dirty=false;recovered=false;clearDraft();
     $('exportName').textContent=name;$('exportNotice').showModal();
   }
   describeProfile();
@@ -1981,7 +2005,28 @@ $('openProfile').onclick=openProfileFile;
 $('saveProfile').addEventListener('click',saveProfileFile);
 if(typeof window!=='undefined'){
   window.addEventListener('pagehide',flushProfile);
-  window.addEventListener('beforeunload',e=>{flushProfile();if(dirty&&hasData()){e.preventDefault();e.returnValue='';}});
+  // As alterações por guardar ficam no rascunho do navegador; o aviso de saída só é preciso se o rascunho falhar.
+  window.addEventListener('beforeunload',e=>{flushProfile();if(dirty&&!draftOk&&hasData()){e.preventDefault();e.returnValue='';}});
+  window.addEventListener('storage',e=>{
+    if(e.key!==DRAFT_KEY||!e.newValue)return;
+    try{if(JSON.parse(e.newValue).tab!==TAB){otherWindow=true;describeProfile();}}catch(err){}
+  });
+}
+// Recupera as alterações que ficaram por guardar num ficheiro.
+if(typeof window!=='undefined'){
+  try{
+    const raw=localStorage.getItem(DRAFT_KEY);
+    if(raw){
+      const d=JSON.parse(raw);
+      S=importProfile(d.state);fileName=d.fileName||'';dirty=true;recovered=true;savedAt='';
+      $('draftText').textContent='Recuperei as alterações'+(S.name.trim()?' de «'+S.name.trim()+'»':'')+' que ainda não estavam guardadas'+(fileName?' no ficheiro «'+fileName+'»':' num ficheiro')+' (rascunho de '+new Date(d.savedAt).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'})+'). Guarda o perfil para as gravar.';
+    }
+  }catch(e){clearDraft();}
+  $('draftSave').onclick=()=>saveProfileFile();
+  $('draftDiscard').onclick=()=>{
+    if(!confirm('Descartar as alterações recuperadas? Perdem-se de vez.'))return;
+    adopt(blankState(),null,'');resetProfile();showView('setup');describeProfile();
+  };
 }
 // Perfis que versões anteriores guardaram no navegador: guardar em ficheiro ou apagar.
 function legacyRecords(){
@@ -1989,7 +2034,7 @@ function legacyRecords(){
   try{
     for(let i=0;i<localStorage.length;i++){
       const key=localStorage.key(i);
-      if(!key||!key.startsWith(LEGACY_PREFIX))continue;
+      if(!key||!key.startsWith(LEGACY_PREFIX)||key===DRAFT_KEY)continue;
       let state=null;
       if(key.startsWith('simreforma.profile.')||key==='simreforma.pilotos.v6'){try{state=importProfile(localStorage.getItem(key));}catch(e){state=null;}}
       out.push({key,state});
