@@ -584,6 +584,7 @@ details.specialInfo li{margin:3px 0}
     <button id="btnBlank">Novo perfil</button>
     <button id="openProfile" aria-haspopup="dialog">Abrir perfil</button>
     <button id="saveProfile">Guardar perfil</button>
+    <button id="saveProfileAs">Guardar como…</button>
     </div>
     <input type="file" id="fileImport" accept=".json,application/json" hidden>
   </div>
@@ -831,7 +832,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.26.1</footer>
+<footer id="appVersion">Ver. 0.27.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1944,19 +1945,28 @@ function describeProfile(){
 }
 async function writeFile(){
   if(!fileHandle||writing)return;
+  // Cada gravação fica presa ao ficheiro com que começou: se entretanto for aberto outro, não lhe escreve nada.
+  const handle=fileHandle,name=fileName;
   writing=true;describeProfile();
   try{
     let seen;
     do{
+      if(handle!==fileHandle)break;
       seen=rev;
-      const w=await fileHandle.createWritable();
-      await w.write(exportProfile(S));
+      const text=exportProfile(S);
+      const w=await handle.createWritable();
+      await w.write(text);
       await w.close();
+      if(handle!==fileHandle)break;
       savedAt=new Date().toISOString();storageError='';
     }while(seen!==rev);
-    dirty=false;clearDraft();
-  }catch(e){storageError='Não foi possível gravar «'+fileName+'». As alterações continuam só neste navegador. Usa «Guardar perfil» para escolher outro ficheiro.';fileHandle=null;}
-  writing=false;describeProfile();
+    if(handle===fileHandle){dirty=false;clearDraft();}
+  }catch(e){
+    if(handle===fileHandle){storageError='Não foi possível gravar «'+name+'». As alterações continuam só neste navegador. Usa «Guardar perfil» para escolher outro ficheiro.';fileHandle=null;}
+  }
+  writing=false;
+  if(fileHandle&&fileHandle!==handle&&dirty)writeFile();
+  describeProfile();
 }
 function save(){
   clearTimeout(savingTimer);savingTimer=null;
@@ -1992,17 +2002,26 @@ async function openProfileFile(){
   const file=await handle.getFile();
   loadFromText(await file.text(),file.name,writable?handle:null);
 }
-async function saveProfileFile(){
+// Nome de uma nova versão: parte do ficheiro aberto (sem « (1)» nem a data anterior) e acrescenta a data e a hora.
+function nextVersionName(){
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  const stamp=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes());
+  const base=(fileName||'perfil-simreforma-'+profileSlug(S)).replace(/\.json$/i,'').replace(/ \(\d+\)$/,'').replace(/-\d{4}-\d{2}-\d{2}-\d{4}$/,'');
+  return base+'-'+stamp+'.json';
+}
+async function saveProfileFile(asNew=false){
   flushProfile();
-  if(!fileHandle&&window.showSaveFilePicker){
-    try{fileHandle=await showSaveFilePicker({suggestedName:fileName||'perfil-simreforma-'+profileSlug(S)+'.json',types:JSON_TYPES});fileName=fileHandle.name;}
-    catch(e){if(!e||e.name!=='AbortError'){storageError='Não foi possível escolher o ficheiro. '+(e&&e.message||'');describeProfile();}return;}
+  if((asNew||!fileHandle)&&window.showSaveFilePicker){
+    try{
+      const handle=await showSaveFilePicker({suggestedName:asNew||fileName?nextVersionName():'perfil-simreforma-'+profileSlug(S)+'.json',types:JSON_TYPES});
+      fileHandle=handle;fileName=handle.name;recovered=false;
+    }catch(e){if(!e||e.name!=='AbortError'){storageError='Não foi possível escolher o ficheiro. '+(e&&e.message||'');describeProfile();}return;}
   }
   if(fileHandle){
     rev++;await writeFile();
     while(writing)await new Promise(r=>setTimeout(r,20));
   }else{
-    const name='perfil-simreforma-'+profileSlug(S)+'.json';
+    const name=asNew||fileName?nextVersionName():'perfil-simreforma-'+profileSlug(S)+'.json';
     download(name,exportProfile(S));
     fileName=name;savedAt=new Date().toISOString();dirty=false;recovered=false;clearDraft();
     $('exportName').textContent=name;$('exportNotice').showModal();
@@ -2010,7 +2029,8 @@ async function saveProfileFile(){
   describeProfile();
 }
 $('openProfile').onclick=openProfileFile;
-$('saveProfile').addEventListener('click',saveProfileFile);
+$('saveProfile').addEventListener('click',()=>saveProfileFile());
+$('saveProfileAs').addEventListener('click',()=>saveProfileFile(true));
 if(typeof window!=='undefined'){
   window.addEventListener('pagehide',flushProfile);
   // As alterações por guardar ficam no rascunho do navegador; o aviso de saída só é preciso se o rascunho falhar.
