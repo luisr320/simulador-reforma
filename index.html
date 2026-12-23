@@ -861,7 +861,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.33.10</footer>
+<footer id="appVersion">Ver. 0.33.11</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1485,7 +1485,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.33.10';   // atualizada por tools/version.cjs
+const APP_VERSION='0.33.11';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -3349,6 +3349,9 @@ function monthlyPayHTML(enabled){
 }
 function showDocuments(){
   if(!$('payForecast'))return;
+  if($('payValuesNote'))$('payValuesNote').textContent=isDate((S.paySource||'')+'-01')?
+    'Estes valores foram lidos do recibo de '+documentMonth(+S.paySource.slice(0,4),+S.paySource.slice(5))+'. Altera só se estiverem errados.':
+    'Escreve os valores do mês antes de descontos: categoria, anuidades técnicas e senioridade. Deixa de fora ajudas de custo, horas extra e acertos de outros meses. Usa o valor bruto, não o líquido que recebeste na conta.';
   // A pergunta só faz sentido se faltarem dias em algum ano; com o extrato anual importado não falta nenhum.
   if($('continuousBox'))$('continuousBox').hidden=!yearsWithoutDays(S,+S.refYear);
   renderAutoYear();
@@ -3407,7 +3410,7 @@ function buildSetup(){
     card('Registos anuais',status('careerStats')+'<div id="continuousBox">'+fields('continuous')+'</div>'+'<button data-step="6">Importar extrato</button>')+
      fold('Ano em curso: o que falta no extrato da Segurança Social',partialPanel(),'id="partialBox"')+
     fold('Salários e dias de descontos por ano',table('rem'),'id="annualBox"'),
-    card('Os três valores do recibo','<button data-step="6">Importar recibos</button>'+'<p class="guide">Copia os valores do mês, antes de descontos. Deixa de fora ajudas de custo, horas extra e acertos de outros meses. Não uses o valor que entrou na conta.</p>'+fields('VB','VE','VS')+status('payStats'))+
+    card('Os três valores do recibo','<button data-step="6">Importar recibos</button>'+'<p class="guide" id="payValuesNote"></p>'+fields('VB','VE','VS')+status('payStats'))+
     card('Progressão na companhia',status('payAdvice')+'<div id="payCounts">'+
     '<p class="guide">Confirma os números do recibo atual. As datas de largada, por si só, não indicam quantas anuidades foram pagas.</p>'+
     fields('payCop','payCmd','paySen','techLimit','nextAnnuity')+
