@@ -347,6 +347,9 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 #partialBox input:disabled{opacity:.55}
 #partialBalance,#ssTotal{white-space:pre-line;line-height:1.75}
 #partialBalance::first-line,#ssTotal::first-line{font-weight:700}
+#viewSetup .panel>button{margin-top:14px}
+#viewSetup .panel>button:not(:last-child){margin-bottom:14px}
+#viewSetup .panel>h3+button{margin-top:4px}
 #viewSetup .guide{padding:12px 14px;border-radius:10px;background:var(--soft);color:var(--ink);font-size:14px}
 #viewSetup .guide p:last-child{margin-bottom:0}
 #viewSetup .documentPair{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
@@ -858,7 +861,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.33.9</footer>
+<footer id="appVersion">Ver. 0.33.10</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1482,7 +1485,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.33.9';   // atualizada por tools/version.cjs
+const APP_VERSION='0.33.10';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -3401,7 +3404,7 @@ function buildSetup(){
        fields('resgateDate','premioResgatado','resgateMonth')+
        '<div class="drop" id="resgateImport"><h4>Recibo de vencimento da época</h4><p id="resgateInfo"></p><label class="btn" role="button" tabindex="0" data-drop="resgate" hidden>Arrasta ou escolhe o recibo em PDF<input id="resgateFile" type="file" accept=".pdf,application/pdf" hidden></label><button id="resgateReplace" class="replace-upload" hidden>Substituir recibo da época</button><span id="resgateStatus" role="status"></span></div>'+
        fields('baseResgatada','resgateConfirmed')+'<p class="flag warn" id="resgateEstimate">Jubileu estimado até confirmares com a seguradora o que recebeste.</p></div></div>'),
-    card('Registos anuais',status('careerStats')+'<div id="continuousBox">'+fields('continuous')+'</div>'+'<button data-step="6" style="margin-top:14px">Importar extrato</button>')+
+    card('Registos anuais',status('careerStats')+'<div id="continuousBox">'+fields('continuous')+'</div>'+'<button data-step="6">Importar extrato</button>')+
      fold('Ano em curso: o que falta no extrato da Segurança Social',partialPanel(),'id="partialBox"')+
     fold('Salários e dias de descontos por ano',table('rem'),'id="annualBox"'),
     card('Os três valores do recibo','<button data-step="6">Importar recibos</button>'+'<p class="guide">Copia os valores do mês, antes de descontos. Deixa de fora ajudas de custo, horas extra e acertos de outros meses. Não uses o valor que entrou na conta.</p>'+fields('VB','VE','VS')+status('payStats'))+
