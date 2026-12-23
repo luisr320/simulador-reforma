@@ -858,7 +858,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.33.1</footer>
+<footer id="appVersion">Ver. 0.33.4</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1072,11 +1072,25 @@ function statementAbsence(S,R){
   }
   return out;
 }
+// Início dos descontos para a SS: não se pergunta. Conta desde a admissão e, se o extrato começar noutro ano, desde 1 de janeiro desse ano.
+// Só se altera à mão quem descontou noutra data.
+function firstCareerYear(s){
+  const ys=Object.keys(s.rem||{}).map(Number).filter(y=>Number.isInteger(y)&&y>=1900&&y<=2200);
+  return ys.length?Math.min(...ys):null;
+}
+function deriveSsStart(tapStart,firstYear){
+  if(!isDate(tapStart))return '';
+  return firstYear&&+tapStart.slice(0,4)!==firstYear?firstYear+'-01-01':tapStart;
+}
 function applyStatement(s,report,month,estimate,zeroGaps){
   const x=JSON.parse(JSON.stringify(s)),last=report.last;
   if(report.missing.length&&!zeroGaps) throw new Error('Confirma primeiro os anos sem registos.');
   if(month&&(!Number.isFinite(estimate)||!Number.isInteger(month)||month<1||month>11||!(estimate>=report.rows.at(-1).pay&&estimate>0)))
     throw new Error('Indica uma previsão anual igual ou superior ao acumulado.');
+  {
+    const cur=firstCareerYear(x),before=deriveSsStart(x.tapStart,cur),after=deriveSsStart(x.tapStart,cur?Math.min(cur,report.first):report.first);
+    if(!x.ssStart||x.ssStart===before)x.ssStart=after;
+  }
   if(x.ssStart&&+x.ssStart.slice(0,4)!==report.first) throw new Error('O primeiro ano do extrato difere do início dos descontos. Confirma a data em Perfil ou abre um perfil novo.');
   for(const row of report.rows){
     x.reportedDays[row.y]=row.days;
@@ -1468,7 +1482,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.33.1';   // atualizada por tools/version.cjs
+const APP_VERSION='0.33.4';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -2947,7 +2961,7 @@ const SETUP=[
   {k:'milStart',l:'Quando começaste o serviço militar?',t:'date',h:'Na certidão militar, procura a data de incorporação. Deixa em branco se não fizeste serviço militar.',src:'Certidão da Força Aérea, Exército ou Marinha (campo «Incorporado em»).'},
   {k:'cgaStart',l:'Início dos descontos para a CGA',t:'date',h:'Vazio se não descontaste para a CGA. Pode ser depois da incorporação.',src:'Carta da CGA (contagem de tempo) ou certidão militar.'},
   {k:'milDisp',l:'Quando passaste à disponibilidade?',t:'date',h:'Copia a data de passagem à disponibilidade que consta na certidão. É o dia seguinte ao último dia de serviço.',src:'Certidão militar (campo OBS: «Passou à Situação de Disponibilidade em…»).'},
-  {k:'ssStart',l:'Quando começaste a descontar para a Segurança Social?',t:'date',req:1,h:'Indica o primeiro dia de descontos, mesmo que ainda não fosses piloto. Confirma a data na tua carreira contributiva.',src:'Segurança Social Direta › Carreira contributiva (primeiro registo).'},
+  {k:'ssStart',l:'Quando começaste a descontar para a Segurança Social?',t:'date',req:1,h:'Por defeito é a data de admissão (ou o primeiro ano do extrato). Muda só se começaste a descontar antes, noutra atividade.',src:'Segurança Social Direta › Carreira contributiva (primeiro registo).'},
   {k:'tapStart',l:'Data de admissão na companhia',t:'date',req:1,h:'Usa a data que os Recursos Humanos reconhecem para contar a tua antiguidade. Pode ser diferente da data em que começaste a voar.'},
   {k:'R',l:'Em que dia queres começar a receber a pensão?',t:'date',req:1,h:'Escolhe uma data para simular. Podes alterá-la sem fazer qualquer pedido à Segurança Social.'},
   {k:'refYear',l:'De que ano são os salários que vais usar como ponto de partida?',t:'number',step:1,req:1,h:'Por exemplo, se usas salários de 2026 e queres reformar-te em 2028, indica aqui 2026. Em Perfil, escolhe a data da reforma em 2028. Se mudares o ano de partida, confere também o IAS e as tabelas de IRS.'}],
@@ -3346,7 +3360,7 @@ function buildSetup(){
   const pages=[
     card('Identificação e reforma',fields('birth','R')+fold('Nome e função (opcionais)',fields('name','role')))+
     card('Admissão e largadas','<p class="guide">Introduz as datas manualmente. A admissão e a primeira largada podem ocorrer em dias diferentes.</p>'+fields('tapStart','copRelease','cmdRelease'))+
-    card('Descontos para a Segurança Social',fields('ssStart','pilotStart')+status('dateHint'))+
+    card('Descontos para a Segurança Social',fields('pilotStart')+'<details id="ssStartBox"><summary>Comecei a descontar noutra data</summary>'+fields('ssStart')+'</details>')+
      card('Outros períodos de serviço',fields('milService')+'<div id="milDetails">'+fields('milStart','cgaStart','milDisp','faYears','faEvidence','faChecked')+'</div>')+
      card('Enquadramento na TAP',fields('annex')+'<div id="profileTap">'+fields('otherPension','unified','adiantRecebido')+'<div id="resgateFields"><h3>Resgate antecipado do jubileu</h3>'+
        fields('resgateDate','premioResgatado','resgateMonth')+
@@ -3612,7 +3626,6 @@ function updateWizard(v,r){
   refreshDocumentBadges();
   renderUpload('ss');
   renderUpload('pay');
-   $('dateHint').textContent=importedSS?'Período do extrato · '+importedSS+'. Confirma o primeiro dia de descontos. Um total anual não permite determinar o dia.':'Indica as datas do regime geral. Uma largada não demonstra o início dos descontos.';
    $('profileTap').hidden=!S.annex;
    const waiting=S.queries.filter(q=>!q.answered).length;
    renderDocumentReview(r);
@@ -3689,7 +3702,12 @@ function onSetupChange(e,typing=false){
        const title=FIELD[d.k].l;
        S.events=S.events.filter(event=>event.t!==title||event.d!==S[d.k]||event.x!=='Data indicada pelo piloto.');
      }
+     const prevSsAuto=d.k==='tapStart'?deriveSsStart(S.tapStart,firstCareerYear(S)):null;
      S[d.k]=readField(d.k,el);
+     if(d.k==='tapStart'&&(!S.ssStart||S.ssStart===prevSsAuto)){
+       S.ssStart=deriveSsStart(S.tapStart,firstCareerYear(S));
+       const ss=document.querySelector('[data-k="ssStart"]');if(ss)ss.value=S.ssStart;
+     }
      // Corrigir o ano à mão desliga o cálculo automático. Voltar a ligá-lo recalcula com os recibos.
      if(['partialMonth','partialAmount'].includes(d.k))S.autoYear=false;
      if(d.k==='autoYear'&&S.autoYear)applyAutoYear(S);
