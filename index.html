@@ -742,8 +742,8 @@ details.specialInfo li{margin:3px 0}
      <label class="btn" role="button" tabindex="0" data-drop="pay"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg><span>Arrasta ou escolhe os recibos</span><small>PDF com texto selecionável · leitura local</small><input id="payFile" multiple type="file" accept=".pdf,application/pdf" hidden></label>
     <button id="payReplace" class="replace-upload" hidden>Adicionar ou substituir recibos de vencimento</button>
     <span id="payStatus" role="status"></span>
-    <div id="payPreview" hidden><div id="paySummary"></div><label>Qual o recibo a usar nos cálculos? <select id="payChoice"></select></label>
-      <button id="payApply" class="on">Guardar recibos e aplicar seleção</button> <button id="payCancel">Cancelar</button>
+    <div id="payPreview" hidden><p id="payPick" class="guide"></p><details><summary>Conferir os recibos lidos</summary><div id="paySummary"></div></details><details><summary>Usar outro recibo para o vencimento</summary><label>Recibo a usar nos cálculos <select id="payChoice"></select></label></details>
+      <button id="payApply" class="on">Guardar recibos</button> <button id="payCancel">Cancelar</button>
     </div>
     <button class="manualEntry" data-manual="VB">Inserir recibos de vencimento à mão</button>
   </div>
@@ -857,7 +857,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.32.3</footer>
+<footer id="appVersion">Ver. 0.32.4</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1463,7 +1463,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.32.3';   // atualizada por tools/version.cjs
+const APP_VERSION='0.32.4';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -4100,7 +4100,7 @@ $('btnBlank').addEventListener('click',()=>{
 let pendingPay=null,payId=0;
 function closePay(){
   payId++;pendingPay=null;
-  $('payPreview').hidden=true;$('payStatus').textContent='';$('paySummary').textContent='';
+  $('payPreview').hidden=true;$('payStatus').textContent='';$('paySummary').textContent='';$('payPick').textContent='';
   $('payChoice').replaceChildren();
   renderUpload('pay','idle');
 }
@@ -4134,21 +4134,28 @@ $('payFile').addEventListener('change',async e=>{
   }
   if(id!==payId)return;
   for(const period of duplicates){results.delete(period);errors.push(period+' repetido. Escolhe só um recibo desse mês.');}
-  $('payStatus').textContent=errors.length?errors.join('\n'):results.size===1?'Confere os valores do recibo antes de aplicar.':results.size+' recibos lidos. Escolhe o mês a usar no cálculo.';
+  $('payStatus').textContent=errors.length?errors.join('\n'):results.size===1?'Confere os valores do recibo antes de guardar.':results.size+' recibos lidos, de '+[...results.keys()].sort()[0]+' a '+[...results.keys()].sort().pop()+'.';
   if(!results.size){renderUpload('pay','error');return;}
   pendingPay=[...results.values()].sort((a,b)=>b.period.localeCompare(a.period));
   const choice=$('payChoice');choice.replaceChildren(new Option('Apenas histórico · manter o vencimento atual',''));
   $('paySummary').textContent=pendingPay.map(p=>{
     choice.add(new Option(p.period,p.period));
-    return p.period+' · Categoria '+eur(p.VB,2)+' · Anuidades '+eur(p.VE,2)+' · Senioridade '+eur(p.VS,2)+' · Total '+eur(p.VB+p.VE+p.VS,2)+((p.ss||[]).length?' · '+p.ss.length+' meses de competência lidos':' · sem contribuições para a SS');
+    return p.period+' · Categoria '+eur(p.VB,2)+' · Anuidades '+eur(p.VE,2)+' · Senioridade '+eur(p.VS,2)+' · Total '+eur(p.VB+p.VE+p.VS,2)+((p.ss||[]).length?' · '+p.ss.length+' meses de contribuições para a SS lidos':' · sem contribuições para a SS');
   }).join('\n');
   const recent=pendingPay.find(p=>+p.period.slice(0,4)===S.refYear);
   const latest=[S.paySource,...S.rbHist.map(r=>r.m)].filter(m=>m&&+m.slice(0,4)===S.refYear).sort().pop();
   if(recent&&(!latest||recent.period>=latest))choice.value=recent.period;
   else if(!recent&&pendingPay[0])choice.value=pendingPay[0].period;
+  updatePayPick();
   $('payPreview').hidden=false;
   renderUpload('pay',errors.length?'error':'preview');
 });
+$('payChoice').addEventListener('change',updatePayPick);
+// O vencimento a usar vem do recibo mais recente. A escolha manual fica numa secção recolhida, para os casos raros.
+function updatePayPick(){
+  const period=$('payChoice').value,p=pendingPay&&pendingPay.find(x=>x.period===period);
+  $('payPick').textContent=p?'O vencimento usado nos cálculos será o do recibo de '+p.period+(p.period===pendingPay[0].period?' (o mais recente)':'')+': categoria '+eur(p.VB,2)+', anuidades '+eur(p.VE,2)+', senioridade '+eur(p.VS,2)+'. Os recibos ficam também no histórico e servem para estimar a parte variável do ano em curso.':'Já tens um recibo mais recente aplicado: o vencimento atual mantém-se e estes recibos entram só no histórico.';
+}
 $('payApply').addEventListener('click',()=>{
   if(!pendingPay)return;
   const p=pendingPay.find(p=>p.period===$('payChoice').value);
