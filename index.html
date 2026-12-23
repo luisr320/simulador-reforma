@@ -846,7 +846,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.29.0</footer>
+<footer id="appVersion">Ver. 0.30.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1380,14 +1380,24 @@ function validateSetup(S){
   return {errors,warns};
 }
 const PROFILE_TAG='simreforma-perfil';
-function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:6,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
+const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
+const APP_VERSION='0.30.0';   // atualizada por tools/version.cjs
+function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
+// Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
+function profileFileInfo(text){
+  try{
+    const o=JSON.parse(text);
+    if(!o||typeof o!=='object')return null;
+    return {format:Number.isFinite(o.version)?o.version:0,appVersion:typeof o.appVersion==='string'?o.appVersion:''};
+  }catch(e){return null;}
+}
 function importProfile(text){
   let o; try{ o=JSON.parse(text); }catch(e){ throw new Error('O ficheiro não é um JSON válido.'); }
   const st=(o&&o.app===PROFILE_TAG&&o.state)?o.state:(o&&o.birth!==undefined?o:null);
   if(!st||typeof st!=='object') throw new Error('O ficheiro não é um perfil do simulador.');
   const s=blankState(), invalid=()=>{throw new Error('Formato de perfil inválido. Confirma os campos e os tipos de dados.');};
   for(const k of Object.keys(s)){
-    if((o.version!==6&&k==='done')||LEGAL_KEYS.includes(k)||AGREEMENT_KEYS.includes(k)||!Object.hasOwn(st,k)) continue;
+    if((o.version!==PROFILE_FORMAT&&k==='done')||LEGAL_KEYS.includes(k)||AGREEMENT_KEYS.includes(k)||!Object.hasOwn(st,k)) continue;
     const x=st[k], ref=s[k];
     if(k==='ssSim'){s.ssSim=cleanSsSim(x);continue;}
     if(Array.isArray(ref)){
@@ -1421,7 +1431,7 @@ function importProfile(text){
       s[k]=x;
     }
   }
-  if(o.version!==6){
+  if(o.version!==PROFILE_FORMAT){
     s.done={}; s.annex=false; s.irs=blankState().irs;
     if(!s.pilotStart&&typeof st.ssStart==='string') s.pilotStart=st.ssStart;   // perfis antigos não tinham este campo: o modelo anterior contava todos os anos do regime geral como de piloto
     s.continuous=true;   // o modelo anterior presumia 360 dias em todos os anos; a página mostra o aviso e pede as interrupções
@@ -2071,6 +2081,9 @@ function switchProfile(load){
   return true;
 }
 function loadFromText(text,name,handle){
+  const info=profileFileInfo(text);
+  if(info&&(info.format>PROFILE_FORMAT||(info.appVersion&&newerVersion(info.appVersion,APP_VERSION)))&&
+     !confirm('Este perfil foi gravado pela versão '+(info.appVersion||'mais recente')+' do simulador, mais recente do que esta ('+APP_VERSION+'). Se o abrires e o alterares aqui, podes perder dados. Atualiza a página antes. Queres abrir mesmo assim?'))return;
   let loaded;
   try{loaded=importProfile(text);}catch(e){alert(e.message);return;}
   switchProfile(()=>adopt(loaded,handle,name));
