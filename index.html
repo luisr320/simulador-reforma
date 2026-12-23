@@ -745,7 +745,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.18.1</footer>
+<footer id="appVersion">Ver. 0.19.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -786,7 +786,7 @@ const DEFAULT_STATE = {
   cga:0,other:0,calDate:'',calValue:0,quociente:false,dedEsp:4587.09,
   adiantRecebido:false,baseResgatada:false,premioResgatado:0,resgateDate:'',hrConfirmDate:'',
   resgateMonth:'',resgateConfirmed:false,
-  infl:2,gTab:0,ssUpdate:0,updateAbove:false,iasGrowth:0,rbHist:[],events:[],spacContact:'',done:{},
+  infl:2,gTab:0,ssUpdate:0,updateAbove:false,iasGrowth:0,rbHist:[],slips:[],autoYear:true,events:[],spacContact:'',done:{},
   gPctPerYear:3.2, gMin:40, gMax:80, nSenMax:20,         // Anexo 2 do RRRGS: pensão garantida = 3,2% × (n+n′) da RB, entre 40% e 80%; n máx. 20
   premioBase:16, premioExtra:[{m:6},{m:5},{m:4},{m:3},{m:2}],   // prémio de jubilação: 16 meses de RB + acréscimos por até 5 anos de serviço bonificado
   irs:[{lim:8342,rate:12.2},{lim:12587,rate:15.2},{lim:17838,rate:20.7},{lim:23089,rate:23.6},{lim:29397,rate:30.6},{lim:43090,rate:34.6},{lim:46566,rate:43.1},{lim:86634,rate:44.6},{lim:null,rate:48}],   // escalões de IRS (limite superior, taxa %); o último não tem limite
@@ -908,6 +908,89 @@ function applyStatement(s,report,month,estimate,zeroGaps){
   }else if(+x.partialMonth.slice(0,4)<=last){x.partialMonth='';x.partialAmount=0;}
   x.rrMode='career';
   return x;
+}
+
+// ---- Recibos e conclusão automática do ano em curso ----
+// Cada contribuição do trabalhador no recibo indica o mês de competência e a taxa. O valor ÷ taxa é a
+// remuneração sujeita a descontos que a SS atribui a esse mês (a base mensal e os subsídios entram no mês
+// do recibo; a parte variável entra no mês anterior).
+function parseSlipSS(text){
+  const body=text.normalize('NFC').replace(/\s+/g,' ');
+  const re=/\/350\s+Contrib\.\s*empregado p\/ SS\s+(0[1-9]|1[0-2])\/(20\d\d)\s+(\d{1,2},\d{2})\s+((?:\d{1,3}(?:[. ]\d{3})+|\d+),\d{2})(-?)(?![\d,])/gi;
+  const by=new Map();
+  for(const a of body.matchAll(re)){
+    const rate=Number(a[3].replace(',','.')), paid=Number(a[4].replace(/[. ]/g,'').replace(',','.'))*(a[5]?-1:1);
+    if(!(rate>0&&rate<=100)) continue;
+    const p=a[2]+'-'+a[1];
+    by.set(p,(by.get(p)||0)+Math.round(paid*10000/rate));
+  }
+  return [...by].map(([p,c])=>({p,v:c/100})).sort((x,y)=>x.p.localeCompare(y.p));
+}
+const parseSlipFull=text=>({...parsePaySlip(text),ss:parseSlipSS(text)});
+const round2=x=>Math.round(x*100)/100;
+const ym=(y,m)=>y+'-'+String(m).padStart(2,'0');
+function suggestedStatementMonth(s,year,days,first){
+  if(!s.continuous||!(days>0)||days%30||days>=360)return 0;
+  const start=isDate(s.ssStart)&&+s.ssStart.slice(0,4)===year?+s.ssStart.slice(5,7):0;
+  if(first===year&&!start)return 0;
+  const month=days/30+(start?start-1:0);
+  return month<12?month:0;
+}
+// Último mês e valor declarados no extrato do ano de partida, quando o extrato não cobre o ano inteiro.
+function declaredInfo(S){
+  const ry=Number(S.refYear), range=/^(\d{4})\s*[-–]\s*(\d{4})$/.exec(S.ssSource||'');
+  if(!range||+range[2]!==ry||S.ssComplete) return null;
+  if(isDate((S.partialMonth||'')+'-01')&&+S.partialMonth.slice(0,4)===ry&&S.partialAmount>0)
+    return {year:ry,month:+S.partialMonth.slice(5),paid:S.partialAmount};
+  const explicit=(S.ssThrough||'').slice(0,4)===String(ry)&&isDate(S.ssThrough+'-01')?+S.ssThrough.slice(5):0;
+  const month=explicit&&explicit<12?explicit:suggestedStatementMonth(S,ry,S.reportedDays[ry],+range[1]);
+  const paid=S.rem[ry];
+  return month&&paid>0?{year:ry,month,paid}:null;
+}
+function slipLine(S,m,p){
+  let v=null;
+  for(const r of S.slips||[]) if(r.m===m&&r.p===p) v=(v??0)+r.v;
+  return v==null?null:round2(v);
+}
+// O que falta declarar do ano: parte variável do último mês do extrato, base e variável dos meses seguintes.
+// Usa os valores lidos nos recibos e, na falta deles, a média da parte variável dos meses lidos no último ano.
+function yearRemaining(S,info){
+  const rows=S.slips||[], months=[...new Set(rows.map(r=>r.m))].sort();
+  const prev=m=>+m.slice(5)===1?ym(+m.slice(0,4)-1,12):ym(+m.slice(0,4),+m.slice(5)-1);
+  const all=months.map(m=>({m,v:slipLine(S,m,prev(m))})).filter(o=>o.v>0);
+  const recent=all.filter(o=>o.m>ym(info.year-1,info.month));
+  const seen=(recent.length>=3?recent:all.slice(-12));
+  if(!seen.length) return null;
+  const typical=round2(seen.reduce((a,o)=>a+o.v,0)/seen.length);
+  const base=Number(S.VB)+Number(S.VE)+Number(S.VS);
+  if(!(base>0)) return null;
+  const parts=[]; let amount=0;
+  for(let m=info.month;m<=12;m++){
+    const next=m<12?ym(info.year,m+1):ym(info.year+1,1), has=months.includes(next);
+    const variable=has?(slipLine(S,next,ym(info.year,m))??0):typical;
+    parts.push({kind:'variável',m,v:variable,read:has}); amount+=variable;
+    if(m>info.month){
+      const own=ym(info.year,m), hasOwn=months.includes(own);
+      const fixed=hasOwn?(slipLine(S,own,own)??0):base*(m===11&&info.month<11?2:1);
+      parts.push({kind:'base',m,v:fixed,read:hasOwn}); amount+=fixed;
+    }
+  }
+  return {amount:round2(amount),parts,typical,observed:seen.length,read:parts.filter(p=>p.read).length};
+}
+function autoYearState(S){
+  if(S.autoYear===false||!(S.slips&&S.slips.length)) return null;
+  const info=declaredInfo(S); if(!info) return null;
+  const est=yearRemaining(S,info); if(!est) return null;
+  return {info,est,total:round2(info.paid+est.amount)};
+}
+// Fixa o mês e o valor declarados e acerta o total do ano. Idempotente.
+function applyAutoYear(S){
+  const st=autoYearState(S); if(!st) return null;
+  S.partialMonth=ym(st.info.year,st.info.month);
+  S.partialAmount=st.info.paid;
+  S.ssThrough=S.partialMonth;
+  S.rem[st.info.year]=st.total;
+  return st;
 }
 
 function dateIssue(S,d){
@@ -1033,7 +1116,7 @@ function validateSetup(S){
     const first=isDate(S.ssStart)&&+S.ssStart.slice(0,4)===ry;
     if(range&&+range[2]===ry&&!first&&Number.isInteger(days)&&days>0&&days<360&&days%30===0&&S.rem[ry]>0)
       warn('rem','O extrato de '+ry+' tem '+days+' dias ('+days/30+' meses). Falta, pelo menos, um mês. O simulador está a usar '+
-        S.rem[ry].toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' € como total do ano. Em Documentos indica o último mês e o que falta declarar, ou importa o extrato completo quando estiver disponível.');
+        S.rem[ry].toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' € como total do ano. Junta em Documentos os recibos de vencimento: o simulador completa o ano sozinho e ajusta-o a cada recibo novo. Quando o extrato estiver completo, importa-o como ano completo.');
   }
   if(S.continuous) warn('continuous','Escolheste contar como completos os anos sem indicação dos dias. Se houve interrupções, corrige os dias na tabela em Carreira.');
   if(okS&&okP&&ry<=2100&&Number.isInteger(ry)){
@@ -1125,6 +1208,7 @@ function validateSetup(S){
   (S.presets||[]).forEach((p,i)=>{ if(!empty(p)&&!isDate(p.d)) err('presets','Datas a comparar: a linha '+(i+1)+' tem uma data inválida.'); });
   (S.events||[]).forEach((e,i)=>{ if(!empty(e)&&!isDate(e.d)) err('events','Marcos pessoais: a linha '+(i+1)+' tem uma data inválida.'); });
   (S.rbHist||[]).forEach((e,i)=>{ if(!empty(e)&&!/^\d{4}-\d{2}$/.test(String(e.m||''))) err('rbHist','Histórico da RB: a linha '+(i+1)+' precisa de um mês no formato AAAA-MM.'); });
+  (S.slips||[]).forEach((e,i)=>{ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(e.m||''))||!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(e.p||''))||!Number.isFinite(e.v)) err('slips','Recibos: a linha '+(i+1)+' é inválida.'); });
   return {errors,warns};
 }
 const PROFILE_TAG='simreforma-perfil';
@@ -1153,9 +1237,9 @@ function importProfile(text){
         });
         continue;
       }
-      const names={salaryRates:['y','base','gross'],presets:['d','l'],rrPts:['d','rr1','rr2'],FS:['y','f'],premioExtra:['m'],irs:['lim','rate'],irsSol:['from','rate'],rbHist:['m','vb','ve','vs'],events:['d','t','x','k']}[k];
+      const names={salaryRates:['y','base','gross'],presets:['d','l'],rrPts:['d','rr1','rr2'],FS:['y','f'],premioExtra:['m'],irs:['lim','rate'],irsSol:['from','rate'],rbHist:['m','vb','ve','vs'],slips:['m','p','v'],events:['d','t','x','k']}[k];
       s[k]=x.map(row=>Object.fromEntries(names.map(n=>{
-        const v=row[n], str=['d','t','x','l'].includes(n)||k==='rbHist'&&n==='m';
+        const v=row[n], str=['d','t','x','l'].includes(n)||(k==='rbHist'&&n==='m')||(k==='slips'&&(n==='m'||n==='p'));
         if(v!=null&&(str?typeof v!=='string':n==='k'?typeof v!=='boolean':!Number.isFinite(v))) invalid();
         return [n,v??(str?'':null)];
       })));
@@ -1205,6 +1289,7 @@ function importProfile(text){
      if(s.gRem===0)s.includeSteps=true;
    }
    s.bonus=pilotBonus(s).rate;
+   applyAutoYear(s);
   return s;
 }
 // ordenação e etiquetas das datas de reforma a comparar (as do Setup + a data dos 65 anos)
@@ -2461,6 +2546,7 @@ const SETUP=[
  {id:'rem',title:'5 · Dias e remunerações da Segurança Social',fields:[
   {k:'partialMonth',l:'Até que mês há salários no extrato?',t:'month',h:'Escolhe o mês do último salário registado e o respetivo ano. A data em que descarregaste o PDF pode ser posterior.'},
   {k:'partialAmount',l:'Valor bruto que já aparece no extrato (€)',t:'number',step:0.01,h:'Copia a soma das remunerações desse ano até ao mês indicado. Usa o valor antes de impostos e descontos.'},
+  {k:'autoYear',l:'Completar o ano em curso automaticamente com os recibos?',t:'bool',h:'«Sim»: o simulador lê nos recibos a remuneração por declarar, estima o que ainda não existe pela média dos meses lidos e acerta o total do ano sempre que juntas um recibo. Alterar à mão o mês, o valor declarado ou o que falta passa a «Não».'},
   {k:'continuous',l:'Posso contar como completos os anos sem indicação dos dias de descontos?',t:'bool',h:'Escolhe «Sim» só se descontaste sem interrupções nesses anos. Caso contrário, escolhe «Não» e preenche os dias na tabela. Escreve 0 nos anos em que não descontaste.'},
 
   {k:'gRem',l:'Variação do bruto anual sujeito a descontos',t:'number',step:0.1,u:'%/ano',h:'Estima a variação do total declarado à Segurança Social, incluindo a parte variável. A taxa da tabela salarial não é aplicada automaticamente ao total.'}],rem:true},
@@ -2662,6 +2748,7 @@ function partialPanel(){
   return '<h3>1. O que já foi declarado à Segurança Social</h3>'+
     '<div id="statementSummary" hidden><div class="params"><label>Até que mês há salários no extrato?<input id="statementMonth" readonly></label><label>Valor bruto que já aparece no extrato (€)<input id="statementAmount" readonly></label><label>Dias de descontos no extrato<input id="statementDays" readonly></label></div>'+
     '<p class="guide" id="statementHint"></p><button id="useStatement">Ainda faltam salários</button></div>'+
+    '<p class="guide" id="autoYearNote" role="status" hidden></p><div class="params">'+fieldHTML(FIELD.autoYear)+'</div>'+
     '<div id="partialEditor"><div class="params">'+fieldHTML(FIELD.partialMonth)+fieldHTML(FIELD.partialAmount)+
     '<label><span>Dias de descontos no extrato</span><input id="partialDays" data-partial="reportedDays" type="number" step="1" min="0"><span class="h">Copia o número de dias da mesma linha do extrato, mesmo que seja superior a 360. Não uses os dias de voo.</span></label></div>'+
     '<h3>2. O que falta declarar até ao fim do ano</h3><div class="params">'+
@@ -2684,13 +2771,6 @@ function showAnnualSum(el,year,paid,remaining){
   }
   el.textContent='Total bruto previsto para '+year+' · '+eur(annualSum(paid,+remaining),2)+'\n'+eur(paid,2)+' já declarados + '+eur(+remaining,2)+' por declarar.';
 }
-function suggestedStatementMonth(s,year,days,first){
-  if(!s.continuous||!(days>0)||days%30||days>=360)return 0;
-  const start=isDate(s.ssStart)&&+s.ssStart.slice(0,4)===year?+s.ssStart.slice(5,7):0;
-  if(first===year&&!start)return 0;
-  const month=days/30+(start?start-1:0);
-  return month<12?month:0;
-}
 function statementSummary(s){
   const range=/^(\d{4})\s*[-–]\s*(\d{4})$/.exec(s.ssSource);
   if(!range||s.partialMonth||s.partialAmount)return null;
@@ -2701,6 +2781,7 @@ function statementSummary(s){
   return {year,days,pay,month:explicit&&explicit<12?explicit:guess||explicit||(days>=360?12:0),estimated:!!guess&&(!explicit||explicit===12)};
 }
 function updatePartialPanel(){
+  renderAutoYear();
   const summary=statementSummary(S);
   $('statementSummary').hidden=!summary;
   $('partialEditor').hidden=!!summary;
@@ -2730,6 +2811,7 @@ function updatePartialPanel(){
 }
 function showDocuments(){
   if(!$('payForecast'))return;
+  renderAutoYear();
   const enabled=S.payMode!=='off';
   $('payCounts').hidden=!enabled;
   $('grossAdjusted').hidden=!S.grossAdjusted;
@@ -2795,6 +2877,7 @@ function buildSetup(){
     card('Como entregas o IRS?',fields('quociente'))+fold('Pensão da CGA ou outros rendimentos',fields('other','cga'),'id="otherIncome"')+
     fold('Dedução e tabelas de IRS',fields('dedEsp')+table('irs')+table('irsSol')),
     '<div id="docInputs" class="documentPair">'+upload('ss')+upload('pay')+'</div>'+
+    '<p class="guide" id="autoYearDocs" role="status" hidden></p>'+
      card('Ano de partida da simulação',status('projectionDates')+fields('refYear')),
      card('Que salários entram no cálculo da pensão?','<p class="guide">O simulador calcula os salários de referência a partir do extrato. A RR1 e a RR2 são valores usados nas fórmulas. Não tens de escolher uma delas nem de as calcular à mão.</p>'+fields('rrMode','futureI','futureII','mapDate','mapRem','rrRevalue','rrScale')+table('rrPts'))+
     fold('Ajustar o cálculo com uma simulação oficial da Segurança Social',fields('IAS','nMax','penMonthly','fsApply','fsDefault','calDate','calValue')+table('FS')+status('calnote2'))+
@@ -2927,6 +3010,25 @@ function renderDocumentReview(r){
 }
 function documentMonth(year,month){
   return ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][month-1]+' de '+year;
+}
+// Explica, em Documentos e em Carreira, como o ano em curso foi completado com os recibos.
+function autoYearText(){
+  const info=declaredInfo(S);
+  if(!info) return '';
+  if(S.autoYear===false) return 'O total de '+info.year+' está fixado à mão. Em Carreira, escolhe «Sim» em «Completar o ano em curso automaticamente» para voltar a usar os recibos.';
+  const st=autoYearState(S);
+  if(!st) return 'O extrato de '+info.year+' vai até '+documentMonth(info.year,info.month)+'. Junta os recibos de vencimento (de preferência os do último ano). O simulador completa o ano sozinho e acerta-o a cada recibo novo.';
+  const e=st.est;
+  return 'Ano de '+info.year+' completado automaticamente: '+eur(info.paid,2)+' declarados até '+documentMonth(info.year,info.month)+' + '+eur(e.amount,2)+' por declarar = '+eur(st.total,2)+'. '+
+    (e.read===e.parts.length?'Todos os valores vêm dos recibos.':e.read+' de '+e.parts.length+' parcelas lidas nos recibos. As restantes usam a média mensal da parte variável ('+eur(e.typical,2)+', '+e.observed+' meses lidos). Junta os recibos seguintes e o valor ajusta-se sozinho.');
+}
+function renderAutoYear(){
+  const text=autoYearText();
+  for(const id of ['autoYearDocs','autoYearNote']){
+    const el=$(id);
+    if(!el)continue;
+    el.textContent=text;el.hidden=!text;
+  }
 }
 function missingMonth(year,month,now){
   const previous=new Date(now.getFullYear(),now.getMonth()-1,1);
@@ -3084,6 +3186,10 @@ function onSetupChange(e,typing=false){
        S.events=S.events.filter(event=>event.t!==title||event.d!==S[d.k]||event.x!=='Data indicada pelo piloto.');
      }
      S[d.k]=readField(d.k,el);
+     // Corrigir o ano à mão desliga o cálculo automático. Voltar a ligá-lo recalcula com os recibos.
+     if(['partialMonth','partialAmount'].includes(d.k))S.autoYear=false;
+     if(d.k==='autoYear'&&S.autoYear)applyAutoYear(S);
+     if(['partialMonth','partialAmount','autoYear'].includes(d.k)&&!typing){rebuildTable('rem');syncInputs();}
      if(['baseResgatada','resgateDate','premioResgatado','resgateMonth'].includes(d.k)){
        S.resgateConfirmed=false;
        const confirmed=document.querySelector('[data-k="resgateConfirmed"]');
@@ -3109,6 +3215,7 @@ function onSetupChange(e,typing=false){
         return;
       }
       S.rem[year]=annualSum(S.partialAmount,Number(el.value));
+      S.autoYear=false;
     }else{
       if(el.value==='')delete S[d.partial][year];else S[d.partial][year]=Number(el.value);
       S.ssSource='';
@@ -3544,7 +3651,7 @@ $('payFile').addEventListener('change',async e=>{
     if(id!==payId)return;
     $('payStatus').textContent='A ler '+(i+1)+' de '+files.length+'…';
     try{
-      const p=await readStatement(file,parsePaySlip);
+      const p=await readStatement(file,parseSlipFull);
       if(results.has(p.period)){duplicates.add(p.period);continue;}
       results.set(p.period,p);
     }catch(error){errors.push(file.name+' · '+error.message);}
@@ -3557,7 +3664,7 @@ $('payFile').addEventListener('change',async e=>{
   const choice=$('payChoice');choice.replaceChildren(new Option('Apenas histórico · manter o vencimento atual',''));
   $('paySummary').textContent=pendingPay.map(p=>{
     choice.add(new Option(p.period,p.period));
-    return p.period+' · Categoria '+eur(p.VB,2)+' · Anuidades '+eur(p.VE,2)+' · Senioridade '+eur(p.VS,2)+' · Total '+eur(p.VB+p.VE+p.VS,2);
+    return p.period+' · Categoria '+eur(p.VB,2)+' · Anuidades '+eur(p.VE,2)+' · Senioridade '+eur(p.VS,2)+' · Total '+eur(p.VB+p.VE+p.VS,2)+((p.ss||[]).length?' · '+p.ss.length+' meses de competência lidos':' · sem contribuições para a SS');
   }).join('\n');
   const recent=pendingPay.find(p=>+p.period.slice(0,4)===S.refYear);
   const latest=[S.paySource,...S.rbHist.map(r=>r.m)].filter(m=>m&&+m.slice(0,4)===S.refYear).sort().pop();
@@ -3579,7 +3686,10 @@ $('payApply').addEventListener('click',()=>{
    const hist=new Map(S.rbHist.map(row=>[row.m,row]));
   for(const x of pendingPay)hist.set(x.period,{m:x.period,vb:x.VB,ve:x.VE,vs:x.VS});
   S.rbHist=[...hist.values()].sort((a,b)=>a.m.localeCompare(b.m));
-  closePay();rebuildTable('rbHist');renderRbHist();syncInputs();refreshStatus();save();
+  const slipMonths=new Set(pendingPay.filter(x=>(x.ss||[]).length).map(x=>x.period));
+  S.slips=[...S.slips.filter(r=>!slipMonths.has(r.m)),...pendingPay.flatMap(x=>(x.ss||[]).map(l=>({m:x.period,p:l.p,v:l.v})))].sort((a,b)=>a.m.localeCompare(b.m)||a.p.localeCompare(b.p));
+  const auto=applyAutoYear(S);
+  closePay();rebuildTable('rbHist');if(auto)rebuildTable('rem');renderRbHist();syncInputs();refreshStatus();save();
   if(!p)$('payStatus').textContent='Histórico atualizado. O vencimento usado na simulação mantém-se.';
 });
 let readerModule=null, pendingStatement=null, statementId=0;
@@ -3633,8 +3743,15 @@ function suggestAnnual(){
   const last=pendingStatement.last,amount=pendingStatement.rows.at(-1).pay;
   const existing=S.partialMonth.slice(0,4)===String(last)&&S.rem[last]>=amount?S.rem[last]:null;
   $('ssRemainingLabel').textContent='Quanto falta declarar em '+last+'? (€) · '+remainingPeriod(m);
-  $('ssRemaining').value=existing!=null?((Math.round(existing*100)-Math.round(amount*100))/100).toFixed(2):(amount*(12-m)/m).toFixed(2);
-  $('estimateHelp').textContent=(existing!=null?'Calculado a partir da previsão que guardaste. ':'Sugestão baseada na média dos meses anteriores. ')+'Corrige este valor se necessário. Inclui apenas o bruto dos salários, subsídios e prémios que faltam no extrato.';
+  let auto=null;
+  try{
+    const trial=applyStatement(S,pendingStatement,m,amount,true);
+    trial.ssSource=pendingStatement.first+'–'+last;trial.autoYear=true;
+    auto=autoYearState(trial);
+  }catch(e){auto=null;}
+  $('ssRemaining').value=auto?auto.est.amount.toFixed(2):existing!=null?((Math.round(existing*100)-Math.round(amount*100))/100).toFixed(2):(amount*(12-m)/m).toFixed(2);
+  $('estimateHelp').textContent=auto?'Calculado automaticamente com os recibos que juntaste. '+(auto.est.read===auto.est.parts.length?'Todos os valores vêm dos recibos. ':auto.est.read+' de '+auto.est.parts.length+' parcelas vêm dos recibos e as restantes usam a média mensal da parte variável. ')+'Se alterares este valor, o ano passa a ficar fixado à mão.':
+    (existing!=null?'Calculado a partir da previsão que guardaste. ':'Sugestão baseada na média dos meses anteriores. Junta os recibos de vencimento em Documentos para o simulador calcular isto sozinho. ')+'Corrige este valor se necessário. Inclui apenas o bruto dos salários, subsídios e prémios que faltam no extrato.';
   previewAnnual();
 }
 function previewAnnual(){
@@ -3682,6 +3799,11 @@ $('ssApply').addEventListener('click',()=>{
     const next=applyStatement(S,pendingStatement,month,total,$('ssGaps').checked);
     closeStatement();
     next.ssSource=pendingRange;
+    if(month){
+      next.autoYear=true;
+      const auto=autoYearState(next);
+      if(auto){ if(Math.abs(+remaining-auto.est.amount)<0.01)applyAutoYear(next); else next.autoYear=false; }
+    }
     S=next;buildSetup();syncInputs();refreshStatus();save();
   }catch(e){$('ssStatus').textContent=e.message;renderUpload('ss','error');}
 });
