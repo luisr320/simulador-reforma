@@ -169,7 +169,9 @@ input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 }
 @media print{#appVersion{display:none}}
 #cnpInfo{display:inline-grid;place-items:center;width:25px;height:25px;padding:0;border:1.5px solid currentColor;border-radius:50%;background:var(--infobg);color:var(--accent);font:bold 17px Georgia,serif;cursor:pointer}
+#slipInfo{display:inline-grid;place-items:center;width:25px;height:25px;padding:0;border:1.5px solid currentColor;border-radius:50%;background:var(--infobg);color:var(--accent);font:bold 17px Georgia,serif;cursor:pointer}
 #cnpInfo:hover,#cnpInfo:focus-visible{background:var(--accent);color:var(--surface)}
+#slipInfo:hover,#slipInfo:focus-visible{background:var(--accent);color:var(--surface)}
 
 #queries{width:min(700px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px;box-sizing:border-box}
 #queries::backdrop{background:rgba(0,0,0,.58)}
@@ -180,13 +182,21 @@ input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 #queries textarea{font:inherit;line-height:1.45;color:inherit;background:var(--bg);border:1px solid var(--ring);border-radius:10px;padding:10px;resize:vertical}
 #queries summary{cursor:pointer;color:var(--accent);margin-top:10px}
 #cnpHelp{box-sizing:border-box;width:min(620px,94vw);max-height:88vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px}
+#slipHelp{box-sizing:border-box;width:min(620px,94vw);max-height:88vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px}
 #cnpHelp::backdrop{background:rgba(0,0,0,.52)}
+#slipHelp::backdrop{background:rgba(0,0,0,.52)}
 #cnpHelp h2{margin:0}
+#slipHelp h2{margin:0}
 #cnpHelp li{margin:8px 0}
+#slipHelp li{margin:8px 0}
 #cnpHelp ol{padding-left:22px}
+#slipHelp ol{padding-left:22px}
 #cnpHelp a{color:var(--accent)}
+#slipHelp a{color:var(--accent)}
 #cnpHelp .row{justify-content:space-between}
+#slipHelp .row{justify-content:space-between}
 #cnpHelp p:last-child{margin-bottom:0}
+#slipHelp p:last-child{margin-bottom:0}
 #exportNotice{box-sizing:border-box;width:min(520px,94vw);color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:22px}
 #exportNotice::backdrop{background:rgba(0,0,0,.58)}
 #exportNotice h2{margin:0 0 10px}
@@ -435,9 +445,9 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 #jubileeChoices .tile:first-child{background:var(--soft)}
 #jubileeChoices .tile .amount{font-size:22px}
 #jubileeChoices .tile dd{max-width:100%;overflow-wrap:normal}
-#queries,#cnpHelp{border-color:var(--line);padding:22px;border-radius:16px}
+#queries,#cnpHelp,#slipHelp{border-color:var(--line);padding:22px;border-radius:16px}
 #queries h3{font-size:16px;margin-top:8px}
-#queries button,#cnpHelp button{font-size:14px}
+#queries button,#cnpHelp button,#slipHelp button{font-size:14px}
 #queries #qEditor button{margin-top:4px}
 #queries label{font-weight:600}
 #queries input:not([type=checkbox]){background:var(--page);border-color:var(--line)}
@@ -483,7 +493,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
  #simBody .hero label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
  #simBody .hero input{margin:0}
  #resultActions button{font-size:13px;padding:9px}
- #queries,#cnpHelp{padding:14px}
+ #queries,#cnpHelp,#slipHelp{padding:14px}
  #queries input,#queries textarea{font-size:16px}
  #queries button{margin:5px 0}
  #dateShortcuts{align-items:flex-start}
@@ -856,12 +866,25 @@ details.specialInfo li{margin:3px 0}
   <button type="button" id="cnpPdf">Descarregar pedido em PDF</button>
   <p class="note" id="cnpPdfNote" role="status"></p>
 </dialog>
+<dialog id="slipHelp" aria-labelledby="slipTitle">
+  <div class="row"><h2 id="slipTitle">Como apurar anuidades e senioridades pelos recibos</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
+  <p><strong>Que recibos usar.</strong> O mais recente dá os números de agora. Para o simulador ler sozinho o mês em que a senioridade sobe, junta também os de dezembro e de janeiro. O ideal são os últimos 13 meses, todos de uma vez, em Documentos.</p>
+  <p><strong>O que ver em cada recibo:</strong></p>
+  <ol>
+    <li><strong>Senioridades.</strong> Na linha «1091 Venc. seniorid. PNT», a coluna QT. é o número de senioridades (por exemplo, 38,00 são 38). Cada uma vale 1,5 % do vencimento base, por isso podes conferir: valor da linha 1091 ÷ (1,5 % × valor da linha «1001 Vencimento base»).</li>
+    <li><strong>Anuidades.</strong> Na linha «1062 Anuidades técnicas» o recibo só mostra o valor total, e não quantas são. O simulador procura a combinação de anuidades de copiloto e de comandante que dá exatamente esse valor (cada anuidade de comandante vale 2 % do vencimento base). Se só houver uma, usa-a e escreve «Contagens calculadas a partir do recibo».</li>
+    <li><strong>Se houver mais de uma combinação possível,</strong> o simulador não adivinha. Pergunta aos Recursos Humanos da TAP quantas anuidades de copiloto e de comandante tens.</li>
+    <li><strong>Limite de 32 ou 33.</strong> Se o total das anuidades for 33, já tens a anuidade técnica adicional de 2024.</li>
+  </ol>
+  <p><strong>Quando sobem.</strong> Compara dois recibos seguidos: o mês em que a quantidade da linha 1091 aumenta é o mês da senioridade. As anuidades sobem em janeiro, se cumpriste as horas exigidas.</p>
+  <p class="note">Valores em branco? Importa primeiro os recibos em Documentos e o simulador preenche estes números.</p>
+</dialog>
 <dialog id="exportNotice" aria-labelledby="exportTitle">
   <h2 id="exportTitle">Perfil guardado</h2>
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.33.11</footer>
+<footer id="appVersion">Ver. 0.33.12</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1485,7 +1508,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.33.11';   // atualizada por tools/version.cjs
+const APP_VERSION='0.33.12';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -3412,7 +3435,7 @@ function buildSetup(){
     fold('Salários e dias de descontos por ano',table('rem'),'id="annualBox"'),
     card('Os três valores do recibo','<button data-step="6">Importar recibos</button>'+'<p class="guide" id="payValuesNote"></p>'+fields('VB','VE','VS')+status('payStats'))+
     card('Progressão na companhia',status('payAdvice')+'<div id="payCounts">'+
-    '<p class="guide">Confirma os números do recibo atual. As datas de largada, por si só, não indicam quantas anuidades foram pagas.</p>'+
+    '<p class="guide">Confirma os números do recibo atual. As datas de largada, por si só, não indicam quantas anuidades foram pagas. <button id="slipInfo" type="button" aria-label="Como apurar as anuidades e as senioridades pelos recibos" aria-haspopup="dialog" aria-controls="slipHelp">i</button></p>'+
     fields('payCop','payCmd','paySen','techLimit','nextAnnuity')+
      '<details><summary>Quando ganho uma anuidade?</summary><p>A primeira pressupõe um ano de serviço e vence no janeiro seguinte. A primeira como comandante vence em janeiro após a passagem a comando. Em regra são precisas 75% das horas médias ponderadas na mesma função e equipamento, considerando créditos e impedimentos imputáveis à companhia. Se faltarem horas, a anuidade passa para o primeiro dia do mês seguinte ao cumprimento. A média seguinte é proporcional e exige pelo menos três meses. <a href="https://bte.dgcp.mtsss.gov.pt/documentos/2025/17/02940296.pdf" target="_blank" rel="noopener">Consultar a deliberação de maio de 2025</a>. Sem informação sobre adiamentos, estimamos serviço efetivo normal.</p><p>A reposição histórica de senioridades e a unidade adicional de 2024 podem já constar do recibo. Não as voltes a somar.</p></details>'+
      '<p class="guide" id="senMonthInfo"></p><details id="senMonthBox"><summary>Corrigir o mês da senioridade</summary>'+fields('senMonth')+'</details>'+'</div>')+
@@ -3858,6 +3881,7 @@ function onSetupClick(e){
     markSeen(step);showStep(+btn.dataset.step,true);
     return;
   }
+  if(e.target.id==='slipInfo'){$('slipHelp').showModal();return;}
   if(e.target.id==='cnpInfo'){
     $('cnpPdfNote').textContent=(isDate(S.R)?'O pedido inclui a data de simulação de '+fd(S.R)+'. ':'')+'Revê o PDF antes de o anexar. O simulador não envia o pedido.';
     $('cnpHelp').showModal();
