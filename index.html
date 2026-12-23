@@ -744,7 +744,7 @@ details.specialInfo li{margin:3px 0}
     <button id="payReplace" class="replace-upload" hidden>Adicionar ou substituir recibos de vencimento</button>
     <span id="payStatus" role="status"></span>
     <div id="payPreview" hidden><p id="payPick" class="guide"></p><details><summary>Conferir os recibos lidos</summary><div id="paySummary"></div></details><details><summary>Usar outro recibo para o vencimento</summary><label>Recibo a usar nos cálculos <select id="payChoice"></select></label></details>
-      <button id="payApply" class="on">Guardar recibos</button> <button id="payCancel">Cancelar</button>
+      <button id="payApply" class="on">Guardar recibos</button> <button id="payMore">Adicionar mais recibos</button><input id="payMoreFile" multiple type="file" accept=".pdf,application/pdf" hidden> <button id="payCancel">Cancelar</button>
     </div>
     <button class="manualEntry" data-manual="VB">Inserir recibos de vencimento à mão</button>
   </div>
@@ -858,7 +858,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.33.0</footer>
+<footer id="appVersion">Ver. 0.33.1</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1468,7 +1468,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.33.0';   // atualizada por tools/version.cjs
+const APP_VERSION='0.33.1';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -4172,22 +4172,24 @@ function renderUpload(key,phase){
   status.classList.toggle('upload-error',box.dataset.phase==='error');
 }
 $('payCancel').addEventListener('click',closePay);
-$('payFile').addEventListener('change',async e=>{
-  const files=Array.from(e.target.files);e.target.value='';closePay();
+// Lê os recibos escolhidos. Com «more», juntam-se aos que já estão lidos e ainda não guardados (um mês repetido fica com o ficheiro novo).
+async function readPayFiles(files,more){
+  const previous=more&&pendingPay?pendingPay:[];
+  if(!more)closePay();
   if(!files.length)return;
   renderUpload('pay','reading');
-  const id=payId,results=new Map(),errors=[],duplicates=new Set();
+  const id=payId,results=new Map(previous.map(p=>[p.period,p])),errors=[],duplicates=new Set(),batch=new Set();
   for(const [i,file] of files.entries()){
     if(id!==payId)return;
     $('payStatus').textContent='A ler '+(i+1)+' de '+files.length+'…';
     try{
       const p=await readStatement(file,parseSlipFull);
-      if(results.has(p.period)){duplicates.add(p.period);continue;}
-      results.set(p.period,p);
+      if(batch.has(p.period)){duplicates.add(p.period);continue;}
+      batch.add(p.period);results.set(p.period,p);
     }catch(error){errors.push(file.name+' · '+error.message);}
   }
   if(id!==payId)return;
-  for(const period of duplicates){results.delete(period);errors.push(period+' repetido. Escolhe só um recibo desse mês.');}
+  for(const period of duplicates){const old=previous.find(x=>x.period===period);if(old)results.set(period,old);else results.delete(period);errors.push(period+' repetido. Escolhe só um recibo desse mês.');}
   $('payStatus').textContent=errors.length?errors.join('\n'):results.size===1?'Confere os valores do recibo antes de guardar.':results.size+' recibos lidos, de '+[...results.keys()].sort()[0]+' a '+[...results.keys()].sort().pop()+'.';
   if(!results.size){renderUpload('pay','error');return;}
   pendingPay=[...results.values()].sort((a,b)=>b.period.localeCompare(a.period));
@@ -4204,7 +4206,10 @@ $('payFile').addEventListener('change',async e=>{
   updatePayPick();renderPayCoverage();
   $('payPreview').hidden=false;
   renderUpload('pay',errors.length?'error':'preview');
-});
+}
+$('payFile').addEventListener('change',e=>{const files=Array.from(e.target.files);e.target.value='';readPayFiles(files,false);});
+$('payMore').addEventListener('click',()=>$('payMoreFile').click());
+$('payMoreFile').addEventListener('change',e=>{const files=Array.from(e.target.files);e.target.value='';readPayFiles(files,true);});
 $('payChoice').addEventListener('change',updatePayPick);
 // O vencimento a usar vem do recibo mais recente. A escolha manual fica numa secção recolhida, para os casos raros.
 function updatePayPick(){
