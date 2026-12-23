@@ -693,7 +693,7 @@ details.specialInfo li{margin:3px 0}
      <li><a href="https://bte.dgcp.mtsss.gov.pt/documentos/2025/17/02940296.pdf">Deliberação de maio de 2025</a> · anuidades e exercício efetivo. Manual de operações de voo, páginas 173–174, 183–194 e 213–214.</li>
      <li>Deliberação da comissão paritária TAP/SPAC (BTE n.º 3, 22-1-2026) sobre RB de referência e pré-reforma · <a href="https://bte.dgcp.mtsss.gov.pt/completos/2026/bte3_2026.pdf">PDF</a>.</li>
     <li>Decreto-Lei n.º 187/2007, arts. 33.º, 34.º e 101.º (texto reproduzido no <a href="https://www.tribunalconstitucional.pt/tc/acordaos/20090188.html">Acórdão TC n.º 188/2009</a>) e <a href="https://www.provedor-jus.pt/documentos/R_3280-07_RegrasCalculoPensoesVelhiceInvalidez.pdf">requerimento do Provedor de Justiça</a>.</li>
-    <li>Idade legal 66 anos e 9 meses (2026) e 66 anos e 11 meses (2027): <a href="https://www.dn.pt/sociedade/idade-de-acesso-reforma-passa-mesmo-para-os-66-anos-e-11-meses-em-2027">DN</a> · fator de sustentabilidade 2026 = 0,8237: <a href="https://www.rtp.pt/noticias/economia/corte-nas-pensoes-antecipadas-pelo-fator-de-sustentabilidade-sobe-para-1763-em-2026_n1701119">RTP</a>.</li>
+    <li>Idade normal de acesso à pensão de velhice do regime geral, que não é a dos pilotos (para estes, a idade de acesso é 65 e a idade pessoal parte dela): 66 anos e 9 meses (2026), 66 anos e 11 meses (2027) e 67 anos (2028) · <a href="https://diariodarepublica.pt/dr/detalhe/portaria/583-2026-1207368194">Portaria n.º 583/2026/1</a>, <a href="https://eco.sapo.pt/2026/12/23/esta-confirmado-idade-da-reforma-sobe-para-67-anos-em-2028/">ECO</a>. Fator de sustentabilidade: 2026 = 0,8237 (<a href="https://www.rtp.pt/noticias/economia/corte-nas-pensoes-antecipadas-pelo-fator-de-sustentabilidade-sobe-para-1763-em-2026_n1701119">RTP</a>) e 2027 = 0,8196 (Portaria n.º 583/2026/1, segundo a imprensa; confirma no texto oficial). O fator é o do ano em que a pensão começa: o de 2028 só será publicado no fim de 2027.</li>
     <li>IAS 2026 = 537,13 €: <a href="https://www.rtp.pt/noticias/economia/indexante-dos-apoios-sociais-sobe-para-53713-euros-em-2026_n1706890">RTP</a> · coeficientes de revalorização (Portaria 88/2026/1): <a href="https://apcmc.pt/noticias/pensoes-de-reforma-iniciadas-em-2026-coeficientes-de-revalorizacao/">APCMC</a>.</li>
     <li><a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/Cirs_Rep/Pages/irs68.aspx">AT · IRS, artigo 68.º</a></li>
   </ul>
@@ -857,7 +857,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.32.6</footer>
+<footer id="appVersion">Ver. 0.32.7</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -894,7 +894,7 @@ const DEFAULT_STATE = {
   payMode:'off',includeSteps:true,grossAdjusted:false,payCop:null,payCmd:null,paySen:null,senMonth:0,techLimit:32,
   VB:null,VE:null,VS:null,gRB:0,salaryRates:[],partialMonth:'',partialAmount:0,rem:{},days:{},reportedDays:{},pilotDays:{},continuous:false,gRem:0,
   rrMode:'career',futureI:2.2,futureII:2.2,mapDate:'',mapRem:0,rrPts:[],rrScale:1,rrRevalue:0,nMax:40,IAS:537.13,
-  fsApply:false,FS:[{y:2026,f:0.8237}],fsDefault:1,penMonthly:0.5,
+  fsApply:false,FS:[{y:2026,f:0.8237},{y:2027,f:0.8196}],fsDefault:1,penMonthly:0.5,
   cga:0,other:0,calDate:'',calValue:0,quociente:false,dedEsp:4587.09,
   adiantRecebido:false,baseResgatada:false,premioResgatado:0,resgateDate:'',hrConfirmDate:'',
   resgateMonth:'',resgateConfirmed:false,
@@ -1466,7 +1466,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.32.6';   // atualizada por tools/version.cjs
+const APP_VERSION='0.32.7';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -2987,7 +2987,7 @@ const SETUP=[
   {k:'nMax',lock:2,l:'Máximo de anos usados para calcular a taxa da pensão',t:'number',step:1,u:'anos',h:'O cálculo da taxa usa até 40 anos. Outros cálculos podem contar mais anos.'},
   {k:'IAS',l:'IAS do ano de partida',t:'number',step:0.01,u:'€',req:1,h:'537,13 € em 2026.',src:'Portaria do IAS (Diário da República).'},
   {k:'penMonthly',lock:2,l:'Penalização por mês de antecipação',t:'number',step:0.025,u:'%',h:'0,5% (art. 36.º DL 187/2007).'},
-  {k:'fsApply',l:'Aplicar o fator de sustentabilidade',t:'bool',h:'Só conta em reformas antes da idade pessoal. Confirma a aplicação com o CNP.'},
+  {k:'fsApply',l:'Aplicar o fator de sustentabilidade',t:'bool',h:'Só conta em reformas antes da idade pessoal. O fator é o do ano em que a pensão começa, e não o do ano seguinte. Confirma a aplicação com o CNP.'},
   {k:'fsDefault',l:'Fator a usar nos anos que faltam na tabela',t:'number',step:0.0001,h:'Só se aplica se ativares a opção de sustentabilidade. O valor 1 mantém a pensão. O valor 0,90 reduz a pensão em 10%.'},
   {k:'calDate',l:'Para que data de reforma foi feita a simulação oficial?',t:'date',h:'Preenche apenas se vais indicar também o valor da pensão abaixo. Usa a data de início da pensão, não a data em que recebeste a simulação.'},
   {k:'calValue',l:'Quanto indica a simulação oficial da Segurança Social por mês?',t:'number',step:1,u:'€',h:'Indica o valor bruto mensal, sem o complemento da TAP. O simulador ajusta todas as estimativas da Segurança Social na mesma proporção. Deixa 0 para não fazer este ajuste.',src:'Simulação oficial da SS (Segurança Social Direta).'}],
@@ -3043,7 +3043,7 @@ const TABLES={
  salaryRates:{title:'Variações salariais por ano',note:'Cada linha substitui as taxas gerais apenas nesse ano. A taxa da tabela aplica-se à remuneração base ou, após a reforma, ao complemento TAP. O bruto anual inclui a parte variável. Indica 0 para manter o valor anterior ou deixa uma taxa vazia para usar a taxa geral.',cols:[{f:'y',l:'Ano',t:'number',step:1},{f:'base',l:'Tabela salarial (%)',t:'number',step:0.1},{f:'gross',l:'Bruto anual (%)',t:'number',step:0.1}],blank:{y:null,base:null,gross:null}},
  rbHist:{title:'Histórico das folhas de vencimento (informativo)',note:'Só serve para comparar o crescimento real da RB com o pressuposto. Uma linha por folha relevante (mês, VB, VE, VS).',cols:[{f:'m',l:'Mês',t:'month'},{f:'vb',l:'VB (€)',t:'number',step:0.01},{f:'ve',l:'VE (€)',t:'number',step:0.01},{f:'vs',l:'VS (€)',t:'number',step:0.01}],blank:{m:'',vb:null,ve:null,vs:null}},
  rrPts:{title:'Mapa externo · RR1 e RR2 por data de reforma',note:'Para inscrições desde 2002 basta RR2. RR1 = remuneração de referência da fórmula P1 (10 melhores anos dos últimos 15); RR2 = a da carreira completa (P2). Copia-as do mapa/simulação da pensão (linhas «RR1» e «RR2», uma coluna por data de reforma simulada). O simulador interpola entre datas e, depois da última, mantém o valor.',cols:[{f:'d',l:'Data de reforma da coluna',t:'date'},{f:'rr1',l:'RR1 (€/mês)',t:'number',step:0.01},{f:'rr2',l:'RR2 (€/mês)',t:'number',step:0.01}],blank:{d:'',rr1:null,rr2:null}},
- FS:{title:'Fator de sustentabilidade por ano',note:'Só se aplica a reformas antes da idade pessoal e com a opção ligada. Anos sem valor usam o fator por defeito.',cols:[{f:'y',l:'Ano',t:'number',step:1},{f:'f',l:'Fator',t:'number',step:0.0001}],blank:{y:null,f:null}},
+ FS:{title:'Fator de sustentabilidade por ano',note:'Só se aplica a reformas antes da idade pessoal e com a opção ligada. Usa o fator do ano em que a pensão começa (o de 2027 é 0,8196, da Portaria n.º 583/2026/1). Anos sem valor usam o fator por defeito.',cols:[{f:'y',l:'Ano',t:'number',step:1},{f:'f',l:'Fator',t:'number',step:0.0001}],blank:{y:null,f:null}},
  premioExtra:{lock:true,fixed:true,title:'Acréscimos do prémio de jubilação (Anexo 2, n.º 5.2)',note:'Meses de remuneração base por cada ano completo de serviço bonificado. Confirma a data de início com a TAP.',lab:i=>`${i+1}.º ano`,cols:[{f:'m',l:'Meses de RB',t:'number',step:1}],blank:{m:0}},
  irs:{title:'Escalões de IRS',req:true,fixed:true,note:'Limites superiores e taxas marginais do ano de partida. O último escalão não tem limite.',lab:i=>`${i+1}.º escalão`,cols:[{f:'lim',l:'Até (€/ano)',t:'number',step:1,nullLabel:'sem limite'},{f:'rate',l:'Taxa (%)',t:'number',step:0.1}]},
  irsSol:{title:'Taxa adicional de solidariedade',note:'Taxa marginal extra sobre o rendimento colectável acima de cada patamar.',cols:[{f:'from',l:'A partir de (€/ano)',t:'number',step:1},{f:'rate',l:'Taxa adicional (%)',t:'number',step:0.1}],blank:{from:null,rate:null}},
