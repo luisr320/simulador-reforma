@@ -858,7 +858,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.33.6</footer>
+<footer id="appVersion">Ver. 0.33.8</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1482,7 +1482,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.33.6';   // atualizada por tools/version.cjs
+const APP_VERSION='0.33.8';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -3254,17 +3254,17 @@ function nextLabel(i){
    if(next.join()!==S.stepsSeen.join()){S.stepsSeen=next;save();}
  }
 function partialPanel(){
-  return '<h3>1. O que já foi declarado à Segurança Social</h3>'+
+  return '<p class="guide" id="autoYearNote" role="status" hidden></p>'+
+    '<details id="partialManual"><summary>Corrigir à mão</summary><div class="params">'+fieldHTML(FIELD.autoYear)+'</div>'+
     '<div id="statementSummary" hidden><div class="params"><label>Até que mês há salários no extrato?<input id="statementMonth" readonly></label><label>Valor bruto que já aparece no extrato (€)<input id="statementAmount" readonly></label><label>Dias de descontos no extrato<input id="statementDays" readonly></label></div>'+
     '<p class="guide" id="statementHint"></p><button id="useStatement">Ainda faltam salários</button></div>'+
-    '<p class="guide" id="autoYearNote" role="status" hidden></p><div class="params">'+fieldHTML(FIELD.autoYear)+'</div>'+
     '<div id="partialEditor"><div class="params">'+fieldHTML(FIELD.partialMonth)+fieldHTML(FIELD.partialAmount)+
     '<label><span>Dias de descontos no extrato</span><input id="partialDays" data-partial="reportedDays" type="number" step="1" min="0"><span class="h">Copia o número de dias da mesma linha do extrato, mesmo que seja superior a 360. Não uses os dias de voo.</span></label></div>'+
-    '<h3>2. O que falta declarar até ao fim do ano</h3><div class="params">'+
+    '<h3>O que falta declarar até ao fim do ano</h3><div class="params">'+
     '<label><span id="remainingLabel">Quanto esperas receber pelos meses em falta? (€)</span><input id="partialRemaining" data-partial="remaining" type="number" step="0.01" min="0" aria-describedby="remainingHint"><span class="h" id="remainingHint">Soma apenas os valores brutos sujeitos a descontos que ainda não aparecem no extrato. Inclui salários, subsídios e prémios em falta. Se não falta nada, escreve 0.</span></label>'+
     '<div class="partialExample" id="partialBalance" role="status"></div></div>'+
     '<p><b>Exemplo</b> · Se o extrato vai até novembro e já mostra 55 000 €, e esperas 5 000 € em dezembro, escreve apenas <b>5 000 €</b>. O simulador calcula o total de 60 000 €.</p>'+
-    '<details><summary>Quando tiveres o extrato completo</summary><p>Importa o novo PDF e escolhe «Ano completo». Se preferires preencher à mão, apaga primeiro o mês e o valor já declarado. Depois, corrige o total anual e os dias na tabela «Salários e dias de descontos por ano».</p></details></div>';
+    '<details><summary>Quando tiveres o extrato completo</summary><p>Importa o novo PDF e escolhe «Ano completo». Se preferires preencher à mão, apaga primeiro o mês e o valor já declarado. Depois, corrige o total anual e os dias na tabela «Salários e dias de descontos por ano».</p></details></div></details>';
 }
 function remainingPeriod(month){
   const names=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -3375,8 +3375,8 @@ function buildSetup(){
        fields('resgateDate','premioResgatado','resgateMonth')+
        '<div class="drop" id="resgateImport"><h4>Recibo de vencimento da época</h4><p id="resgateInfo"></p><label class="btn" role="button" tabindex="0" data-drop="resgate" hidden>Arrasta ou escolhe o recibo em PDF<input id="resgateFile" type="file" accept=".pdf,application/pdf" hidden></label><button id="resgateReplace" class="replace-upload" hidden>Substituir recibo da época</button><span id="resgateStatus" role="status"></span></div>'+
        fields('baseResgatada','resgateConfirmed')+'<p class="flag warn" id="resgateEstimate">Jubileu estimado até confirmares com a seguradora o que recebeste.</p></div></div>'),
-    card('Registos anuais',status('careerStats')+'<div id="continuousBox">'+fields('continuous')+'</div>'+'<button data-step="6">Importar extrato</button>')+
-     fold('Ainda faltam salários no extrato da Segurança Social?',partialPanel(),'id="partialBox"')+
+    card('Registos anuais',status('careerStats')+'<div id="continuousBox">'+fields('continuous')+'</div>'+'<button data-step="6" style="margin-top:14px">Importar extrato</button>')+
+     fold('Ano em curso: o que falta no extrato da Segurança Social',partialPanel(),'id="partialBox"')+
     fold('Salários e dias de descontos por ano',table('rem'),'id="annualBox"'),
     card('Os três valores do recibo','<button data-step="6">Importar recibos</button>'+'<p class="guide">Copia os valores do mês, antes de descontos. Deixa de fora ajudas de custo, horas extra e acertos de outros meses. Não uses o valor que entrou na conta.</p>'+fields('VB','VE','VS')+status('payStats'))+
     card('Progressão na companhia',status('payAdvice')+'<div id="payCounts">'+
@@ -3536,12 +3536,14 @@ function documentMonth(year,month){
 function autoYearText(){
   const info=declaredInfo(S);
   if(!info) return '';
-  if(S.autoYear===false) return 'O total de '+info.year+' está fixado à mão. Em Carreira, escolhe «Sim» em «Completar o ano em curso automaticamente» para voltar a usar os recibos.';
+  if(S.autoYear===false) return 'O total de '+info.year+' está fixado à mão. Abre «Corrigir à mão» e escolhe «Sim» em «Completar o ano em curso automaticamente» para voltar a usar os recibos.';
   const st=autoYearState(S);
   if(!st) return 'O extrato de '+info.year+' vai até '+documentMonth(info.year,info.month)+'. Junta os recibos de vencimento dos últimos 13 meses. O simulador completa o ano sozinho e acerta-o a cada recibo novo.';
   const e=st.est;
-  return 'Ano de '+info.year+' completado automaticamente: '+eur(info.paid,2)+' declarados até '+documentMonth(info.year,info.month)+' + '+eur(e.amount,2)+' por declarar = '+eur(st.total,2)+'. '+
-    (e.read===e.parts.length?'Todos os valores vêm dos recibos.':e.read+' de '+e.parts.length+' parcelas lidas nos recibos. As restantes usam a média mensal da parte variável ('+eur(e.typical,2)+', '+e.observed+' meses lidos). '+(e.observed<3?'Com tão poucos meses a média é pouco fiável: junta os recibos dos últimos 13 meses. ':'')+'Junta os recibos seguintes e o valor ajusta-se sozinho.');
+  const average='a média mensal da parte variável ('+eur(e.typical,2)+', '+(e.observed===1?'1 mês lido':e.observed+' meses lidos')+')';
+  return 'O extrato da Segurança Social vai até '+documentMonth(info.year,info.month)+'. Para fechar '+info.year+', o simulador somou aos '+eur(info.paid,2)+' já declarados mais '+eur(e.amount,2)+' do que falta declarar: '+eur(st.total,2)+' no total. '+
+    (e.read===e.parts.length?'Os valores em falta vêm todos de recibos. ':e.read===0?'Ainda não há recibos desses meses, por isso usa '+average+'. ':e.read+' de '+e.parts.length+' parcelas vêm de recibos e as restantes usam '+average+'. ')+
+    (e.read<e.parts.length&&e.observed<3?'Com tão poucos meses a média é pouco fiável: junta os recibos dos últimos 13 meses. ':'')+'Quando juntares o recibo seguinte, o valor acerta-se sozinho. Não tens de preencher nada.';
 }
 function renderAutoYear(){
   const text=autoYearText();
@@ -3681,6 +3683,7 @@ function updateWizard(v,r){
   $('resgateFields').hidden=!S.adiantRecebido;
   renderRedemption();
   updatePartialPanel();
+  if(S.autoYear===false&&$('partialManual')&&!$('partialManual').dataset.shown){$('partialManual').open=true;$('partialManual').dataset.shown='1';}
   if((S.partialMonth||S.partialAmount)&&$('partialBox').dataset&&!$('partialBox').dataset.shown){$('partialBox').open=true;$('partialBox').dataset.shown='1';}
 
   const keys=v.errors.map(e=>e.k);
