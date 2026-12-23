@@ -536,6 +536,12 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
  :is(#viewSetup,#simBody) .rail{top:calc(var(--head,0px) + 12px);max-height:calc(100dvh - var(--head,0px) - 146px)}
  .live{top:var(--head,0px)}
 }
+#profileBar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#profileInfo{grid-column:1}
+#profileActions{grid-column:2;justify-self:end}
+#openGuide{grid-column:1/-1;grid-row:2;justify-self:center}
+@media(min-width:1100px){#profileBar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}#openGuide{grid-column:2;grid-row:1}#profileActions{grid-column:3}}
+@media(max-width:850px){#profileBar{grid-template-columns:minmax(0,1fr)}#profileInfo,#profileActions,#openGuide{grid-column:1;grid-row:auto}#openGuide{order:3}}
 #guide{box-sizing:border-box;width:min(900px,95vw);max-height:90vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
 #guide::backdrop{background:rgba(0,0,0,.52)}
 #guide .row{justify-content:space-between;align-items:flex-start}
@@ -559,8 +565,8 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <nav class="tabs" aria-label="Menu principal"><button id="navSetup">Configuração</button><button id="navSim" class="on">Simulação</button></nav>
   <div id="profileBar">
     <div id="profileInfo"><span id="profileOrigin"></span><span id="storageState" role="status"></span></div>
+    <button id="openGuide" aria-haspopup="dialog">Guia de utilização</button>
     <div id="profileActions">
-    <button id="openGuide" aria-haspopup="dialog">Guia</button>
     <button id="btnBlank">Novo perfil</button>
     <button id="openProfile" aria-haspopup="dialog">Abrir perfil</button>
     <button id="saveProfile">Exportar perfil</button>
@@ -729,7 +735,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 </main>
 
 <dialog id="guide" aria-labelledby="guideTitle">
-  <div class="row"><h2 id="guideTitle">Guia rápido do simulador</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
+  <div class="row"><h2 id="guideTitle">Guia de utilização</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
   <p class="lead">Estima a pensão da Segurança Social e os benefícios do Anexo 2 do acordo TAP/SPAC para pilotos. Serve para planear. Os valores são estimativas e os teus dados ficam só neste navegador.</p>
   <div class="cols">
     <div>
@@ -807,7 +813,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.20.0</footer>
+<footer id="appVersion">Ver. 0.20.1</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
