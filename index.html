@@ -858,7 +858,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.33.5</footer>
+<footer id="appVersion">Ver. 0.33.6</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1387,7 +1387,7 @@ function validateSetup(S){
       warn('rem','O extrato de '+ry+' tem '+days+' dias ('+days/30+' meses). Falta, pelo menos, um mês. O simulador está a usar '+
         S.rem[ry].toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' € como total do ano. Junta em Documentos os recibos de vencimento: o simulador completa o ano sozinho e ajusta-o a cada recibo novo. Quando o extrato estiver completo, importa-o como ano completo.');
   }
-  if(S.continuous) warn('continuous','Escolheste contar como completos os anos sem indicação dos dias. Se houve interrupções, corrige os dias na tabela em Carreira.');
+  if(S.continuous&&yearsWithoutDays(S,ry)>0) warn('continuous','Escolheste contar como completos os anos sem indicação dos dias. Se houve interrupções, corrige os dias na tabela em Carreira.');
   if(okS&&okP&&ry<=2100&&Number.isInteger(ry)){
     let missing=0;
     for(let y=+S.ssStart.slice(0,4);y<ry;y++) if(!S.continuous&&annualDays(S,y)==null&&S.rem[y]!==0) missing++;
@@ -1482,7 +1482,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.33.5';   // atualizada por tools/version.cjs
+const APP_VERSION='0.33.6';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -1723,6 +1723,13 @@ function yearDays(y,start,end=360){
 // O extrato pode somar registos simultâneos. Um total corrigido explícito prevalece.
 function annualDays(S,y){
   return S.days[y]??S.reportedDays[y];
+}
+// Anos de descontos, anteriores ao ano de partida, de que não se sabe o número de dias (o extrato anual da SS traz-os todos).
+function yearsWithoutDays(S,ry){
+  if(!isDate(S.ssStart)||!Number.isInteger(ry))return 0;
+  let n=0;
+  for(let y=+S.ssStart.slice(0,4);y<ry;y++) if(annualDays(S,y)==null&&S.rem[y]!==0) n++;
+  return n;
 }
 function careerRecords(S,R){
   const rows=[], last=R.getUTCFullYear();
@@ -3313,6 +3320,8 @@ function updatePartialPanel(){
 }
 function showDocuments(){
   if(!$('payForecast'))return;
+  // A pergunta só faz sentido se faltarem dias em algum ano; com o extrato anual importado não falta nenhum.
+  if($('continuousBox'))$('continuousBox').hidden=!yearsWithoutDays(S,+S.refYear);
   renderAutoYear();
   const enabled=S.payMode!=='off';
   $('payCounts').hidden=!enabled;
@@ -3366,7 +3375,7 @@ function buildSetup(){
        fields('resgateDate','premioResgatado','resgateMonth')+
        '<div class="drop" id="resgateImport"><h4>Recibo de vencimento da época</h4><p id="resgateInfo"></p><label class="btn" role="button" tabindex="0" data-drop="resgate" hidden>Arrasta ou escolhe o recibo em PDF<input id="resgateFile" type="file" accept=".pdf,application/pdf" hidden></label><button id="resgateReplace" class="replace-upload" hidden>Substituir recibo da época</button><span id="resgateStatus" role="status"></span></div>'+
        fields('baseResgatada','resgateConfirmed')+'<p class="flag warn" id="resgateEstimate">Jubileu estimado até confirmares com a seguradora o que recebeste.</p></div></div>'),
-    card('Registos anuais',status('careerStats')+fields('continuous')+'<button data-step="6">Importar extrato</button>')+
+    card('Registos anuais',status('careerStats')+'<div id="continuousBox">'+fields('continuous')+'</div>'+'<button data-step="6">Importar extrato</button>')+
      fold('Ainda faltam salários no extrato da Segurança Social?',partialPanel(),'id="partialBox"')+
     fold('Salários e dias de descontos por ano',table('rem'),'id="annualBox"'),
     card('Os três valores do recibo','<button data-step="6">Importar recibos</button>'+'<p class="guide">Copia os valores do mês, antes de descontos. Deixa de fora ajudas de custo, horas extra e acertos de outros meses. Não uses o valor que entrou na conta.</p>'+fields('VB','VE','VS')+status('payStats'))+
