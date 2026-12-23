@@ -234,7 +234,7 @@ nav.tabs button{font-size:14px;border:0;padding:9px 16px}
 :is(#setupIndex,#resultsIndex) button[aria-current]{background:var(--soft);color:var(--mint);font-weight:700}
 :is(#setupIndex,#resultsIndex) button[data-step="7"]{border-top:1px solid var(--line);margin-top:12px;padding-top:16px}
 :is(#viewSetup,#simBody) .ico{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-:is(#setupIndex,#resultsIndex) .state{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink2)}
+:is(#setupIndex,#resultsIndex) .state{margin-left:auto;flex:none;white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink2)}
 :is(#setupIndex,#resultsIndex) .done{font-weight:bold;color:var(--mint)}
 :is(#viewSetup,#simBody) .hero{position:relative;overflow:hidden;background:linear-gradient(112deg,#102b45,#124955);padding:24px 26px;color:white;border-radius:17px}
 :is(#viewSetup,#simBody) .hero h2{font-size:26px;letter-spacing:-.6px;line-height:1.25;margin:6px 0}
@@ -742,6 +742,16 @@ details.specialInfo li{margin:3px 0}
     </div>
     <button class="manualEntry" data-manual="VB">Inserir recibos de vencimento à mão</button>
   </div>
+  <div class="sum" id="simImport">
+    <div class="cap">03 · Conferência (opcional)</div><h3>Simulação da Segurança Social</h3><div id="simBadge"></div>
+    <p>Serve para conferir o cálculo da pensão. O simulador refaz a conta nas condições da simulação oficial e mostra as diferenças. Não altera o teu perfil.</p>
+    <details><summary>Como obter a simulação?</summary><p>Na Segurança Social Direta, em «Reforma», faz uma <strong>Simulação manual da Pensão de Velhice</strong> para a data que queres comparar e descarrega o PDF. O simulador guarda só os valores, sem o nome, o NISS nem o código de acesso.</p></details>
+    <label class="btn" role="button" tabindex="0" data-drop="sim"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg><span>Arrasta ou escolhe a simulação</span><small>PDF com texto selecionável · leitura local</small><input id="simFile" type="file" accept=".pdf,application/pdf" hidden></label>
+    <button id="simReplace" class="replace-upload" hidden>Substituir simulação</button>
+    <span id="simStatus" role="status"></span>
+    <div id="simResult" hidden></div>
+    <button id="simRemove" hidden>Remover simulação do perfil</button>
+  </div>
   </div>
   <div id="setupBody"></div>
   <div id="setupStatus" class="stack"></div>
@@ -832,7 +842,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.27.1</footer>
+<footer id="appVersion">Ver. 0.28.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -873,7 +883,7 @@ const DEFAULT_STATE = {
   cga:0,other:0,calDate:'',calValue:0,quociente:false,dedEsp:4587.09,
   adiantRecebido:false,baseResgatada:false,premioResgatado:0,resgateDate:'',hrConfirmDate:'',
   resgateMonth:'',resgateConfirmed:false,
-  infl:2,gTab:0,ssUpdate:0,updateAbove:false,iasGrowth:0,rbHist:[],slips:[],autoYear:true,events:[],spacContact:'',done:{},
+  infl:2,gTab:0,ssUpdate:0,updateAbove:false,iasGrowth:0,rbHist:[],slips:[],ssSim:null,autoYear:true,events:[],spacContact:'',done:{},
   gPctPerYear:3.2, gMin:40, gMax:80, nSenMax:20,         // Anexo 2 do RRRGS: pensão garantida = 3,2% × (n+n′) da RB, entre 40% e 80%; n máx. 20
   premioBase:16, premioExtra:[{m:6},{m:5},{m:4},{m:3},{m:2}],   // prémio de jubilação: 16 meses de RB + acréscimos por até 5 anos de serviço bonificado
   irs:[{lim:8342,rate:12.2},{lim:12587,rate:15.2},{lim:17838,rate:20.7},{lim:23089,rate:23.6},{lim:29397,rate:30.6},{lim:43090,rate:34.6},{lim:46566,rate:43.1},{lim:86634,rate:44.6},{lim:null,rate:48}],   // escalões de IRS (limite superior, taxa %); o último não tem limite
@@ -1080,6 +1090,73 @@ function applyAutoYear(S){
   return st;
 }
 
+// Simulação manual da Pensão de Velhice da Segurança Social (PDF). Guarda só números: nada de nome, NISS ou código de acesso.
+function parseSsSimulation(text){
+  const t=String(text).replace(/\s+/g,' ');
+  if(!/Simula[cç][aã]o manual da Pens[aã]o de Velhice/i.test(t))throw new Error('O PDF não parece a «Simulação manual da Pensão de Velhice» da Segurança Social.');
+  const money=s=>Number(String(s).replace(/\./g,'').replace(',','.'));
+  const after=label=>{const m=t.match(new RegExp(label+'\\s*(-?\\d{1,3}(?:\\.\\d{3})*,\\d{2})\\s*€','i'));return m?money(m[1]):null;};
+  const acc=t.match(/Data de acesso [àa] pens[aã]o\s*(\d{4}-\d{2}-\d{2})\s*\((\d+)\s*anos?\)/i);
+  const made=t.match(/Simula[cç][aã]o efetuada em (\d{4}-\d{2}-\d{2})/i);
+  const total=after('Valor total bruto'),base=after('Valor base bruto'),bonus=after('Valor total de bonifica[cç][õo]es'),rr=after('Remunera[cç][aã]o de refer[eê]ncia');
+  if(!acc||total==null||base==null||rr==null)throw new Error('Não encontrei a data de acesso e os valores da pensão neste PDF.');
+  const months=t.match(/Meses de bonifica[cç][aã]o\s*(\d+)\s*Fator de bonifica[cç][aã]o\s*(\d+[.,]\d+)/i);
+  const seg=t.match(/Sal[aá]rios anuais declarados [àa] Seguran[cç]a Social(.*?)Nota: Os sal[aá]rios anuais de/i);
+  const years={};
+  if(seg)for(const m of seg[1].matchAll(/\b((?:19|20)\d{2})\s+(\d{1,3}(?:\.\d{3})*,\d{2})\b/g))years[m[1]]=money(m[2]);
+  const est=t.match(/sal[aá]rios anuais de (\d{4}) a (\d{4}) s[aã]o valores estimados/i);
+  const rates=t.match(/taxa de infla[cç][aã]o de (\d+[.,]\d+)\s*% e taxa de crescimento de (\d+[.,]\d+)\s*%/i);
+  const career=t.match(/N[uú]mero de anos de carreira\s*(\d+)/i);
+  const scenario=(t.match(/consulte o gloss[aá]rio no final da p[aá]gina\.\s*(.*?)\s+Nome\b/i)||[])[1]||'';
+  return {made:made?made[1]:'',access:acc[1],age:+acc[2],total,base,bonus:bonus??Math.round((total-base)*100)/100,rr,
+    bonusMonths:months?+months[1]:0,factor:months?Number(months[2].replace(',','.')):1,years,
+    estFrom:est?+est[1]:0,estTo:est?+est[2]:0,inflation:rates?Number(rates[1].replace(',','.')):null,growth:rates?Number(rates[2].replace(',','.')):null,
+    careerYears:career?+career[1]:0,scenario};
+}
+function cleanSsSim(x){
+  if(x==null)return null;
+  const bad=()=>{throw new Error('Formato de perfil inválido. Confirma os campos e os tipos de dados.');};
+  if(typeof x!=='object'||Array.isArray(x))bad();
+  const num=k=>{if(!Number.isFinite(x[k]))bad();return x[k];};
+  const str=(k,re)=>{if(typeof x[k]!=='string'||!re.test(x[k]))bad();return x[k];};
+  const years=x.years;
+  if(!years||typeof years!=='object'||Array.isArray(years)||Object.entries(years).some(([y,v])=>!/^\d{4}$/.test(y)||!Number.isFinite(v)))bad();
+  const rate=k=>x[k]==null?null:num(k);
+  return {made:x.made===''?'':str('made',/^\d{4}-\d{2}-\d{2}$/),access:str('access',/^\d{4}-\d{2}-\d{2}$/),age:num('age'),total:num('total'),base:num('base'),bonus:num('bonus'),rr:num('rr'),
+    bonusMonths:num('bonusMonths'),factor:num('factor'),years:{...years},estFrom:num('estFrom'),estTo:num('estTo'),inflation:rate('inflation'),growth:rate('growth'),
+    careerYears:num('careerYears'),scenario:typeof x.scenario==='string'?x.scenario.slice(0,200):''};
+}
+// Conferência: recalcula a pensão da Segurança Social nas condições da simulação oficial (mesma data, mesmos salários estimados,
+// mesma atualização, sem a bonificação do art. 5.º) e compara. Não altera o perfil.
+function ssSimCompare(S){
+  const sim=S.ssSim;
+  if(!sim)return null;
+  const R=D(sim.access);
+  const rem={...S.rem};
+  for(const [y,v] of Object.entries(sim.years))if(+y>=sim.estFrom&&+y<R.getUTCFullYear())rem[y]=v;
+  const rate=sim.inflation??S.futureI;
+  const S2={...S,rem,R:sim.access,futureI:rate,futureII:sim.growth??rate,art5Age:false,fixedAccess:false,ippvManual:'',calValue:0,rrMode:'career'};
+  const sc=ssSpac(S2,R),months=art9Months(S2,R),parts=careerParts(S2,R);
+  const rows=[
+    ['Remuneração de referência',sim.rr,sc.RR2,'eur'],
+    ['Valor base bruto',sim.base,sc.base,'eur'],
+    ['Meses de bonificação',sim.bonusMonths,months,'n'],
+    ['Valor total bruto',sim.total,sc.bonified,'eur'],
+    ['Anos de carreira contados',sim.careerYears,parts.rg+parts.cga,'n']
+  ].map(([label,official,model,kind])=>({label,official,model,kind,diff:model-official,pct:official?(model-official)/official:0}));
+  const salaries=[];
+  for(const [y,v] of Object.entries(sim.years)){
+    if(+y>=sim.estFrom&&sim.estFrom)continue;
+    const mine=S.rem[y];
+    if(Number.isFinite(mine)&&Math.abs(mine-v)>1)salaries.push({y:+y,official:v,model:mine});
+  }
+  const bad=rows.filter(r=>r.kind==='eur'?Math.abs(r.pct)>0.005:r.diff!==0);
+  const hints=[];
+  if(salaries.length)hints.push('Há anos com salários diferentes entre o extrato e a simulação. Confere o extrato importado.');
+  if(rows[2].diff!==0||rows[4].diff!==0)hints.push('Os meses de bonificação ou os anos de carreira diferem: a data de acesso ou a carreira contada não coincidem.');
+  if(rows.some(r=>r.kind==='eur'&&Math.abs(r.pct)>0.005)&&!salaries.length&&rows[2].diff===0&&rows[4].diff===0)hints.push('Os valores diferem sem diferenças nos salários declarados. Verifica os salários estimados e a atualização usada na simulação.');
+  return {rows,salaries,bad,hints,ok:!bad.length&&!salaries.length,access:sim.access,made:sim.made,note:'Conferência feita na data de acesso da simulação, com os mesmos pressupostos e sem a bonificação do art. 5.º.'};
+}
 function dateIssue(S,d){
   if(!isDate(d)) return 'Data inválida.';
   if(S.rrMode==='career'&&d<'2024-01-01') return 'Cálculo pela carreira disponível para reformas a partir de 2024.';
@@ -1308,6 +1385,7 @@ function importProfile(text){
   for(const k of Object.keys(s)){
     if((o.version!==6&&k==='done')||LEGAL_KEYS.includes(k)||AGREEMENT_KEYS.includes(k)||!Object.hasOwn(st,k)) continue;
     const x=st[k], ref=s[k];
+    if(k==='ssSim'){s.ssSim=cleanSsSim(x);continue;}
     if(Array.isArray(ref)){
       if(!Array.isArray(x)||x.some(row=>!row||typeof row!=='object'||Array.isArray(row))) invalid();
       if(k==='queries'){
@@ -2331,6 +2409,7 @@ function flagsFor(r){
     if(row.y>S.refYear&&row.y<=r.R.getUTCFullYear())
       flags.push(row.y+' · Tabela salarial '+pct((row.base??S.gRB)/100,1)+' · Bruto anual previsto '+pct((row.gross??S.gRem)/100,1)+'.');
   }
+  if(S.ssSim){const sm=simSummary();if(sm.kind==='warn')flags.push('A simulação da Segurança Social difere do simulador ('+sm.text.replace(/^Diverge · /,'')+'). Abre Documentos para ver a conferência e as causas prováveis.');}
   if(!S.fixedAccess&&!S.ippvManual) flags.push('A idade pessoal usa a carreira apurada à data de cada cenário, até aos 65 anos (art. 20.º n.º 8 do DL 187/2007). Confirma com o CNP se a bonificação do art. 5.º conta para esse efeito.');
   if(r.penalized) flags.push('Simulação condicionada à admissão da reforma antecipada pelo CNP. Admite penalização do artigo 36.º, sem prémio. O complemento parte da pensão antes dos cortes. Confirma eventual restituição do tempo adquirido.');
   if(r.covered&&r.R<r.Dfull) flags.push('Ainda sem pensão completa nesta estimativa. Confirma o direito ao prémio com a companhia.');
@@ -3118,6 +3197,7 @@ function buildSetup(){
     card('Como entregas o IRS?',fields('quociente'))+fold('Pensão da CGA ou outros rendimentos',fields('other','cga'),'id="otherIncome"')+
     fold('Dedução e tabelas de IRS',fields('dedEsp')+table('irs')+table('irsSol')),
     '<div id="docInputs" class="documentPair">'+upload('ss')+upload('pay')+'</div>'+
+    '<div id="docSim" class="documentPair">'+upload('sim')+'</div>'+
     '<p class="guide" id="autoYearDocs" role="status" hidden></p>'+
      card('Ano de partida da simulação',status('projectionDates')+fields('refYear')),
      card('Que salários entram no cálculo da pensão?','<p class="guide">O simulador calcula os salários de referência a partir do extrato. A RR1 e a RR2 são valores usados nas fórmulas. Não tens de escolher uma delas nem de as calcular à mão.</p>'+fields('rrMode','futureI','futureII','mapDate','mapRem','rrRevalue','rrScale')+table('rrPts'))+
@@ -3130,9 +3210,9 @@ function buildSetup(){
      card('Consultas enviadas','<button id="setupNewQuery" class="on">+ Registar pedido enviado</button>'+status('setupQueries'))+
      card('Próximos passos',status('checklist'))
    ];
-  const uploads=[$('ssImport'),$('payImport')];
+  const uploads=[$('ssImport'),$('payImport'),$('simImport')];
   $('setupBody').innerHTML=pages.map((body,i)=>'<div class="stack" id="step'+i+'" data-page="'+i+'" hidden>'+body+'</div>').join('');
-  uploads.forEach((box,i)=>$(i?'paySlot':'ssSlot').append?.(box));
+  uploads.forEach((box,i)=>$(['ssSlot','paySlot','simSlot'][i]).append?.(box));
   const zone=$('resgateImport').querySelector?.('[data-drop]');
   if(zone){bindDrop(zone);$('resgateFile').addEventListener('change',readRedemptionReceipt);}
   $('setupIndex').innerHTML=navigation.map(i=>'<button data-step="'+i+'">'+icon(steps[i][3])+steps[i][0]+'<span class="state"></span></button>').join('');
@@ -3316,6 +3396,7 @@ function refreshDocumentBadges(now=new Date()){
   }
   $('payUpdate').textContent=payNotice;
   $('payUpdate').hidden=!payNotice;
+  renderSim();
 }
 function updateWizard(v,r){
   stepErrors=v.errors;
@@ -3372,6 +3453,7 @@ function updateWizard(v,r){
      review('Base mensal de referência',base,moneySource,'VB',importedPay?'ok':''),
      review('Categoria · anuidades · senioridade',salary?[S.VB,S.VE,S.VS].map(n=>eur(n,2)).join(' + '):'',moneySource,'VE'),
      review('Progressão',S.payMode==='off'?'Confirma as largadas':payProblem(S)||S.payCop+' de copiloto · '+S.payCmd+' de comandante · '+S.paySen+' senioridades','Estimativa',S.payMode==='off'?'copRelease':'payCop','calc'),
+     review('Conferência com a simulação da Segurança Social',simSummary().text,S.ssSim?'Simulação de '+(S.ssSim.made?fd(S.ssSim.made):'data desconhecida'):'Opcional','refYear',simSummary().kind),
      review('Início da reforma',date(S.R),'Perfil','R'),
      review('Primeiro acesso sem penalização',r?fd(r.ippv):date(S.ippvManual),S.ippvManual?'Indicado':'Estimativa','ippvManual',S.ippvManual?'official':'est'),
      review('Complemento e jubileu TAP',tapCovered(S)?'Anexo 2 incluído':'Anexo 2 excluído','Perfil','annex'),
@@ -3973,6 +4055,47 @@ async function readStatement(file,parse=parseSSStatement){
     return parse(lines.join(' '));
   }finally{await task.destroy();}
 }
+// Conferência com a simulação manual da Segurança Social.
+function renderSim(){
+  const box=$('simImport');
+  if(!box||!box.querySelector)return;
+  const has=!!S.ssSim;
+  for(const el of box.querySelectorAll(':scope > p,:scope > details,[data-drop]'))el.hidden=has;
+  $('simReplace').hidden=!has;$('simRemove').hidden=!has;
+  const out=$('simResult');
+  if(!has){out.hidden=true;out.innerHTML='';$('simBadge').innerHTML='';return;}
+  $('simBadge').innerHTML=badge('Importada · reforma simulada em '+fd(S.ssSim.access),'ok');
+  let cmp=null,problem='';
+  try{cmp=ssSimCompare(S);}catch(e){problem='Completa o perfil (datas e carreira) para conferir os valores.';}
+  out.hidden=false;
+  if(!cmp){out.innerHTML='<p class="note">'+esc(problem)+'</p>';return;}
+  const fmt=(r,x)=>r.kind==='eur'?eur(x,2):String(x);
+  const maxPct=Math.max(...cmp.rows.filter(r=>r.kind==='eur').map(r=>Math.abs(r.pct)));
+  out.innerHTML=(cmp.ok?'<p class="flag good">✓ Os valores coincidem (diferença máxima '+pct(maxPct,2)+').</p>':'<p class="flag warn">Há diferenças em relação à simulação oficial. Vê as causas prováveis abaixo.</p>')+
+    '<div class="tbl"><table><thead><tr><th></th><th>Segurança Social</th><th>Simulador</th><th>Diferença</th></tr></thead><tbody>'+
+    cmp.rows.map(r=>'<tr><th>'+esc(r.label)+'</th><td>'+fmt(r,r.official)+'</td><td>'+fmt(r,r.model)+'</td><td>'+(r.kind==='eur'?(r.diff>=0?'+':'')+eur(r.diff,2)+' · '+pct(r.pct,2):r.diff===0?'igual':(r.diff>0?'+':'')+r.diff)+'</td></tr>').join('')+'</tbody></table></div>'+
+    (cmp.salaries.length?'<p class="note">Salários diferentes entre o extrato e a simulação: '+cmp.salaries.slice(0,6).map(s=>s.y+' ('+eur(s.model,2)+' no extrato, '+eur(s.official,2)+' na simulação)').join('; ')+(cmp.salaries.length>6?'…':'')+'.</p>':'')+
+    cmp.hints.map(h=>'<p class="note">'+esc(h)+'</p>').join('')+
+    '<p class="note">'+esc(cmp.note)+' Simulação feita em '+(cmp.made?fd(cmp.made):'data desconhecida')+'.</p>';
+}
+function simSummary(){
+  if(!S.ssSim)return {text:'Por conferir',kind:'est'};
+  let cmp=null;
+  try{cmp=ssSimCompare(S);}catch(e){return {text:'Completa o perfil para conferir',kind:'est'};}
+  const maxPct=Math.max(...cmp.rows.filter(r=>r.kind==='eur').map(r=>Math.abs(r.pct)));
+  return cmp.ok?{text:'Coincide · diferença máxima '+pct(maxPct,2),kind:'ok',cmp}:{text:'Diverge · '+cmp.bad.map(r=>r.label.toLowerCase()).join(', '),kind:'warn',cmp};
+}
+$('simFile').addEventListener('change',async e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file)return;
+  $('simStatus').textContent='A ler a simulação neste dispositivo…';
+  try{
+    S.ssSim=cleanSsSim(await readStatement(file,parseSsSimulation));
+    $('simStatus').textContent='';
+    save();refreshStatus();renderSim();
+  }catch(err){$('simStatus').textContent=err.message;}
+});
+$('simRemove').addEventListener('click',()=>{S.ssSim=null;$('simStatus').textContent='';save();refreshStatus();renderSim();});
 function closeStatement(){
   statementId++;
   pendingStatement=null;
