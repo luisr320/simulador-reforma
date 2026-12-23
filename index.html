@@ -736,9 +736,10 @@ details.specialInfo li{margin:3px 0}
   </div>
   <div class="sum" id="payImport">
     <div class="cap">01 · Vencimento</div><h3>Recibo de vencimento TAP</h3><div id="payBadge"></div>
+    <div id="payCoverage" class="flag warn" role="note" hidden></div>
     <div id="payUpdate" class="flag warn" role="note" hidden></div>
-     <p>Serve para calcular o salário de referência, as progressões, os benefícios da companhia e o que falta declarar no ano em curso. Junta os recibos dos últimos 12 meses.</p>
-     <details><summary>Que recibos devo escolher?</summary><p>Escolhe <strong>os recibos dos últimos 12 meses</strong>, todos de uma vez. O mais recente dá o vencimento de categoria, as anuidades técnicas e a senioridade. Cada recibo traz também a parte variável do mês anterior (trabalho suplementar, ajudas de custo, prémios), e o simulador usa-a para estimar o que falta declarar no ano em curso. Com um só recibo essa estimativa é fraca. Se não tiveres os 12, junta os que tiveres: quantos mais, melhor.</p><p>Podes simular a reforma antes de receberes os recibos desse ano. O simulador estima o vencimento até à data da reforma que indicares em Perfil.</p></details>
+     <p>Serve para calcular o salário de referência, as progressões, os benefícios da companhia e o que falta declarar no ano em curso. Junta os recibos dos últimos 13 meses.</p>
+     <details><summary>Que recibos devo escolher?</summary><p>Escolhe <strong>os recibos dos últimos 13 meses</strong>, todos de uma vez. O mais recente dá o vencimento de categoria, as anuidades técnicas e a senioridade. Com 13 meses seguidos vê-se também em que mês sobe a senioridade, e o simulador lê esse mês sozinho. Cada recibo traz também a parte variável do mês anterior (trabalho suplementar, ajudas de custo, prémios), e o simulador usa-a para estimar o que falta declarar no ano em curso. Com um só recibo essa estimativa é fraca. Se não tiveres os 13, junta os que tiveres: quantos mais, melhor.</p><p>Podes simular a reforma antes de receberes os recibos desse ano. O simulador estima o vencimento até à data da reforma que indicares em Perfil.</p></details>
      <label class="btn" role="button" tabindex="0" data-drop="pay"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg><span>Arrasta ou escolhe os recibos</span><small>PDF com texto selecionável · leitura local</small><input id="payFile" multiple type="file" accept=".pdf,application/pdf" hidden></label>
     <button id="payReplace" class="replace-upload" hidden>Adicionar ou substituir recibos de vencimento</button>
     <span id="payStatus" role="status"></span>
@@ -857,7 +858,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.32.7</footer>
+<footer id="appVersion">Ver. 0.32.10</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -962,21 +963,22 @@ function rrCareer(s,date){
 
 function parsePaySlip(text){
   const body=text.normalize('NFC').replace(/\s+/g,' ');
-  const cash='(\\d{1,3}(?:[. ]\\d{3})*,\\d{2}|\\d+,\\d{2})(?![-\\d])';
+  const cash='(?<c>\\d{1,3}(?:[. ]\\d{3})*,\\d{2}|\\d+,\\d{2})(?![-\\d])';
   const date='(0[1-9]|1[0-2])\\/(20\\d\\d)';
   function read(label,when,qty=false){
-    const re=new RegExp('\\b'+label+'\\s+'+date+'\\s+'+(qty?'(?:\\d{1,3},\\d{2}\\s+)?':'')+cash,'gi');
+    const re=new RegExp('\\b'+label+'\\s+'+date+'\\s+'+(qty?'(?:(?<q>\\d{1,3},\\d{2})\\s+)?':'')+cash,'gi');
     const rows=Array.from(body.matchAll(re));
     if(!when)when=rows.map(a=>a[2]+'-'+a[1]).sort().pop();
     const hits=rows.filter(a=>a[2]+'-'+a[1]===when);
     if(hits.length!==1) throw new Error('Não consegui identificar uma única linha do mês para a rubrica '+label.slice(0,4)+'. Preenche a Remuneração manualmente.');
     const a=hits[0];
-    return {period:a[2]+'-'+a[1],amount:Number(a[3].replace(/[. ]/g,'').replace(',','.'))};
+    const q=a.groups.q?Number(a.groups.q.replace(',','.')):null;
+    return {period:a[2]+'-'+a[1],amount:Number(a.groups.c.replace(/[. ]/g,'').replace(',','.')),qty:q};
   }
   const base=read('1001\\s+Vencimento base');
   const VE=read('1062\\s+Anuidades t[eé]cnicas',base.period);
   const VS=read('1091\\s+Venc\\.? seniorid\\.? PNT',base.period,true);
-  return {period:base.period,VB:base.amount,VE:VE.amount,VS:VS.amount};
+  return {period:base.period,VB:base.amount,VE:VE.amount,VS:VS.amount,...(Number.isInteger(VS.qty)&&VS.qty>0?{sen:VS.qty}:{})};
 }
 function parseSSStatement(text){
   const body=text.normalize('NFC').replace(/\s+/g,' ').trim();
@@ -1466,7 +1468,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.32.7';   // atualizada por tools/version.cjs
+const APP_VERSION='0.32.10';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -1502,7 +1504,7 @@ function importProfile(text){
         });
         continue;
       }
-      const names={salaryRates:['y','base','gross'],presets:['d','l'],rrPts:['d','rr1','rr2'],FS:['y','f'],premioExtra:['m'],irs:['lim','rate'],irsSol:['from','rate'],rbHist:['m','vb','ve','vs'],slips:['m','p','v'],events:['d','t','x','k']}[k];
+      const names={salaryRates:['y','base','gross'],presets:['d','l'],rrPts:['d','rr1','rr2'],FS:['y','f'],premioExtra:['m'],irs:['lim','rate'],irsSol:['from','rate'],rbHist:['m','vb','ve','vs','sen'],slips:['m','p','v'],events:['d','t','x','k']}[k];
       s[k]=x.map(row=>Object.fromEntries(names.map(n=>{
         const v=row[n], str=['d','t','x','l'].includes(n)||(k==='rbHist'&&n==='m')||(k==='slips'&&(n==='m'||n==='p'));
         if(v!=null&&(str?typeof v!=='string':n==='k'?typeof v!=='boolean':!Number.isFinite(v))) invalid();
@@ -1636,6 +1638,17 @@ function suggestPay(p,commander){
   if(s.payMode==='cop'&&s.cmdRelease&&s.cmdRelease.slice(0,7)<=(s.paySource||s.refYear+'-12'))return 'Confirma se o recibo já é de comandante.';
    if(s.payMode==='cmd'&&s.cmdRelease&&s.cmdRelease.slice(0,7)>(s.paySource||s.refYear+'-12'))return 'A largada como comandante é posterior ao recibo.';
   return '';
+}
+// Mês em que a quantidade da rubrica 1091 sobe entre dois recibos de meses seguidos. Usa a subida mais recente.
+function detectSenMonth(rows){
+  const by=new Map((rows||[]).filter(r=>/^\d{4}-\d{2}$/.test(String(r.m))&&Number.isInteger(r.sen)&&r.sen>0).map(r=>[r.m,r.sen]));
+  let found=null;
+  for(const m of [...by.keys()].sort()){
+    let y=+m.slice(0,4),n=+m.slice(5)-1;if(n<1){y--;n=12;}
+    const prev=y+'-'+String(n).padStart(2,'0');
+    if(by.has(prev)&&by.get(m)>by.get(prev))found={month:+m.slice(5),period:m,from:by.get(prev),to:by.get(m)};
+  }
+  return found;
 }
 function seniorMonth(s){
    if(s.senMonth)return s.senMonth;
@@ -2964,7 +2977,7 @@ const SETUP=[
   {k:'paySen',l:'Senioridades no recibo',t:'number',step:1,h:'Quantidade indicada na linha 1091.'},
   {k:'includeSteps',l:'Somar as anuidades e a senioridade ao bruto anual?',t:'bool',h:'Escolhe «Não» se já incluíste essas progressões nas taxas do bruto anual. Esta opção não altera a remuneração mensal da companhia.'},
    {k:'techLimit',l:'Recebeste a anuidade técnica adicional de 2024?',t:'select',opts:[['32','Não · limite de 32'],['33','Sim · limite de 33']],h:'Com 33 anuidades identificadas no recibo, o simulador já considera a adicional.'},
-  {k:'senMonth',l:'Mês da senioridade',t:'number',step:1,h:'0 usa o mês da primeira largada na companhia ou, se faltar, o da admissão. Se o recibo confirmar outro mês, indica 1 para janeiro, 2 para fevereiro e assim sucessivamente.'},
+  {k:'senMonth',l:'Mês da senioridade',t:'number',step:1,h:'Preenchido a partir dos recibos. Corrige só se souberes que está errado: 1 para janeiro, 2 para fevereiro e assim sucessivamente. 0 usa o mês da largada de copiloto ou, se faltar, o da admissão.'},
    {k:'nextAnnuity',l:'Próxima anuidade se foi adiada',t:'month',h:'Opcional. Indica o mês comunicado pela companhia, já com o adiamento. Depois de outubro, a projeção salta o janeiro seguinte.'},
   {k:'gRB',l:'Aumento anual da tabela salarial',t:'number',step:0.1,u:'%',h:'Se não prevês aumentos gerais, mantém 0%. As anuidades e a senioridade são calculadas à parte.'}],
   tables:['salaryRates','rbHist'],after:'<p class="note" id="rbhistNote"></p>'},
@@ -3041,7 +3054,7 @@ const SETUP=[
 const TABLES={
  presets:{title:'Datas de reforma a comparar',note:'Aparecem nos gráficos e na tabela em Simulação → Comparar datas. A data em que fazes a idade de acesso entra sempre. A etiqueta é opcional (vazia, mostra a data).',cols:[{f:'d',l:'Data',t:'date'},{f:'l',l:'Etiqueta (opcional)',t:'text'}],blank:{d:'',l:''}},
  salaryRates:{title:'Variações salariais por ano',note:'Cada linha substitui as taxas gerais apenas nesse ano. A taxa da tabela aplica-se à remuneração base ou, após a reforma, ao complemento TAP. O bruto anual inclui a parte variável. Indica 0 para manter o valor anterior ou deixa uma taxa vazia para usar a taxa geral.',cols:[{f:'y',l:'Ano',t:'number',step:1},{f:'base',l:'Tabela salarial (%)',t:'number',step:0.1},{f:'gross',l:'Bruto anual (%)',t:'number',step:0.1}],blank:{y:null,base:null,gross:null}},
- rbHist:{title:'Histórico das folhas de vencimento (informativo)',note:'Só serve para comparar o crescimento real da RB com o pressuposto. Uma linha por folha relevante (mês, VB, VE, VS).',cols:[{f:'m',l:'Mês',t:'month'},{f:'vb',l:'VB (€)',t:'number',step:0.01},{f:'ve',l:'VE (€)',t:'number',step:0.01},{f:'vs',l:'VS (€)',t:'number',step:0.01}],blank:{m:'',vb:null,ve:null,vs:null}},
+ rbHist:{title:'Histórico das folhas de vencimento (informativo)',note:'Só serve para comparar o crescimento real da RB com o pressuposto. Uma linha por folha relevante (mês, VB, VE, VS).',cols:[{f:'m',l:'Mês',t:'month'},{f:'vb',l:'VB (€)',t:'number',step:0.01},{f:'ve',l:'VE (€)',t:'number',step:0.01},{f:'vs',l:'VS (€)',t:'number',step:0.01},{f:'sen',l:'Senioridades',t:'number',step:1}],blank:{m:'',vb:null,ve:null,vs:null,sen:null}},
  rrPts:{title:'Mapa externo · RR1 e RR2 por data de reforma',note:'Para inscrições desde 2002 basta RR2. RR1 = remuneração de referência da fórmula P1 (10 melhores anos dos últimos 15); RR2 = a da carreira completa (P2). Copia-as do mapa/simulação da pensão (linhas «RR1» e «RR2», uma coluna por data de reforma simulada). O simulador interpola entre datas e, depois da última, mantém o valor.',cols:[{f:'d',l:'Data de reforma da coluna',t:'date'},{f:'rr1',l:'RR1 (€/mês)',t:'number',step:0.01},{f:'rr2',l:'RR2 (€/mês)',t:'number',step:0.01}],blank:{d:'',rr1:null,rr2:null}},
  FS:{title:'Fator de sustentabilidade por ano',note:'Só se aplica a reformas antes da idade pessoal e com a opção ligada. Usa o fator do ano em que a pensão começa (o de 2027 é 0,8196, da Portaria n.º 583/2026/1). Anos sem valor usam o fator por defeito.',cols:[{f:'y',l:'Ano',t:'number',step:1},{f:'f',l:'Fator',t:'number',step:0.0001}],blank:{y:null,f:null}},
  premioExtra:{lock:true,fixed:true,title:'Acréscimos do prémio de jubilação (Anexo 2, n.º 5.2)',note:'Meses de remuneração base por cada ano completo de serviço bonificado. Confirma a data de início com a TAP.',lab:i=>`${i+1}.º ano`,cols:[{f:'m',l:'Meses de RB',t:'number',step:1}],blank:{m:0}},
@@ -3196,7 +3209,7 @@ const steps=[
  ['Reforma','Datas de acesso e bonificações','Confere a data de acesso, introduz as confirmações que recebeste e escolhe outras datas para comparar.','M3 5h18v16H3z M7 3v5 M17 3v5 M3 11h18 M8 16h3'],
  ['Benefícios TAP','Benefícios da companhia','Verifica se tens direito a um complemento mensal ou a um prémio pago uma única vez pela TAP.','M12 2l9 4v6q0 6-9 10Q3 18 3 12V6z M8 12l3 3 5-6'],
  ['Fiscalidade','Fiscalidade e rendimentos','Indica se entregas o IRS em conjunto e se tens outros rendimentos. Estes dados ajudam a estimar quanto recebes depois do imposto.','M5 2h14v20H5z M8 6h8v4H8z M9 14h1 M14 14h1 M9 18h1 M14 18h1'],
- ['Documentos','Vamos preparar a tua reforma','Começa pelos recibos de vencimento dos últimos 12 meses e pelo extrato da Segurança Social. Os ficheiros são lidos só neste dispositivo. Se não os tens contigo, podes preencher os valores à mão.','M3 5h7l3 3h8v12H3z M3 11h18'],
+ ['Documentos','Vamos preparar a tua reforma','Começa pelos recibos de vencimento dos últimos 13 meses e pelo extrato da Segurança Social. Os ficheiros são lidos só neste dispositivo. Se não os tens contigo, podes preencher os valores à mão.','M3 5h7l3 3h8v12H3z M3 11h18'],
  ['Avançado','Configurações avançadas','Podes manter os valores iniciais. Altera-os se tiveres um mapa de pensão, uma simulação oficial ou valores atualizados.','M4 6h16 M4 12h16 M4 18h16 M8 4v4 M16 10v4 M10 16v4'],
   ['Confirmar dados','Está tudo certo?','Confere os valores e a origem de cada dado. Podes corrigir qualquer campo antes de veres a estimativa.','M4 12l5 5L20 6 M3 3h18v18H3z'],
    ['Diligências e confirmações','Diligências e confirmações','Confere os dados do teu perfil e acompanha os pedidos enviados. Podes simular enquanto aguardas respostas.','M3 4h18v13H9l-6 4z M7 9h10 M7 13h6']
@@ -3286,6 +3299,12 @@ function showDocuments(){
   $('grossAdvice').textContent=steps?'O bruto anual inclui as progressões estimadas em 14 pagamentos. Não as voltes a incluir nas percentagens do bruto.':'O bruto anual usa apenas as taxas que indicares para a Segurança Social.';
   const found=suggestPay(S,S.payMode==='cmd');
   const exact=found&&found.payCmd===S.payCmd&&found.payCop===S.payCop&&found.paySen===S.paySen;
+  renderPayCoverage();
+  if($('senMonthInfo')){
+    const f=detectSenMonth(S.rbHist);
+    $('senMonthInfo').textContent=f?'Mês da senioridade lido nos recibos: '+MONTH_NAMES[f.month-1]+' (de '+f.from+' para '+f.to+' senioridades em '+documentMonth(+f.period.slice(0,4),f.month)+').':
+      'Os recibos importados não mostram em que mês sobe a senioridade. Importa os recibos dos últimos 13 meses seguidos. Até lá, o simulador usa '+MONTH_NAMES[seniorMonth(S)-1]+'.';
+  }
    $('payAdvice').textContent=enabled?(S.payMode==='cmd'?'Comandante':'Copiloto')+' · '+(payProblem(S)||
      (exact?'Contagens calculadas a partir do recibo. Confirma o limite e o mês da senioridade.':'Confirma as contagens com a companhia. A estimativa conserva os valores atuais do recibo.')):
      'Indica as datas de largada em Perfil para calcular a progressão. Sem a função identificada, a previsão só inclui aumentos gerais.';
@@ -3330,8 +3349,9 @@ function buildSetup(){
     card('Os três valores do recibo','<button data-step="6">Importar recibos</button>'+'<p class="guide">Copia os valores do mês, antes de descontos. Deixa de fora ajudas de custo, horas extra e acertos de outros meses. Não uses o valor que entrou na conta.</p>'+fields('VB','VE','VS')+status('payStats'))+
     card('Progressão na companhia',status('payAdvice')+'<div id="payCounts">'+
     '<p class="guide">Confirma os números do recibo atual. As datas de largada, por si só, não indicam quantas anuidades foram pagas.</p>'+
-    fields('payCop','payCmd','paySen','techLimit','senMonth','nextAnnuity')+
-     '<details><summary>Quando ganho uma anuidade?</summary><p>A primeira pressupõe um ano de serviço e vence no janeiro seguinte. A primeira como comandante vence em janeiro após a passagem a comando. Em regra são precisas 75% das horas médias ponderadas na mesma função e equipamento, considerando créditos e impedimentos imputáveis à companhia. Se faltarem horas, a anuidade passa para o primeiro dia do mês seguinte ao cumprimento. A média seguinte é proporcional e exige pelo menos três meses. <a href="https://bte.dgcp.mtsss.gov.pt/documentos/2025/17/02940296.pdf" target="_blank" rel="noopener">Consultar a deliberação de maio de 2025</a>. Sem informação sobre adiamentos, estimamos serviço efetivo normal.</p><p>A reposição histórica de senioridades e a unidade adicional de 2024 podem já constar do recibo. Não as voltes a somar.</p></details>'+'</div>')+
+    fields('payCop','payCmd','paySen','techLimit','nextAnnuity')+
+     '<details><summary>Quando ganho uma anuidade?</summary><p>A primeira pressupõe um ano de serviço e vence no janeiro seguinte. A primeira como comandante vence em janeiro após a passagem a comando. Em regra são precisas 75% das horas médias ponderadas na mesma função e equipamento, considerando créditos e impedimentos imputáveis à companhia. Se faltarem horas, a anuidade passa para o primeiro dia do mês seguinte ao cumprimento. A média seguinte é proporcional e exige pelo menos três meses. <a href="https://bte.dgcp.mtsss.gov.pt/documentos/2025/17/02940296.pdf" target="_blank" rel="noopener">Consultar a deliberação de maio de 2025</a>. Sem informação sobre adiamentos, estimamos serviço efetivo normal.</p><p>A reposição histórica de senioridades e a unidade adicional de 2024 podem já constar do recibo. Não as voltes a somar.</p></details>'+
+     '<p class="guide" id="senMonthInfo"></p><details id="senMonthBox"><summary>Corrigir o mês da senioridade</summary>'+fields('senMonth')+'</details>'+'</div>')+
      card('Aumentos gerais',fields('gRB')+'<p id="grossAdjusted" class="guide" hidden>O perfil previa 3% de crescimento do bruto anual. Passámos a usar apenas as progressões calculadas. Podes rever a previsão nas opções avançadas.</p>'+
        '<details id="salaryOptions"><summary>Opções avançadas · Variações salariais por ano</summary>'+fields('gRem')+'<div id="stepOption">'+fields('includeSteps')+'</div><p class="guide" id="grossAdvice"></p>'+table('salaryRates')+'</details>')+
     card('Quanto vou receber por mês?',status('payForecast'))+
@@ -3486,10 +3506,10 @@ function autoYearText(){
   if(!info) return '';
   if(S.autoYear===false) return 'O total de '+info.year+' está fixado à mão. Em Carreira, escolhe «Sim» em «Completar o ano em curso automaticamente» para voltar a usar os recibos.';
   const st=autoYearState(S);
-  if(!st) return 'O extrato de '+info.year+' vai até '+documentMonth(info.year,info.month)+'. Junta os recibos de vencimento dos últimos 12 meses. O simulador completa o ano sozinho e acerta-o a cada recibo novo.';
+  if(!st) return 'O extrato de '+info.year+' vai até '+documentMonth(info.year,info.month)+'. Junta os recibos de vencimento dos últimos 13 meses. O simulador completa o ano sozinho e acerta-o a cada recibo novo.';
   const e=st.est;
   return 'Ano de '+info.year+' completado automaticamente: '+eur(info.paid,2)+' declarados até '+documentMonth(info.year,info.month)+' + '+eur(e.amount,2)+' por declarar = '+eur(st.total,2)+'. '+
-    (e.read===e.parts.length?'Todos os valores vêm dos recibos.':e.read+' de '+e.parts.length+' parcelas lidas nos recibos. As restantes usam a média mensal da parte variável ('+eur(e.typical,2)+', '+e.observed+' meses lidos). '+(e.observed<3?'Com tão poucos meses a média é pouco fiável: junta os recibos dos últimos 12 meses. ':'')+'Junta os recibos seguintes e o valor ajusta-se sozinho.');
+    (e.read===e.parts.length?'Todos os valores vêm dos recibos.':e.read+' de '+e.parts.length+' parcelas lidas nos recibos. As restantes usam a média mensal da parte variável ('+eur(e.typical,2)+', '+e.observed+' meses lidos). '+(e.observed<3?'Com tão poucos meses a média é pouco fiável: junta os recibos dos últimos 13 meses. ':'')+'Junta os recibos seguintes e o valor ajusta-se sozinho.');
 }
 function renderAutoYear(){
   const text=autoYearText();
@@ -4102,8 +4122,25 @@ $('btnBlank').addEventListener('click',()=>{
 });
 // PDF.js é carregado apenas quando se escolhe um extrato. PDF e texto ficam em memória.
 let pendingPay=null,payId=0;
+// Avisa quando faltam meses nos 13 que terminam no recibo mais recente (contando os recibos já guardados e os que vão ser guardados).
+function renderPayCoverage(){
+  const box=$('payCoverage');if(!box)return;
+  const have=new Set([...(S.rbHist||[]).map(r=>r.m),...(pendingPay||[]).map(x=>x.period)].filter(m=>/^\d{4}-\d{2}$/.test(String(m))));
+  if(!have.size){box.hidden=true;return;}
+  const last=[...have].sort().pop();
+  let y=+last.slice(0,4),n=+last.slice(5);
+  const missing=[];
+  for(let i=0;i<13;i++){
+    const m=y+'-'+String(n).padStart(2,'0');
+    if(!have.has(m))missing.unshift(documentMonth(y,n));
+    if(--n<1){n=12;y--;}
+  }
+  box.hidden=!missing.length;
+  if(!missing.length)return;
+  box.textContent='Pedimos os recibos dos últimos 13 meses seguidos, até '+documentMonth(+last.slice(0,4),+last.slice(5))+'. Faltam '+missing.length+': '+(missing.length>4?missing.slice(0,4).join(', ')+' e mais '+(missing.length-4):missing.join(', '))+'. Podes continuar, mas a estimativa do ano em curso e o mês da senioridade ficam menos fiáveis.';
+}
 function closePay(){
-  payId++;pendingPay=null;
+  payId++;pendingPay=null;renderPayCoverage();
   $('payPreview').hidden=true;$('payStatus').textContent='';$('paySummary').textContent='';$('payPick').textContent='';
   $('payChoice').replaceChildren();
   renderUpload('pay','idle');
@@ -4148,9 +4185,10 @@ $('payFile').addEventListener('change',async e=>{
   }).join('\n');
   const recent=pendingPay.find(p=>+p.period.slice(0,4)===S.refYear);
   const latest=[S.paySource,...S.rbHist.map(r=>r.m)].filter(m=>m&&+m.slice(0,4)===S.refYear).sort().pop();
-  if(recent&&(!latest||recent.period>=latest))choice.value=recent.period;
-  else if(!recent&&pendingPay[0])choice.value=pendingPay[0].period;
-  updatePayPick();
+  // Só propõe um recibo como vencimento se não for anterior ao que já está aplicado.
+  const best=recent&&(!latest||recent.period>=latest)?recent:!recent?pendingPay[0]:null;
+  if(best&&(!S.paySource||best.period>=S.paySource))choice.value=best.period;
+  updatePayPick();renderPayCoverage();
   $('payPreview').hidden=false;
   renderUpload('pay',errors.length?'error':'preview');
 });
@@ -4158,7 +4196,13 @@ $('payChoice').addEventListener('change',updatePayPick);
 // O vencimento a usar vem do recibo mais recente. A escolha manual fica numa secção recolhida, para os casos raros.
 function updatePayPick(){
   const period=$('payChoice').value,p=pendingPay&&pendingPay.find(x=>x.period===period);
-  $('payPick').textContent=p?'O vencimento usado nos cálculos será o do recibo de '+p.period+(p.period===pendingPay[0].period?' (o mais recente)':'')+': categoria '+eur(p.VB,2)+', anuidades '+eur(p.VE,2)+', senioridade '+eur(p.VS,2)+'. Os recibos ficam também no histórico e servem para estimar a parte variável do ano em curso.':'Já tens um recibo mais recente aplicado: o vencimento atual mantém-se e estes recibos entram só no histórico.';
+  $('payPick').textContent=p?'O vencimento usado nos cálculos será o do recibo de '+p.period+(p.period===pendingPay[0].period?' (o mais recente)':'')+': categoria '+eur(p.VB,2)+', anuidades '+eur(p.VE,2)+', senioridade '+eur(p.VS,2)+'. Os recibos ficam também no histórico e servem para estimar a parte variável do ano em curso.':'O vencimento atual mantém-se'+(S.paySource?' (recibo de '+S.paySource+')':'')+'. Estes recibos entram só no histórico.';
+  if(pendingPay){
+    const merged=new Map(S.rbHist.map(r=>[r.m,r]));
+    for(const x of pendingPay)merged.set(x.period,{m:x.period,sen:x.sen??null});
+    const f=detectSenMonth([...merged.values()]);
+    $('payPick').textContent+=' '+(f?'A senioridade sobe em '+MONTH_NAMES[f.month-1]+'; o simulador usa esse mês.':'Com estes recibos ainda não se vê em que mês sobe a senioridade: faltam dois meses seguidos (por exemplo dezembro e janeiro) com as senioridades lidas.');
+  }
 }
 $('payApply').addEventListener('click',()=>{
   if(!pendingPay)return;
@@ -4171,8 +4215,10 @@ $('payApply').addEventListener('click',()=>{
     updateProgression(S,changed);
    }
    const hist=new Map(S.rbHist.map(row=>[row.m,row]));
-  for(const x of pendingPay)hist.set(x.period,{m:x.period,vb:x.VB,ve:x.VE,vs:x.VS});
+  for(const x of pendingPay)hist.set(x.period,{m:x.period,vb:x.VB,ve:x.VE,vs:x.VS,sen:x.sen??null});
   S.rbHist=[...hist.values()].sort((a,b)=>a.m.localeCompare(b.m));
+  const senFound=detectSenMonth(S.rbHist);
+  if(senFound)S.senMonth=senFound.month;
   const slipMonths=new Set(pendingPay.filter(x=>(x.ss||[]).length).map(x=>x.period));
   S.slips=[...S.slips.filter(r=>!slipMonths.has(r.m)),...pendingPay.flatMap(x=>(x.ss||[]).map(l=>({m:x.period,p:l.p,v:l.v})))].sort((a,b)=>a.m.localeCompare(b.m)||a.p.localeCompare(b.p));
   const auto=applyAutoYear(S);
@@ -4354,7 +4400,7 @@ function suggestAnnual(){
     auto=autoYearState(trial);
   }catch(e){auto=null;}
   $('ssRemaining').value=auto?auto.est.amount.toFixed(2):existing!=null?((Math.round(existing*100)-Math.round(amount*100))/100).toFixed(2):(amount*(12-m)/m).toFixed(2);
-  $('estimateHelp').textContent=auto?'Calculado automaticamente com os recibos que juntaste. '+(auto.est.read===auto.est.parts.length?'Todos os valores vêm dos recibos. ':auto.est.read+' de '+auto.est.parts.length+' parcelas vêm dos recibos e as restantes usam a média mensal da parte variável. ')+(auto.est.observed<3?'A média usa só '+auto.est.observed+(auto.est.observed===1?' mês':' meses')+' de recibos, por isso é pouco fiável: junta os recibos dos últimos 12 meses no cartão «Recibo de vencimento TAP». ':'')+'Se alterares este valor, o ano passa a ficar fixado à mão.':
+  $('estimateHelp').textContent=auto?'Calculado automaticamente com os recibos que juntaste. '+(auto.est.read===auto.est.parts.length?'Todos os valores vêm dos recibos. ':auto.est.read+' de '+auto.est.parts.length+' parcelas vêm dos recibos e as restantes usam a média mensal da parte variável. ')+(auto.est.observed<3?'A média usa só '+auto.est.observed+(auto.est.observed===1?' mês':' meses')+' de recibos, por isso é pouco fiável: junta os recibos dos últimos 13 meses no cartão «Recibo de vencimento TAP». ':'')+'Se alterares este valor, o ano passa a ficar fixado à mão.':
     (existing!=null?'Calculado a partir da previsão que guardaste. ':'Estimativa pela média dos meses anteriores. Se juntares os recibos no cartão «Recibo de vencimento TAP», o simulador calcula este valor sozinho. ')+'Corrige este valor se necessário. Inclui apenas o bruto dos salários, subsídios e prémios que faltam no extrato.';
   previewAnnual();
 }
