@@ -745,7 +745,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.17.0</footer>
+<footer id="appVersion">Ver. 0.18.1</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -775,13 +775,13 @@ const DEFAULT_STATE = {
   otherAirline:false,serviceEnd:'',unworkedMonths:0,requestDate:'',preDeal:false,preBase:null,
    nextAnnuity:'',milService:false,milStart:'',milDisp:'',cgaStart:'',faYears:0,annex:false,
   bonus:0,extraBonus:0,ipp:65,ippvRedMonths:4,ippvMinAge:60,ippvManual:'',
-  art9:true,art9Rate:1,mapMethod:false,fullManual:'',jubileeManual:'',legacyRaise:false,previousFullDate:'',previousPresumption:false,
+  art9:true,art9Rate:1,fixedAccess:false,art5Age:true,accessChanged:false,fullManual:'',jubileeManual:'',legacyRaise:false,previousFullDate:'',previousPresumption:false,
   otherPension:'unknown',unified:'unknown',tapFunding:'unknown',fiveStatus:'unknown',
   tapOnly:false,tapQuote:null,fiveQuote:null,priorQuote:null,
   copRelease:'',cmdRelease:'',
   payMode:'off',includeSteps:true,grossAdjusted:false,payCop:null,payCmd:null,paySen:null,senMonth:0,techLimit:32,
   VB:null,VE:null,VS:null,gRB:0,salaryRates:[],partialMonth:'',partialAmount:0,rem:{},days:{},reportedDays:{},pilotDays:{},continuous:false,gRem:0,
-  rrMode:'career',futureI:2.5,futureII:2.5,mapDate:'',mapRem:0,rrPts:[],rrScale:1,rrRevalue:0,nMax:40,IAS:537.13,
+  rrMode:'career',futureI:2.2,futureII:2.2,mapDate:'',mapRem:0,rrPts:[],rrScale:1,rrRevalue:0,nMax:40,IAS:537.13,
   fsApply:false,FS:[{y:2026,f:0.8237}],fsDefault:1,penMonthly:0.5,
   cga:0,other:0,calDate:'',calValue:0,quociente:false,dedEsp:4587.09,
   adiantRecebido:false,baseResgatada:false,premioResgatado:0,resgateDate:'',hrConfirmDate:'',
@@ -1027,6 +1027,14 @@ function validateSetup(S){
       if(!(S.rem[y]>=S.partialAmount)) err('partialAmount','Em Carreira, indica quanto falta declarar em '+y+'. O total do ano tem de incluir pelo menos o valor já declarado.');
     }
   }
+  // Extrato importado cujo último ano tem meses completos de 30 dias em falta: o valor declarado seria tratado como total do ano.
+  if(Number.isInteger(ry)&&!S.ssComplete&&!S.partialMonth&&!S.partialAmount&&S.days[ry]==null){
+    const range=/^(\d{4})\s*[-–]\s*(\d{4})$/.exec(S.ssSource||''), days=S.reportedDays[ry];
+    const first=isDate(S.ssStart)&&+S.ssStart.slice(0,4)===ry;
+    if(range&&+range[2]===ry&&!first&&Number.isInteger(days)&&days>0&&days<360&&days%30===0&&S.rem[ry]>0)
+      warn('rem','O extrato de '+ry+' tem '+days+' dias ('+days/30+' meses). Falta, pelo menos, um mês. O simulador está a usar '+
+        S.rem[ry].toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' € como total do ano. Em Documentos indica o último mês e o que falta declarar, ou importa o extrato completo quando estiver disponível.');
+  }
   if(S.continuous) warn('continuous','Escolheste contar como completos os anos sem indicação dos dias. Se houve interrupções, corrige os dias na tabela em Carreira.');
   if(okS&&okP&&ry<=2100&&Number.isInteger(ry)){
     let missing=0;
@@ -1179,6 +1187,11 @@ function importProfile(text){
   // O antigo pressuposto de 4% não constitui um aumento negociado.
    if(!Object.hasOwn(st,'legacyRaise')&&s.gRB===4){
      s.legacyRaise=true;s.gRB=0;
+   }
+   // Perfis anteriores à 0.18 usavam o primeiro acesso sem redução. Passam à idade pessoal pela carreira à data da reforma.
+   if(!Object.hasOwn(st,'fixedAccess')){
+     s.fixedAccess=false;
+     s.accessChanged=st.mapMethod===false&&!st.ippvManual;
    }
    updateProgression(s);
    s.gRB??=0;
@@ -1340,8 +1353,9 @@ function careerRecords(S,R){
     const days=Math.min(yearDays(y,S.ssStart,end),annualDays(S,y)??inferred);
     const pilot=Math.min(days,yearDays(y,S.pilotStart,end),S.pilotDays[y]??360);
     let counted=y<1994?days>0:days>=120, flying=y<1994?pilot>0:pilot>=120;
-    if(!counted&&y>=1994){short+=days;if(short>=120){counted=true;short-=120;}}
-    if(!flying&&y>=1994){shortPilot+=pilot;if(shortPilot>=120){flying=true;shortPilot-=120;}}
+    // Um grupo de anos curtos completa 120 dias e conta um só ano. O excedente não transita (regra da SS).
+    if(!counted&&y>=1994){short+=days;if(short>=120){counted=true;short=0;}}
+    if(!flying&&y>=1994){shortPilot+=pilot;if(shortPilot>=120){flying=true;shortPilot=0;}}
     rows.push({y,days,pilot,counted,flying,rem:remAnnual(S,y)*(y===last?days/360:1)});
   }
   return rows;
@@ -1362,9 +1376,10 @@ function careerParts(S,R){
   const art5=round(pilotBonus(S).rate*pilots/100),art6=round(S.extraBonus*acquired/100),cga=faY(S);
   return {rg,pilots,C3,C4,art5,art6,cga,totalRG:rg+art5+art6,total:rg+art5+art6+cga};
 }
-function careerLen(S,R){ return careerParts(S,R).total; }
+// Anos de carreira para a idade pessoal (art. 20.º n.º 8 do DL 187/2007). A bonificação oficiosa do art. 5.º só entra se o perfil o indicar.
+function ageCareer(S,R){ const p=careerParts(S,R); return p.total-(S.art5Age===false?p.art5:0); }
 function ippvAge(S,R){
-  const exc=Math.floor(Math.max(0,careerLen(S,R)-40));
+  const exc=Math.floor(Math.max(0,ageCareer(S,R)-40));
   return Math.max(Number(S.ippvMinAge), S.ipp-(Number(S.ippvRedMonths)*exc)/12);
 }
 const accessDate=S=>addMonths(D(S.birth),Math.round(S.ipp*12));
@@ -1381,12 +1396,15 @@ function ippvDate(S){
   return firstDate(addMonths(birth,Math.round(S.ippvMinAge*12)),accessDate(S),
     d=>d>=addMonths(birth,Math.round(ippvAge(S,d)*12)));
 }
-// Convenção de meses intermédios. Uma data oficial substitui integralmente a estimativa.
-function referenceDate(S,R){
-  if(S.ippvManual||!S.mapMethod) return ippvDate(S);
+// Data pessoal de acesso. O art. 20.º n.º 8 conta a carreira à data do requerimento, limitada aos 65 anos.
+// Uma data oficial substitui a estimativa. A opção «fixedAccess» mantém o método antigo, com um ponto fixo.
+function personalDate(S,R){
+  if(S.ippvManual) return D(S.ippvManual);
+  if(S.fixedAccess) return ippvDate(S);
   const end=new Date(Math.min(+R,+accessDate(S)));
   return addMonths(D(S.birth),Math.round(ippvAge(S,end)*12));
 }
+const referenceDate=personalDate;
 function art9Months(S,R){
   // Art. 9 do DL 156/2009. A taxa depende dos meses elegiveis.
   const end=new Date(Math.min(+R,+accessDate(S)));
@@ -1534,7 +1552,7 @@ function funding(s,rule){
   const f=calFactor(S);
   const sc=ssSpac(S,R);
   const b65=addMonths(birth,Math.round(S.ipp*12));
-  const ippv=ippvDate(S), adjustmentDate=referenceDate(S,R);
+  const ippv=personalDate(S,R), adjustmentDate=ippv;
   const a9m=art9Months(S,R), a9=sc.coef;
   const ss={central:sc.central*f, low:sc.central*f, high:sc.high*f};   // central: teto 92% × RR2 · alta: teto 92% × RR1 (as duas leituras do mapa do SPAC)
   const monthsEarly=earlyMonths(S,R);
@@ -1936,6 +1954,11 @@ function renderTasks(){
     const capped=sc.bonified>sc.central&&cents(sc.central)===cents(.92*sc.RR2);
     const maxGuarantee=model.base.gPct===S.gMax/100;
     const samePension=rows.every(x=>cents(x.pension)===cents(rows[0].pension));
+    // Limite superior: acréscimos contados desde a pensão completa. Depende de confirmação escrita da TAP.
+    const fromFull=!S.jubileeManual&&!model.base.rule.assumed&&model.base.earned&&+model.base.Dfull<+rows[0].start?
+      jubileeAward(S,model.base.Dfull,model.base.workedTo,model.base.earned,model.base.RB):null;
+    const fromFullNote=fromFull&&fromFull.extra>rows[0].extra?
+      '<p class="note"><b>Hipótese a confirmar com a TAP:</b> se os acréscimos contarem desde a pensão completa ('+fd(model.base.Dfull)+'), os meses adicionais passam de '+rows[0].extra+' para '+fromFull.extra+' e o jubileu bruto para '+eur(fromFull.amount,2)+' ('+(fromFull.amount>=rows[0].amount?'+':'')+eur(fromFull.amount-rows[0].amount,2)+' face ao cenário 1). Não altera a pensão nem o complemento mensal.</p>':'';
     const explanation=equalPay&&samePension?
       (capped?'Sem a compra, a pensão da Segurança Social já atinge o limite usado na simulação de 92% da remuneração de referência da carreira. ':'')+
       (maxGuarantee?'A garantia mensal da TAP também já atingiu o máximo de '+pct(model.base.gPct,0)+' da remuneração base. ':''):'';
@@ -1948,6 +1971,7 @@ function renderTasks(){
      (delta>0?'Na hipótese de compra aceite, passas de '+rows[0].extra+' para '+rows[1].extra+' meses adicionais. O aumento resulta do '+added+'. Cada mês vale '+eur(model.base.RB,2)+'. ':delta===0?'Os dois primeiros cenários têm o mesmo número de meses adicionais. ':'O número de meses varia com a data de início dos acréscimos. ')+
      'O jubileu é pago uma vez. '+(equalPay?'O total mensal mantém-se igual nestas três simulações. ':'A pensão pública e o complemento são calculados separadamente. Se a compra antecipar a idade pessoal de reforma, pode haver mais anos de trabalho a contar para o complemento normal. ')+
      explanation+'Se a TAP também recusar reconhecer o tempo teórico, aplica-se o cenário 1. '+(S.cga?'O total mensal inclui ainda a pensão de serviço público. ':'')+'</p>'+
+     fromFullNote+
      '<p class="note">'+esc(finance.status)+'. A comparação considera '+model.rate+'% adicionais apenas pelo serviço na TAP. '+(finance.pilotCost==null?'O custo pessoal da compra ainda não está confirmado. ':'')+
      (model.rate===30?' Inclui os 5% indicados como pagos pelo piloto.':'')+
      (S.ippvManual||S.fullManual||S.jubileeManual?' As datas oficiais do perfil têm prioridade. Confirma se se aplicam a cada hipótese.':'')+
@@ -1997,8 +2021,7 @@ function renderTasks(){
      (r.rule.special?'pela fórmula especial do n.º 9.1.':'por serviço após '+fd(r.ippv)+'.'):(r.covered&&S.otherAirline?'Excluído por exercício como piloto noutra companhia após a reforma.':'Confere a data de admissão e o enquadramento em Benefícios.'));
    renderJubilee(r);
    tile('Jubileu bruto estimado · pagamento único',eur(r.premio,2),r.earned?mm(r.premioMesesReceber)+' meses de base · acréscimos desde '+fd(r.jubileeStart)+' · '+(S.jubileeManual?'data indicada':'por confirmar')+' · líquido estimado '+eur(r.premioNet)+' · pagamento em '+iso(r.payment).slice(0,7):'Sem prémio incluído neste cenário');
-  tile('Primeiro dia sem redução por antecipação',fd(r.ippv),(S.ippvManual?'Data oficial indicada':'Estimativa')+(r.covered?' · Pensão completa para a parte inicial do prémio em '+fd(r.Dfull):''));
-  if(S.mapMethod&&!S.ippvManual) tile('Referência do mapa',fd(r.adjustmentDate),'Usada apenas para calcular os meses de bonificação ou antecipação deste cenário.');
+  tile('Primeiro dia sem redução por antecipação',fd(r.ippv),(S.ippvManual?'Data oficial indicada':S.fixedAccess?'Estimativa pela primeira data sem penalização':'Estimativa pela carreira à data da reforma')+(r.covered?' · Pensão completa para a parte inicial do prémio em '+fd(r.Dfull):''));
   if(r.cga) tile('CGA',eur(r.cga),'Prestação indicada no perfil');
   $('tiles').innerHTML=t.join('');
   $('tilesNote').textContent='Pensão da Segurança Social antes de somar bonificações ou descontar penalizações mensais · '+eur(sc.base,2)+' · RR2 '+eur(sc.RR2,2)+(sc.RR1?' · RR1 '+eur(sc.RR1,2):'')+' · '+sc.rg+' anos do regime geral, dos quais '+sc.pilots+' de piloto. A pensão líquida desconta o IRS adicional da pensão e exclui os outros rendimentos.';
@@ -2018,7 +2041,7 @@ function flagsFor(r){
     if(row.y>S.refYear&&row.y<=r.R.getUTCFullYear())
       flags.push(row.y+' · Tabela salarial '+pct((row.base??S.gRB)/100,1)+' · Bruto anual previsto '+pct((row.gross??S.gRem)/100,1)+'.');
   }
-  if(S.mapMethod&&!S.ippvManual) flags.push('A referência do mapa usa a carreira apurada no cenário até à idade limite. Pode ser anterior ao primeiro acesso efetivo estimado.');
+  if(!S.fixedAccess&&!S.ippvManual) flags.push('A idade pessoal usa a carreira apurada à data de cada cenário, até aos 65 anos (art. 20.º n.º 8 do DL 187/2007). Confirma com o CNP se a bonificação do art. 5.º conta para esse efeito.');
   if(r.penalized) flags.push('Simulação condicionada à admissão da reforma antecipada pelo CNP. Admite penalização do artigo 36.º, sem prémio. O complemento parte da pensão antes dos cortes. Confirma eventual restituição do tempo adquirido.');
   if(r.covered&&r.R<r.Dfull) flags.push('Ainda sem pensão completa nesta estimativa. Confirma o direito ao prémio com a companhia.');
   if(r.R>r.b65) flags.push('Após a idade de acesso a bonificação fica limitada. Confirma os dias de descontos e a atividade permitida.');
@@ -2414,7 +2437,8 @@ const SETUP=[
   {k:'ippvMinAge',lock:2,l:'Idade mínima de acesso',t:'number',step:1,u:'anos',h:'60 anos.'},
   {k:'ippvCalc',t:'calc',calc:'ippv',l:'Primeiro acesso sem penalização',h:'Uma data oficial indicada por ti substitui a estimativa.'},
   {k:'ippvManual',l:'Primeiro dia sem penalização confirmado pelo CNP',t:'date',h:'Deixa em branco para usar a estimativa. Preenche só se o CNP te indicou uma data que tenha em conta a tua carreira de piloto.',src:'Confirmação do CNP para o regime dos pilotos.'},
-  {k:'mapMethod',l:'Recalcular a data de referência para cada data de reforma?',t:'bool',h:'Mantém «Não» para usar a primeira data sem penalização. Escolhe «Sim» apenas para reproduzir um mapa que recalcula a carreira em cada cenário. A data oficial indicada acima tem prioridade.'},
+  {k:'art5Age',l:'A bonificação oficiosa do art. 5.º conta para a idade pessoal?',t:'bool',h:'«Sim» reproduz o mapa do SPAC. A simulação da Segurança Social não a conta, porque só a apura no pedido de pensão. Confirma com o CNP. A data oficial indicada acima tem prioridade.'},
+  {k:'fixedAccess',l:'Usar a primeira data sem penalização (método antigo)?',t:'bool',h:'Mantém «Não». O art. 20.º n.º 8 do DL 187/2007 calcula a idade pessoal com a carreira que tiveres à data do requerimento. «Sim» usa a primeira data em que a idade iguala a idade pessoal calculada com a carreira desse dia. A data oficial indicada acima tem prioridade.'},
   {k:'art9Rate',lock:2,l:'Bonificação mensal da SS (art. 9.º do DL 156/2009)',t:'number',step:0.05,u:'%',h:'1% por mês.'},
   {k:'fullCalc',t:'calc',calc:'full',l:'Pensão completa: data em uso',h:'Calculada a partir da carreira e do enquadramento na TAP.'},
   {k:'jubileeManual',l:'Quando começou a contar o tempo para o acréscimo de jubileu?',t:'date',h:'Só preenche se a TAP confirmou esta data para o prémio. Deixa em branco para ver a estimativa.'},
@@ -2565,7 +2589,8 @@ function bonusSetup(){
       '<div><span>'+label+'</span><output data-calc="'+k+'">—</output></div>').join('')+'</div>'+
     '<p class="guide">A data da Segurança Social indica quando podes começar a receber a pensão sem redução por antecipação. A data de pensão completa determina a parte inicial do prémio. Para os acréscimos, a estimativa usa a mais tardia destas duas datas, salvo equiparação especial ou confirmação da TAP.</p>'+
     '<details id="bonusAdvanced"><summary>Datas confirmadas pelo CNP ou pela TAP e ajustes do mapa <small id="bonusActive"></small></summary>'+
-    fields(['ippvManual','mapMethod','fullManual','jubileeManual'])+'</details>'+
+    '<p id="accessChanged" class="guide" hidden>Este perfil usava a primeira data sem penalização. Passámos a calcular a idade pessoal com a carreira à data da reforma, como prevê o art. 20.º n.º 8 do DL 187/2007. Os resultados podem mudar. Podes voltar ao método antigo nas opções abaixo.</p>'+
+    fields(['ippvManual','art5Age','fixedAccess','fullManual','jubileeManual'])+'</details>'+
     '<details><summary>Regras de cálculo</summary><p class="note">'+esc(FIELD.bonus.h)+'</p>'+
     fields(['ipp','ippvMinAge','ippvRedMonths','art9Rate'])+'</details>';
 }
@@ -3067,6 +3092,7 @@ function onSetupChange(e,typing=false){
     if(!typing&&['gRB','gRem'].includes(d.k)&&el.value==='')el.value='0';
     if(d.k==='gRB')S.legacyRaise=false;
     if(['includeSteps','gRem'].includes(d.k))S.grossAdjusted=false;
+    if(['fixedAccess','art5Age','ippvManual'].includes(d.k))S.accessChanged=false;
      if(['VB','VE','VS','copRelease','cmdRelease','refYear'].includes(d.k)){
        updateProgression(S,['VB','VE','VS'].includes(d.k)||(!S.cmdRelease&&!S.copRelease));if(!typing)syncInputs();
      }
@@ -3180,7 +3206,7 @@ function refreshStatus(){
     if(key==='fiveStatus') el.closest('label').hidden=S.bonus!==10;
     if(key==='fiveQuote') el.closest('label').hidden=(S.bonus!==10||S.fiveStatus!=='paid')&&!(S.fiveQuote<0);
     if(key==='priorQuote'||key==='tapOnly') el.closest('label').hidden=S.pilotStart>=S.tapStart&&!S[key];
-    if(key==='mapMethod') el.disabled=!!S.ippvManual;
+    if(key==='fixedAccess'||key==='art5Age') el.disabled=!!S.ippvManual;
     if(key==='extraBonus'){
       el.max=S.bonus?40-S.bonus:0;
       el.min=0;
@@ -3193,11 +3219,13 @@ function refreshStatus(){
   const v=validateSetup(S), bad=new Set(v.errors.map(e=>e.k)), list=(a,c)=>a.map(e=>`<div class="flag ${c}">${esc(e.msg)}</div>`).join('');
   const active=[];
   if(S.ippvManual) active.push('data do CNP');
-  else if(S.mapMethod) active.push('referência por cenário');
+  else if(S.fixedAccess) active.push('primeira data sem penalização');
+  else if(S.art5Age===false) active.push('sem art. 5.º na idade pessoal');
   if(S.jubileeManual&&tapCovered(S))active.push('início do jubileu');
   if(S.fullManual&&tapCovered(S)) active.push('data dos RH');
   $('bonusActive').textContent=active.length?' · '+active.join(' · '):'';
-  if(['ippvManual','fullManual','jubileeManual','mapMethod'].some(k=>bad.has(k))) $('bonusAdvanced').open=true;
+  if(['ippvManual','fullManual','jubileeManual','fixedAccess','art5Age'].some(k=>bad.has(k))) $('bonusAdvanced').open=true;
+  if($('accessChanged')){ $('accessChanged').hidden=!S.accessChanged; if(S.accessChanged) $('bonusAdvanced').open=true; }
   $('tapReview').hidden=!tapCovered(S);
   $('tapRule').textContent='Preenche primeiro os campos assinalados com * para calcular a data de pensão completa.';
   $('tapOutcome').textContent='';
@@ -3223,7 +3251,7 @@ function refreshStatus(){
   if(dates&&tapCovered(S)) notes.push(setupResult.rule.label+' · Confere o enquadramento e o financiamento em Benefícios.');
   if(info.uncertain&&info.other) notes.push('Confirma com o CNP os anos da FA/CGA até 2001.');
   if(!dates) notes.push('As datas aparecem quando os dados obrigatórios estiverem completos.');
-  else if(S.mapMethod&&!S.ippvManual) notes.push('Referência do mapa para o ajuste mensal em '+fd(referenceDate(S,D(S.R)))+'.');
+  else if(!S.ippvManual) notes.push((S.fixedAccess?'Primeira data sem penalização':'Idade pessoal pela carreira à data da reforma')+' em '+fd(personalDate(S,D(S.R)))+'.');
   $('ippvNote').textContent=notes.join(' ');
   renderRbHist(); applyIdentity();
 }
