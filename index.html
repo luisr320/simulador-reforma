@@ -857,7 +857,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.32.0</footer>
+<footer id="appVersion">Ver. 0.32.1</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1463,7 +1463,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.32.0';   // atualizada por tools/version.cjs
+const APP_VERSION='0.32.1';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -4242,14 +4242,18 @@ $('simFile').addEventListener('change',async e=>{
 $('simRemove').addEventListener('click',()=>{S.ssSim=null;$('simStatus').textContent='';save();refreshStatus();renderSim();});
 // Faltas ao serviço: texto do estado atual (para o cartão e para o resultado da importação).
 function absenceSummary(){
-  let bonus=null,auto=null;
+  let bonus=null,auto=null,from=null,early=null;
   try{
     if(isDate(S.R)&&isDate(S.birth)&&isDate(S.ssStart)){
       const R=D(S.R);
       bonus=art9Months(S,R);auto=statementAbsence(S,R);
+      from=personalDate(S,R);
+      // Com a compra de tempo de piloto financiada pela TAP (passo seguinte), a idade pessoal pode recuar.
+      early=tapCovered(S)?personalDate(tapScenario(S),R):from;
+      if(!(from instanceof Date)||isNaN(+from)||!(early instanceof Date)||isNaN(+early)){from=null;early=null;}
     }
-  }catch(e){bonus=null;auto=null;}
-  return {bonus,auto};
+  }catch(e){bonus=null;auto=null;from=null;early=null;}
+  return {bonus,auto,from,early};
 }
 function absenceMargin(){
   // Dias de falta a mais que custariam mais um mês de bonificação.
@@ -4265,7 +4269,7 @@ function renderDays(){
   const has=!!S.monthDays;
   for(const el of box.querySelectorAll(':scope > p,:scope > details,[data-drop]'))el.hidden=has;
   $('daysReplace').hidden=!has;$('daysRemove').hidden=!has;
-  const {bonus,auto}=absenceSummary();
+  const {bonus,auto,from,early}=absenceSummary();
   const manual=Number(S.absentDays)||0;
   const fm=k=>k.slice(5)+'/'+k.slice(0,4);
   let text='',result='',badgeHtml='';
@@ -4276,10 +4280,16 @@ function renderDays(){
       if(auto.notYet)text='A tua idade pessoal ('+fd(personalDate(S,D(S.R)))+') é depois do último mês do extrato ('+fm(md.last)+'). Ainda não há faltas do extrato a contar.';
       else text=auto.days+' dias de falta no extrato mensal, de '+fm(auto.from)+' a '+fm(auto.to)+(manual?', mais '+manual+' previstos depois':'')+'. Bonificação da Segurança Social: '+bonus+' meses.'+margin;
       if(auto.uncovered&&!auto.notYet)text+=' O extrato começa em '+fm(md.first)+', depois do primeiro mês a contar: os meses anteriores não entram. Descarrega um extrato que comece mais cedo.';
-    }else if(manual||bonus!=null){
-      text=(manual?manual+' dias de falta indicados à mão. ':'')+'Bonificação da Segurança Social: '+bonus+' meses.'+margin+(manual?'':' Importa o extrato mensal para contares as faltas desde a idade pessoal.');
+      if(!auto.notYet&&early&&from&&early<from&&md.first>early.toISOString().slice(0,7))text+=' Se a compra de tempo de piloto financiada pela TAP for aceite, a idade pessoal recua para '+fd(early)+' e o extrato terá de começar em '+early.toISOString().slice(0,7).slice(5)+'/'+early.toISOString().slice(0,4)+' ou antes.';
+    }else{
+      text=(manual?manual+' dias de falta indicados à mão. ':'')+'Bonificação da Segurança Social: '+bonus+' meses.'+margin;
+      if(from){
+        const ym=d=>d.toISOString().slice(0,7),first=early<from?early:from;
+        text+=' A tua idade pessoal, com os dados atuais, é '+fd(from)+'. Descarrega o extrato mensal desde '+ym(first)+'.'+(early<from?' Se a compra de tempo de piloto financiada pela TAP for aceite (passo Benefícios TAP), a data recua para '+fd(early)+': com um extrato que comece nesse mês cobres os dois casos.':'');
+      }
     }
   }
+  if(bonus==null&&!has)text='Quando os dados obrigatórios estiverem completos, aqui aparece o mês a partir do qual deves descarregar o extrato mensal.';
   if(info)info.textContent=text;
   if(has){
     const md=S.monthDays;
