@@ -847,7 +847,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.30.1</footer>
+<footer id="appVersion">Ver. 0.31.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -874,7 +874,7 @@ const DEFAULT_STATE = {
   queries:[],
   ssSource:'',ssThrough:'',ssComplete:false,paySource:'',faChecked:false,faEvidence:'',
   name:'',role:'',birth:'',ssStart:'',tapStart:'',pilotStart:'',R:'',refYear:2026,presets:[],
-  otherAirline:false,serviceEnd:'',unworkedMonths:0,requestDate:'',preDeal:false,preBase:null,
+  otherAirline:false,serviceEnd:'',unworkedMonths:0,absentDays:0,requestDate:'',preDeal:false,preBase:null,
    nextAnnuity:'',milService:false,milStart:'',milDisp:'',cgaStart:'',faYears:0,annex:false,
   bonus:0,extraBonus:0,ipp:65,ippvRedMonths:4,ippvMinAge:60,ippvManual:'',
   art9:true,art9Rate:1,fixedAccess:false,art5Age:true,accessChanged:false,fullManual:'',jubileeManual:'',legacyRaise:false,previousFullDate:'',previousPresumption:false,
@@ -1256,6 +1256,7 @@ function validateSetup(S){
      if(S.preDeal&&!S.serviceEnd)err('serviceEnd','Indica quando terminou o serviço efetivo antes da pré-reforma.');
      if(S.preDeal&&S.preBase!=null&&!(S.preBase>0))err('preBase','O valor confirmado para as prestações complementares deve ser positivo.');
      if(!Number.isInteger(S.unworkedMonths)||S.unworkedMonths<0||S.unworkedMonths>1200)err('unworkedMonths','Indica meses completos sem serviço efetivo, a partir de zero.');
+     if(!Number.isInteger(S.absentDays)||S.absentDays<0||S.absentDays>3650)err('absentDays','Indica os dias de falta ao serviço a partir de zero.');
    }
    if(S.nextAnnuity&&(!isDate(S.nextAnnuity+'-01')||S.nextAnnuity<=(S.paySource||S.refYear+'-12')))
      err('nextAnnuity','O mês da próxima anuidade deve ser posterior ao recibo de referência.');
@@ -1382,7 +1383,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.30.1';   // atualizada por tools/version.cjs
+const APP_VERSION='0.31.0';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -1671,10 +1672,22 @@ function personalDate(S,R){
 }
 const referenceDate=personalDate;
 function art9Months(S,R){
-  // Art. 9 do DL 156/2009. A taxa depende dos meses elegiveis.
+  // Art. 9 do DL 156/2009. A taxa depende dos meses elegíveis.
+  // Critério do CNP e da DGSS, segundo o SPAC (23-12-2026): somam-se os dias trabalhados entre a idade pessoal e a reforma, em meses
+  // de 30 dias, e divide-se por 30; a parte inteira são os meses bonificados. Sem faltas, dá os meses completos a partir do mês seguinte.
   const end=new Date(Math.min(+R,+accessDate(S)));
   const start=referenceDate(S,R);
-  return Math.max(0,monthsBetween(start,end)-1);
+  const span=360*(end.getUTCFullYear()-start.getUTCFullYear())+day360(end)-day360(start);
+  return Math.max(0,Math.floor((span-1-(Number(S.absentDays)||0))/30));
+}
+// Anos a comprar pelo art. 6.º para chegar à idade pessoal mínima (60 anos): a carreira contada tem de chegar a 40 + (65 − 60) × 12 / 4 = 55 anos.
+function minPurchase(S,R){
+  const p=careerParts(S,R);
+  const target=40+Math.ceil((Number(S.ipp)-Number(S.ippvMinAge))*12/(Number(S.ippvRedMonths)||4));
+  const have=p.total-(S.art5Age===false?p.art5:0);
+  const full=careerParts(tapScenario(S),R);
+  const max=Math.max(0,Math.round(full.art6));
+  return {target,have,needed:Math.max(0,target-have),max,date:personalDate(tapScenario(S),R)};
 }
 function earlyMonths(S,R){
   const start=referenceDate(S,R);
@@ -2451,8 +2464,9 @@ function flagsFor(r){
     if(row.y>S.refYear&&row.y<=r.R.getUTCFullYear())
       flags.push(row.y+' · Tabela salarial '+pct((row.base??S.gRB)/100,1)+' · Bruto anual previsto '+pct((row.gross??S.gRem)/100,1)+'.');
   }
+  if(r.totalHigh-r.total>1)flags.push('A pensão da Segurança Social usa o teto de 92 % sobre a RR2, que é a prática atual do CNP segundo o SPAC. O SPAC contesta-a em tribunal. Com o teto sobre a RR1, o total mensal seria '+eur(r.totalHigh,2)+' (hipótese, não usada nos cálculos).');
   if(S.ssSim){const sm=simSummary();if(sm.kind==='warn')flags.push('A simulação da Segurança Social difere do simulador ('+sm.text.replace(/^Diverge · /,'')+'). Abre Documentos para ver a conferência e as causas prováveis.');}
-  if(!S.fixedAccess&&!S.ippvManual) flags.push('A idade pessoal usa a carreira apurada à data de cada cenário, até aos 65 anos (art. 20.º n.º 8 do DL 187/2007). Confirma com o CNP se a bonificação do art. 5.º conta para esse efeito.');
+  if(!S.fixedAccess&&!S.ippvManual) flags.push('A idade pessoal usa a carreira apurada à data de cada cenário, até aos 65 anos (art. 20.º n.º 8 do DL 187/2007). Confirma com o CNP se a bonificação do art. 5.º conta para esse efeito. Segundo o SPAC, o CNP conta a do art. 5.º e a do art. 6.º, quando requerida.');
   if(r.penalized) flags.push('Simulação condicionada à admissão da reforma antecipada pelo CNP. Admite penalização do artigo 36.º, sem prémio. O complemento parte da pensão antes dos cortes. Confirma eventual restituição do tempo adquirido.');
   if(r.covered&&r.R<r.Dfull) flags.push('Ainda sem pensão completa nesta estimativa. Confirma o direito ao prémio com a companhia.');
   if(r.R>r.b65) flags.push('Após a idade de acesso a bonificação fica limitada. Confirma os dias de descontos e a atividade permitida.');
@@ -2848,7 +2862,7 @@ const SETUP=[
   {k:'ippvMinAge',lock:2,l:'Idade mínima de acesso',t:'number',step:1,u:'anos',h:'60 anos.'},
   {k:'ippvCalc',t:'calc',calc:'ippv',l:'Primeiro acesso sem penalização',h:'Uma data oficial indicada por ti substitui a estimativa.'},
   {k:'ippvManual',l:'Primeiro dia sem penalização confirmado pelo CNP',t:'date',h:'Deixa em branco para usar a estimativa. Preenche só se o CNP te indicou uma data que tenha em conta a tua carreira de piloto.',src:'Confirmação do CNP para o regime dos pilotos.'},
-  {k:'art5Age',l:'A bonificação oficiosa do art. 5.º conta para a idade pessoal?',t:'bool',h:'«Sim» reproduz o mapa do SPAC. A simulação da Segurança Social não a conta, porque só a apura no pedido de pensão. Confirma com o CNP. A data oficial indicada acima tem prioridade.'},
+  {k:'art5Age',l:'A bonificação oficiosa do art. 5.º conta para a idade pessoal?',t:'bool',h:'«Sim» reproduz o mapa do SPAC. A simulação da Segurança Social não a conta, porque só a apura no pedido de pensão. Segundo o SPAC (dezembro de 2026), o CNP conta a bonificação do art. 5.º, e a do art. 6.º quando requerida, nos anos acima de 40. Falta a data oficial para o teu caso. A data oficial indicada acima tem prioridade.'},
   {k:'fixedAccess',l:'Usar a primeira data sem penalização (método antigo)?',t:'bool',h:'Mantém «Não». O art. 20.º n.º 8 do DL 187/2007 calcula a idade pessoal com a carreira que tiveres à data do requerimento. «Sim» usa a primeira data em que a idade iguala a idade pessoal calculada com a carreira desse dia. A data oficial indicada acima tem prioridade.'},
   {k:'art9Rate',lock:2,l:'Bonificação mensal da SS (art. 9.º do DL 156/2009)',t:'number',step:0.05,u:'%',h:'1% por mês.'},
   {k:'fullCalc',t:'calc',calc:'full',l:'Pensão completa: data em uso',h:'Calculada a partir da carreira e do enquadramento na TAP.'},
@@ -2896,6 +2910,7 @@ const SETUP=[
  {id:'tap',title:'7 · Acordo TAP/SPAC e prémio de jubilação',note:'Anexo 2 do RRRGS de 2023. Confirma o enquadramento do teu caso junto da TAP. Os valores fixos do acordo são apresentados abaixo.',fields:[
   {k:'requestDate',l:'Quando apresentas o pedido de pensão?',t:'date',h:'Para a data principal. O complemento usa a remuneração nessa data. Se não souberes, usamos a data da reforma.'},
    {k:'serviceEnd',l:'Primeiro dia sem trabalho efetivo na TAP',t:'date',h:'Só se saíres do serviço antes da reforma. Inclui a passagem à pré-reforma.'},
+   {k:'absentDays',l:'Dias de falta ao serviço depois da idade pessoal',t:'number',step:1,u:'dias',h:'Entram na contagem dos meses de bonificação da Segurança Social: o CNP soma os dias trabalhados desde a idade pessoal e divide por 30, por isso até 30 dias de falta custam, no máximo, 1 mês. Deixa 0 se trabalhaste todos os dias.'},
    {k:'unworkedMonths',l:'Meses completos sem trabalho efetivo',t:'number',step:1,h:'Só no período entre a idade pessoal de reforma e o fim do serviço, para o complemento normal. Confirma com a TAP. Não subtraias automaticamente meses por um dia de baixa.'},
    {k:'preDeal',l:'Celebraste um acordo individual de pré-reforma?',t:'bool',h:'No regime de pré-reforma, confirma quais são as condições do acordo.'},
    {k:'preBase',l:'Base mensal confirmada para os benefícios (€)',t:'number',step:0.01,h:'Usa o valor específico do acordo ou confirmado pela TAP. Não copies a prestação mensal de pré-reforma. Se faltar, estimamos o vencimento na primeira idade de acesso.'},
@@ -3010,7 +3025,7 @@ function tapSetup(g){
   const grid=keys=>'<div class="params">'+keys.map(k=>fieldHTML(FIELD[k])).join('')+'</div>';
   return '<button data-step="0">Alterar enquadramento em Perfil</button><div id="schemeNote" class="guide"></div><div id="tapReview"><h3>Como a TAP determina a data da pensão completa</h3>'+
     '<p class="note" id="tapRule"></p>'+
-     '<details id="workRules"><summary>Pedido, períodos sem serviço, pré-reforma ou outra companhia</summary>'+grid(['requestDate','serviceEnd','unworkedMonths','preDeal','preBase','otherAirline'])+
+     '<details id="workRules"><summary>Pedido, períodos sem serviço, pré-reforma ou outra companhia</summary>'+grid(['requestDate','serviceEnd','unworkedMonths','absentDays','preDeal','preBase','otherAirline'])+
      '<p>Sem indicação em contrário, a estimativa pressupõe trabalho contínuo até à reforma. Em pré-reforma, prevalece a cláusula expressa do acordo. Na sua falta usa-se a primeira das idades pessoal e normal. Confirma o valor com a TAP quando não houver um recibo dessa data. Consulta as deliberações sobre <a href="https://bte.dgcp.mtsss.gov.pt/documentos/2026/3/00450047.pdf#page=3" target="_blank" rel="noopener">pré-reforma</a> e <a href="https://bte.dgcp.mtsss.gov.pt/completos/2026/bte32_2026.pdf#page=148" target="_blank" rel="noopener">anos de serviço para o complemento</a>.</p></details>'+
     '<h3>Quem paga o tempo de piloto adicional?</h3>'+grid(['tapOnly','tapFunding','fiveStatus'])+
     '<details><summary>O que pode ficar a teu cargo?</summary><p>O acordo prevê que a TAP financie a compra de 25% de tempo adicional pelos anos de serviço na empresa, se cumprires as condições dos n.os 4.1 e 4.2. Se a bonificação automática for de 10%, confirma quem paga os 5% em falta ou se a TAP dispensou esse pagamento.</p><p>Se pedires à TAP que compre tempo anterior à admissão, esse custo fica a teu cargo. A empresa pode descontá-lo das verbas de saída, depois do prémio ou da indemnização e, se necessário, do complemento mensal, até 5% da pensão garantida por mês (n.º 4.4).</p></details>'+
@@ -3073,6 +3088,11 @@ function showTapReview(s,r){
   if(!f.blocked){
     lines.push('Parte da TAP · '+money(f.confirmed?s.tapQuote:null)+'. A teu cargo pelo serviço na TAP · '+money(f.pilotCost)+'.');
     if(!f.confirmed&&pilotBonus(s).rate===15) lines.push('Se a Segurança Social reconhecer os 15% automáticos e a TAP pagar os 25% adicionais relativos ao serviço na empresa, essa compra custa-te 0 €.');
+  }
+  if(!rule.assumed&&pilotBonus(s).rate>0){
+    const mp=minPurchase(s,D(s.R));
+    if(mp.needed>0&&mp.needed<=mp.max)lines.push('Compra mínima pelo art. 6.º para a idade pessoal mínima ('+s.ippvMinAge+' anos, '+fd(mp.date)+'): '+mp.needed+(mp.needed===1?' ano':' anos')+' de '+mp.max+' financiáveis. A carreira contada tem de chegar a '+mp.target+' anos e tem '+mp.have+'.');
+    else if(mp.needed>mp.max)lines.push('Mesmo com a compra máxima pelo art. 6.º ('+mp.max+' anos), a carreira contada não chega aos '+mp.target+' anos da idade pessoal mínima.');
   }
   if(s.pilotStart<s.tapStart&&!rule.assumed) lines.push('Serviço anterior à TAP a cargo do piloto, se requerido · '+money(s.priorQuote)+'.');
   let table='';
@@ -3516,7 +3536,7 @@ function updateWizard(v,r){
   }
   $('extraTap').hidden=!tapCovered(S);
    $('schemeNote').textContent='O Anexo 2 exige admissão até 31/12/2007 e inscrição como piloto na Segurança Social em 31/05/2007. Confirma a inscrição nessa data, sobretudo se houve interrupções. Fora desse regime, o plano complementar TAP é de contribuição definida (7,5% da base, 14 vezes por ano, 80% da contribuição pela TAP e 20% pelo piloto). O saldo desse fundo não está incluído na pensão estimada.';
-   if(v.errors.some(e=>['requestDate','serviceEnd','unworkedMonths','preBase'].includes(e.k)))$('workRules').open=true;
+   if(v.errors.some(e=>['requestDate','serviceEnd','unworkedMonths','absentDays','preBase'].includes(e.k)))$('workRules').open=true;
   $('resgateFields').hidden=!S.adiantRecebido;
   renderRedemption();
   updatePartialPanel();
