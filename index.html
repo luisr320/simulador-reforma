@@ -529,6 +529,28 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
  #viewSetup .documentPair .btn small{grid-column:2;font-weight:450}
  #viewSetup #setupBody .params label{scroll-margin-bottom:12px}
 }
+/* Cabeçalho fixo (título, menu e perfil). Só em ecrãs largos e altos; em ecrãs pequenos ocuparia demasiado espaço. */
+@media screen and (min-width:851px) and (min-height:541px){
+ header{position:sticky;top:0;z-index:30;background:var(--page);padding-block:10px;border-bottom:1px solid var(--line);box-shadow:0 0 0 100vmax var(--page);clip-path:inset(0 -100vmax)}
+ html{scroll-padding-top:var(--head,0px)}
+ :is(#viewSetup,#simBody) .rail{top:calc(var(--head,0px) + 12px);max-height:calc(100dvh - var(--head,0px) - 146px)}
+ .live{top:var(--head,0px)}
+}
+#guide{box-sizing:border-box;width:min(900px,95vw);max-height:90vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
+#guide::backdrop{background:rgba(0,0,0,.52)}
+#guide .row{justify-content:space-between;align-items:flex-start}
+#guide h2{margin:0}
+#guide h3{margin:0 0 4px;font-size:14px;color:var(--accent)}
+#guide p,#guide ol,#guide ul{margin:0 0 6px}
+#guide ol,#guide ul{padding-left:20px}
+#guide li{margin:2px 0}
+#guide .lead{margin:6px 0 14px;color:var(--ink2)}
+#guide .cols{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px}
+#guide .cols>div{break-inside:avoid;margin-bottom:10px}
+#guide .limits{margin-top:6px;padding:10px 14px;border-radius:10px;background:var(--warnbg);color:var(--ink)}
+#guide .limits h3{color:var(--warn)}
+#guide button{font-size:14px}
+@media(max-width:700px){#guide{padding:14px}#guide .cols{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -538,6 +560,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <div id="profileBar">
     <div id="profileInfo"><span id="profileOrigin"></span><span id="storageState" role="status"></span></div>
     <div id="profileActions">
+    <button id="openGuide" aria-haspopup="dialog">Guia</button>
     <button id="btnBlank">Novo perfil</button>
     <button id="openProfile" aria-haspopup="dialog">Abrir perfil</button>
     <button id="saveProfile">Exportar perfil</button>
@@ -705,6 +728,45 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 </div></div>
 </main>
 
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="row"><h2 id="guideTitle">Guia rápido do simulador</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
+  <p class="lead">Estima a pensão da Segurança Social e os benefícios do Anexo 2 do acordo TAP/SPAC para pilotos. Serve para planear. Os valores são estimativas e os teus dados ficam só neste navegador.</p>
+  <div class="cols">
+    <div>
+      <h3>Para quem serve</h3>
+      <p><strong>Pilotos da TAP abrangidos pelo Anexo 2</strong> (admitidos até 2007 e pilotos até 31-05-2007): pensão da Segurança Social, complemento e prémio de jubilação. <strong>Outras situações</strong>: só a pensão da Segurança Social, com mais dados preenchidos à mão.</p>
+    </div>
+    <div>
+      <h3>O que preparar</h3>
+      <ul>
+        <li>Extrato anual da carreira contributiva (PDF da Segurança Social Direta).</li>
+        <li>Recibos de vencimento da TAP em PDF, os mais recentes e os do ano em curso.</li>
+        <li>Datas de nascimento, admissão e início como piloto; serviço militar ou CGA, se existir.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Como usar</h3>
+      <ol>
+        <li>Em <strong>Configuração</strong>, abre <strong>Documentos</strong> e importa o extrato e os recibos. Os ficheiros são lidos só neste dispositivo.</li>
+        <li>Confere <strong>Perfil</strong>, <strong>Carreira</strong>, <strong>Remuneração</strong> e <strong>Reforma</strong>. Os recibos completam o ano em curso automaticamente.</li>
+        <li>Em <strong>Simulação</strong>, escolhe o <strong>Início da reforma</strong> e lê «Quanto podes receber?».</li>
+        <li>Lê os <strong>Pontos a confirmar</strong>. Em <strong>Diligências</strong> regista os pedidos enviados e as respostas.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>Como ler os números</h3>
+      <ul>
+        <li>Um valor marcado como «estimativa» baseia-se nas regras e nos teus documentos.</li>
+        <li>Quando recebes uma confirmação (data de acesso do CNP, pensão completa ou saldo do jubileu), regista-a. Passa a substituir a estimativa.</li>
+        <li>Usa <strong>Exportar perfil</strong> para guardares uma cópia. O ficheiro contém dados pessoais e financeiros. <strong>Abrir perfil</strong> importa-o como perfil novo.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="limits">
+    <h3>O que o simulador não faz</h3>
+    <p>Não determina o direito à reforma e não substitui o requerimento ao CNP, à TAP ou à CGA. Algumas interpretações dependem de confirmação oficial: a idade pessoal de acesso e o efeito da bonificação, o limite de 92 %, e o início dos acréscimos do prémio. A leitura de recibos foi afinada para os da TAP. <strong>Antes de decidires a reforma, comprar tempo (art. 6.º do DL 156/2009) ou resgatar o prémio, confirma por escrito com o CNP, a TAP e o SPAC.</strong></p>
+  </div>
+</dialog>
 <dialog id="profilePicker" aria-labelledby="profileTitle">
   <h2 id="profileTitle">Abrir perfil</h2>
   <p>Os perfis ficam guardados neste navegador. Para teres uma cópia fora deste dispositivo, usa «Exportar perfil».</p>
@@ -745,7 +807,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.19.0</footer>
+<footer id="appVersion">Ver. 0.20.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -3617,6 +3679,15 @@ $('viewSetup').addEventListener('click',onSetupClick);
 $('viewSetup').addEventListener('toggle',e=>{
   if(e.target.matches('#docSections .docrow'))syncDocToggle();
 },true);
+$('openGuide').addEventListener('click',()=>$('guide').showModal());
+if(typeof ResizeObserver!=='undefined'){
+  // O cabeçalho fixo empurra para baixo os elementos que também ficam fixos.
+  const head=document.querySelector('body > header');
+  const syncHead=()=>document.documentElement.style.setProperty('--head',getComputedStyle(head).position==='sticky'?head.offsetHeight+'px':'0px');
+  new ResizeObserver(syncHead).observe(head);
+  window.addEventListener('resize',syncHead);
+  syncHead();
+}
 $('btnBlank').addEventListener('click',()=>{
   switchProfile(()=>createProfile(blankState()));
 });
