@@ -858,7 +858,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.32.10</footer>
+<footer id="appVersion">Ver. 0.32.11</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1468,7 +1468,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.32.10';   // atualizada por tools/version.cjs
+const APP_VERSION='0.32.11';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -2181,7 +2181,7 @@ function save(){
 function flushProfile(){if(savingTimer)save();}
 function adopt(state,handle,name){
   clearTimeout(savingTimer);savingTimer=null;
-  S=state;fileHandle=handle;fileName=name;dirty=false;rev++;savedAt='';storageError='';recovered=false;otherWindow=false;clearDraft();
+  S=state;profileIsNew=!handle&&!name;fileHandle=handle;fileName=name;dirty=false;rev++;savedAt='';storageError='';recovered=false;otherWindow=false;clearDraft();
 }
 function switchProfile(load){
   flushProfile();
@@ -3222,7 +3222,7 @@ function nextLabel(i){
   const next=flow[flow.indexOf(i)+1];
   return (next===9?'Diligências':steps[next][0])+' →';
 }
- let step=6, stepErrors=[], seen=new Set(), setupResult=null;
+ let step=6, stepErrors=[], seen=new Set(), setupResult=null, profileIsNew=false;
 function partialPanel(){
   return '<h3>1. O que já foi declarado à Segurança Social</h3>'+
     '<div id="statementSummary" hidden><div class="params"><label>Até que mês há salários no extrato?<input id="statementMonth" readonly></label><label>Valor bruto que já aparece no extrato (€)<input id="statementAmount" readonly></label><label>Dias de descontos no extrato<input id="statementDays" readonly></label></div>'+
@@ -3569,7 +3569,9 @@ function refreshDocumentBadges(now=new Date()){
 function updateWizard(v,r){
   stepErrors=v.errors;
   const issues=v.errors.map(e=>Number(targetFor(e.k)?.closest('[data-page]')?.dataset.page??7));
-  const ready=flow.map(i=>i===8?!!r:!issues.includes(i)&&(!!r||seen.has(i)||(i===6&&!!(S.ssSource&&S.paySource))||(i===9&&!!S.queries.length)));
+  // Num perfil novo, uma etapa só fica com ✓ depois de a abrires: os valores por defeito não contam como confirmados.
+  const ready=flow.map(i=>i===8?!!r:!issues.includes(i)&&((!!r&&!profileIsNew)||seen.has(i)||(i===6&&!!(S.ssSource&&S.paySource))||(i===9&&!!S.queries.length)));
+  if(profileIsNew){const last=flow.indexOf(8);ready[last]=ready[last]&&ready.every((ok,k)=>k===last||ok);}
    const count=ready.filter(Boolean).length;
    $('setupProgress').value=count;
    $('progressText').textContent=count+' de '+flow.length+' etapas preparadas';
