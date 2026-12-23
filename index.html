@@ -832,7 +832,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.27.0</footer>
+<footer id="appVersion">Ver. 0.27.1</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2105,7 +2105,7 @@ if(typeof window!=='undefined'&&typeof fetch==='function'&&/^https?:$/.test(loca
   const local=$('appVersion').textContent.replace(/^Ver\.\s*/,'').trim();
   let lastCheck=0,offered='';
   window.checkVersion=async force=>{
-    if(!force&&Date.now()-lastCheck<300000)return;
+    if(!force&&Date.now()-lastCheck<15000)return;
     lastCheck=Date.now();
     try{
       const res=await fetch('versao.json?t='+Date.now(),{cache:'no-store'});
@@ -2124,8 +2124,10 @@ if(typeof window!=='undefined'&&typeof fetch==='function'&&/^https?:$/.test(loca
     if(dirty&&!draftOk&&hasData()&&!confirm('Há alterações que não estão guardadas num ficheiro nem no rascunho do navegador. Se atualizares, perdem-se. Queres continuar?'))return;
     location.reload();
   };
-  setInterval(()=>window.checkVersion(),1800000);
+  setInterval(()=>window.checkVersion(),300000);
+  setTimeout(()=>window.checkVersion(),20000);
   window.addEventListener('focus',()=>window.checkVersion());
+  window.addEventListener('pageshow',()=>window.checkVersion());
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.checkVersion();});
 }
 const TODAY = new Date(Date.UTC(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()));
