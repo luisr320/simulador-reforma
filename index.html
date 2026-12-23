@@ -858,7 +858,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.33.4</footer>
+<footer id="appVersion">Ver. 0.33.5</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1482,7 +1482,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.33.4';   // atualizada por tools/version.cjs
+const APP_VERSION='0.33.5';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -2970,7 +2970,7 @@ const SETUP=[
   {k:'pilotStart',l:'Quando começaste a descontar como piloto?',t:'date',req:1,h:'Indica o primeiro dia em que descontaste para a Segurança Social como piloto, mesmo noutra companhia. O serviço militar é indicado à parte.'},
   {k:'bonus',t:'calc',calc:'bonus',l:'Tempo de piloto que conta a mais sem pagamento',h:'Art. 5.º do DL 156/2009. Até ao fim de 2001 contam os anos contributivos de todas as atividades. Com 15 ou mais anos aplicam-se 15%. Com menos, aplicam-se 10% se já inscrito em 01/06/2007 e 0% nos restantes casos. Confirma a totalização FA/CGA com o CNP.'},
   {k:'extraBonus',l:'Que percentagem de tempo de piloto compraste?',t:'number',step:0.1,u:'%',h:'Se não compraste tempo, deixa 0. Não incluas a bonificação automática. Se queres apenas comparar a hipótese de financiamento pela TAP, consulta a tabela abaixo.'},
-  {k:'faYears',l:'Quantos anos adicionais te foram reconhecidos?',t:'number',step:0.01,u:'anos',h:'Indica apenas o tempo que conta para a reforma e que não está já na Segurança Social. Não somes duas vezes serviço militar e CGA relativos ao mesmo período. Se tiveres dúvidas, confirma com o CNP.',src:'Certidão da CGA / Força Aérea e simulação da SS.'},
+  {k:'faYears',l:'Quantos anos adicionais te foram reconhecidos?',t:'number',step:0.01,u:'anos',h:'Indica o total de anos de serviço militar e de CGA que contam para a reforma e que não estão na Segurança Social. Se a certidão da CGA já inclui o serviço militar, usa só o total dela. Se tiveres dúvidas, confirma com o CNP.',src:'Certidão da CGA / Força Aérea e simulação da SS.'},
   {k:'ipp',lock:2,l:'Idade de acesso dos pilotos',t:'number',step:0.01,u:'anos',req:1,h:'65 (DL 156/2009, art. 4.º): idade-base de que parte a idade pessoal e limite da licença.'},
   {k:'ippvRedMonths',lock:2,l:'Redução da idade por ano de carreira acima de 40',t:'number',step:1,u:'meses',h:'4 meses (DL 119/2018).'},
   {k:'ippvMinAge',lock:2,l:'Idade mínima de acesso',t:'number',step:1,u:'anos',h:'60 anos.'},
