@@ -535,8 +535,10 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 @media(max-width:850px){#profileBar{grid-template-columns:minmax(0,1fr)}#profileInfo,#profileActions,#openGuide{grid-column:1;grid-row:auto}#openGuide{order:3}}
 #draftBar{flex:1 1 100%;width:100%;margin:0;padding:10px 14px;border-radius:10px;background:var(--warnbg);color:var(--ink);border:1px solid var(--warn);display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 #draftBar[hidden],#updateBar[hidden]{display:none}
-#updateBar{flex:1 1 100%;width:100%;margin:0;padding:10px 14px;border-radius:10px;background:var(--infobg);color:var(--ink);border:1px solid var(--s1);display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#updateBar{flex:1 1 100%;width:100%;margin:0;padding:10px 14px;border-radius:10px;background:#ffd84d;color:#000;border:1px solid #8a6d00;font-weight:600;display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 #updateText{flex:1 1 380px}
+#updateBar button{background:#fff;color:#000;border:1px solid #000}
+#updateBar button.on{background:#000;color:#fff}
 #draftText{flex:1 1 380px}
 #draftBar .draftActions{display:flex;gap:8px;flex:none}
 #storageState[data-state="pending"]{font-weight:650}
@@ -551,6 +553,8 @@ details.specialInfo li{margin:3px 0}
 #legacy .row{justify-content:space-between}
 #legacyList{display:grid;gap:8px;margin:12px 0}
 #legacy .legacyRow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:10px}
+#legacy .legacyRow small{display:block;color:var(--ink2);font-size:12px}
+#legacy .row{flex-wrap:wrap;gap:8px}
 #legacyDelete{color:var(--bad);border-color:var(--bad)}
 @media(max-width:540px){#profileActions{flex-wrap:wrap}}
 #guide{box-sizing:border-box;width:min(1040px,95vw);max-height:94vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
@@ -806,7 +810,7 @@ details.specialInfo li{margin:3px 0}
   <p>Versões anteriores guardavam perfis dentro do navegador. Agora cada perfil é um ficheiro teu e o simulador já não guarda nada no navegador. Encontrei <strong id="legacyCount"></strong>.</p>
   <div id="legacyList"></div>
   <p class="note">Se já tens um ficheiro com cada perfil, podes apagar estes dados. Se não, usa «Guardar ficheiro» em cada perfil antes de apagar.</p>
-  <div class="row"><button id="legacyDelete">Apagar do navegador</button><form method="dialog"><button>Decidir depois</button></form></div>
+  <div class="row"><button id="legacyDelete">Apagar do navegador</button><button id="legacySaveAll" hidden>Guardar todos</button><form method="dialog"><button>Decidir depois</button></form></div>
 </dialog>
 <dialog id="queries" aria-labelledby="queriesTitle">
   <div class="row"><h2 id="queriesTitle">As minhas consultas</h2><button id="qClose">Fechar</button></div>
@@ -842,7 +846,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.28.0</footer>
+<footer id="appVersion">Ver. 0.29.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2141,28 +2145,52 @@ function legacyRecords(){
     for(let i=0;i<localStorage.length;i++){
       const key=localStorage.key(i);
       if(!key||!key.startsWith(LEGACY_PREFIX)||key===DRAFT_KEY)continue;
-      let state=null;
-      if(key.startsWith('simreforma.profile.')||key==='simreforma.pilotos.v6'){try{state=importProfile(localStorage.getItem(key));}catch(e){state=null;}}
-      out.push({key,state});
+      let state=null,updated='';
+      if(key.startsWith('simreforma.profile.')||key==='simreforma.pilotos.v6'){
+        try{
+          const raw=localStorage.getItem(key);
+          state=importProfile(raw);
+          const o=JSON.parse(raw);
+          updated=typeof o.updatedAt==='string'?o.updatedAt:typeof o.saved==='string'?o.saved:'';
+        }catch(e){state=null;}
+      }
+      out.push({key,state,updated});
     }
   }catch(e){}
   return out;
+}
+function legacyFile(r){
+  const id=r.key.startsWith('simreforma.profile.')?'-'+r.key.slice('simreforma.profile.'.length,'simreforma.profile.'.length+6):'';
+  return 'perfil-simreforma-'+profileSlug(r.state)+id+'.json';
 }
 function showLegacy(){
   const records=legacyRecords();
   if(!records.length)return;
   const list=$('legacyList');
   list.replaceChildren();
-  const profiles=records.filter(r=>r.state);
+  const blank=exportProfile(blankState());
+  // Do mais recente para o mais antigo; sem data, no fim.
+  const profiles=records.filter(r=>r.state).sort((a,b)=>b.updated.localeCompare(a.updated));
+  const withData=profiles.filter(r=>exportProfile(r.state)!==blank);
   profiles.forEach(r=>{
     const row=document.createElement('div');row.className='legacyRow';
+    const info=document.createElement('div');
     const name=document.createElement('b');
-    name.textContent=(r.state.name.trim()||'Sem nome')+(exportProfile(r.state)===exportProfile(blankState())?' · em branco':'');
+    const empty=exportProfile(r.state)===blank;
+    name.textContent=(r.state.name.trim()||'Sem nome')+(empty?' · em branco':'');
+    const detail=document.createElement('small');
+    const when=r.updated?(r.updated.length>10?new Date(r.updated).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'}):fd(r.updated)):'data desconhecida';
+    detail.textContent='Guardado em '+when+' · '+r.state.queries.length+(r.state.queries.length===1?' consulta':' consultas');
+    info.append(name,detail);
     const save=document.createElement('button');save.textContent='Guardar ficheiro';
-    save.onclick=()=>download('perfil-simreforma-'+profileSlug(r.state)+'.json',exportProfile(r.state));
-    row.append(name,save);list.append(row);
+    save.onclick=()=>download(legacyFile(r),exportProfile(r.state));
+    row.append(info,save);list.append(row);
   });
   $('legacyCount').textContent=profiles.length+(profiles.length===1?' perfil':' perfis');
+  const all=$('legacySaveAll');
+  all.hidden=withData.length<2;
+  all.textContent='Guardar todos ('+withData.length+')';
+  all.onclick=()=>withData.forEach((r,i)=>setTimeout(()=>download(legacyFile(r),exportProfile(r.state)),i*400));
   $('legacy').showModal();
 }
 if(typeof window!=='undefined'){
