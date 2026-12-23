@@ -534,7 +534,9 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 @media(min-width:1100px){#profileBar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}#openGuide{grid-column:2;grid-row:1}#profileActions{grid-column:3}}
 @media(max-width:850px){#profileBar{grid-template-columns:minmax(0,1fr)}#profileInfo,#profileActions,#openGuide{grid-column:1;grid-row:auto}#openGuide{order:3}}
 #draftBar{flex:1 1 100%;width:100%;margin:0;padding:10px 14px;border-radius:10px;background:var(--warnbg);color:var(--ink);border:1px solid var(--warn);display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-#draftBar[hidden]{display:none}
+#draftBar[hidden],#updateBar[hidden]{display:none}
+#updateBar{flex:1 1 100%;width:100%;margin:0;padding:10px 14px;border-radius:10px;background:var(--infobg);color:var(--ink);border:1px solid var(--s1);display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#updateText{flex:1 1 380px}
 #draftText{flex:1 1 380px}
 #draftBar .draftActions{display:flex;gap:8px;flex:none}
 #storageState[data-state="pending"]{font-weight:650}
@@ -586,6 +588,7 @@ details.specialInfo li{margin:3px 0}
     <input type="file" id="fileImport" accept=".json,application/json" hidden>
   </div>
 <div id="draftBar" role="status" hidden><span id="draftText"></span><span class="draftActions"><button id="draftSave" class="on">Guardar perfil</button><button id="draftDiscard">Descartar</button></span></div>
+<div id="updateBar" role="status" hidden><span id="updateText"></span><span class="draftActions"><button id="updateNow" class="on">Atualizar agora</button><button id="updateLater">Mais tarde</button></span></div>
 </header>
 <main id="viewSim">
 <section id="incomplete" hidden></section>
@@ -828,7 +831,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.25.2</footer>
+<footer id="appVersion">Ver. 0.26.1</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2070,6 +2073,40 @@ if(typeof window!=='undefined'){
     legacyRecords().forEach(r=>{try{localStorage.removeItem(r.key);}catch(e){}});
     $('legacy').close();
   };
+}
+// Aviso de versão nova: só na página publicada (http/https). Compara a versão carregada com versao.json.
+const versionParts=v=>String(v).split('.').map(n=>parseInt(n,10)||0);
+function newerVersion(remote,local){
+  const a=versionParts(remote),b=versionParts(local);
+  for(let i=0;i<3;i++)if((a[i]||0)!==(b[i]||0))return (a[i]||0)>(b[i]||0);
+  return false;
+}
+if(typeof window!=='undefined'&&typeof fetch==='function'&&/^https?:$/.test(location.protocol)){
+  const local=$('appVersion').textContent.replace(/^Ver\.\s*/,'').trim();
+  let lastCheck=0,offered='';
+  window.checkVersion=async force=>{
+    if(!force&&Date.now()-lastCheck<300000)return;
+    lastCheck=Date.now();
+    try{
+      const res=await fetch('versao.json?t='+Date.now(),{cache:'no-store'});
+      if(!res.ok)return;
+      const {version}=await res.json();
+      if(newerVersion(version,local)&&version!==offered){
+        offered=version;
+        $('updateText').textContent='Há uma versão nova do simulador ('+version+'). Estás na '+local+'. Guarda o perfil e atualiza para a usar.';
+        $('updateBar').hidden=false;
+      }
+    }catch(e){}
+  };
+  $('updateLater').onclick=()=>{$('updateBar').hidden=true;};
+  $('updateNow').onclick=()=>{
+    flushProfile();
+    if(dirty&&!draftOk&&hasData()&&!confirm('Há alterações que não estão guardadas num ficheiro nem no rascunho do navegador. Se atualizares, perdem-se. Queres continuar?'))return;
+    location.reload();
+  };
+  setInterval(()=>window.checkVersion(),1800000);
+  window.addEventListener('focus',()=>window.checkVersion());
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.checkVersion();});
 }
 const TODAY = new Date(Date.UTC(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()));
 function birthday65(){ return iso(addMonths(D(S.birth),Math.round(S.ipp*12))); }
@@ -4041,7 +4078,6 @@ function installGlossary(){
     CNP:'Centro Nacional de Pensões. É o serviço da Segurança Social que analisa e atribui pensões.',
     CGA:'Caixa Geral de Aposentações. Gere o regime de aposentação de subscritores da Administração Pública.',
     FA:'Força Aérea. O tempo de serviço indicado deve ser conferido com a certidão.',
-    TAP:'Transportes Aéreos Portugueses. Companhia aérea a que se refere o acordo de empresa.',
     SPAC:'Sindicato dos Pilotos da Aviação Civil.',
     RH:'Recursos Humanos. Departamento da companhia que pode confirmar as datas e condições do acordo.',
     AE:'Acordo de empresa. Define as condições de trabalho acordadas entre a empresa e o sindicato.',
