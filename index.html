@@ -757,6 +757,16 @@ details.specialInfo li{margin:3px 0}
     <div id="simResult" hidden></div>
     <button id="simRemove" hidden>Remover simulação do perfil</button>
   </div>
+  <div class="sum" id="daysImport">
+    <div class="cap">04 · Faltas ao serviço</div><h3>Extrato mensal da Segurança Social <span class="optional">Opcional</span></h3><div id="daysBadge"></div>
+    <p>Serve para contar os dias de falta (baixas, licenças sem vencimento) desde a tua idade pessoal. Cada 30 dias de falta custam 1 mês de bonificação. O simulador guarda só os dias de cada mês, sem o nome, o NISS nem os valores.</p>
+    <details><summary>Como obter o extrato mensal?</summary><p>Na Segurança Social Direta, abre «Carreira contributiva» e depois «Registo de remunerações». Em «Remunerações» escolhe <strong>Mensais por período</strong>. Como data inicial indica um mês igual ou anterior à tua idade pessoal (por exemplo, 2023-01) e como data final o último mês disponível. Prime em «Pesquisar» e depois em <strong>Descarregar extrato mensal por período</strong>.</p></details>
+    <label class="btn" role="button" tabindex="0" data-drop="days"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg><span>Arrasta ou escolhe o extrato mensal</span><small>PDF com texto selecionável · leitura local</small><input id="daysFile" type="file" accept=".pdf,application/pdf" hidden></label>
+    <button id="daysReplace" class="replace-upload" hidden>Substituir extrato mensal</button>
+    <span id="daysStatus" role="status"></span>
+    <div id="daysResult" hidden></div>
+    <button id="daysRemove" hidden>Remover extrato mensal do perfil</button>
+  </div>
   </div>
   <div id="setupBody"></div>
   <div id="setupStatus" class="stack"></div>
@@ -847,7 +857,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.31.0</footer>
+<footer id="appVersion">Ver. 0.32.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -888,7 +898,7 @@ const DEFAULT_STATE = {
   cga:0,other:0,calDate:'',calValue:0,quociente:false,dedEsp:4587.09,
   adiantRecebido:false,baseResgatada:false,premioResgatado:0,resgateDate:'',hrConfirmDate:'',
   resgateMonth:'',resgateConfirmed:false,
-  infl:2,gTab:0,ssUpdate:0,updateAbove:false,iasGrowth:0,rbHist:[],slips:[],ssSim:null,autoYear:true,events:[],spacContact:'',done:{},
+  infl:2,gTab:0,ssUpdate:0,updateAbove:false,iasGrowth:0,rbHist:[],slips:[],ssSim:null,monthDays:null,autoYear:true,events:[],spacContact:'',done:{},
   gPctPerYear:3.2, gMin:40, gMax:80, nSenMax:20,         // Anexo 2 do RRRGS: pensão garantida = 3,2% × (n+n′) da RB, entre 40% e 80%; n máx. 20
   premioBase:16, premioExtra:[{m:6},{m:5},{m:4},{m:3},{m:2}],   // prémio de jubilação: 16 meses de RB + acréscimos por até 5 anos de serviço bonificado
   irs:[{lim:8342,rate:12.2},{lim:12587,rate:15.2},{lim:17838,rate:20.7},{lim:23089,rate:23.6},{lim:29397,rate:30.6},{lim:43090,rate:34.6},{lim:46566,rate:43.1},{lim:86634,rate:44.6},{lim:null,rate:48}],   // escalões de IRS (limite superior, taxa %); o último não tem limite
@@ -972,7 +982,7 @@ function parseSSStatement(text){
   const body=text.normalize('NFC').replace(/\s+/g,' ').trim();
   const period=body.match(/Per[ií]odo\s*:?\s*(\d{4})\s*[-–]\s*(\d{4})/i);
   if(!/extrato anual da carreira contributiva/i.test(body)||!period)
-    throw new Error('Usa o PDF original «Extrato anual da carreira contributiva» da Segurança Social, com texto selecionável.');
+    throw new Error(/extrato mensal da carreira contributiva/i.test(body)?'Este é o extrato mensal. Aqui precisas do extrato anual. O mensal importa-se em Reforma, em «Faltas ao serviço».':'Usa o PDF original «Extrato anual da carreira contributiva» da Segurança Social, com texto selecionável.');
   const first=+period[1],last=+period[2],rows=[];
   const data=body.split(/Informaç[oõ]es adicionais/i)[0];
   const matches=data.matchAll(/(?:^|\s)(\d{4})\s+(\d{1,4})\s+((?:\d{1,3}(?:[. ]\d{3})+|\d+),\d{2})\s*€/g);
@@ -989,6 +999,76 @@ function parseSSStatement(text){
   for(let y=first;y<=last;y++) if(!rows.some(x=>x.y===y)) missing.push(y);
   const issued=body.match(/emiss[aã]o do extrato\s*:?\s*(\d{4})-(\d{2})-/i);
   return {first,last,rows,missing,issuedYear:issued?+issued[1]:null};
+}
+// Extrato mensal da carreira contributiva (PDF). Guarda só os dias de cada mês: nada de nome, NISS ou valores.
+// A ordem do texto lido pelo pdf.js põe os números antes dos rótulos, por isso o ano vem em «AAAA Ano:» e cada linha é «Mês Dias Origem …».
+const MONTH_NAMES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const monthKey=(y,m)=>y+'-'+String(m).padStart(2,'0');
+function monthRange(first,last){
+  const out=[];
+  let y=+first.slice(0,4),m=+first.slice(5);
+  while(monthKey(y,m)<=last&&out.length<1200){out.push(monthKey(y,m));if(++m>12){m=1;y++;}}
+  return out;
+}
+function parseSsMonthly(text){
+  const t=String(text).normalize('NFC').replace(/\s+/g,' ');
+  const per=t.match(/Per[ií]odo\s*:?\s*(\d{4})-(0[1-9]|1[0-2])\s*\/\s*(\d{4})-(0[1-9]|1[0-2])/i);
+  if(!/extrato mensal da carreira contributiva/i.test(t)||!per){
+    throw new Error(/extrato anual da carreira contributiva/i.test(t)
+      ?'Este é o extrato anual. Aqui precisas do extrato mensal: em «Registo de remunerações», escolhe «Mensais por período» e descarrega o extrato mensal.'
+      :'Usa o PDF original «Extrato mensal da carreira contributiva» da Segurança Social, com texto selecionável.');
+  }
+  const first=monthKey(per[1],per[2]),last=monthKey(per[3],per[4]);
+  if(first>last)throw new Error('O período do extrato mensal é inválido.');
+  const raw={};let year=null;
+  const re=/(\d{4})\s+Ano:|\b(janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\s+(\d{1,3})\s/gi;
+  for(const m of t.matchAll(re)){
+    if(m[1]){year=m[1];continue;}
+    if(!year)throw new Error('Leitura incompleta. Confirma que o documento contém todas as páginas do extrato mensal.');
+    const key=monthKey(year,MONTH_NAMES.indexOf(m[2].toLowerCase())+1);
+    raw[key]=(raw[key]||0)+Number(m[3]);
+  }
+  const keys=Object.keys(raw).sort();
+  if(!keys.length||keys[0]<first||keys.at(-1)>last)throw new Error('Leitura incompleta. Confirma que o documento contém todas as páginas do extrato mensal.');
+  const days={},missing=[];
+  for(const k of monthRange(first,last)){
+    if(raw[k]==null)missing.push(k);
+    days[k]=Math.min(30,raw[k]||0);
+  }
+  return {first,last,days,missing};
+}
+function cleanMonthDays(x){
+  if(x==null)return null;
+  const bad=()=>{throw new Error('Formato de perfil inválido. Confirma os campos e os tipos de dados.');};
+  const ok=/^\d{4}-(0[1-9]|1[0-2])$/;
+  if(typeof x!=='object'||Array.isArray(x)||!ok.test(x.first)||!ok.test(x.last)||x.first>x.last||!x.days||typeof x.days!=='object'||Array.isArray(x.days))bad();
+  const days={};
+  for(const k of monthRange(x.first,x.last)){
+    const v=x.days[k];
+    if(!Number.isInteger(v)||v<0||v>30)bad();
+    days[k]=v;
+  }
+  return {first:x.first,last:x.last,days};
+}
+// Faltas do extrato mensal desde a idade pessoal: 30 menos os dias declarados em cada mês completo, depois do mês da idade pessoal
+// e antes do mês da reforma. Acompanha a idade pessoal em uso. Os meses sem nenhum registo contam como 30 dias de falta.
+function statementAbsence(S,R){
+  const md=S.monthDays, out={days:0,months:[],from:'',to:'',notYet:false,uncovered:false};
+  if(!md)return out;
+  const start=referenceDate(S,R), end=new Date(Math.min(+R,+accessDate(S)));
+  const next=(y,m)=>m>10?monthKey(y+1,1):monthKey(y,m+2);          // m = mês 0-11; devolve o mês seguinte
+  const prev=(y,m)=>m<1?monthKey(y-1,12):monthKey(y,m);            // mês anterior ao de m
+  const from=next(start.getUTCFullYear(),start.getUTCMonth());
+  const stop=prev(end.getUTCFullYear(),end.getUTCMonth());
+  const to=stop<md.last?stop:md.last;
+  out.from=from;out.to=to;
+  if(from>md.last){out.notYet=true;return out;}
+  if(from<md.first)out.uncovered=true;
+  for(const k of monthRange(from>md.first?from:md.first,to)){
+    const d=md.days[k]??0;
+    if(d<30){out.days+=30-d;out.months.push({m:k,absent:30-d});}
+  }
+  return out;
 }
 function applyStatement(s,report,month,estimate,zeroGaps){
   const x=JSON.parse(JSON.stringify(s)),last=report.last;
@@ -1383,7 +1463,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.31.0';   // atualizada por tools/version.cjs
+const APP_VERSION='0.32.0';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -1402,6 +1482,7 @@ function importProfile(text){
     if((o.version!==PROFILE_FORMAT&&k==='done')||LEGAL_KEYS.includes(k)||AGREEMENT_KEYS.includes(k)||!Object.hasOwn(st,k)) continue;
     const x=st[k], ref=s[k];
     if(k==='ssSim'){s.ssSim=cleanSsSim(x);continue;}
+    if(k==='monthDays'){s.monthDays=cleanMonthDays(x);continue;}
     if(Array.isArray(ref)){
       if(!Array.isArray(x)||x.some(row=>!row||typeof row!=='object'||Array.isArray(row))) invalid();
       if(k==='queries'){
@@ -1678,7 +1759,7 @@ function art9Months(S,R){
   const end=new Date(Math.min(+R,+accessDate(S)));
   const start=referenceDate(S,R);
   const span=360*(end.getUTCFullYear()-start.getUTCFullYear())+day360(end)-day360(start);
-  return Math.max(0,Math.floor((span-1-(Number(S.absentDays)||0))/30));
+  return Math.max(0,Math.floor((span-1-statementAbsence(S,R).days-(Number(S.absentDays)||0))/30));
 }
 // Anos a comprar pelo art. 6.º para chegar à idade pessoal mínima (60 anos): a carreira contada tem de chegar a 40 + (65 − 60) × 12 / 4 = 55 anos.
 function minPurchase(S,R){
@@ -2864,6 +2945,7 @@ const SETUP=[
   {k:'ippvManual',l:'Primeiro dia sem penalização confirmado pelo CNP',t:'date',h:'Deixa em branco para usar a estimativa. Preenche só se o CNP te indicou uma data que tenha em conta a tua carreira de piloto.',src:'Confirmação do CNP para o regime dos pilotos.'},
   {k:'art5Age',l:'A bonificação oficiosa do art. 5.º conta para a idade pessoal?',t:'bool',h:'«Sim» reproduz o mapa do SPAC. A simulação da Segurança Social não a conta, porque só a apura no pedido de pensão. Segundo o SPAC (dezembro de 2026), o CNP conta a bonificação do art. 5.º, e a do art. 6.º quando requerida, nos anos acima de 40. Falta a data oficial para o teu caso. A data oficial indicada acima tem prioridade.'},
   {k:'fixedAccess',l:'Usar a primeira data sem penalização (método antigo)?',t:'bool',h:'Mantém «Não». O art. 20.º n.º 8 do DL 187/2007 calcula a idade pessoal com a carreira que tiveres à data do requerimento. «Sim» usa a primeira data em que a idade iguala a idade pessoal calculada com a carreira desse dia. A data oficial indicada acima tem prioridade.'},
+  {k:'absentDays',l:'Outros dias de falta (baixas, licenças sem vencimento)',t:'number',step:1,u:'dias',h:'Baixas, licenças sem vencimento e outras faltas ao serviço depois da idade pessoal. Cada 30 dias custam 1 mês de bonificação da Segurança Social, segundo o critério do CNP indicado pelo SPAC (somam-se os dias trabalhados e divide-se por 30). Com o extrato mensal importado, as faltas até ao último mês dele já estão contadas: aqui indicas só as que prevês depois. Sem extrato mensal, indica todas as faltas desde a idade pessoal. Deixa 0 se não esperas faltas.'},
   {k:'art9Rate',lock:2,l:'Bonificação mensal da SS (art. 9.º do DL 156/2009)',t:'number',step:0.05,u:'%',h:'1% por mês.'},
   {k:'fullCalc',t:'calc',calc:'full',l:'Pensão completa: data em uso',h:'Calculada a partir da carreira e do enquadramento na TAP.'},
   {k:'jubileeManual',l:'Quando começou a contar o tempo para o acréscimo de jubileu?',t:'date',h:'Só preenche se a TAP confirmou esta data para o prémio. Deixa em branco para ver a estimativa.'},
@@ -2910,7 +2992,6 @@ const SETUP=[
  {id:'tap',title:'7 · Acordo TAP/SPAC e prémio de jubilação',note:'Anexo 2 do RRRGS de 2023. Confirma o enquadramento do teu caso junto da TAP. Os valores fixos do acordo são apresentados abaixo.',fields:[
   {k:'requestDate',l:'Quando apresentas o pedido de pensão?',t:'date',h:'Para a data principal. O complemento usa a remuneração nessa data. Se não souberes, usamos a data da reforma.'},
    {k:'serviceEnd',l:'Primeiro dia sem trabalho efetivo na TAP',t:'date',h:'Só se saíres do serviço antes da reforma. Inclui a passagem à pré-reforma.'},
-   {k:'absentDays',l:'Dias de falta ao serviço depois da idade pessoal',t:'number',step:1,u:'dias',h:'Entram na contagem dos meses de bonificação da Segurança Social: o CNP soma os dias trabalhados desde a idade pessoal e divide por 30, por isso até 30 dias de falta custam, no máximo, 1 mês. Deixa 0 se trabalhaste todos os dias.'},
    {k:'unworkedMonths',l:'Meses completos sem trabalho efetivo',t:'number',step:1,h:'Só no período entre a idade pessoal de reforma e o fim do serviço, para o complemento normal. Confirma com a TAP. Não subtraias automaticamente meses por um dia de baixa.'},
    {k:'preDeal',l:'Celebraste um acordo individual de pré-reforma?',t:'bool',h:'No regime de pré-reforma, confirma quais são as condições do acordo.'},
    {k:'preBase',l:'Base mensal confirmada para os benefícios (€)',t:'number',step:0.01,h:'Usa o valor específico do acordo ou confirmado pela TAP. Não copies a prestação mensal de pré-reforma. Se faltar, estimamos o vencimento na primeira idade de acesso.'},
@@ -3025,7 +3106,7 @@ function tapSetup(g){
   const grid=keys=>'<div class="params">'+keys.map(k=>fieldHTML(FIELD[k])).join('')+'</div>';
   return '<button data-step="0">Alterar enquadramento em Perfil</button><div id="schemeNote" class="guide"></div><div id="tapReview"><h3>Como a TAP determina a data da pensão completa</h3>'+
     '<p class="note" id="tapRule"></p>'+
-     '<details id="workRules"><summary>Pedido, períodos sem serviço, pré-reforma ou outra companhia</summary>'+grid(['requestDate','serviceEnd','unworkedMonths','absentDays','preDeal','preBase','otherAirline'])+
+     '<details id="workRules"><summary>Pedido, períodos sem serviço, pré-reforma ou outra companhia</summary>'+grid(['requestDate','serviceEnd','unworkedMonths','preDeal','preBase','otherAirline'])+
      '<p>Sem indicação em contrário, a estimativa pressupõe trabalho contínuo até à reforma. Em pré-reforma, prevalece a cláusula expressa do acordo. Na sua falta usa-se a primeira das idades pessoal e normal. Confirma o valor com a TAP quando não houver um recibo dessa data. Consulta as deliberações sobre <a href="https://bte.dgcp.mtsss.gov.pt/documentos/2026/3/00450047.pdf#page=3" target="_blank" rel="noopener">pré-reforma</a> e <a href="https://bte.dgcp.mtsss.gov.pt/completos/2026/bte32_2026.pdf#page=148" target="_blank" rel="noopener">anos de serviço para o complemento</a>.</p></details>'+
     '<h3>Quem paga o tempo de piloto adicional?</h3>'+grid(['tapOnly','tapFunding','fiveStatus'])+
     '<details><summary>O que pode ficar a teu cargo?</summary><p>O acordo prevê que a TAP financie a compra de 25% de tempo adicional pelos anos de serviço na empresa, se cumprires as condições dos n.os 4.1 e 4.2. Se a bonificação automática for de 10%, confirma quem paga os 5% em falta ou se a TAP dispensou esse pagamento.</p><p>Se pedires à TAP que compre tempo anterior à admissão, esse custo fica a teu cargo. A empresa pode descontá-lo das verbas de saída, depois do prémio ou da indemnização e, se necessário, do complemento mensal, até 5% da pensão garantida por mês (n.º 4.4).</p></details>'+
@@ -3253,6 +3334,7 @@ function buildSetup(){
     card('Quanto vou receber por mês?',status('payForecast'))+
     fold('Histórico de recibos',table('rbHist')+status('rbhistNote')),
     card('Datas de acesso','<button id="reviewRetirementDate" data-manual="R">Escolher data da reforma</button>'+bonusSetup()+group('bonus').after,'sg_bonus')+
+    card('Faltas ao serviço e meses de bonificação','<p id="absenceInfo" class="guide"></p>'+upload('days')+fields('absentDays'),'sg_absence')+
     fold('Comparar outras datas',table('presets'))+
     fold('Depois da reforma',fields(...group('after').fields.map(f=>f.k))),
     card('Compra de tempo de piloto','<p class="guide">A Segurança Social pode contar tempo extra de piloto sem te cobrar. Essa parte é automática. Se não compraste tempo, deixa o campo abaixo a zero.</p>'+fields('extraBonus'))+card('Complemento mensal e prémio de jubilação da TAP',tapSetup(group('tap')),'sg_tap'),
@@ -3272,9 +3354,9 @@ function buildSetup(){
      card('Consultas enviadas','<button id="setupNewQuery" class="on">+ Registar pedido enviado</button>'+status('setupQueries'))+
      card('Próximos passos',status('checklist'))
    ];
-  const uploads=[$('ssImport'),$('payImport'),$('simImport')];
+  const uploads=[$('ssImport'),$('payImport'),$('simImport'),$('daysImport')];
   $('setupBody').innerHTML=pages.map((body,i)=>'<div class="stack" id="step'+i+'" data-page="'+i+'" hidden>'+body+'</div>').join('');
-  uploads.forEach((box,i)=>$(['ssSlot','paySlot','simSlot'][i]).append?.(box));
+  uploads.forEach((box,i)=>$(['ssSlot','paySlot','simSlot','daysSlot'][i]).append?.(box));
   const zone=$('resgateImport').querySelector?.('[data-drop]');
   if(zone){bindDrop(zone);$('resgateFile').addEventListener('change',readRedemptionReceipt);}
   $('setupIndex').innerHTML=navigation.map(i=>'<button data-step="'+i+'">'+icon(steps[i][3])+steps[i][0]+'<span class="state"></span></button>').join('');
@@ -3458,7 +3540,7 @@ function refreshDocumentBadges(now=new Date()){
   }
   $('payUpdate').textContent=payNotice;
   $('payUpdate').hidden=!payNotice;
-  renderSim();
+  renderSim();renderDays();
 }
 function updateWizard(v,r){
   stepErrors=v.errors;
@@ -3536,7 +3618,7 @@ function updateWizard(v,r){
   }
   $('extraTap').hidden=!tapCovered(S);
    $('schemeNote').textContent='O Anexo 2 exige admissão até 31/12/2007 e inscrição como piloto na Segurança Social em 31/05/2007. Confirma a inscrição nessa data, sobretudo se houve interrupções. Fora desse regime, o plano complementar TAP é de contribuição definida (7,5% da base, 14 vezes por ano, 80% da contribuição pela TAP e 20% pelo piloto). O saldo desse fundo não está incluído na pensão estimada.';
-   if(v.errors.some(e=>['requestDate','serviceEnd','unworkedMonths','absentDays','preBase'].includes(e.k)))$('workRules').open=true;
+   if(v.errors.some(e=>['requestDate','serviceEnd','unworkedMonths','preBase'].includes(e.k)))$('workRules').open=true;
   $('resgateFields').hidden=!S.adiantRecebido;
   renderRedemption();
   updatePartialPanel();
@@ -3939,7 +4021,7 @@ function bindDrop(zone){
   zone.addEventListener('drop',e=>{
     e.preventDefault();zone.classList.remove('hot');
     const files=e.dataTransfer.files;
-    if((key==='ss'&&files.length!==1)||!files.length||Array.from(files).some(f=>!f.name.toLowerCase().endsWith('.pdf'))){$(key+'Status').textContent='Escolhe apenas ficheiros PDF. Para a carreira usa um só extrato.';return;}
+    if(((key==='ss'||key==='days')&&files.length!==1)||!files.length||Array.from(files).some(f=>!f.name.toLowerCase().endsWith('.pdf'))){$(key+'Status').textContent='Escolhe apenas ficheiros PDF. Para a carreira usa um só extrato.';return;}
     const input=$(key+'File');input.files=files;input.dispatchEvent(new Event('change'));
   });
 }
@@ -4158,6 +4240,72 @@ $('simFile').addEventListener('change',async e=>{
   }catch(err){$('simStatus').textContent=err.message;}
 });
 $('simRemove').addEventListener('click',()=>{S.ssSim=null;$('simStatus').textContent='';save();refreshStatus();renderSim();});
+// Faltas ao serviço: texto do estado atual (para o cartão e para o resultado da importação).
+function absenceSummary(){
+  let bonus=null,auto=null;
+  try{
+    if(isDate(S.R)&&isDate(S.birth)&&isDate(S.ssStart)){
+      const R=D(S.R);
+      bonus=art9Months(S,R);auto=statementAbsence(S,R);
+    }
+  }catch(e){bonus=null;auto=null;}
+  return {bonus,auto};
+}
+function absenceMargin(){
+  // Dias de falta a mais que custariam mais um mês de bonificação.
+  const R=D(S.R),end=new Date(Math.min(+R,+accessDate(S))),start=referenceDate(S,R);
+  const span=360*(end.getUTCFullYear()-start.getUTCFullYear())+day360(end)-day360(start);
+  const total=statementAbsence(S,R).days+(Number(S.absentDays)||0);
+  const left=span-1-total;
+  return left<0?0:left%30+1;
+}
+function renderDays(){
+  const info=$('absenceInfo'),box=$('daysImport');
+  if(!box||!box.querySelector)return;
+  const has=!!S.monthDays;
+  for(const el of box.querySelectorAll(':scope > p,:scope > details,[data-drop]'))el.hidden=has;
+  $('daysReplace').hidden=!has;$('daysRemove').hidden=!has;
+  const {bonus,auto}=absenceSummary();
+  const manual=Number(S.absentDays)||0;
+  const fm=k=>k.slice(5)+'/'+k.slice(0,4);
+  let text='',result='',badgeHtml='';
+  if(bonus!=null){
+    let margin='';try{margin=' Mais '+absenceMargin()+' dias de falta custariam 1 mês.';}catch(e){}
+    if(S.monthDays){
+      const md=S.monthDays;
+      if(auto.notYet)text='A tua idade pessoal ('+fd(personalDate(S,D(S.R)))+') é depois do último mês do extrato ('+fm(md.last)+'). Ainda não há faltas do extrato a contar.';
+      else text=auto.days+' dias de falta no extrato mensal, de '+fm(auto.from)+' a '+fm(auto.to)+(manual?', mais '+manual+' previstos depois':'')+'. Bonificação da Segurança Social: '+bonus+' meses.'+margin;
+      if(auto.uncovered&&!auto.notYet)text+=' O extrato começa em '+fm(md.first)+', depois do primeiro mês a contar: os meses anteriores não entram. Descarrega um extrato que comece mais cedo.';
+    }else if(manual||bonus!=null){
+      text=(manual?manual+' dias de falta indicados à mão. ':'')+'Bonificação da Segurança Social: '+bonus+' meses.'+margin+(manual?'':' Importa o extrato mensal para contares as faltas desde a idade pessoal.');
+    }
+  }
+  if(info)info.textContent=text;
+  if(has){
+    const md=S.monthDays;
+    const missing=monthRange(md.first,md.last).filter(k=>md.days[k]===0);
+    badgeHtml=badge('Importado · '+fm(md.first)+' a '+fm(md.last),'ok');
+    const rows=(auto?auto.months:[]).map(r=>'<tr><td>'+fm(r.m)+'</td><td>'+(30-r.absent)+'</td><td>'+r.absent+'</td></tr>').join('');
+    result=(rows?'<div class="tbl"><table><thead><tr><th>Mês</th><th>Dias declarados</th><th>Dias de falta</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="note">Todos os meses a contar têm 30 dias declarados.</p>')+
+      (missing.length?'<p class="flag warn">Meses sem nenhum registo no extrato, contados como 30 dias de falta: '+missing.map(fm).join(', ')+'.</p>':'')+
+      '<p class="note">Só entram os meses completos depois do mês da idade pessoal e antes do mês da reforma. Mudar a idade pessoal ou a data da reforma refaz a conta.</p>';
+  }
+  $('daysBadge').innerHTML=badgeHtml;
+  const out=$('daysResult');out.hidden=!has;out.innerHTML=has?result:'';
+}
+$('daysFile').addEventListener('change',async e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file)return;
+  $('daysStatus').textContent='A ler o extrato mensal neste dispositivo…';
+  try{
+    const md=cleanMonthDays(await readStatement(file,parseSsMonthly));
+    if(Number(S.absentDays)>0&&confirm('Tinhas '+S.absentDays+' dias de falta indicados à mão. O extrato mensal passa a contar as faltas até '+md.last.slice(5)+'/'+md.last.slice(0,4)+'. Pôr o campo manual a 0, para não contar duas vezes? Se já tinhas incluído faltas previstas para depois dessa data, escolhe «Cancelar» e ajusta o campo.'))S.absentDays=0;
+    S.monthDays=md;
+    $('daysStatus').textContent='';
+    syncInputs();save();refreshStatus();renderDays();
+  }catch(err){$('daysStatus').textContent=err.message;}
+});
+$('daysRemove').addEventListener('click',()=>{S.monthDays=null;$('daysStatus').textContent='';save();refreshStatus();renderDays();});
 function closeStatement(){
   statementId++;
   pendingStatement=null;
