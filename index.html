@@ -542,7 +542,22 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 #openGuide{grid-column:1/-1;grid-row:2;justify-self:center}
 @media(min-width:1100px){#profileBar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}#openGuide{grid-column:2;grid-row:1}#profileActions{grid-column:3}}
 @media(max-width:850px){#profileBar{grid-template-columns:minmax(0,1fr)}#profileInfo,#profileActions,#openGuide{grid-column:1;grid-row:auto}#openGuide{order:3}}
-#guide{box-sizing:border-box;width:min(900px,95vw);max-height:90vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
+#wipe{box-sizing:border-box;width:min(620px,94vw);max-height:90dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
+#wipe::backdrop{background:rgba(0,0,0,.52)}
+#wipe h2{margin:0}
+#wipe .row{justify-content:space-between}
+#wipe li{margin:6px 0}
+#wipe ol{padding-left:22px}
+#wipeList{display:grid;gap:8px;margin:12px 0}
+#wipeList .wipeRow{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+#wipeList .wipeRow b{flex:1 1 200px;overflow-wrap:anywhere}
+#wipeList .wipeRow small{flex:1 1 100%;color:var(--ink2)}
+#wipeList .wipeRow .ok{color:var(--good);font-weight:650}
+#wipeList .wipeRow .bad{color:var(--bad);font-weight:650}
+#wipeGo{color:var(--bad);border-color:var(--bad)}
+#wipeGo:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:540px){#profileActions{flex-wrap:wrap}}
+#guide{box-sizing:border-box;width:min(1040px,95vw);max-height:94vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
 #guide::backdrop{background:rgba(0,0,0,.52)}
 #guide .row{justify-content:space-between;align-items:flex-start}
 #guide h2{margin:0}
@@ -551,11 +566,14 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 #guide ol,#guide ul{padding-left:20px}
 #guide li{margin:2px 0}
 #guide .lead{margin:6px 0 14px;color:var(--ink2)}
-#guide .cols{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px}
+#guide .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 24px}
 #guide .cols>div{break-inside:avoid;margin-bottom:10px}
+#guide .save{margin:0 0 12px;padding:10px 14px;border-radius:10px;background:var(--infobg)}
+#guide .save p{margin:0}
 #guide .limits{margin-top:6px;padding:10px 14px;border-radius:10px;background:var(--warnbg);color:var(--ink)}
 #guide .limits h3{color:var(--warn)}
 #guide button{font-size:14px}
+@media(max-width:900px){#guide .cols{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){#guide{padding:14px}#guide .cols{grid-template-columns:1fr}}
 </style>
 </head>
@@ -570,6 +588,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
     <button id="btnBlank">Novo perfil</button>
     <button id="openProfile" aria-haspopup="dialog">Abrir perfil</button>
     <button id="saveProfile">Exportar perfil</button>
+    <button id="openWipe" aria-haspopup="dialog">Limpar dados</button>
     </div>
     <input type="file" id="fileImport" accept=".json,application/json" hidden>
   </div>
@@ -737,13 +756,15 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 <dialog id="guide" aria-labelledby="guideTitle">
   <div class="row"><h2 id="guideTitle">Guia de utilização</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
   <p class="lead">Estima a pensão da Segurança Social e os benefícios do Anexo 2 do acordo TAP/SPAC para pilotos. Serve para planear. Os valores são estimativas e os teus dados ficam só neste navegador.</p>
+  <div class="save">
+    <h3>Guardar a informação</h3>
+    <p>O simulador guarda sozinho, mas só neste navegador: perdes os dados se limpares os dados do site, usares um separador privado ou mudares de aparelho. <strong>Exportar perfil</strong> cria um ficheiro de cópia (repete depois de juntares documentos ou respostas) e <strong>Abrir perfil → Importar ficheiro JSON</strong> recupera-o como perfil novo. <strong>Limpar dados</strong> apaga tudo deste navegador, mas só depois de guardares e verificares uma cópia. O ficheiro tem dados pessoais e financeiros: guarda-o num local seguro e não o envies por mensagem.</p>
+  </div>
   <div class="cols">
     <div>
       <h3>Para quem serve</h3>
       <p><strong>Pilotos da TAP abrangidos pelo Anexo 2</strong> (admitidos até 2007 e pilotos até 31-05-2007): pensão da Segurança Social, complemento e prémio de jubilação. <strong>Outras situações</strong>: só a pensão da Segurança Social, com mais dados preenchidos à mão.</p>
-    </div>
-    <div>
-      <h3>O que preparar</h3>
+      <h3 style="margin-top:8px">O que preparar</h3>
       <ul>
         <li>Extrato anual da carreira contributiva (PDF da Segurança Social Direta).</li>
         <li>Recibos de vencimento da TAP em PDF, os mais recentes e os do ano em curso.</li>
@@ -764,7 +785,6 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
       <ul>
         <li>Um valor marcado como «estimativa» baseia-se nas regras e nos teus documentos.</li>
         <li>Quando recebes uma confirmação (data de acesso do CNP, pensão completa ou saldo do jubileu), regista-a. Passa a substituir a estimativa.</li>
-        <li>Usa <strong>Exportar perfil</strong> para guardares uma cópia. O ficheiro contém dados pessoais e financeiros. <strong>Abrir perfil</strong> importa-o como perfil novo.</li>
       </ul>
     </div>
   </div>
@@ -772,6 +792,19 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
     <h3>O que o simulador não faz</h3>
     <p>Não determina o direito à reforma e não substitui o requerimento ao CNP, à TAP ou à CGA. Algumas interpretações dependem de confirmação oficial: a idade pessoal de acesso e o efeito da bonificação, o limite de 92 %, e o início dos acréscimos do prémio. A leitura de recibos foi afinada para os da TAP. <strong>Antes de decidires a reforma, comprar tempo (art. 6.º do DL 156/2009) ou resgatar o prémio, confirma por escrito com o CNP, a TAP e o SPAC.</strong></p>
   </div>
+</dialog>
+<dialog id="wipe" aria-labelledby="wipeTitle">
+  <div class="row"><h2 id="wipeTitle">Limpar dados</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
+  <p>Apaga <strong>todos os perfis</strong> guardados neste navegador e deixa o simulador em branco. Não apaga os ficheiros que exportares. Só podes apagar depois de guardares e verificares uma cópia de cada perfil.</p>
+  <ol>
+    <li><strong>Guardar cópia.</strong> O navegador descarrega um ficheiro, normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu.</li>
+    <li><strong>Verificar ficheiro.</strong> Escolhe o ficheiro que guardaste. O simulador abre-o e confirma que tem exatamente os dados do perfil.</li>
+    <li>Quando todos os perfis estiverem verificados, o botão para apagar fica disponível.</li>
+  </ol>
+  <div id="wipeList"></div>
+  <p class="note" id="wipeNote" role="status"></p>
+  <div class="row"><button id="wipeGo" disabled>Apagar tudo neste navegador</button></div>
+  <input type="file" id="wipeFile" accept=".json,application/json" hidden>
 </dialog>
 <dialog id="profilePicker" aria-labelledby="profileTitle">
   <h2 id="profileTitle">Abrir perfil</h2>
@@ -813,7 +846,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O ficheiro contém os teus dados pessoais e financeiros. Guarda-o num local seguro.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.20.1</footer>
+<footer id="appVersion">Ver. 0.21.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -3885,7 +3918,73 @@ $('ssApply').addEventListener('click',()=>{
   }catch(e){$('ssStatus').textContent=e.message;renderUpload('ss','error');}
 });
 
-$('saveProfile').addEventListener('click',()=>{ flushProfile(); const slug=(S.name||'novo').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'novo'; download('perfil-simreforma-'+slug+'.json',exportProfile(S)); $('exportNotice').showModal(); });
+const profileSlug=s=>(s.name||'novo').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'novo';
+$('saveProfile').addEventListener('click',()=>{ flushProfile(); download('perfil-simreforma-'+profileSlug(S)+'.json',exportProfile(S)); $('exportNotice').showModal(); });
+// Limpar dados: só apaga depois de cada perfil ter sido guardado em ficheiro e o ficheiro ter sido lido de volta.
+let wipeRows=[],wipeVerifying=-1;
+function renderWipe(){
+  const list=$('wipeList');
+  list.replaceChildren();
+  wipeRows.forEach((row,i)=>{
+    const box=document.createElement('div');box.className='wipeRow';
+    const name=document.createElement('b');name.textContent=profileLabel(row.state,row.id)+(row.id===activeId?' · Ativo':'');
+    const save=document.createElement('button');save.textContent=row.saved?'Guardar outra vez':'Guardar cópia';
+    save.onclick=()=>{
+      row.file='perfil-simreforma-'+profileSlug(row.state)+'-'+row.id.slice(0,6)+'.json';
+      download(row.file,row.canonical);row.saved=true;row.ok=false;row.info='';renderWipe();
+    };
+    const verify=document.createElement('button');verify.textContent='Verificar ficheiro';verify.disabled=!row.saved;
+    verify.onclick=()=>{wipeVerifying=i;$('wipeFile').click();};
+    const status=document.createElement('small');
+    status.className=row.ok?'ok':row.info?'bad':'';
+    status.textContent=row.ok?'✓ Verificado: '+row.info:row.info||(row.saved?'Cópia pedida ao navegador ('+row.file+'). Falta verificar o ficheiro.':'Por guardar.');
+    box.append(name,save,verify,status);list.append(box);
+  });
+  const done=wipeRows.every(r=>r.ok);
+  $('wipeGo').disabled=!done;
+  $('wipeNote').textContent=!wipeRows.length?'Não há perfis guardados neste navegador.':done?'Todos os perfis estão verificados.':'Faltam '+wipeRows.filter(r=>!r.ok).length+' perfil(is) por guardar e verificar.';
+}
+$('openWipe').onclick=()=>{
+  flushProfile();
+  wipeRows=[];wipeVerifying=-1;
+  for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    if(!key?.startsWith(PROFILE_PREFIX))continue;
+    try{
+      const state=importProfile(localStorage.getItem(key));
+      wipeRows.push({id:key.slice(PROFILE_PREFIX.length),state,canonical:exportProfile(state),saved:false,ok:false,info:'',file:''});
+    }catch(e){wipeRows.push({id:key.slice(PROFILE_PREFIX.length),state:blankState(),canonical:'',saved:false,ok:false,info:'Não foi possível ler este perfil. Podes apagá-lo sem cópia.',file:'',broken:true});}
+  }
+  wipeRows.forEach(r=>{if(r.broken)r.ok=true;});
+  renderWipe();$('wipe').showModal();
+};
+$('wipeFile').addEventListener('change',e=>{
+  const file=e.target.files&&e.target.files[0],row=wipeRows[wipeVerifying];
+  e.target.value='';
+  if(!file||!row)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const same=exportProfile(importProfile(String(rd.result)))===row.canonical;
+      row.ok=same;
+      row.info=same?file.name+' · '+Math.round(file.size/1024*10)/10+' KB. O ficheiro tem os mesmos dados do perfil.':'O ficheiro «'+file.name+'» não corresponde a este perfil. Guarda uma cópia nova e escolhe esse ficheiro.';
+    }catch(err){row.ok=false;row.info='Não foi possível ler «'+file.name+'». '+err.message;}
+    renderWipe();
+  };
+  rd.onerror=()=>{row.ok=false;row.info='Não foi possível ler o ficheiro.';renderWipe();};
+  rd.readAsText(file);
+});
+$('wipeGo').addEventListener('click',()=>{
+  if($('wipeGo').disabled)return;
+  if(!confirm('Apagar todos os dados do simulador neste navegador? Esta ação não se pode desfazer. Só ficam os ficheiros que guardaste.'))return;
+  $('wipe').close();
+  switchProfile(()=>{
+    const keys=[];
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith('simreforma.'))keys.push(k);}
+    keys.forEach(k=>localStorage.removeItem(k));
+    createProfile(blankState());
+  });
+});
 $('closeExport').addEventListener('click',()=>$('exportNotice').close());
 $('fileImport').addEventListener('change',e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; const rd=new FileReader();
   rd.onload=()=>{
