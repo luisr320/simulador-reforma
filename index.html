@@ -748,7 +748,7 @@ details.specialInfo li{margin:3px 0}
     <button class="manualEntry" data-manual="VB">Inserir recibos de vencimento à mão</button>
   </div>
   <div class="sum" id="simImport">
-    <div class="cap">03 · Conferência</div><h3>Simulação da Segurança Social <span class="optional">Opcional</span></h3><div id="simBadge"></div>
+    <div class="cap">04 · Conferência</div><h3>Simulação da Segurança Social <span class="optional">Opcional</span></h3><div id="simBadge"></div>
     <p>Serve para conferir o cálculo da pensão. O simulador refaz a conta nas condições da simulação oficial e mostra as diferenças. Não altera o teu perfil.</p>
     <details><summary>Como obter a simulação?</summary><p>Na Segurança Social Direta, em «Reforma», faz uma <strong>Simulação manual da Pensão de Velhice</strong> para a data que queres comparar e descarrega o PDF. O simulador guarda só os valores, sem o nome, o NISS nem o código de acesso.</p></details>
     <label class="btn" role="button" tabindex="0" data-drop="sim"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg><span>Arrasta ou escolhe a simulação</span><small>PDF com texto selecionável · leitura local</small><input id="simFile" type="file" accept=".pdf,application/pdf" hidden></label>
@@ -758,7 +758,7 @@ details.specialInfo li{margin:3px 0}
     <button id="simRemove" hidden>Remover simulação do perfil</button>
   </div>
   <div class="sum" id="daysImport">
-    <div class="cap">04 · Faltas ao serviço</div><h3>Extrato mensal da Segurança Social <span class="optional">Opcional</span></h3><div id="daysBadge"></div>
+    <div class="cap">03 · Faltas ao serviço</div><h3>Extrato mensal da Segurança Social <span class="optional">Opcional</span></h3><div id="daysBadge"></div>
     <p>Serve para contar os dias de falta (baixas, licenças sem vencimento) desde a tua idade pessoal. Cada 30 dias de falta custam 1 mês de bonificação. O simulador guarda só os dias de cada mês, sem o nome, o NISS nem os valores.</p>
     <details><summary>Como obter o extrato mensal?</summary><p>Na Segurança Social Direta, abre «Carreira contributiva» e depois «Registo de remunerações». Em «Remunerações» escolhe <strong>Mensais por período</strong>. Como data inicial indica um mês igual ou anterior à tua idade pessoal (por exemplo, 2023-01) e como data final o último mês disponível. Prime em «Pesquisar» e depois em <strong>Descarregar extrato mensal por período</strong>.</p></details>
     <label class="btn" role="button" tabindex="0" data-drop="days"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg><span>Arrasta ou escolhe o extrato mensal</span><small>PDF com texto selecionável · leitura local</small><input id="daysFile" type="file" accept=".pdf,application/pdf" hidden></label>
@@ -857,7 +857,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.32.4</footer>
+<footer id="appVersion">Ver. 0.32.6</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1222,6 +1222,8 @@ function ssSimCompare(S){
   const rate=sim.inflation??S.futureI;
   const S2={...S,rem,R:sim.access,futureI:rate,futureII:sim.growth??rate,art5Age:false,fixedAccess:false,ippvManual:'',calValue:0,rrMode:'career'};
   const sc=ssSpac(S2,R),months=art9Months(S2,R),parts=careerParts(S2,R);
+  // Sem os dados do Perfil (por exemplo, a data de nascimento) as contas não dão números: não há conferência possível.
+  if(![sc.RR2,sc.base,sc.bonified,months,parts.rg+parts.cga].every(Number.isFinite))throw new Error('Perfil incompleto.');
   const rows=[
     ['Remuneração de referência',sim.rr,sc.RR2,'eur'],
     ['Valor base bruto',sim.base,sc.base,'eur'],
@@ -1238,6 +1240,7 @@ function ssSimCompare(S){
   const bad=rows.filter(r=>r.kind==='eur'?Math.abs(r.pct)>0.005:r.diff!==0);
   const hints=[];
   if(salaries.length)hints.push('Há anos com salários diferentes entre o extrato e a simulação. Confere o extrato importado.');
+  if(rows[4].diff<0&&S.milService!==false&&!(Number(S.faYears)>0))hints.push('A Segurança Social conta mais anos de carreira do que o simulador. Se tiveste serviço militar ou outro regime, indica-o em Perfil: os anos extra ainda estão a 0.');
   if(rows[2].diff!==0||rows[4].diff!==0)hints.push('Os meses de bonificação ou os anos de carreira diferem: a data de acesso ou a carreira contada não coincidem.');
   if(rows.some(r=>r.kind==='eur'&&Math.abs(r.pct)>0.005)&&!salaries.length&&rows[2].diff===0&&rows[4].diff===0)hints.push('Os valores diferem sem diferenças nos salários declarados. Verifica os salários estimados e a atualização usada na simulação.');
   return {rows,salaries,bad,hints,ok:!bad.length&&!salaries.length,access:sim.access,made:sim.made,note:'Conferência feita na data de acesso da simulação, com os mesmos pressupostos e sem a bonificação do art. 5.º.'};
@@ -1463,7 +1466,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.32.4';   // atualizada por tools/version.cjs
+const APP_VERSION='0.32.6';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -2546,7 +2549,7 @@ function flagsFor(r){
       flags.push(row.y+' · Tabela salarial '+pct((row.base??S.gRB)/100,1)+' · Bruto anual previsto '+pct((row.gross??S.gRem)/100,1)+'.');
   }
   if(r.totalHigh-r.total>1)flags.push('A pensão da Segurança Social usa o teto de 92 % sobre a RR2, que é a prática atual do CNP segundo o SPAC. O SPAC contesta-a em tribunal. Com o teto sobre a RR1, o total mensal seria '+eur(r.totalHigh,2)+' (hipótese, não usada nos cálculos).');
-  if(S.ssSim){const sm=simSummary();if(sm.kind==='warn')flags.push('A simulação da Segurança Social difere do simulador ('+sm.text.replace(/^Diverge · /,'')+'). Abre Documentos para ver a conferência e as causas prováveis.');}
+  if(S.ssSim){const sm=simSummary();if(sm.kind==='warn')flags.push('A simulação da Segurança Social difere do simulador ('+sm.text.replace(/^Diverge · /,'')+'). Abre «Confirmar dados» para ver a conferência e as causas prováveis.');}
   if(!S.fixedAccess&&!S.ippvManual) flags.push('A idade pessoal usa a carreira apurada à data de cada cenário, até aos 65 anos (art. 20.º n.º 8 do DL 187/2007). Confirma com o CNP se a bonificação do art. 5.º conta para esse efeito. Segundo o SPAC, o CNP conta a do art. 5.º e a do art. 6.º, quando requerida.');
   if(r.penalized) flags.push('Simulação condicionada à admissão da reforma antecipada pelo CNP. Admite penalização do artigo 36.º, sem prémio. O complemento parte da pensão antes dos cortes. Confirma eventual restituição do tempo adquirido.');
   if(r.covered&&r.R<r.Dfull) flags.push('Ainda sem pensão completa nesta estimativa. Confirma o direito ao prémio com a companhia.');
@@ -3341,13 +3344,13 @@ function buildSetup(){
     card('Como entregas o IRS?',fields('quociente'))+fold('Pensão da CGA ou outros rendimentos',fields('other','cga'),'id="otherIncome"')+
     fold('Dedução e tabelas de IRS',fields('dedEsp')+table('irs')+table('irsSol')),
     '<div id="docInputs" class="documentPair">'+upload('pay')+upload('ss')+'</div>'+
-    '<div id="docSim" class="documentPair">'+upload('sim')+'</div>'+
     '<p class="guide" id="autoYearDocs" role="status" hidden></p>'+
      card('Ano de partida da simulação',status('projectionDates')+fields('refYear')),
      card('Que salários entram no cálculo da pensão?','<p class="guide">O simulador calcula os salários de referência a partir do extrato. A RR1 e a RR2 são valores usados nas fórmulas. Não tens de escolher uma delas nem de as calcular à mão.</p>'+fields('rrMode','futureI','futureII','mapDate','mapRem','rrRevalue','rrScale')+table('rrPts'))+
     fold('Ajustar o cálculo com uma simulação oficial da Segurança Social',fields('IAS','nMax','penMonthly','fsApply','fsDefault','calDate','calValue')+table('FS')+status('calnote2'))+
     fold('Marcos e contactos',fields('spacContact')+table('events')),
      card('Dados usados no cálculo',status('reviewData'))+
+     '<div id="docSim" class="documentPair">'+upload('sim')+'</div>'+
      card('O que falta esclarecer?',status('reviewPending')+'<button data-step="9">Diligências e confirmações</button>'),
      card('Dados a confirmar','<div class="duo">'+status('taskOverview')+'<button id="toggleDocs" aria-controls="docSections">Expande todas</button></div><p class="guide">Quando receberes uma resposta, regista-a na consulta e atualiza os campos correspondentes. Só os valores introduzidos entram no cálculo.</p><div id="docSections">'+status('docList')+
      '<details class="docrow"><summary>Onde obter as confirmações?</summary><p id="confirmationHelp"></p></details></div>')+
@@ -3390,6 +3393,7 @@ function targetFor(key){
   if(!document.querySelector)return null;
   const aliases={days:'rem',reportedDays:'rem',pilotDays:'rem',bonus:'pilotStart',military:'milService'};
   const k=aliases[key]||key;
+  if(k==='simImport')return $('simImport');
   return document.querySelector('#viewSetup [data-k="'+k+'"],#viewSetup [data-tk="'+k+'"]');
 }
 function jump(key){
@@ -3597,7 +3601,7 @@ function updateWizard(v,r){
      review('Base mensal de referência',base,moneySource,'VB',importedPay?'ok':''),
      review('Categoria · anuidades · senioridade',salary?[S.VB,S.VE,S.VS].map(n=>eur(n,2)).join(' + '):'',moneySource,'VE'),
      review('Progressão',S.payMode==='off'?'Confirma as largadas':payProblem(S)||S.payCop+' de copiloto · '+S.payCmd+' de comandante · '+S.paySen+' senioridades','Estimativa',S.payMode==='off'?'copRelease':'payCop','calc'),
-     review('Conferência com a simulação da Segurança Social',simSummary().text,S.ssSim?'Simulação de '+(S.ssSim.made?fd(S.ssSim.made):'data desconhecida'):'Opcional','refYear',S.ssSim?simSummary().kind:'opt'),
+     review('Conferência com a simulação da Segurança Social',simSummary().text,S.ssSim?'Simulação de '+(S.ssSim.made?fd(S.ssSim.made):'data desconhecida'):'Opcional','simImport',S.ssSim?simSummary().kind:'opt'),
      review('Início da reforma',date(S.R),'Perfil','R'),
      review('Primeiro acesso sem penalização',r?fd(r.ippv):date(S.ippvManual),S.ippvManual?'Indicado':'Estimativa','ippvManual',S.ippvManual?'official':'est'),
      review('Complemento e jubileu TAP',tapCovered(S)?'Anexo 2 incluído':'Anexo 2 excluído','Perfil','annex'),
