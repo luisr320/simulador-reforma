@@ -858,7 +858,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.32.11</footer>
+<footer id="appVersion">Ver. 0.33.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -899,7 +899,7 @@ const DEFAULT_STATE = {
   cga:0,other:0,calDate:'',calValue:0,quociente:false,dedEsp:4587.09,
   adiantRecebido:false,baseResgatada:false,premioResgatado:0,resgateDate:'',hrConfirmDate:'',
   resgateMonth:'',resgateConfirmed:false,
-  infl:2,gTab:0,ssUpdate:0,updateAbove:false,iasGrowth:0,rbHist:[],slips:[],ssSim:null,monthDays:null,autoYear:true,events:[],spacContact:'',done:{},
+  infl:2,gTab:0,ssUpdate:0,updateAbove:false,iasGrowth:0,rbHist:[],slips:[],ssSim:null,monthDays:null,stepsSeen:[],autoYear:true,events:[],spacContact:'',done:{},
   gPctPerYear:3.2, gMin:40, gMax:80, nSenMax:20,         // Anexo 2 do RRRGS: pensão garantida = 3,2% × (n+n′) da RB, entre 40% e 80%; n máx. 20
   premioBase:16, premioExtra:[{m:6},{m:5},{m:4},{m:3},{m:2}],   // prémio de jubilação: 16 meses de RB + acréscimos por até 5 anos de serviço bonificado
   irs:[{lim:8342,rate:12.2},{lim:12587,rate:15.2},{lim:17838,rate:20.7},{lim:23089,rate:23.6},{lim:29397,rate:30.6},{lim:43090,rate:34.6},{lim:46566,rate:43.1},{lim:86634,rate:44.6},{lim:null,rate:48}],   // escalões de IRS (limite superior, taxa %); o último não tem limite
@@ -1468,7 +1468,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.32.11';   // atualizada por tools/version.cjs
+const APP_VERSION='0.33.0';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -1483,11 +1483,14 @@ function importProfile(text){
   const st=(o&&o.app===PROFILE_TAG&&o.state)?o.state:(o&&o.birth!==undefined?o:null);
   if(!st||typeof st!=='object') throw new Error('O ficheiro não é um perfil do simulador.');
   const s=blankState(), invalid=()=>{throw new Error('Formato de perfil inválido. Confirma os campos e os tipos de dados.');};
+  // Perfis gravados antes de existir a lista de etapas vistas: as etapas contam como confirmadas quando o perfil está completo.
+  if(!Object.hasOwn(st,'stepsSeen'))s.stepsSeen=null;
   for(const k of Object.keys(s)){
     if((o.version!==PROFILE_FORMAT&&k==='done')||LEGAL_KEYS.includes(k)||AGREEMENT_KEYS.includes(k)||!Object.hasOwn(st,k)) continue;
     const x=st[k], ref=s[k];
     if(k==='ssSim'){s.ssSim=cleanSsSim(x);continue;}
     if(k==='monthDays'){s.monthDays=cleanMonthDays(x);continue;}
+    if(k==='stepsSeen'){s.stepsSeen=Array.isArray(x)?[...new Set(x.filter(n=>Number.isInteger(n)&&n>=0&&n<=9))].sort((a,b)=>a-b):null;continue;}
     if(Array.isArray(ref)){
       if(!Array.isArray(x)||x.some(row=>!row||typeof row!=='object'||Array.isArray(row))) invalid();
       if(k==='queries'){
@@ -2181,7 +2184,7 @@ function save(){
 function flushProfile(){if(savingTimer)save();}
 function adopt(state,handle,name){
   clearTimeout(savingTimer);savingTimer=null;
-  S=state;profileIsNew=!handle&&!name;fileHandle=handle;fileName=name;dirty=false;rev++;savedAt='';storageError='';recovered=false;otherWindow=false;clearDraft();
+  S=state;fileHandle=handle;fileName=name;dirty=false;rev++;savedAt='';storageError='';recovered=false;otherWindow=false;clearDraft();
 }
 function switchProfile(load){
   flushProfile();
@@ -3222,7 +3225,13 @@ function nextLabel(i){
   const next=flow[flow.indexOf(i)+1];
   return (next===9?'Diligências':steps[next][0])+' →';
 }
- let step=6, stepErrors=[], seen=new Set(), setupResult=null, profileIsNew=false;
+ let step=6, stepErrors=[], seen=new Set(), setupResult=null;
+ function markSeen(i){
+   seen.add(i);
+   if(!Array.isArray(S.stepsSeen))return;
+   const next=[...seen].sort((a,b)=>a-b);
+   if(next.join()!==S.stepsSeen.join()){S.stepsSeen=next;save();}
+ }
 function partialPanel(){
   return '<h3>1. O que já foi declarado à Segurança Social</h3>'+
     '<div id="statementSummary" hidden><div class="params"><label>Até que mês há salários no extrato?<input id="statementMonth" readonly></label><label>Valor bruto que já aparece no extrato (€)<input id="statementAmount" readonly></label><label>Dias de descontos no extrato<input id="statementDays" readonly></label></div>'+
@@ -3569,9 +3578,11 @@ function refreshDocumentBadges(now=new Date()){
 function updateWizard(v,r){
   stepErrors=v.errors;
   const issues=v.errors.map(e=>Number(targetFor(e.k)?.closest('[data-page]')?.dataset.page??7));
-  // Num perfil novo, uma etapa só fica com ✓ depois de a abrires: os valores por defeito não contam como confirmados.
-  const ready=flow.map(i=>i===8?!!r:!issues.includes(i)&&((!!r&&!profileIsNew)||seen.has(i)||(i===6&&!!(S.ssSource&&S.paySource))||(i===9&&!!S.queries.length)));
-  if(profileIsNew){const last=flow.indexOf(8);ready[last]=ready[last]&&ready.every((ok,k)=>k===last||ok);}
+  // Uma etapa só fica com ✓ depois de a abrires (a lista vai no perfil): os valores por defeito não contam como confirmados.
+  // Perfis antigos, sem essa lista, ficam com ✓ em todas as etapas quando estão completos.
+  const legacy=S.stepsSeen===null;
+  const ready=flow.map(i=>i===8?!!r:!issues.includes(i)&&((!!r&&legacy)||seen.has(i)||(i===6&&!!(S.ssSource&&S.paySource))||(i===9&&!!S.queries.length)));
+  if(!legacy){const last=flow.indexOf(8);ready[last]=ready[last]&&ready.every((ok,k)=>k===last||ok);}
    const count=ready.filter(Boolean).length;
    $('setupProgress').value=count;
    $('progressText').textContent=count+' de '+flow.length+' etapas preparadas';
@@ -3772,7 +3783,7 @@ function onSetupClick(e){
    const manual=e.target.closest?.('[data-manual]')?.dataset.manual;
    if(manual){
      const fromChecks=step===9;
-     seen.add(step);jump(manual);
+     markSeen(step);jump(manual);
      if(fromChecks&&step!==9){
        returnToChecks=true;
        $('stepPrev').textContent='← Diligências';
@@ -3782,7 +3793,7 @@ function onSetupClick(e){
    const btn=e.target.closest?.('[data-step],[data-problem]');
   if(btn){
     if(btn.dataset.problem!=null){jump(stepErrors[+btn.dataset.problem].k);return;}
-    seen.add(step);showStep(+btn.dataset.step,true);
+    markSeen(step);showStep(+btn.dataset.step,true);
     return;
   }
   if(e.target.id==='cnpInfo'){
@@ -3863,7 +3874,7 @@ function applyIdentity(){
 }
 function setMsg(t,cls){ $('setupMsg').innerHTML=t?`<span class="flag ${cls||'info'}" style="display:inline-block">${esc(t)}</span>`:''; }
 function resetProfile(){
-  step=6;seen.clear();clearTimeout(previewTimer);
+  step=6;seen.clear();(S.stepsSeen||[]).forEach(i=>seen.add(i));clearTimeout(previewTimer);
   closeStatement();closePay();
   queryBadge();buildSetup();refreshStatus();syncInputs();setMsg('');
   for(const id of ['rrDetail','pensionMap','pdfStatus','mapSource','resumoTxt','flags','tiles','tilesNote','jubileeChoices','jubileeDetails','presets','chart1','chart2','monthlyBars','awardBars','cmpTable','projTable','projNote','events','ruler','sensTable','calnote']) $(id).replaceChildren();
@@ -4016,7 +4027,7 @@ function nextSetupStep(){
       $(id+'Status').textContent='Confirma os valores e aplica o documento ou escolhe Cancelar antes de continuar.';
       $(id+'Status').scrollIntoView({block:'center'});return;
     }
-   seen.add(step);showStep(step===7?8:flow[flow.indexOf(step)+1],true);refreshStatus();
+   markSeen(step);showStep(step===7?8:flow[flow.indexOf(step)+1],true);refreshStatus();
  }
  $('btnToSim').addEventListener('click',nextSetupStep);
  $('stepPrev').addEventListener('click',()=>showStep(returnToChecks?9:step===7?8:flow[Math.max(0,flow.indexOf(step)-1)],true));
