@@ -828,7 +828,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.25.1</footer>
+<footer id="appVersion">Ver. 0.25.2</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2849,19 +2849,22 @@ function specialRegimeHTML(r){
     return '<details class="specialInfo"><summary>Regime especial do n.º 9.1: por confirmar</summary><p>Ainda não respondeste a uma das perguntas sobre outras pensões ou regime unificado. O simulador está a usar a regra normal. Se alguma resposta for «Sim», passa a presumir a pensão completa aos 28 anos com majoração de 35 % e a calcular o n′ por (idade na reforma − 28) × 1,35 − 40. Responde em Perfil, no cartão «Enquadramento na TAP».</p></details>';
   }
   const letters=rule.reasons.map(x=>x.slice(0,5));
-  const years=(r.nPrimeMonths/12).toFixed(2).replace('.',',');
+  const num=x=>x.toFixed(2).replace('.',',');
+  const ageM=monthsBetween(D(S.birth),r.R), since=(ageM-336)/12, major=since*1.35;
+  const ageText=Math.floor(ageM/12)+' anos'+(ageM%12?' e '+(ageM%12)+(ageM%12===1?' mês':' meses'):'');
   const considered=[
     'Data da pensão completa: <strong>'+fd(r.Dfull)+'</strong> · '+(rule.hr?'data indicada pelos RH':rule.assumed?'presunção do n.º 9.2 (início aos 28 anos e majoração de 35 %)':'calculada com os dados do perfil')+'.',
     rule.assumed?'Aquisição de tempo pelo n.º 4: não considerada, porque '+(letters.includes('9.1 c')?'a alínea c) a exclui':'não antecipa a pensão completa')+'.':
       (rule.advances?'A aquisição de tempo antecipa a pensão completa, por isso usou-se a data calculada e não a presunção.':''),
-    'n′ = <strong>'+r.nPrimeMonths+' meses</strong> ('+years+' anos) por (idade na reforma − 28) × 1,35 − 40, arredondado a <strong>'+r.nPrime+' anos</strong> (mais de 6 meses sobe para o ano seguinte).',
+    'Convenção do acordo (n.º 9.2 e deliberação): carreira presumida desde os <strong>28 anos</strong>, com majoração global de <strong>35 %</strong> sobre o tempo desde essa idade (fator 1,35).',
+    'n′ = (idade na reforma − 28) × 1,35 − 40. Aqui: idade na reforma '+ageText+' → '+num(since)+' anos desde os 28 × 1,35 = '+num(major)+' anos de carreira majorada − 40 = '+num(major-40)+' anos = <strong>'+r.nPrimeMonths+' meses</strong> (meses completos) → <strong>'+r.nPrime+' anos</strong> (mais de 6 meses sobe para o ano seguinte).',
     r.eligible?'Garantia de <strong>'+pct(r.gPct,1)+'</strong> = '+pct(S.gPctPerYear/100,1)+' × (n '+r.nSen+' + n′ '+r.nPrime+'), com limites de '+S.gMin+' % e '+S.gMax+' %, sobre a base de '+eur(r.benefitBase,2)+' = '+eur(r.garantida,2)+'. Menos a pensão da Segurança Social ('+eur(r.ssPaid,2)+')'+(r.cga?' e da CGA ('+eur(r.cga,2)+')':'')+': complemento de <strong>'+eur(r.complemento,2)+'</strong>.':
       'Sem complemento nesta estimativa: exige 10 anos de TAP à data da reforma e nenhum exercício como piloto noutra companhia.',
     'Acréscimos do prémio desde <strong>'+fd(r.jubileeStart)+'</strong> ('+esc(r.jubileeReason)+'): '+(r.earned?mm(r.premioMonths)+' meses de base.':'sem prémio nesta data.')
   ].filter(Boolean);
   const confirm=[
     'Com os RH da TAP: que o n.º 9.1 se aplica ao teu caso ('+esc(rule.reasons.join(' e '))+').',
-    'Com a TAP: se a data da pensão completa é a presumida no n.º 9.2 ou a calculada com a tua carreira, e como interpreta «não resulte nenhuma antecipação».',
+    'Com a TAP: se a data da pensão completa é a presumida no n.º 9.2 ou a calculada com a tua carreira, e como interpreta «não resulte nenhuma antecipação». A majoração de 35 % e o início aos 28 anos são convenções do acordo e não a tua carreira real.',
     'Com a TAP: a fórmula do n′, o arredondamento e o início dos acréscimos do prémio (n.º 9.3).',
     letters.includes('9.1 a')?'Com a CGA ou a outra entidade: que a pensão foi atribuída e o seu valor. Indica-o em «Pensão bruta mensal paga pela CGA», nas opções avançadas.':'',
     letters.includes('9.1 c')?'Para a alínea c): o n.º 9.3 só refere as alíneas a) e b) para o complemento, mas a deliberação de agosto de 2026 aplica a fórmula do n′ a todos os pilotos do n.º 9.1 e o n.º 9.4 dá-lhes o complemento do n.º 3.7.1 a partir dos 60 anos. O n.º 3.7.2 e a incapacidade (n.º 9.4) não estão calculados.':'',
