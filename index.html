@@ -828,7 +828,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.25.0</footer>
+<footer id="appVersion">Ver. 0.25.1</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2864,7 +2864,7 @@ function specialRegimeHTML(r){
     'Com a TAP: se a data da pensão completa é a presumida no n.º 9.2 ou a calculada com a tua carreira, e como interpreta «não resulte nenhuma antecipação».',
     'Com a TAP: a fórmula do n′, o arredondamento e o início dos acréscimos do prémio (n.º 9.3).',
     letters.includes('9.1 a')?'Com a CGA ou a outra entidade: que a pensão foi atribuída e o seu valor. Indica-o em «Pensão bruta mensal paga pela CGA», nas opções avançadas.':'',
-    letters.includes('9.1 c')?'Para a alínea c): o n.º 9.3 só refere as alíneas a) e b) para o complemento. O simulador aplica a fórmula às três, como na deliberação de agosto de 2026. O n.º 3.7.2, a incapacidade e o complemento a partir dos 60 anos (n.º 9.4) não estão calculados.':'',
+    letters.includes('9.1 c')?'Para a alínea c): o n.º 9.3 só refere as alíneas a) e b) para o complemento, mas a deliberação de agosto de 2026 aplica a fórmula do n′ a todos os pilotos do n.º 9.1 e o n.º 9.4 dá-lhes o complemento do n.º 3.7.1 a partir dos 60 anos. O n.º 3.7.2 e a incapacidade (n.º 9.4) não estão calculados.':'',
     rule.provisional?'Responde às duas perguntas em Perfil: até lá este resultado é provisório.':''
   ].filter(Boolean);
   return '<details class="specialInfo"><summary>Regime especial do n.º 9.1: o que foi considerado e o que confirmar</summary>'+
