@@ -538,6 +538,11 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 #draftText{flex:1 1 380px}
 #draftBar .draftActions{display:flex;gap:8px;flex:none}
 #storageState[data-state="pending"]{font-weight:650}
+details.specialInfo{margin:14px 0;padding:0 14px;border:1px solid var(--warn);border-radius:10px;background:var(--warnbg)}
+details.specialInfo summary{cursor:pointer;font-weight:650;padding:12px 0}
+details.specialInfo h4{margin:12px 0 4px;font-size:13px;color:var(--warn)}
+details.specialInfo ul{margin:0 0 8px;padding-left:20px}
+details.specialInfo li{margin:3px 0}
 #legacy{box-sizing:border-box;width:min(560px,94vw);max-height:90dvh;overflow:auto;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
 #legacy::backdrop{background:rgba(0,0,0,.58)}
 #legacy h2{margin:0 0 10px}
@@ -823,7 +828,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.24.0</footer>
+<footer id="appVersion">Ver. 0.25.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2230,7 +2235,7 @@ function renderTasks(){
      (resgOn(S)&&S.baseResgatada?'O cálculo exclui os 16 meses iniciais.':resgOn(S)?'Descontámos o adiantamento registado.':'O valor inclui o prémio inicial quando devido.')+
      (resgOn(S)&&!S.resgateConfirmed?' Estimativa até confirmares com a seguradora o que recebeste.':'')+
      '</p><p>Base mensal de '+eur(r.RB,2)+' · '+(rates.length?'Aumentos gerais previstos em '+rates.join(' e '):'Sem aumentos gerais')+
-     '</p><div class="tbl"><table><thead><tr><th>Cenário</th><th>Início</th><th>Anos (máx. 5)</th><th>Meses adicionais</th><th>Bruto a receber</th>'+(rates.length?'<th>Sem aumentos gerais</th>':'')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div></details>';
+     '</p><div class="tbl"><table><thead><tr><th>Cenário</th><th>Início</th><th>Anos (máx. 5)</th><th>Meses adicionais</th><th>Bruto a receber</th>'+(rates.length?'<th>Sem aumentos gerais</th>':'')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div></details>'+specialRegimeHTML(r);
  }
  function renderTiles(r){
   const t=[];
@@ -2257,6 +2262,7 @@ function flagsFor(r){
   if(r.covered) flags.push(r.rule.label+' · '+fd(r.Dfull)+'. '+funding(S,r.rule).status+'. Consulta Benefícios para os custos e a comparação. Os montantes são anteriores a eventuais compensações do n.º 4.4.');
   if(r.covered){
      flags.push(r.rule.special?'Complemento especial · (idade na reforma − 28) × 1,35 − 40. O simulador estima a idade em meses completos.':'Complemento · '+r.nPrimeMonths+' meses de trabalho após o acesso pessoal à pensão. '+(S.ippvManual?'Usámos a data oficial indicada.':'Data estimada até confirmação da Segurança Social.'));
+     if(r.rule.special)flags.push('Regime especial do n.º 9.1 aplicado ('+r.rule.reasons.join(' e ')+'). Abre «Regime especial do n.º 9.1» em Benefícios TAP ou no Prémio de jubilação para ver o que foi considerado e o que confirmar com a TAP.');
      if(r.unknownBase)flags.push('Falta o recibo de '+iso(r.refDate).slice(0,7)+'. A base do complemento é provisória. Confirma o valor antes de usares este cenário.');
      if(r.pre||+r.refDate!==+r.R)flags.push(r.fixedBase?'Base das prestações complementares indicada no acordo individual.':'Base do complemento referida a '+fd(r.refDate)+'. Confirma o valor com a TAP.');
      if(S.otherAirline||r.penalized)flags.push('Verifica a restituição do financiamento da TAP. O n.º 6 prevê '+(r.penalized?'a totalidade por antecipação penalizada':'metade por exercício noutra companhia')+'. A simulação não desconta essa dívida.');
@@ -2834,6 +2840,39 @@ function tapSetup(g){
      '<p>Se pretendes antecipar parte do prémio, confirma primeiro a pensão completa (40 anos com bonificações). Pede ao sindicato ou aos Recursos Humanos a análise da carreira e dos períodos de piloto. A decisão fundamentada está prevista em 15 dias após receberem o pedido e o comprovativo. Se só contar o tempo TAP, o regulamento dispensa a informação da Segurança Social. O resgate pode fazer cessar coberturas de invalidez e perda de licença.</p>'+
      '<details><summary>Regras de cálculo da garantia e do prémio</summary>'+grid(['gPctPerYear','gMin','gMax','nSenMax','premioBase'])+'<div data-tk="premioExtra">'+tableHTML('premioExtra')+'</div>'+'</details></div>';
 }
+// Explica o regime especial do n.º 9.1 do Anexo 2: o que foi considerado e o que confirmar.
+function specialRegimeHTML(r){
+  if(!r.covered)return '';
+  const rule=r.rule;
+  if(!rule.special){
+    if(!rule.provisional)return '';
+    return '<details class="specialInfo"><summary>Regime especial do n.º 9.1: por confirmar</summary><p>Ainda não respondeste a uma das perguntas sobre outras pensões ou regime unificado. O simulador está a usar a regra normal. Se alguma resposta for «Sim», passa a presumir a pensão completa aos 28 anos com majoração de 35 % e a calcular o n′ por (idade na reforma − 28) × 1,35 − 40. Responde em Perfil, no cartão «Enquadramento na TAP».</p></details>';
+  }
+  const letters=rule.reasons.map(x=>x.slice(0,5));
+  const years=(r.nPrimeMonths/12).toFixed(2).replace('.',',');
+  const considered=[
+    'Data da pensão completa: <strong>'+fd(r.Dfull)+'</strong> · '+(rule.hr?'data indicada pelos RH':rule.assumed?'presunção do n.º 9.2 (início aos 28 anos e majoração de 35 %)':'calculada com os dados do perfil')+'.',
+    rule.assumed?'Aquisição de tempo pelo n.º 4: não considerada, porque '+(letters.includes('9.1 c')?'a alínea c) a exclui':'não antecipa a pensão completa')+'.':
+      (rule.advances?'A aquisição de tempo antecipa a pensão completa, por isso usou-se a data calculada e não a presunção.':''),
+    'n′ = <strong>'+r.nPrimeMonths+' meses</strong> ('+years+' anos) por (idade na reforma − 28) × 1,35 − 40, arredondado a <strong>'+r.nPrime+' anos</strong> (mais de 6 meses sobe para o ano seguinte).',
+    r.eligible?'Garantia de <strong>'+pct(r.gPct,1)+'</strong> = '+pct(S.gPctPerYear/100,1)+' × (n '+r.nSen+' + n′ '+r.nPrime+'), com limites de '+S.gMin+' % e '+S.gMax+' %, sobre a base de '+eur(r.benefitBase,2)+' = '+eur(r.garantida,2)+'. Menos a pensão da Segurança Social ('+eur(r.ssPaid,2)+')'+(r.cga?' e da CGA ('+eur(r.cga,2)+')':'')+': complemento de <strong>'+eur(r.complemento,2)+'</strong>.':
+      'Sem complemento nesta estimativa: exige 10 anos de TAP à data da reforma e nenhum exercício como piloto noutra companhia.',
+    'Acréscimos do prémio desde <strong>'+fd(r.jubileeStart)+'</strong> ('+esc(r.jubileeReason)+'): '+(r.earned?mm(r.premioMonths)+' meses de base.':'sem prémio nesta data.')
+  ].filter(Boolean);
+  const confirm=[
+    'Com os RH da TAP: que o n.º 9.1 se aplica ao teu caso ('+esc(rule.reasons.join(' e '))+').',
+    'Com a TAP: se a data da pensão completa é a presumida no n.º 9.2 ou a calculada com a tua carreira, e como interpreta «não resulte nenhuma antecipação».',
+    'Com a TAP: a fórmula do n′, o arredondamento e o início dos acréscimos do prémio (n.º 9.3).',
+    letters.includes('9.1 a')?'Com a CGA ou a outra entidade: que a pensão foi atribuída e o seu valor. Indica-o em «Pensão bruta mensal paga pela CGA», nas opções avançadas.':'',
+    letters.includes('9.1 c')?'Para a alínea c): o n.º 9.3 só refere as alíneas a) e b) para o complemento. O simulador aplica a fórmula às três, como na deliberação de agosto de 2026. O n.º 3.7.2, a incapacidade e o complemento a partir dos 60 anos (n.º 9.4) não estão calculados.':'',
+    rule.provisional?'Responde às duas perguntas em Perfil: até lá este resultado é provisório.':''
+  ].filter(Boolean);
+  return '<details class="specialInfo"><summary>Regime especial do n.º 9.1: o que foi considerado e o que confirmar</summary>'+
+    '<p>Aplica-se por: <strong>'+esc(rule.reasons.join(' e '))+'</strong>.</p>'+
+    '<h4>O que foi considerado</h4><ul>'+considered.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+
+    '<h4>O que confirmar</h4><ul>'+confirm.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+
+    '<p class="note">A pensão da Segurança Social não muda com este regime. Fundamento: Anexo 2, n.os 9.1 a 9.4, do AE TAP/SPAC (BTE n.º 29/2023) e <a href="https://bte.dgcp.mtsss.gov.pt/completos/2026/bte32_2026.pdf#page=147" target="_blank" rel="noopener noreferrer">deliberação de agosto de 2026</a>.</p></details>';
+}
 function showTapReview(s,r){
   const rule=r.rule, f=funding(s,rule);
   const info=[rule.label+' · '+fd(rule.date)+(rule.provisional?' (provisório)':'')];
@@ -2860,7 +2899,7 @@ function showTapReview(s,r){
     table='<div class="tbl"><table><thead><tr><th>Cenário</th><th>Pensão completa</th><th>Início dos acréscimos</th><th>SS</th><th>Complemento</th><th>Total mensal</th><th>Prémio a receber</th></tr></thead><tbody>'+tr('Perfil atual',r)+tr('Hipótese · '+sample.extraBonus+'% adicionais só na TAP',funded)+'</tbody></table></div>'+
       '<p class="note">A comparação substitui a taxa adicional de Benefícios, sem a somar duas vezes. Para aplicar a hipótese ao perfil, indica essa percentagem em Benefícios e limita-a à TAP se houver tempo anterior. Valores brutos, antes de custos ou compensações. A estimativa usa dias anuais e pressupõe serviço TAP desde a admissão.</p>';
   }
-  $('tapOutcome').innerHTML='<p>'+esc(lines.join(' '))+'</p>'+table;
+  $('tapOutcome').innerHTML='<p>'+esc(lines.join(' '))+'</p>'+table+specialRegimeHTML(r);
 }
 
 const steps=[
