@@ -858,7 +858,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.33.8</footer>
+<footer id="appVersion">Ver. 0.33.9</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1482,7 +1482,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.33.8';   // atualizada por tools/version.cjs
+const APP_VERSION='0.33.9';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -3318,6 +3318,32 @@ function updatePartialPanel(){
   else if(total<paid)out.textContent='O total anual guardado é inferior ao valor que já foi declarado. Indica o valor em falta para corrigir o total.';
   else showAnnualSum(out,y,paid,input.value);
 }
+// Vencimento projetado mês a mês, do mês a seguir ao recibo usado até ao mês da reforma, com o que muda em cada mês.
+function monthlyPayHTML(enabled){
+  const ref=Number(S.refYear),base=S.paySource||ref+'-12';
+  if(!/^\d{4}-\d{2}$/.test(base)||!isDate(S.R))return '';
+  const end=S.R.slice(0,7);
+  if(base>=end)return '';
+  let y=+base.slice(0,4),m=+base.slice(5),prev={VB:S.VB,VE:S.VE,VS:S.VS,RB:Number(S.VB)+Number(S.VE)+Number(S.VS),cop:S.payCop,cmd:S.payCmd,sen:S.paySen};
+  const rows=[];
+  for(let guard=0;guard<600;guard++){
+    if(++m>12){m=1;y++;}
+    const key=y+'-'+String(m).padStart(2,'0');
+    if(key>end)break;
+    const p=projectedPay(S,new Date(Date.UTC(y,m,0))),why=[];
+    if(Math.abs(p.VB-prev.VB)>0.004)why.push('aumento da tabela de '+pct(salaryRate(S,y,'base',S.gRB)/100,1));
+    if(enabled){
+      if(p.cmd>prev.cmd)why.push('anuidade nova de comandante');
+      else if(p.cop>prev.cop)why.push('anuidade nova de copiloto');
+      if(p.sen>prev.sen)why.push('senioridade nova');
+    }
+    rows.push('<tr><td>'+key+(key===end?' · reforma':'')+'</td><td>'+eur(p.VB,2)+'</td><td>'+eur(p.VE,2)+'</td><td>'+eur(p.VS,2)+'</td><td><b>'+eur(p.RB,2)+'</b></td><td>'+(why.length?why.join(' + '):'igual ao mês anterior')+'</td></tr>');
+    prev=p;
+  }
+  if(!rows.length)return '';
+  const open=$('payMonthly')?.open?' open':'';
+  return '<details id="payMonthly"'+open+'><summary>Ver mês a mês até à reforma</summary><p class="guide">Do mês a seguir ao recibo de '+base+' até ao mês da reforma. O vencimento só muda em janeiro (aumento da tabela e anuidades) e no mês da senioridade ('+MONTH_NAMES[seniorMonth(S)-1]+'). É só a remuneração base da companhia: a parte variável (trabalho suplementar, ajudas de custo, prémios) entra nos totais anuais, em Carreira.</p><div class="tbl"><table><thead><tr><th>Mês</th><th>Categoria</th><th>Anuidades</th><th>Senioridade</th><th>Total mensal</th><th>O que muda</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div></details>';
+}
 function showDocuments(){
   if(!$('payForecast'))return;
   // A pergunta só faz sentido se faltarem dias em algum ano; com o extrato anual importado não falta nenhum.
@@ -3356,7 +3382,7 @@ function showDocuments(){
       const diff=previous===null?null:p.RB-previous;
       previous=p.RB;
       return '<tr><td>'+iso(d).slice(0,7)+'</td><td>'+(year===ref?'—':pct(salaryRate(S,year,'base',S.gRB)/100,1))+'</td><td>'+eur(p.VB,2)+'</td><td>'+eur(p.VE,2)+(enabled?'<br>'+p.cop+' de copiloto + '+p.cmd+' de comandante':'')+'</td><td>'+eur(p.VS,2)+(enabled?'<br>'+p.sen+' anos':'')+'</td><td><b>'+eur(p.RB,2)+'</b></td><td>'+(diff===null?'—':(diff>0?'+':'')+eur(diff,2))+'</td></tr>';
-    }).join('')+'</tbody></table></div><p class="note">'+(enabled?'A estimativa mantém a função atual. Quando atinges o limite de anuidades, cada nova anuidade de comandante substitui uma de copiloto. ':'')+'Para a Segurança Social, a variação anual prevista é de '+pct(S.gRem/100,1)+(steps?', mais as progressões.':'.')+(S.salaryRates.length?' Confere as exceções nas opções avançadas.':'')+'</p>';
+    }).join('')+'</tbody></table></div><p class="note">'+(enabled?'A estimativa mantém a função atual. Quando atinges o limite de anuidades, cada nova anuidade de comandante substitui uma de copiloto. ':'')+'Para a Segurança Social, a variação anual prevista é de '+pct(S.gRem/100,1)+(steps?', mais as progressões.':'.')+(S.salaryRates.length?' Confere as exceções nas opções avançadas.':'')+'</p>'+monthlyPayHTML(enabled);
 }
 function buildSetup(){
   const fields=(...keys)=>'<div class="params">'+keys.map(k=>fieldHTML(FIELD[k])).join('')+'</div>';
