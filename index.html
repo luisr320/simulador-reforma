@@ -737,8 +737,8 @@ details.specialInfo li{margin:3px 0}
   <div class="sum" id="payImport">
     <div class="cap">01 · Vencimento</div><h3>Recibo de vencimento TAP</h3><div id="payBadge"></div>
     <div id="payUpdate" class="flag warn" role="note" hidden></div>
-     <p>Serve para calcular o salário de referência, as progressões e os benefícios da companhia.</p>
-     <details><summary>Que recibos devo escolher?</summary><p>Usa o <strong>recibo mais recente que tiveres</strong> com vencimento de categoria, anuidades técnicas e senioridade. Se já tiveres o de dezembro do último ano completo, podes usá-lo para conferir os valores.</p><p>Podes simular a reforma antes de receberes os recibos desse ano. O simulador estima o vencimento até à data da reforma que indicares em Perfil.</p></details>
+     <p>Serve para calcular o salário de referência, as progressões, os benefícios da companhia e o que falta declarar no ano em curso. Junta os recibos dos últimos 12 meses.</p>
+     <details><summary>Que recibos devo escolher?</summary><p>Escolhe <strong>os recibos dos últimos 12 meses</strong>, todos de uma vez. O mais recente dá o vencimento de categoria, as anuidades técnicas e a senioridade. Cada recibo traz também a parte variável do mês anterior (trabalho suplementar, ajudas de custo, prémios), e o simulador usa-a para estimar o que falta declarar no ano em curso. Com um só recibo essa estimativa é fraca. Se não tiveres os 12, junta os que tiveres: quantos mais, melhor.</p><p>Podes simular a reforma antes de receberes os recibos desse ano. O simulador estima o vencimento até à data da reforma que indicares em Perfil.</p></details>
      <label class="btn" role="button" tabindex="0" data-drop="pay"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg><span>Arrasta ou escolhe os recibos</span><small>PDF com texto selecionável · leitura local</small><input id="payFile" multiple type="file" accept=".pdf,application/pdf" hidden></label>
     <button id="payReplace" class="replace-upload" hidden>Adicionar ou substituir recibos de vencimento</button>
     <span id="payStatus" role="status"></span>
@@ -857,7 +857,7 @@ details.specialInfo li{margin:3px 0}
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.32.2</footer>
+<footer id="appVersion">Ver. 0.32.3</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1463,7 +1463,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.32.2';   // atualizada por tools/version.cjs
+const APP_VERSION='0.32.3';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -3193,7 +3193,7 @@ const steps=[
  ['Reforma','Datas de acesso e bonificações','Confere a data de acesso, introduz as confirmações que recebeste e escolhe outras datas para comparar.','M3 5h18v16H3z M7 3v5 M17 3v5 M3 11h18 M8 16h3'],
  ['Benefícios TAP','Benefícios da companhia','Verifica se tens direito a um complemento mensal ou a um prémio pago uma única vez pela TAP.','M12 2l9 4v6q0 6-9 10Q3 18 3 12V6z M8 12l3 3 5-6'],
  ['Fiscalidade','Fiscalidade e rendimentos','Indica se entregas o IRS em conjunto e se tens outros rendimentos. Estes dados ajudam a estimar quanto recebes depois do imposto.','M5 2h14v20H5z M8 6h8v4H8z M9 14h1 M14 14h1 M9 18h1 M14 18h1'],
- ['Documentos','Vamos preparar a tua reforma','Começa pelo recibo mais recente e pelo extrato da Segurança Social. Os ficheiros são lidos só neste dispositivo. Se não os tens contigo, podes preencher os valores à mão.','M3 5h7l3 3h8v12H3z M3 11h18'],
+ ['Documentos','Vamos preparar a tua reforma','Começa pelos recibos de vencimento dos últimos 12 meses e pelo extrato da Segurança Social. Os ficheiros são lidos só neste dispositivo. Se não os tens contigo, podes preencher os valores à mão.','M3 5h7l3 3h8v12H3z M3 11h18'],
  ['Avançado','Configurações avançadas','Podes manter os valores iniciais. Altera-os se tiveres um mapa de pensão, uma simulação oficial ou valores atualizados.','M4 6h16 M4 12h16 M4 18h16 M8 4v4 M16 10v4 M10 16v4'],
   ['Confirmar dados','Está tudo certo?','Confere os valores e a origem de cada dado. Podes corrigir qualquer campo antes de veres a estimativa.','M4 12l5 5L20 6 M3 3h18v18H3z'],
    ['Diligências e confirmações','Diligências e confirmações','Confere os dados do teu perfil e acompanha os pedidos enviados. Podes simular enquanto aguardas respostas.','M3 4h18v13H9l-6 4z M7 9h10 M7 13h6']
@@ -3482,10 +3482,10 @@ function autoYearText(){
   if(!info) return '';
   if(S.autoYear===false) return 'O total de '+info.year+' está fixado à mão. Em Carreira, escolhe «Sim» em «Completar o ano em curso automaticamente» para voltar a usar os recibos.';
   const st=autoYearState(S);
-  if(!st) return 'O extrato de '+info.year+' vai até '+documentMonth(info.year,info.month)+'. Junta os recibos de vencimento (de preferência os do último ano). O simulador completa o ano sozinho e acerta-o a cada recibo novo.';
+  if(!st) return 'O extrato de '+info.year+' vai até '+documentMonth(info.year,info.month)+'. Junta os recibos de vencimento dos últimos 12 meses. O simulador completa o ano sozinho e acerta-o a cada recibo novo.';
   const e=st.est;
   return 'Ano de '+info.year+' completado automaticamente: '+eur(info.paid,2)+' declarados até '+documentMonth(info.year,info.month)+' + '+eur(e.amount,2)+' por declarar = '+eur(st.total,2)+'. '+
-    (e.read===e.parts.length?'Todos os valores vêm dos recibos.':e.read+' de '+e.parts.length+' parcelas lidas nos recibos. As restantes usam a média mensal da parte variável ('+eur(e.typical,2)+', '+e.observed+' meses lidos). Junta os recibos seguintes e o valor ajusta-se sozinho.');
+    (e.read===e.parts.length?'Todos os valores vêm dos recibos.':e.read+' de '+e.parts.length+' parcelas lidas nos recibos. As restantes usam a média mensal da parte variável ('+eur(e.typical,2)+', '+e.observed+' meses lidos). '+(e.observed<3?'Com tão poucos meses a média é pouco fiável: junta os recibos dos últimos 12 meses. ':'')+'Junta os recibos seguintes e o valor ajusta-se sozinho.');
 }
 function renderAutoYear(){
   const text=autoYearText();
@@ -4343,7 +4343,7 @@ function suggestAnnual(){
     auto=autoYearState(trial);
   }catch(e){auto=null;}
   $('ssRemaining').value=auto?auto.est.amount.toFixed(2):existing!=null?((Math.round(existing*100)-Math.round(amount*100))/100).toFixed(2):(amount*(12-m)/m).toFixed(2);
-  $('estimateHelp').textContent=auto?'Calculado automaticamente com os recibos que juntaste. '+(auto.est.read===auto.est.parts.length?'Todos os valores vêm dos recibos. ':auto.est.read+' de '+auto.est.parts.length+' parcelas vêm dos recibos e as restantes usam a média mensal da parte variável. ')+'Se alterares este valor, o ano passa a ficar fixado à mão.':
+  $('estimateHelp').textContent=auto?'Calculado automaticamente com os recibos que juntaste. '+(auto.est.read===auto.est.parts.length?'Todos os valores vêm dos recibos. ':auto.est.read+' de '+auto.est.parts.length+' parcelas vêm dos recibos e as restantes usam a média mensal da parte variável. ')+(auto.est.observed<3?'A média usa só '+auto.est.observed+(auto.est.observed===1?' mês':' meses')+' de recibos, por isso é pouco fiável: junta os recibos dos últimos 12 meses no cartão «Recibo de vencimento TAP». ':'')+'Se alterares este valor, o ano passa a ficar fixado à mão.':
     (existing!=null?'Calculado a partir da previsão que guardaste. ':'Estimativa pela média dos meses anteriores. Se juntares os recibos no cartão «Recibo de vencimento TAP», o simulador calcula este valor sozinho. ')+'Corrige este valor se necessário. Inclui apenas o bruto dos salários, subsídios e prémios que faltam no extrato.';
   previewAnnual();
 }
