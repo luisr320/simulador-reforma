@@ -174,9 +174,9 @@ input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 }
 @media print{#appVersion{display:none}}
 #cnpInfo{display:inline-grid;place-items:center;width:25px;height:25px;padding:0;border:1.5px solid currentColor;border-radius:50%;background:var(--infobg);color:var(--accent);font:bold 17px Georgia,serif;cursor:pointer}
-#slipInfo,#annInfo{display:inline-grid;place-items:center;width:25px;height:25px;padding:0;border:1.5px solid currentColor;border-radius:50%;background:var(--infobg);color:var(--accent);font:bold 17px Georgia,serif;cursor:pointer}
+#slipInfo,#annInfo,#resgInfo{display:inline-grid;place-items:center;width:25px;height:25px;padding:0;border:1.5px solid currentColor;border-radius:50%;background:var(--infobg);color:var(--accent);font:bold 17px Georgia,serif;cursor:pointer}
 #cnpInfo:hover,#cnpInfo:focus-visible{background:var(--accent);color:var(--surface)}
-#slipInfo:hover,#slipInfo:focus-visible,#annInfo:hover,#annInfo:focus-visible{background:var(--accent);color:var(--surface)}
+#slipInfo:hover,#slipInfo:focus-visible,#annInfo:hover,#annInfo:focus-visible,#resgInfo:hover,#resgInfo:focus-visible{background:var(--accent);color:var(--surface)}
 
 #queries{width:min(700px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px;box-sizing:border-box}
 #queries::backdrop{background:rgba(0,0,0,.58)}
@@ -187,26 +187,29 @@ input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 #queries textarea{font:inherit;line-height:1.45;color:inherit;background:var(--bg);border:1px solid var(--ring);border-radius:10px;padding:10px;resize:vertical}
 #queries summary{cursor:pointer;color:var(--accent);margin-top:10px}
 #cnpHelp{box-sizing:border-box;width:min(620px,94vw);max-height:88vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px}
-#slipHelp,#annHelp{box-sizing:border-box;width:min(620px,94vw);max-height:88vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px}
+#slipHelp,#annHelp,#resgHelp{box-sizing:border-box;width:min(620px,94vw);max-height:88vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px}
 #cnpHelp::backdrop{background:rgba(0,0,0,.52)}
-#slipHelp::backdrop,#annHelp::backdrop{background:rgba(0,0,0,.52)}
+#slipHelp::backdrop,#annHelp::backdrop,#resgHelp::backdrop{background:rgba(0,0,0,.52)}
 #cnpHelp h2{margin:0}
-#slipHelp h2,#annHelp h2{margin:0}
+#slipHelp h2,#annHelp h2,#resgHelp h2{margin:0}
 #cnpHelp li{margin:8px 0}
-#slipHelp li,#annHelp li{margin:8px 0}
+#slipHelp li,#annHelp li,#resgHelp li{margin:8px 0}
 #cnpHelp ol{padding-left:22px}
-#slipHelp ol,#annHelp ol{padding-left:22px}
+#slipHelp ol,#annHelp ol,#resgHelp ol{padding-left:22px}
 #cnpHelp a{color:var(--accent)}
-#slipHelp a,#annHelp a{color:var(--accent)}
+#slipHelp a,#annHelp a,#resgHelp a{color:var(--accent)}
 #cnpHelp .row{justify-content:space-between}
-#slipHelp .row,#annHelp .row{justify-content:space-between}
+#slipHelp .row,#annHelp .row,#resgHelp .row{justify-content:space-between}
 #cnpHelp p:last-child{margin-bottom:0}
-#slipHelp p:last-child,#annHelp p:last-child{margin-bottom:0}
+#slipHelp p:last-child,#annHelp p:last-child,#resgHelp p:last-child{margin-bottom:0}
 #exportNotice{box-sizing:border-box;width:min(520px,94vw);color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:22px}
 #exportNotice::backdrop{background:rgba(0,0,0,.58)}
 #exportNotice h2{margin:0 0 10px}
 #exportNotice p{margin:0 0 18px}
 #exportNotice .row{justify-content:flex-end}
+.withInfo{position:relative}
+.withInfo>label>span:first-child{display:block;min-height:25px;padding-right:34px}
+#resgInfo{position:absolute;top:0;right:0}
 #unsaved{box-sizing:border-box;width:min(520px,94vw);color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:22px}
 #unsaved::backdrop{background:rgba(0,0,0,.58)}
 #unsaved h2{margin:0 0 10px}
@@ -456,9 +459,9 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 #jubileeChoices .tile:first-child{background:var(--soft)}
 #jubileeChoices .tile .amount{font-size:22px}
 #jubileeChoices .tile dd{max-width:100%;overflow-wrap:normal}
-#queries,#cnpHelp,#slipHelp,#annHelp{border-color:var(--line);padding:22px;border-radius:16px}
+#queries,#cnpHelp,#slipHelp,#annHelp,#resgHelp{border-color:var(--line);padding:22px;border-radius:16px}
 #queries h3{font-size:16px;margin-top:8px}
-#queries button,#cnpHelp button,#slipHelp button,#annHelp button{font-size:14px}
+#queries button,#cnpHelp button,#slipHelp button,#annHelp button,#resgHelp button{font-size:14px}
 #queries #qEditor button{margin-top:4px}
 #queries label{font-weight:600}
 #queries input:not([type=checkbox]){background:var(--page);border-color:var(--line)}
@@ -504,7 +507,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
  #simBody .hero label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
  #simBody .hero input{margin:0}
  #resultActions button{font-size:13px;padding:9px}
- #queries,#cnpHelp,#slipHelp,#annHelp{padding:14px}
+ #queries,#cnpHelp,#slipHelp,#annHelp,#resgHelp{padding:14px}
  #queries input,#queries textarea{font-size:16px}
  #queries button{margin:5px 0}
  #dateShortcuts{align-items:flex-start}
@@ -905,13 +908,21 @@ details.specialInfo li{margin:3px 0}
   <p id="unsavedText" role="status"></p>
   <div class="row"><button id="unsavedSave" class="on">Salvar</button><button id="unsavedDiscard">Continuar sem guardar</button><button id="unsavedGo" class="on">Escolher o ficheiro</button><button id="unsavedCancel">Cancelar</button></div>
 </dialog>
+<dialog id="resgHelp" aria-labelledby="resgTitle">
+  <div class="row"><h2 id="resgTitle">Porque pedimos o mês usado pela seguradora</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
+  <p><strong>Para que serve.</strong> O prémio de jubilação conta-se em meses de remuneração base (categoria, anuidades e senioridade). A seguradora pagou-te o resgate em euros. Para saber a quantos meses isso corresponde, divide-se o valor pela remuneração base de um mês.</p>
+  <p><strong>Porque o mês conta.</strong> A remuneração base muda ao longo do tempo, com a senioridade, as anuidades e os aumentos. O mesmo valor dá um número de meses diferente conforme o mês usado.</p>
+  <p><strong>O que escrever.</strong> Se a seguradora indicou o mês numa carta ou nas contas do resgate, escreve-o. Se não sabes, deixa em branco: comparamos com o mês do pagamento.</p>
+  <p><strong>O que muda.</strong> Só a conferência do recibo. Este campo não altera o valor do prémio nem da pensão; o que os altera é a resposta a «Recebeste os 16 meses de remuneração base por inteiro?». Se mudares o mês, volta a responder se a seguradora já confirmou.</p>
+  <p class="note"><b>De onde vem.</b> Acordo de Empresa TAP/SPAC, Regulamento de Remunerações, Anexo 2: o prémio vale 16 meses de remuneração base, mais acréscimos (n.º 5.2), e uma parte pode ser recebida antes da reforma (n.º 5.3). Nem esse anexo, nem a cláusula 21.ª, nem o memorando TAP/SPAC de 10-11-2016 sobre o resgate dizem que mês de vencimento se usa nessas contas.</p>
+</dialog>
 <dialog id="exportNotice" aria-labelledby="exportTitle">
   <h2 id="exportTitle">Perfil guardado</h2>
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.33.21</footer>
+<footer id="appVersion">Ver. 0.33.22</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1535,7 +1546,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.33.21';   // atualizada por tools/version.cjs
+const APP_VERSION='0.33.22';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -3297,7 +3308,10 @@ function fieldHTML(f){
   else if(f.t==='date') inp=`<input type="date" data-k="${f.k}" value="${esc(cur==null?'':cur)}">`;
   else if(f.t==='text') inp=`<input type="text" data-k="${f.k}" value="${esc(cur==null?'':cur)}">`;
   else inp=`<input type="number" step="${f.step||'any'}" data-k="${f.k}" value="${esc(cur==null?'':cur)}"${f.lock?' readonly tabindex="-1" class="locked"':''}>`;
-  return `<label><span class="${f.req?'req':''}">${f.l}${f.u?` <span class="unit">(${f.u})</span>`:''}${f.lock?' <span class="lockTag">'+(f.lock===2?'legal':'do acordo')+' · só de leitura</span>':''}</span>${inp}${f.h?`<span class="h">${f.h}</span>`:''}${f.src?`<span class="h src">Onde obter: ${f.src}</span>`:''}</label>`;
+  const field=`<label><span class="${f.req?'req':''}">${f.l}${f.u?` <span class="unit">(${f.u})</span>`:''}${f.lock?' <span class="lockTag">'+(f.lock===2?'legal':'do acordo')+' · só de leitura</span>':''}</span>${inp}${f.h?`<span class="h">${f.h}</span>`:''}${f.src?`<span class="h src">Onde obter: ${f.src}</span>`:''}</label>`;
+  // A bola fica fora do rótulo: dentro dele, um toque no título acionava o botão.
+  if(f.k==='resgateMonth')return '<div class="withInfo">'+field+'<button id="resgInfo" type="button" aria-label="Porque se pede o mês usado pela seguradora" aria-haspopup="dialog" aria-controls="resgHelp">i</button></div>';
+  return field;
 }
 function cellHTML(tn,i,c,row){
   const v=row[c.f], a=`data-t="${tn}" data-i="${i}" data-f="${c.f}" aria-label="${esc(c.l)}"`;
@@ -4059,6 +4073,7 @@ function onSetupClick(e){
   }
   if(e.target.id==='slipInfo'){$('slipHelp').showModal();return;}
   if(e.target.id==='annInfo'){$('annHelp').showModal();return;}
+  if(e.target.id==='resgInfo'){$('resgHelp').showModal();return;}
   if(e.target.id==='cnpInfo'){
     $('cnpPdfNote').textContent=(isDate(S.R)?'O pedido inclui a data de simulação de '+fd(S.R)+'. ':'')+'Revê o PDF antes de o anexar. O simulador não envia o pedido.';
     $('cnpHelp').showModal();
