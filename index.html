@@ -169,9 +169,9 @@ input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 }
 @media print{#appVersion{display:none}}
 #cnpInfo{display:inline-grid;place-items:center;width:25px;height:25px;padding:0;border:1.5px solid currentColor;border-radius:50%;background:var(--infobg);color:var(--accent);font:bold 17px Georgia,serif;cursor:pointer}
-#slipInfo{display:inline-grid;place-items:center;width:25px;height:25px;padding:0;border:1.5px solid currentColor;border-radius:50%;background:var(--infobg);color:var(--accent);font:bold 17px Georgia,serif;cursor:pointer}
+#slipInfo,#annInfo{display:inline-grid;place-items:center;width:25px;height:25px;padding:0;border:1.5px solid currentColor;border-radius:50%;background:var(--infobg);color:var(--accent);font:bold 17px Georgia,serif;cursor:pointer}
 #cnpInfo:hover,#cnpInfo:focus-visible{background:var(--accent);color:var(--surface)}
-#slipInfo:hover,#slipInfo:focus-visible{background:var(--accent);color:var(--surface)}
+#slipInfo:hover,#slipInfo:focus-visible,#annInfo:hover,#annInfo:focus-visible{background:var(--accent);color:var(--surface)}
 
 #queries{width:min(700px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px;box-sizing:border-box}
 #queries::backdrop{background:rgba(0,0,0,.58)}
@@ -182,26 +182,32 @@ input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 #queries textarea{font:inherit;line-height:1.45;color:inherit;background:var(--bg);border:1px solid var(--ring);border-radius:10px;padding:10px;resize:vertical}
 #queries summary{cursor:pointer;color:var(--accent);margin-top:10px}
 #cnpHelp{box-sizing:border-box;width:min(620px,94vw);max-height:88vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px}
-#slipHelp{box-sizing:border-box;width:min(620px,94vw);max-height:88vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px}
+#slipHelp,#annHelp{box-sizing:border-box;width:min(620px,94vw);max-height:88vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px}
 #cnpHelp::backdrop{background:rgba(0,0,0,.52)}
-#slipHelp::backdrop{background:rgba(0,0,0,.52)}
+#slipHelp::backdrop,#annHelp::backdrop{background:rgba(0,0,0,.52)}
 #cnpHelp h2{margin:0}
-#slipHelp h2{margin:0}
+#slipHelp h2,#annHelp h2{margin:0}
 #cnpHelp li{margin:8px 0}
-#slipHelp li{margin:8px 0}
+#slipHelp li,#annHelp li{margin:8px 0}
 #cnpHelp ol{padding-left:22px}
-#slipHelp ol{padding-left:22px}
+#slipHelp ol,#annHelp ol{padding-left:22px}
 #cnpHelp a{color:var(--accent)}
-#slipHelp a{color:var(--accent)}
+#slipHelp a,#annHelp a{color:var(--accent)}
 #cnpHelp .row{justify-content:space-between}
-#slipHelp .row{justify-content:space-between}
+#slipHelp .row,#annHelp .row{justify-content:space-between}
 #cnpHelp p:last-child{margin-bottom:0}
-#slipHelp p:last-child{margin-bottom:0}
+#slipHelp p:last-child,#annHelp p:last-child{margin-bottom:0}
 #exportNotice{box-sizing:border-box;width:min(520px,94vw);color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:22px}
 #exportNotice::backdrop{background:rgba(0,0,0,.58)}
 #exportNotice h2{margin:0 0 10px}
 #exportNotice p{margin:0 0 18px}
 #exportNotice .row{justify-content:flex-end}
+#unsaved{box-sizing:border-box;width:min(520px,94vw);color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:22px}
+#unsaved::backdrop{background:rgba(0,0,0,.58)}
+#unsaved h2{margin:0 0 10px}
+#unsaved p{margin:0 0 18px}
+#unsaved .row{justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#unsaved button[hidden]{display:none}
 
 #viewSetup #stepTitle:focus{outline:none}
 #viewSetup #setupBody .params .h.src{display:block;color:var(--ink2);font-size:11.5px}
@@ -445,9 +451,9 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 #jubileeChoices .tile:first-child{background:var(--soft)}
 #jubileeChoices .tile .amount{font-size:22px}
 #jubileeChoices .tile dd{max-width:100%;overflow-wrap:normal}
-#queries,#cnpHelp,#slipHelp{border-color:var(--line);padding:22px;border-radius:16px}
+#queries,#cnpHelp,#slipHelp,#annHelp{border-color:var(--line);padding:22px;border-radius:16px}
 #queries h3{font-size:16px;margin-top:8px}
-#queries button,#cnpHelp button,#slipHelp button{font-size:14px}
+#queries button,#cnpHelp button,#slipHelp button,#annHelp button{font-size:14px}
 #queries #qEditor button{margin-top:4px}
 #queries label{font-weight:600}
 #queries input:not([type=checkbox]){background:var(--page);border-color:var(--line)}
@@ -493,7 +499,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
  #simBody .hero label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
  #simBody .hero input{margin:0}
  #resultActions button{font-size:13px;padding:9px}
- #queries,#cnpHelp,#slipHelp{padding:14px}
+ #queries,#cnpHelp,#slipHelp,#annHelp{padding:14px}
  #queries input,#queries textarea{font-size:16px}
  #queries button{margin:5px 0}
  #dateShortcuts{align-items:flex-start}
@@ -795,7 +801,7 @@ details.specialInfo li{margin:3px 0}
   <p class="lead">Estima a pensão da Segurança Social e os benefícios do Anexo 2 do acordo TAP/SPAC para pilotos. Serve para planear. Os valores são estimativas e os teus dados não saem do teu computador.</p>
   <div class="save">
     <h3>Guardar a informação</h3>
-    <p><strong>O teu perfil é um ficheiro.</strong> <strong>Guardar perfil</strong> grava-o: no Chrome e no Edge escolhes o ficheiro uma vez e o simulador regrava-o a cada alteração; nos outros navegadores descarrega-o e repetes depois de alterares. Enquanto as alterações não estão no ficheiro, ficam só neste navegador e o topo avisa «Dados ainda não guardados»; ao guardares, deixam de ficar aqui. <strong>Abrir perfil</strong> carrega um ficheiro, <strong>Novo perfil</strong> começa em branco e vários perfis são vários ficheiros. O ficheiro tem dados pessoais e financeiros: guarda-o num local seguro.</p>
+    <p><strong>O teu perfil é um ficheiro.</strong> <strong>Guardar perfil</strong> grava-o: no Chrome e no Edge escolhes o ficheiro uma vez e o simulador regrava-o a cada alteração e em <strong>Guardar perfil</strong>; <strong>Guardar como</strong> cria outro, que passa a ser o ativo; nos outros navegadores descarrega-o e repetes depois de alterares. Este navegador mantém os dados do perfil aberto; «Dados ainda não guardados» avisa que não estão no ficheiro. <strong>Abrir perfil</strong> carrega um ficheiro; <strong>Novo perfil</strong> pede o nome e o local e começa em branco. O ficheiro tem dados pessoais e financeiros: guarda-o num local seguro.</p>
   </div>
   <div class="cols">
     <div>
@@ -832,7 +838,7 @@ details.specialInfo li{margin:3px 0}
 </dialog>
 <dialog id="legacy" aria-labelledby="legacyTitle">
   <h2 id="legacyTitle">Dados antigos neste navegador</h2>
-  <p>Versões anteriores guardavam perfis dentro do navegador. Agora cada perfil é um ficheiro teu e o simulador já não guarda nada no navegador. Encontrei <strong id="legacyCount"></strong>.</p>
+  <p>Versões anteriores guardavam perfis dentro do navegador. Agora cada perfil é um ficheiro teu e o navegador só mantém uma cópia do que está aberto. Encontrei <strong id="legacyCount"></strong>.</p>
   <div id="legacyList"></div>
   <p class="note">Se já tens um ficheiro com cada perfil, podes apagar estes dados. Se não, usa «Guardar ficheiro» em cada perfil antes de apagar.</p>
   <div class="row"><button id="legacyDelete">Apagar do navegador</button><button id="legacySaveAll" hidden>Guardar todos</button><form method="dialog"><button>Decidir depois</button></form></div>
@@ -879,12 +885,27 @@ details.specialInfo li{margin:3px 0}
   <p><strong>Quando sobem.</strong> Compara dois recibos seguidos: o mês em que a quantidade da linha 1091 aumenta é o mês da senioridade. As anuidades sobem em janeiro, se cumpriste as horas exigidas.</p>
   <p class="note">Valores em branco? Importa primeiro os recibos em Documentos e o simulador preenche estes números.</p>
 </dialog>
+<dialog id="annHelp" aria-labelledby="annTitle">
+  <div class="row"><h2 id="annTitle">Anuidades e senioridade: regras e origem</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
+  <p><strong>1. Máximo de anuidades técnicas: 32 ou 33.</strong> Se as tuas anuidades de copiloto e de comandante somam 33, já tens a adicional de 2024. Estar no máximo não pára o valor: se és comandante e ainda tens anuidades de copiloto, em cada janeiro uma passa a valer como de comandante (mais cerca de 0,5 % do vencimento base de cada vez).</p>
+  <p class="note"><b>De onde vem.</b> No Acordo de Empresa TAP/SPAC (BTE n.º 29, de 8-08-2023), o Regulamento de Remunerações, cláusula 4.ª, fixa o máximo de 32 (n.º 3) e manda prevalecer as das funções mais recentes (n.º 4). O simulador aplica a mesma regra quando o máximo é 33. A adicional vem da primeira revisão parcial do acordo, de 22-03-2024 (cláusula 3.ª): em 2024, com efeitos a 1 de janeiro, os pilotos filiados no SPAC passaram a ter mais uma anuidade técnica e mais uma senioridade, mesmo os que já estavam no máximo. A deliberação de 19-03-2025, indicada no ponto 2, confirma que o máximo de 33 só vale para os beneficiários definidos no protocolo TAP/SPAC de 16-03-2024. Se não és filiado no SPAC, confirma com os Recursos Humanos se a recebeste.</p>
+  <p><strong>2. Próxima anuidade adiada.</strong> Preenche só se a companhia te comunicou um adiamento. Em regra precisas de 75 % da média anual de horas de voo dos pilotos com a mesma função e equipamento. Se faltarem horas, a anuidade vence no dia 1 do mês seguinte àquele em que as completas. Se só vencer em novembro ou dezembro, não vence outra no janeiro seguinte.</p>
+  <p class="note"><b>De onde vem.</b> Mesmo regulamento: cláusula 6.ª (horas exigidas, com crédito de horas em casos como funções em terra, cursos, gravidez, licença parental ou funções sindicais, e quando a falta é imputável à empresa) e cláusula 4.ª, n.os 7 a 9 (quando vence; a anuidade do janeiro seguinte exige pelo menos três meses até dezembro). A comissão paritária TAP/SPAC explicou estas regras, com exemplos, na <a href="https://bte.dgcp.mtsss.gov.pt/documentos/2025/17/02940296.pdf" target="_blank" rel="noopener">deliberação de 19-03-2025</a> (BTE n.º 17, de 8-05-2025).</p>
+  <p><strong>3. Mês da senioridade.</strong> O simulador usa o mês em que os teus recibos mostram que o número subiu, e conta mais uma nesse mês de cada ano. Se os recibos não o mostram, usa o mês da largada como copiloto ou, na falta dela, o da admissão.</p>
+  <p class="note"><b>De onde vem.</b> Cláusula 5.ª, n.º 2: cada senioridade vence no dia 1 do mês em que completas um ano de antiguidade. A comissão paritária TAP/SPAC deliberou, a 16-05-2017, que essa antiguidade conta desde a largada conjunta do primeiro curso, por isso o mês pode não ser o da admissão. O memorando de 17-05-2016 mandou repor senioridades perdidas, uma por ano no vencimento de janeiro, a partir de 2016 e no máximo até 2025: as que já recebeste estão no recibo, não as somes outra vez.</p>
+  <p class="note">As cláusulas remetem o valor de cada anuidade e senioridade para a tabela salarial. O simulador usa 2 % (anuidade de comandante) e 1,5 % (senioridade) do vencimento base porque reproduzem os recibos.</p>
+</dialog>
+<dialog id="unsaved" aria-labelledby="unsavedTitle">
+  <h2 id="unsavedTitle">Há dados por guardar</h2>
+  <p id="unsavedText" role="status"></p>
+  <div class="row"><button id="unsavedSave" class="on">Guardar perfil</button><button id="unsavedDiscard">Continuar sem guardar</button><button id="unsavedGo" class="on">Escolher o ficheiro</button><button id="unsavedCancel">Cancelar</button></div>
+</dialog>
 <dialog id="exportNotice" aria-labelledby="exportTitle">
   <h2 id="exportTitle">Perfil guardado</h2>
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.33.12</footer>
+<footer id="appVersion">Ver. 0.33.19</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1508,7 +1529,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.33.12';   // atualizada por tools/version.cjs
+const APP_VERSION='0.33.19';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -2163,20 +2184,72 @@ const pct = (x,d=0) => (x*100).toLocaleString('pt-PT',{minimumFractionDigits:d,m
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LEGACY_PREFIX='simreforma.';
 const DRAFT_KEY='simreforma.draft.v1',TAB=Math.random().toString(36).slice(2);
-let S=blankState(),fileHandle=null,fileName='',dirty=false,rev=0,savedAt='',storageError='',savingTimer,writing=false,draftOk=true,recovered=false,otherWindow=false;
+let S=blankState(),fileHandle=null,fileName='',dirty=false,rev=0,savedAt='',storageError='',savingTimer,writing=false,draftOk=true,recovered=false,restored=false,otherWindow=false;
+// fileHandle grava sozinho; pendingHandle é o ficheiro conhecido à espera de «Guardar perfil» (sem autorização, alterado por fora ou gravação falhada).
+let pendingHandle=null,fileId='',fileHash='',handleReady;
 const profileSlug=s=>(s.name||'novo').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'novo';
 const hasData=()=>exportProfile(S)!==exportProfile(blankState());
 const JSON_TYPES=[{description:'Perfil do simulador',accept:{'application/json':['.json']}}];
 const hhmm=iso=>new Date(iso).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
-// O perfil é um ficheiro. O navegador guarda apenas, e só até serem gravadas, as alterações que ainda não estão no ficheiro.
+// O perfil é um ficheiro. O navegador mantém sempre uma cópia do que está aberto, para o repor ao recarregar; «dirty» diz se já está num ficheiro.
+// A cópia só desaparece com um perfil em branco sem ficheiro.
 function clearDraft(){try{localStorage.removeItem(DRAFT_KEY);}catch(e){}}
 function cacheDraft(){
   try{
     const text=exportProfile(S);
-    if(text===exportProfile(blankState())){clearDraft();draftOk=true;return;}
-    localStorage.setItem(DRAFT_KEY,JSON.stringify({v:1,tab:TAB,fileName,savedAt:new Date().toISOString(),state:text}));
+    if(!fileId&&text===exportProfile(blankState())){clearDraft();draftOk=true;return;}
+    localStorage.setItem(DRAFT_KEY,JSON.stringify({v:1,tab:TAB,fileName,savedAt:new Date().toISOString(),dirty,fileId,fileHash,state:text}));
     draftOk=true;
   }catch(e){draftOk=false;}
+}
+// A ligação ao ficheiro fica no IndexedDB (o localStorage não a guarda), para «Guardar perfil» continuar a regravar o mesmo depois de recarregar.
+function handleStore(mode,run){
+  return new Promise(resolve=>{
+    try{
+      const open=indexedDB.open('simreforma',1);
+      open.onupgradeneeded=()=>open.result.createObjectStore('file');
+      open.onerror=()=>resolve(null);
+      open.onsuccess=()=>{
+        const db=open.result,done=value=>{db.close();resolve(value);};
+        try{
+          const tx=db.transaction('file',mode),req=run(tx.objectStore('file'));
+          tx.oncomplete=()=>done(req.result||null);
+          tx.onerror=tx.onabort=()=>done(null);
+        }catch(e){done(null);}
+      };
+    }catch(e){resolve(null);}
+  });
+}
+// O id é lido logo na chamada: a base de dados abre mais tarde e entretanto o perfil pode ter mudado.
+const rememberHandle=(handle,id=fileId)=>handleStore('readwrite',s=>handle?s.put({id,handle},'active'):s.delete('active'));
+const newFileId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
+function fingerprint(text){
+  let h=2166136261;
+  for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}
+  return (h>>>0).toString(36)+'.'+text.length;
+}
+// Verdadeiro se o ficheiro já não é o que foi lido ou gravado da última vez: alguém lhe mexeu por fora.
+async function changedOutside(handle,text){
+  if(!fileHash)return false;
+  const now=await (await handle.getFile()).text();
+  return !!now&&now!==text&&fingerprint(now)!==fileHash;
+}
+const changedMessage=name=>'O ficheiro «'+name+'» foi alterado fora do simulador e não o substituí. «Abrir perfil» lê o que está no ficheiro; «Guardar perfil» substitui-o pelo que vês.';
+async function relinkFile(){
+  const id=fileId;
+  if(!id)return;
+  const record=await handleStore('readonly',s=>s.get('active'));
+  if(!record||record.id!==id||fileId!==id||fileHandle||pendingHandle)return;
+  const handle=record.handle;
+  let granted=false,changed=false;
+  try{
+    granted=(await handle.queryPermission({mode:'readwrite'}))==='granted';
+    if(granted)changed=await changedOutside(handle,exportProfile(S));
+  }catch(e){granted=false;}
+  if(fileId!==id||fileHandle||pendingHandle)return;
+  if(granted&&!changed)fileHandle=handle;
+  else{pendingHandle=handle;if(changed)storageError=changedMessage(fileName);}
+  describeProfile();
 }
 function describeProfile(){
   $('profileOrigin').textContent='Perfil · '+(S.name.trim()||'Sem nome')+' · '+(fileName?'«'+fileName+'»':'sem ficheiro')+' · '+S.queries.length+(S.queries.length===1?' consulta':' consultas');
@@ -2192,6 +2265,7 @@ function describeProfile(){
       '⚠ Dados ainda não guardados '+where+' e não foi possível mantê-los neste navegador. Usa «Guardar perfil» antes de sair.';
   }
   else if(savedAt)text=(fileHandle?'✓ Gravado em «'+fileName+'» às ':'✓ Guardado como «'+fileName+'» às ')+hhmm(savedAt);
+  else if(restored&&fileName)text='Últimos dados guardados neste navegador. Ficheiro: «'+fileName+'».';
   else text=fileName?'Perfil aberto de «'+fileName+'».':'Perfil novo. Ainda não está guardado num ficheiro.';
   status.dataset.state=state;status.textContent=text;
   $('draftBar').hidden=!(recovered&&dirty);
@@ -2200,22 +2274,27 @@ async function writeFile(){
   if(!fileHandle||writing)return;
   // Cada gravação fica presa ao ficheiro com que começou: se entretanto for aberto outro, não lhe escreve nada.
   const handle=fileHandle,name=fileName;
+  const hold=message=>{storageError=message;fileHandle=null;pendingHandle=handle;};
   writing=true;describeProfile();
   try{
-    let seen;
+    let seen,written=false;
     do{
       if(handle!==fileHandle)break;
       seen=rev;
       const text=exportProfile(S);
+      const changed=await changedOutside(handle,text);
+      if(handle!==fileHandle)break;
+      if(changed){hold(changedMessage(name));break;}
       const w=await handle.createWritable();
       await w.write(text);
       await w.close();
       if(handle!==fileHandle)break;
+      fileHash=fingerprint(text);written=true;
       savedAt=new Date().toISOString();storageError='';
     }while(seen!==rev);
-    if(handle===fileHandle){dirty=false;clearDraft();}
+    if(written&&handle===fileHandle){dirty=false;recovered=false;cacheDraft();}
   }catch(e){
-    if(handle===fileHandle){storageError='Não foi possível gravar «'+name+'». As alterações continuam só neste navegador. Usa «Guardar perfil» para escolher outro ficheiro.';fileHandle=null;}
+    if(handle===fileHandle)hold('Não foi possível gravar «'+name+'». As alterações continuam só neste navegador. «Guardar perfil» tenta outra vez; «Guardar como» cria outro ficheiro.');
   }
   writing=false;
   if(fileHandle&&fileHandle!==handle&&dirty)writeFile();
@@ -2229,35 +2308,89 @@ function save(){
   describeProfile();
 }
 function flushProfile(){if(savingTimer)save();}
-function adopt(state,handle,name){
+function adopt(state,handle,name,hash='',writable=true){
   clearTimeout(savingTimer);savingTimer=null;
-  S=state;fileHandle=handle;fileName=name;dirty=false;rev++;savedAt='';storageError='';recovered=false;otherWindow=false;clearDraft();
+  S=state;fileHandle=writable?handle:null;pendingHandle=writable?null:handle;fileId=handle?newFileId():'';fileHash=hash;fileName=name;dirty=false;rev++;savedAt='';storageError='';recovered=false;restored=false;otherWindow=false;cacheDraft();rememberHandle(handle);
 }
+// Estado em que o utilizador escolheu continuar sem guardar; se nada mudar entretanto, não se volta a perguntar.
+let discardedRev=-1,afterUnsaved=null;
 function switchProfile(load){
   flushProfile();
-  if(dirty&&hasData()&&!confirm('Há alterações que ainda não estão guardadas num ficheiro. Se continuares, perdem-se. Queres continuar?'))return false;
+  if(dirty&&hasData()&&discardedRev!==rev&&!confirm('Há alterações que ainda não estão guardadas num ficheiro. Se continuares, perdem-se. Queres continuar?'))return false;
   try{load();}catch(e){alert('Não foi possível abrir o perfil. '+e.message);return false;}
   resetProfile();
   showView(validateSetup(S).errors.length?'setup':'sim');
   return true;
 }
-function loadFromText(text,name,handle){
+function loadFromText(text,name,handle,writable=true){
   const info=profileFileInfo(text);
   if(info&&(info.format>PROFILE_FORMAT||(info.appVersion&&newerVersion(info.appVersion,APP_VERSION)))&&
      !confirm('Este perfil foi gravado pela versão '+(info.appVersion||'mais recente')+' do simulador, mais recente do que esta ('+APP_VERSION+'). Se o abrires e o alterares aqui, podes perder dados. Atualiza a página antes. Queres abrir mesmo assim?'))return;
   let loaded;
   try{loaded=importProfile(text);}catch(e){alert(e.message);return;}
-  switchProfile(()=>adopt(loaded,handle,name));
+  switchProfile(()=>adopt(loaded,handle,name,handle?fingerprint(text):'',writable));
 }
 async function openProfileFile(){
   if(!window.showOpenFilePicker){$('fileImport').click();return;}
   let handle;
-  try{[handle]=await showOpenFilePicker({types:JSON_TYPES});}catch(e){return;}
+  try{[handle]=await showOpenFilePicker({types:JSON_TYPES});}catch(e){return e&&e.name==='SecurityError'?'gesture':'cancelled';}
   let writable=false;
   try{writable=(await handle.requestPermission({mode:'readwrite'}))==='granted';}catch(e){}
   const file=await handle.getFile();
-  loadFromText(await file.text(),file.name,writable?handle:null);
+  loadFromText(await file.text(),file.name,handle,writable);
 }
+// «Novo perfil»: escolhe-se primeiro o nome e o local; só depois o perfil passa a ser o novo. Cancelar não muda nada.
+async function createProfile(){
+  if(!window.showSaveFilePicker){switchProfile(()=>adopt(blankState(),null,''));return;}
+  const current=fileHandle||pendingHandle;
+  let handle;
+  try{handle=await showSaveFilePicker({suggestedName:'perfil-simreforma-novo.json',types:JSON_TYPES});}
+  catch(e){
+    if(e&&e.name==='SecurityError')return 'gesture';
+    if(!e||e.name!=='AbortError'){storageError='Não foi possível criar o ficheiro. '+(e&&e.message||'');describeProfile();}
+    return 'cancelled';
+  }
+  while(writing)await new Promise(r=>setTimeout(r,20));
+  // O seletor pode esvaziar o ficheiro escolhido: se for o do perfil aberto, volta a ser gravado e não se cria outro.
+  if(current&&current.isSameEntry&&await current.isSameEntry(handle)){
+    fileHandle=handle;pendingHandle=null;fileHash='';storageError='';rememberHandle(handle);
+    rev++;await writeFile();
+    alert('Esse é o ficheiro do perfil que está aberto. Escolhe outro nome para o novo perfil.');
+    return 'cancelled';
+  }
+  if(!switchProfile(()=>adopt(blankState(),handle,handle.name)))return 'cancelled';
+  // O ficheiro fica logo criado, com o perfil em branco.
+  rev++;await writeFile();
+}
+// Antes de largar um perfil com alterações que não estão num ficheiro, avisa e deixa guardar.
+async function leaveProfile(next){
+  flushProfile();
+  while(writing)await new Promise(r=>setTimeout(r,20));
+  afterUnsaved=next;
+  if(!(dirty&&hasData()))return continueAfterUnsaved();
+  $('unsavedTitle').textContent='Há dados por guardar';
+  $('unsavedText').textContent=(S.name.trim()?'O perfil «'+S.name.trim()+'»':'O perfil aberto')+' tem alterações que não estão guardadas num ficheiro. Se continuares sem guardar, perdem-se.';
+  $('unsavedSave').hidden=false;$('unsavedDiscard').hidden=false;$('unsavedGo').hidden=true;
+  $('unsaved').showModal();
+}
+async function continueAfterUnsaved(){
+  // O navegador só abre um seletor por clique: se não abrir, o botão do diálogo dá o clique seguinte.
+  if((await afterUnsaved())==='gesture'){
+    $('unsavedTitle').textContent='Falta escolher o ficheiro';
+    $('unsavedText').textContent=dirty&&hasData()?'Continuas sem guardar o perfil anterior.':'O perfil anterior está guardado.';
+    $('unsavedSave').hidden=true;$('unsavedDiscard').hidden=true;$('unsavedGo').hidden=false;
+    if(!$('unsaved').open)$('unsaved').showModal();
+  }else if($('unsaved').open)$('unsaved').close();
+}
+$('unsavedSave').onclick=async()=>{
+  await saveProfileFile();
+  while(writing)await new Promise(r=>setTimeout(r,20));
+  if(dirty&&hasData()){$('unsavedText').textContent=storageError||'Ainda não ficou guardado. O perfil continua aberto.';return;}
+  await continueAfterUnsaved();
+};
+$('unsavedDiscard').onclick=()=>{discardedRev=rev;return continueAfterUnsaved();};
+$('unsavedGo').onclick=continueAfterUnsaved;
+$('unsavedCancel').onclick=()=>$('unsaved').close();
 // Nome de uma nova versão: parte do ficheiro aberto (sem « (1)» nem a data anterior) e acrescenta a data e a hora.
 function nextVersionName(){
   const d=new Date(),p=n=>String(n).padStart(2,'0');
@@ -2267,45 +2400,64 @@ function nextVersionName(){
 }
 async function saveProfileFile(asNew=false){
   flushProfile();
+  if(!asNew&&!fileHandle&&!pendingHandle&&fileId)await handleReady;
+  if(!asNew&&!fileHandle&&pendingHandle){
+    const handle=pendingHandle,name=fileName;
+    let granted=false;
+    try{granted=(await handle.requestPermission({mode:'readwrite'}))==='granted';}catch(e){}
+    if(pendingHandle!==handle)return;
+    if(!granted){storageError='Sem autorização para gravar em «'+name+'». Carrega outra vez em «Guardar perfil» e aceita, ou usa «Guardar como».';describeProfile();return;}
+    try{
+      if(await changedOutside(handle,exportProfile(S))){
+        if(!confirm('O ficheiro «'+name+'» foi alterado fora do simulador. Substituí-lo pelo que vês agora? O que está no ficheiro perde-se.'))return;
+        fileHash='';
+      }
+    }catch(e){}
+    if(pendingHandle!==handle)return;
+    fileHandle=handle;pendingHandle=null;storageError='';
+  }
   if((asNew||!fileHandle)&&window.showSaveFilePicker){
     try{
-      const handle=await showSaveFilePicker({suggestedName:asNew||fileName?nextVersionName():'perfil-simreforma-'+profileSlug(S)+'.json',types:JSON_TYPES});
-      fileHandle=handle;fileName=handle.name;recovered=false;
+      const handle=await showSaveFilePicker({suggestedName:asNew?nextVersionName():fileName||'perfil-simreforma-'+profileSlug(S)+'.json',types:JSON_TYPES});
+      fileHandle=handle;pendingHandle=null;fileName=handle.name;fileId=newFileId();fileHash='';storageError='';recovered=false;
+      rememberHandle(handle);
     }catch(e){if(!e||e.name!=='AbortError'){storageError='Não foi possível escolher o ficheiro. '+(e&&e.message||'');describeProfile();}return;}
   }
   if(fileHandle){
+    while(writing)await new Promise(r=>setTimeout(r,20));
     rev++;await writeFile();
     while(writing)await new Promise(r=>setTimeout(r,20));
   }else{
     const name=asNew||fileName?nextVersionName():'perfil-simreforma-'+profileSlug(S)+'.json';
     download(name,exportProfile(S));
-    fileName=name;savedAt=new Date().toISOString();dirty=false;recovered=false;clearDraft();
+    fileName=name;savedAt=new Date().toISOString();dirty=false;recovered=false;cacheDraft();
     $('exportName').textContent=name;$('exportNotice').showModal();
   }
   describeProfile();
 }
-$('openProfile').onclick=openProfileFile;
+$('openProfile').onclick=()=>leaveProfile(openProfileFile);
 $('saveProfile').addEventListener('click',()=>saveProfileFile());
 $('saveProfileAs').addEventListener('click',()=>saveProfileFile(true));
 if(typeof window!=='undefined'){
   window.addEventListener('pagehide',flushProfile);
-  // As alterações por guardar ficam no rascunho do navegador; o aviso de saída só é preciso se o rascunho falhar.
+  // Os dados ficam na cópia do navegador; o aviso de saída só é preciso se essa cópia falhar.
   window.addEventListener('beforeunload',e=>{flushProfile();if(dirty&&!draftOk&&hasData()){e.preventDefault();e.returnValue='';}});
   window.addEventListener('storage',e=>{
     if(e.key!==DRAFT_KEY||!e.newValue)return;
     try{if(JSON.parse(e.newValue).tab!==TAB){otherWindow=true;describeProfile();}}catch(err){}
   });
 }
-// Recupera as alterações que ficaram por guardar num ficheiro.
+// Repõe os últimos dados. A barra só aparece se houver alterações por guardar num ficheiro.
 if(typeof window!=='undefined'){
   try{
     const raw=localStorage.getItem(DRAFT_KEY);
     if(raw){
       const d=JSON.parse(raw);
-      S=importProfile(d.state);fileName=d.fileName||'';dirty=true;recovered=true;savedAt='';
+      S=importProfile(d.state);fileName=d.fileName||'';dirty=d.dirty!==false;recovered=dirty;restored=!dirty;savedAt='';fileId=d.fileId||'';fileHash=d.fileHash||'';
       $('draftText').textContent='Recuperei as alterações'+(S.name.trim()?' de «'+S.name.trim()+'»':'')+' que ainda não estavam guardadas'+(fileName?' no ficheiro «'+fileName+'»':' num ficheiro')+' (rascunho de '+new Date(d.savedAt).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'})+'). Guarda o perfil para as gravar.';
     }
   }catch(e){clearDraft();}
+  handleReady=relinkFile();
   $('draftSave').onclick=()=>saveProfileFile();
   $('draftDiscard').onclick=()=>{
     if(!confirm('Descartar as alterações recuperadas? Perdem-se de vez.'))return;
@@ -2944,11 +3096,11 @@ function renderStatic(r){
   $('limits').innerHTML=[
     'Estimativa para pilotos em Portugal. Não verifica todos os requisitos de acesso antecipado, carreiras muito longas, invalidez ou regimes especiais.',
     'Simulação de velhice. A invalidez, perda de licença, inaptidão técnica, benefícios de seguro e o valor acumulado num fundo de pensões exigem cálculos próprios. Não uses esta projeção para esses casos.',
-     'A carreira usa anos civis e grupos de 120 dias desde 1994. O tempo de piloto segue a mesma aproximação. Para a bonificação contam-se os meses completos intermédios desde a primeira data estimada de acesso, até à idade limite. O resultado pode divergir de mapas que recalculam a idade em cada cenário. A data de pensão completa distribui o tempo dentro de cada ano. Usa datas oficiais quando disponíveis.',
+     'A carreira usa anos civis e grupos de 120 dias desde 1994. O tempo de piloto segue a mesma aproximação. Para os meses de bonificação contam-se os dias que ficam entre a idade pessoal e a reforma (meses de 30 dias, no máximo até à idade limite), tiram-se as faltas e cada 30 dias completos dão um mês. '+(S.fixedAccess?'A idade pessoal é a da primeira data sem penalização, porque tens essa opção antiga ligada.':'A idade pessoal é calculada com a carreira à data de cada reforma simulada.')+' Uma data indicada pelo CNP prevalece. Para estimar a data da pensão completa, o tempo de cada ano é repartido por igual pelos seus dias. Usa datas oficiais quando disponíveis.',
     'Art. 33.º, n.º 5 · Quando há média ponderada, aplica-se P2 se superar a média e o mínimo do regime geral. Para anos posteriores a 2026 usam-se os mínimos de 2026. Confirma mínimos especiais ou proporcionais com o CNP.',
     'Os pesos anteriores e posteriores a 2002 usam os anos do regime geral. Os tempos extra e bonificados entram na taxa de formação. A aproximação deve ser confrontada com o CNP.',
-    S.rrMode==='career'?'O ano de acesso é estimado proporcionalmente. As remunerações da CGA não entram nas RR do regime geral. As bonificações de tempo não criam salários fictícios.':'RR interpoladas entre pontos e constantes fora do intervalo antes do ajuste opcional. Para o teto da bonificação usa-se RR2. A tabela mostra também a hipótese RR1 quando disponível.',
-    'A estimativa do IRS usa uma tabela fixa e tributação marginal. O prémio é tratado como rendimento do trabalho no mês seguinte ao acesso. O ano da reforma usa salário proporcional e contribuição de 11%. Não inclui benefícios fiscais ou a situação completa do agregado.',
+    S.rrMode==='career'?'No ano da reforma, o salário conta na proporção dos dias até essa data. As remunerações da CGA não entram nas RR do regime geral. As bonificações de tempo não criam salários fictícios.':'RR interpoladas entre pontos e constantes fora do intervalo antes do ajuste opcional. Para o teto da bonificação usa-se RR2. A tabela mostra também a hipótese RR1 quando disponível.',
+    'A estimativa do IRS usa uma tabela fixa e tributação marginal. O prémio é tratado como rendimento do trabalho no mês seguinte à data da reforma. O ano da reforma usa salário proporcional e contribuição de 11%. Não inclui benefícios fiscais ou a situação completa do agregado.',
     'Os valores de IAS e IRS iniciais são de 2026. A projeção aplica taxas constantes e deve ser revista com a legislação de cada ano.'
   ].map(t=>'<li>'+t+'</li>').join('');
 }
@@ -3437,6 +3589,7 @@ function buildSetup(){
     card('Progressão na companhia',status('payAdvice')+'<div id="payCounts">'+
     '<p class="guide">Confirma os números do recibo atual. As datas de largada, por si só, não indicam quantas anuidades foram pagas. <button id="slipInfo" type="button" aria-label="Como apurar as anuidades e as senioridades pelos recibos" aria-haspopup="dialog" aria-controls="slipHelp">i</button></p>'+
     fields('payCop','payCmd','paySen','techLimit','nextAnnuity')+
+    '<p class="guide" style="margin-top:16px">Como se contam as anuidades e a senioridade, e de onde vêm as regras <button id="annInfo" type="button" aria-label="Como se contam as anuidades e a senioridade, e de onde vêm as regras" aria-haspopup="dialog" aria-controls="annHelp">i</button></p>'+
      '<details><summary>Quando ganho uma anuidade?</summary><p>A primeira pressupõe um ano de serviço e vence no janeiro seguinte. A primeira como comandante vence em janeiro após a passagem a comando. Em regra são precisas 75% das horas médias ponderadas na mesma função e equipamento, considerando créditos e impedimentos imputáveis à companhia. Se faltarem horas, a anuidade passa para o primeiro dia do mês seguinte ao cumprimento. A média seguinte é proporcional e exige pelo menos três meses. <a href="https://bte.dgcp.mtsss.gov.pt/documentos/2025/17/02940296.pdf" target="_blank" rel="noopener">Consultar a deliberação de maio de 2025</a>. Sem informação sobre adiamentos, estimamos serviço efetivo normal.</p><p>A reposição histórica de senioridades e a unidade adicional de 2024 podem já constar do recibo. Não as voltes a somar.</p></details>'+
      '<p class="guide" id="senMonthInfo"></p><details id="senMonthBox"><summary>Corrigir o mês da senioridade</summary>'+fields('senMonth')+'</details>'+'</div>')+
      card('Aumentos gerais',fields('gRB')+'<p id="grossAdjusted" class="guide" hidden>O perfil previa 3% de crescimento do bruto anual. Passámos a usar apenas as progressões calculadas. Podes rever a previsão nas opções avançadas.</p>'+
@@ -3882,6 +4035,7 @@ function onSetupClick(e){
     return;
   }
   if(e.target.id==='slipInfo'){$('slipHelp').showModal();return;}
+  if(e.target.id==='annInfo'){$('annHelp').showModal();return;}
   if(e.target.id==='cnpInfo'){
     $('cnpPdfNote').textContent=(isDate(S.R)?'O pedido inclui a data de simulação de '+fd(S.R)+'. ':'')+'Revê o PDF antes de o anexar. O simulador não envia o pedido.';
     $('cnpHelp').showModal();
@@ -4216,9 +4370,7 @@ if(typeof ResizeObserver!=='undefined'){
   window.addEventListener('resize',syncHead);
   syncHead();
 }
-$('btnBlank').addEventListener('click',()=>{
-  switchProfile(()=>adopt(blankState(),null,''));
-});
+$('btnBlank').addEventListener('click',()=>leaveProfile(createProfile));
 // PDF.js é carregado apenas quando se escolhe um extrato. PDF e texto ficam em memória.
 let pendingPay=null,payId=0;
 // Avisa quando faltam meses nos 13 que terminam no recibo mais recente (contando os recibos já guardados e os que vão ser guardados).
