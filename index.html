@@ -28,6 +28,11 @@ header{padding:28px 20px 8px;max-width:1120px;margin:0 auto}
 #profileBar{width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
 #profileInfo{overflow-wrap:anywhere;flex:1 1 270px}
 #profileActions{display:flex;gap:6px}
+#profileActions #saveProfile{position:relative;min-width:6.5em}
+#profileActions #saveProfile.changed,#profileActions #saveProfile.changed:hover,#profileActions #saveProfile.changed:focus-visible{background:#ffd84d;border-color:#ffd84d;color:#000}
+#profileActions #saveProfile.saving,#profileActions #saveProfile.saving:hover{color:transparent}
+#profileActions #saveProfile.saving::after{content:'';position:absolute;top:50%;left:50%;width:16px;height:16px;margin:-10px 0 0 -10px;border:2px solid var(--ink);border-right-color:transparent;border-radius:50%;animation:spinSave .7s linear infinite}
+@keyframes spinSave{to{transform:rotate(360deg)}}
 @media print{#profileBar{display:none}}
 h1{font-size:26px;margin:0 0 4px;font-weight:650}
 h2{font-size:19px;margin:0 0 10px;font-weight:650}
@@ -607,12 +612,12 @@ details.specialInfo li{margin:3px 0}
     <div id="profileActions">
     <button id="btnBlank">Novo perfil</button>
     <button id="openProfile" aria-haspopup="dialog">Abrir perfil</button>
-    <button id="saveProfile">Guardar perfil</button>
+    <button id="saveProfile">Salvar</button>
     <button id="saveProfileAs">Guardar como…</button>
     </div>
     <input type="file" id="fileImport" accept=".json,application/json" hidden>
   </div>
-<div id="draftBar" role="status" hidden><span id="draftText"></span><span class="draftActions"><button id="draftSave" class="on">Guardar perfil</button><button id="draftDiscard">Descartar</button></span></div>
+<div id="draftBar" role="status" hidden><span id="draftText"></span><span class="draftActions"><button id="draftSave" class="on">Salvar</button><button id="draftDiscard">Descartar</button></span></div>
 <div id="updateBar" role="status" hidden><span id="updateText"></span><span class="draftActions"><button id="updateNow" class="on">Atualizar agora</button><button id="updateLater">Mais tarde</button></span></div>
 </header>
 <main id="viewSim">
@@ -801,7 +806,7 @@ details.specialInfo li{margin:3px 0}
   <p class="lead">Estima a pensão da Segurança Social e os benefícios do Anexo 2 do acordo TAP/SPAC para pilotos. Serve para planear. Os valores são estimativas e os teus dados não saem do teu computador.</p>
   <div class="save">
     <h3>Guardar a informação</h3>
-    <p><strong>O teu perfil é um ficheiro.</strong> <strong>Guardar perfil</strong> grava-o: no Chrome e no Edge escolhes o ficheiro uma vez e o simulador regrava-o a cada alteração e em <strong>Guardar perfil</strong>; <strong>Guardar como</strong> cria outro, que passa a ser o ativo; nos outros navegadores descarrega-o e repetes depois de alterares. Este navegador mantém os dados do perfil aberto; «Dados ainda não guardados» avisa que não estão no ficheiro. <strong>Abrir perfil</strong> carrega um ficheiro; <strong>Novo perfil</strong> pede o nome e o local e começa em branco. O ficheiro tem dados pessoais e financeiros: guarda-o num local seguro.</p>
+    <p><strong>O teu perfil é um ficheiro.</strong> <strong>Salvar</strong> grava-o, e fica amarelo quando há alterações. No Chrome e no Edge regrava sempre o mesmo ficheiro; <strong>Guardar como</strong> cria outro, que passa a ser o ativo. Nos outros navegadores, descarrega-o. Este navegador mantém os dados do perfil aberto; «Dados ainda não guardados» avisa que não estão no ficheiro. <strong>Abrir perfil</strong> carrega um ficheiro; <strong>Novo perfil</strong> pede o nome e o local e começa em branco. O ficheiro tem dados pessoais e financeiros: guarda-o num local seguro.</p>
   </div>
   <div class="cols">
     <div>
@@ -898,14 +903,15 @@ details.specialInfo li{margin:3px 0}
 <dialog id="unsaved" aria-labelledby="unsavedTitle">
   <h2 id="unsavedTitle">Há dados por guardar</h2>
   <p id="unsavedText" role="status"></p>
-  <div class="row"><button id="unsavedSave" class="on">Guardar perfil</button><button id="unsavedDiscard">Continuar sem guardar</button><button id="unsavedGo" class="on">Escolher o ficheiro</button><button id="unsavedCancel">Cancelar</button></div>
+  <div class="row"><button id="unsavedSave" class="on">Salvar</button><button id="unsavedDiscard">Continuar sem guardar</button><button id="unsavedGo" class="on">Escolher o ficheiro</button><button id="unsavedCancel">Cancelar</button></div>
 </dialog>
 <dialog id="exportNotice" aria-labelledby="exportTitle">
   <h2 id="exportTitle">Perfil guardado</h2>
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
+  <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.33.19</footer>
+<footer id="appVersion">Ver. 0.33.21</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1529,7 +1535,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.33.19';   // atualizada por tools/version.cjs
+const APP_VERSION='0.33.21';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -2185,8 +2191,8 @@ const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const LEGACY_PREFIX='simreforma.';
 const DRAFT_KEY='simreforma.draft.v1',TAB=Math.random().toString(36).slice(2);
 let S=blankState(),fileHandle=null,fileName='',dirty=false,rev=0,savedAt='',storageError='',savingTimer,writing=false,draftOk=true,recovered=false,restored=false,otherWindow=false;
-// fileHandle grava sozinho; pendingHandle é o ficheiro conhecido à espera de «Guardar perfil» (sem autorização, alterado por fora ou gravação falhada).
-let pendingHandle=null,fileId='',fileHash='',handleReady;
+// fileHandle está pronto a gravar com «Salvar»; pendingHandle é o ficheiro conhecido à espera de «Salvar» (sem autorização, alterado por fora ou gravação falhada).
+let pendingHandle=null,fileId='',fileHash='',handleReady,savedKey='',spinTimer;
 const profileSlug=s=>(s.name||'novo').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'novo';
 const hasData=()=>exportProfile(S)!==exportProfile(blankState());
 const JSON_TYPES=[{description:'Perfil do simulador',accept:{'application/json':['.json']}}];
@@ -2198,11 +2204,11 @@ function cacheDraft(){
   try{
     const text=exportProfile(S);
     if(!fileId&&text===exportProfile(blankState())){clearDraft();draftOk=true;return;}
-    localStorage.setItem(DRAFT_KEY,JSON.stringify({v:1,tab:TAB,fileName,savedAt:new Date().toISOString(),dirty,fileId,fileHash,state:text}));
+    localStorage.setItem(DRAFT_KEY,JSON.stringify({v:1,tab:TAB,fileName,savedAt:new Date().toISOString(),dirty,fileId,fileHash,savedKey,state:text}));
     draftOk=true;
   }catch(e){draftOk=false;}
 }
-// A ligação ao ficheiro fica no IndexedDB (o localStorage não a guarda), para «Guardar perfil» continuar a regravar o mesmo depois de recarregar.
+// A ligação ao ficheiro fica no IndexedDB (o localStorage não a guarda), para «Salvar» continuar a regravar o mesmo depois de recarregar.
 function handleStore(mode,run){
   return new Promise(resolve=>{
     try{
@@ -2228,13 +2234,21 @@ function fingerprint(text){
   for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}
   return (h>>>0).toString(36)+'.'+text.length;
 }
+// Conteúdo do perfil sem o que muda sozinho (data de gravação, versão, etapas vistas): decide se há alterações por gravar.
+const contentKey=s=>fingerprint(JSON.stringify({...s,bonus:pilotBonus(s).rate,stepsSeen:null}));
+savedKey=contentKey(S);
+function spinSave(){
+  const button=$('saveProfile');
+  clearTimeout(spinTimer);button.classList.add('saving');
+  spinTimer=setTimeout(()=>button.classList.remove('saving'),700);
+}
 // Verdadeiro se o ficheiro já não é o que foi lido ou gravado da última vez: alguém lhe mexeu por fora.
 async function changedOutside(handle,text){
   if(!fileHash)return false;
   const now=await (await handle.getFile()).text();
   return !!now&&now!==text&&fingerprint(now)!==fileHash;
 }
-const changedMessage=name=>'O ficheiro «'+name+'» foi alterado fora do simulador e não o substituí. «Abrir perfil» lê o que está no ficheiro; «Guardar perfil» substitui-o pelo que vês.';
+const changedMessage=name=>'O ficheiro «'+name+'» foi alterado fora do simulador e não o substituí. «Abrir perfil» lê o que está no ficheiro; «Salvar» substitui-o pelo que vês.';
 async function relinkFile(){
   const id=fileId;
   if(!id)return;
@@ -2256,19 +2270,23 @@ function describeProfile(){
   const status=$('storageState');
   let state='saved',text;
   if(storageError){state='error';text=storageError;}
-  else if(savingTimer||writing){state='pending';text='A guardar…';}
+  else if(writing){state='pending';text='A guardar…';}
   else if(dirty&&hasData()){
     state='pending';
     const where=fileName?'no ficheiro «'+fileName+'»':'num ficheiro';
     text=otherWindow?'⚠ Outra janela também está a alterar o rascunho. Guarda o perfil num ficheiro e usa só uma janela.':
-      draftOk?'⚠ Dados ainda não guardados '+where+'. Estão só neste navegador. Usa «Guardar perfil».':
-      '⚠ Dados ainda não guardados '+where+' e não foi possível mantê-los neste navegador. Usa «Guardar perfil» antes de sair.';
+      draftOk?'⚠ Dados ainda não guardados '+where+'. Estão só neste navegador. Usa «Salvar».':
+      '⚠ Dados ainda não guardados '+where+' e não foi possível mantê-los neste navegador. Usa «Salvar» antes de sair.';
   }
   else if(savedAt)text=(fileHandle?'✓ Gravado em «'+fileName+'» às ':'✓ Guardado como «'+fileName+'» às ')+hhmm(savedAt);
   else if(restored&&fileName)text='Últimos dados guardados neste navegador. Ficheiro: «'+fileName+'».';
   else text=fileName?'Perfil aberto de «'+fileName+'».':'Perfil novo. Ainda não está guardado num ficheiro.';
   status.dataset.state=state;status.textContent=text;
-  $('draftBar').hidden=!(recovered&&dirty);
+  $('saveProfile').classList?.toggle('changed',dirty&&hasData());
+  // Uma alteração nova interrompe a animação da gravação anterior.
+  if(dirty&&!writing)$('saveProfile').classList?.remove('saving');
+  // Com um ficheiro conhecido basta o botão amarelo; a faixa fica para os dados que não têm ficheiro.
+  $('draftBar').hidden=!(recovered&&dirty&&!fileName);
 }
 async function writeFile(){
   if(!fileHandle||writing)return;
@@ -2281,7 +2299,7 @@ async function writeFile(){
     do{
       if(handle!==fileHandle)break;
       seen=rev;
-      const text=exportProfile(S);
+      const text=exportProfile(S),key=contentKey(S);
       const changed=await changedOutside(handle,text);
       if(handle!==fileHandle)break;
       if(changed){hold(changedMessage(name));break;}
@@ -2289,28 +2307,26 @@ async function writeFile(){
       await w.write(text);
       await w.close();
       if(handle!==fileHandle)break;
-      fileHash=fingerprint(text);written=true;
+      fileHash=fingerprint(text);savedKey=key;written=true;
       savedAt=new Date().toISOString();storageError='';
     }while(seen!==rev);
-    if(written&&handle===fileHandle){dirty=false;recovered=false;cacheDraft();}
+    if(written&&handle===fileHandle){dirty=contentKey(S)!==savedKey;recovered=false;cacheDraft();}
   }catch(e){
-    if(handle===fileHandle)hold('Não foi possível gravar «'+name+'». As alterações continuam só neste navegador. «Guardar perfil» tenta outra vez; «Guardar como» cria outro ficheiro.');
+    if(handle===fileHandle)hold('Não foi possível gravar «'+name+'». As alterações continuam só neste navegador. «Salvar» tenta outra vez; «Guardar como» cria outro ficheiro.');
   }
   writing=false;
-  if(fileHandle&&fileHandle!==handle&&dirty)writeFile();
   describeProfile();
 }
 function save(){
   clearTimeout(savingTimer);savingTimer=null;
-  rev++;dirty=true;
+  rev++;dirty=contentKey(S)!==savedKey;
   cacheDraft();
-  if(fileHandle)writeFile();
   describeProfile();
 }
 function flushProfile(){if(savingTimer)save();}
 function adopt(state,handle,name,hash='',writable=true){
   clearTimeout(savingTimer);savingTimer=null;
-  S=state;fileHandle=writable?handle:null;pendingHandle=writable?null:handle;fileId=handle?newFileId():'';fileHash=hash;fileName=name;dirty=false;rev++;savedAt='';storageError='';recovered=false;restored=false;otherWindow=false;cacheDraft();rememberHandle(handle);
+  S=state;savedKey=contentKey(S);fileHandle=writable?handle:null;pendingHandle=writable?null:handle;fileId=handle?newFileId():'';fileHash=hash;fileName=name;dirty=false;rev++;savedAt='';storageError='';recovered=false;restored=false;otherWindow=false;cacheDraft();rememberHandle(handle);
 }
 // Estado em que o utilizador escolheu continuar sem guardar; se nada mudar entretanto, não se volta a perguntar.
 let discardedRev=-1,afterUnsaved=null;
@@ -2399,21 +2415,22 @@ function nextVersionName(){
   return base+'-'+stamp+'.json';
 }
 async function saveProfileFile(asNew=false){
+  if(writing)return;
   flushProfile();
   if(!asNew&&!fileHandle&&!pendingHandle&&fileId)await handleReady;
-  if(!asNew&&!fileHandle&&pendingHandle){
-    const handle=pendingHandle,name=fileName;
+  if(!asNew&&(fileHandle||pendingHandle)){
+    const handle=fileHandle||pendingHandle,name=fileName;
     let granted=false;
-    try{granted=(await handle.requestPermission({mode:'readwrite'}))==='granted';}catch(e){}
-    if(pendingHandle!==handle)return;
-    if(!granted){storageError='Sem autorização para gravar em «'+name+'». Carrega outra vez em «Guardar perfil» e aceita, ou usa «Guardar como».';describeProfile();return;}
+    try{granted=!handle.requestPermission||(await handle.requestPermission({mode:'readwrite'}))==='granted';}catch(e){}
+    if((fileHandle||pendingHandle)!==handle)return;
+    if(!granted){storageError='Sem autorização para gravar em «'+name+'». Carrega outra vez em «Salvar» e aceita, ou usa «Guardar como».';describeProfile();return;}
     try{
       if(await changedOutside(handle,exportProfile(S))){
         if(!confirm('O ficheiro «'+name+'» foi alterado fora do simulador. Substituí-lo pelo que vês agora? O que está no ficheiro perde-se.'))return;
         fileHash='';
       }
     }catch(e){}
-    if(pendingHandle!==handle)return;
+    if((fileHandle||pendingHandle)!==handle)return;
     fileHandle=handle;pendingHandle=null;storageError='';
   }
   if((asNew||!fileHandle)&&window.showSaveFilePicker){
@@ -2427,10 +2444,16 @@ async function saveProfileFile(asNew=false){
     while(writing)await new Promise(r=>setTimeout(r,20));
     rev++;await writeFile();
     while(writing)await new Promise(r=>setTimeout(r,20));
+    if(!asNew&&fileHandle&&!dirty)spinSave();
   }else{
-    const name=asNew||fileName?nextVersionName():'perfil-simreforma-'+profileSlug(S)+'.json';
+    // Sem acesso a ficheiros só se pode transferir: com o mesmo nome, para substituir o anterior.
+    const name=asNew?nextVersionName():fileName||'perfil-simreforma-'+profileSlug(S)+'.json';
     download(name,exportProfile(S));
-    fileName=name;savedAt=new Date().toISOString();dirty=false;recovered=false;cacheDraft();
+    fileName=name;savedKey=contentKey(S);savedAt=new Date().toISOString();dirty=false;recovered=false;cacheDraft();
+    if(!asNew)spinSave();
+    $('exportHint').textContent=navigator.brave?
+      'O Brave não deixa uma página regravar ficheiros. Para «Salvar» escrever sempre no mesmo, sem janelas: abre brave://flags/#file-system-access-api, escolhe «Enabled» e reinicia o Brave.':
+      'Este navegador não deixa regravar o ficheiro. No Chrome ou no Edge, «Salvar» escreve sempre no mesmo.';
     $('exportName').textContent=name;$('exportNotice').showModal();
   }
   describeProfile();
@@ -2453,8 +2476,8 @@ if(typeof window!=='undefined'){
     const raw=localStorage.getItem(DRAFT_KEY);
     if(raw){
       const d=JSON.parse(raw);
-      S=importProfile(d.state);fileName=d.fileName||'';dirty=d.dirty!==false;recovered=dirty;restored=!dirty;savedAt='';fileId=d.fileId||'';fileHash=d.fileHash||'';
-      $('draftText').textContent='Recuperei as alterações'+(S.name.trim()?' de «'+S.name.trim()+'»':'')+' que ainda não estavam guardadas'+(fileName?' no ficheiro «'+fileName+'»':' num ficheiro')+' (rascunho de '+new Date(d.savedAt).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'})+'). Guarda o perfil para as gravar.';
+      S=importProfile(d.state);fileName=d.fileName||'';dirty=d.dirty!==false;recovered=dirty;restored=!dirty;savedAt='';fileId=d.fileId||'';fileHash=d.fileHash||'';savedKey=dirty?d.savedKey||'':contentKey(S);
+      $('draftText').textContent='Recuperei as alterações'+(S.name.trim()?' de «'+S.name.trim()+'»':'')+' que ainda não estavam guardadas'+(fileName?' no ficheiro «'+fileName+'»':' num ficheiro')+' (rascunho de '+new Date(d.savedAt).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'})+'). Carrega em «Salvar» para as gravar.';
     }
   }catch(e){clearDraft();}
   handleReady=relinkFile();
@@ -3111,7 +3134,7 @@ function redemptionReceipt(s){
   const rows=s.rbHist.filter(r=>month&&r.m===month);
   const row=rows.length===1?rows[0]:null;
   const base=row&&[row.vb,row.ve,row.vs].every(Number.isFinite)?row.vb+row.ve+row.vs:0;
-  const comparison=base>0&&s.premioResgatado>0?'O valor bruto recebido equivale a '+(s.premioResgatado/base).toFixed(2).replace('.',',')+' meses de remuneração base de '+label+'. Nesse mês, 16 remunerações base somavam '+eur(16*base,2)+'.':'';
+  const comparison=base>0&&s.premioResgatado>0?'Indicaste que recebeste '+eur(s.premioResgatado,2)+', que são '+(s.premioResgatado/base).toFixed(2).replace('.',',')+' meses.':'';
   return {month,label,base,comparison};
 }
 function renderRbHist(){
@@ -3429,7 +3452,7 @@ function nextLabel(i){
    seen.add(i);
    if(!Array.isArray(S.stepsSeen))return;
    const next=[...seen].sort((a,b)=>a-b);
-   if(next.join()!==S.stepsSeen.join()){S.stepsSeen=next;save();}
+   if(next.join()!==S.stepsSeen.join()){S.stepsSeen=next;cacheDraft();}
  }
 function partialPanel(){
   return '<p class="guide" id="autoYearNote" role="status" hidden></p>'+
@@ -3580,7 +3603,7 @@ function buildSetup(){
      card('Outros períodos de serviço',fields('milService')+'<div id="milDetails">'+fields('milStart','cgaStart','milDisp','faYears','faEvidence','faChecked')+'</div>')+
      card('Enquadramento na TAP',fields('annex')+'<div id="profileTap">'+fields('otherPension','unified','adiantRecebido')+'<div id="resgateFields"><h3>Resgate antecipado do jubileu</h3>'+
        fields('resgateDate','premioResgatado','resgateMonth')+
-       '<div class="drop" id="resgateImport"><h4>Recibo de vencimento da época</h4><p id="resgateInfo"></p><label class="btn" role="button" tabindex="0" data-drop="resgate" hidden>Arrasta ou escolhe o recibo em PDF<input id="resgateFile" type="file" accept=".pdf,application/pdf" hidden></label><button id="resgateReplace" class="replace-upload" hidden>Substituir recibo da época</button><span id="resgateStatus" role="status"></span></div>'+
+       '<div class="drop" id="resgateImport"><h4>Conferir o resgate: quantos meses recebeste?</h4><p class="note">Compara o que recebeste com a tua remuneração base do mês em que foi pago, para responderes à pergunta a seguir. Serve só para conferir: não muda o vencimento usado na simulação.</p><p id="resgateInfo"></p><label class="btn" role="button" tabindex="0" data-drop="resgate" hidden><span id="resgateDropText">Arrasta ou escolhe o recibo em PDF</span><input id="resgateFile" type="file" accept=".pdf,application/pdf" hidden></label><button id="resgateReplace" class="replace-upload" hidden>Trocar o recibo</button><span id="resgateStatus" role="status"></span></div>'+
        fields('baseResgatada','resgateConfirmed')+'<p class="flag warn" id="resgateEstimate">Jubileu estimado até confirmares com a seguradora o que recebeste.</p></div></div>'),
     card('Registos anuais',status('careerStats')+'<div id="continuousBox">'+fields('continuous')+'</div>'+'<button data-step="6">Importar extrato</button>')+
      fold('Ano em curso: o que falta no extrato da Segurança Social',partialPanel(),'id="partialBox"')+
@@ -4314,9 +4337,13 @@ function renderRedemption(){
     $('resgateStatus').textContent='';
   }
   $('resgateEstimate').hidden=S.resgateConfirmed;
-  $('resgateInfo').textContent=!month?'Indica a data do pagamento para procurarmos o recibo no histórico.':
-    (base>0?'Recibo de '+label+' encontrado no histórico. Remuneração base de '+eur(base,2)+'. '+comparison:
-    'Para conferir o valor recebido, podes carregar o recibo de '+label+'. O vencimento usado para projetar a reforma mantém-se.');
+  $('resgateInfo').textContent=!month?'Indica acima a data do pagamento, para saber de que mês tem de ser o recibo.':
+    (base>0?'Em '+label+', a tua remuneração base (categoria, anuidades e senioridade) era de '+eur(base,2)+' por mês: 16 meses seriam '+eur(16*base,2)+'. '+(comparison||'Indica acima o valor que recebeste, para comparar.'):
+    'Falta o recibo de '+label+'. Carrega-o para fazer a comparação.');
+  if(month){
+    $('resgateDropText').textContent='Arrasta ou escolhe o recibo de '+label+' (PDF)';
+    $('resgateReplace').textContent='Trocar o recibo de '+label;
+  }
   if(month&&!S.resgateMonth&&!(base>0)){
     const [year,m]=month.split('-').map(Number);
     const prior=(m===1?year-1:year)+'-'+String(m===1?12:m-1).padStart(2,'0');
