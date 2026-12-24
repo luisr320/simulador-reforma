@@ -954,7 +954,7 @@ details.specialInfo li{margin:3px 0}
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.33.28</footer>
+<footer id="appVersion">Ver. 0.33.29</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1578,7 +1578,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.33.28';   // atualizada por tools/version.cjs
+const APP_VERSION='0.33.29';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -2277,8 +2277,10 @@ function fingerprint(text){
   for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}
   return (h>>>0).toString(36)+'.'+text.length;
 }
-// Conteúdo do perfil sem o que muda sozinho (data de gravação, versão, etapas vistas): decide se há alterações por gravar.
-const contentKey=s=>fingerprint(JSON.stringify({...s,bonus:pilotBonus(s).rate,stepsSeen:null}));
+// Conteúdo do perfil sem o que muda sozinho (data de gravação, versão): decide se há alterações por gravar.
+// Das etapas vistas contam as que dão ✓ (não a 7 nem a 8): um ✓ novo tem de ir para o ficheiro, senão perde-se ao reabri-lo.
+const markKey=s=>Array.isArray(s.stepsSeen)?[0,1,2,3,4,5,6,9].filter(n=>s.stepsSeen.includes(n)||(n===6&&!!(s.ssSource&&s.paySource))||(n===9&&s.queries.length>0)):null;
+const contentKey=s=>fingerprint(JSON.stringify({...s,bonus:pilotBonus(s).rate,stepsSeen:markKey(s)}));
 savedKey=contentKey(S);
 function spinSave(){
   const button=$('saveProfile');
@@ -3498,7 +3500,8 @@ function nextLabel(i){
    seen.add(i);
    if(!Array.isArray(S.stepsSeen))return;
    const next=[...seen].sort((a,b)=>a-b);
-   if(next.join()!==S.stepsSeen.join()){S.stepsSeen=next;cacheDraft();}
+   // Sem ficheiro (perfil em branco), só percorrer as etapas não conta como alteração.
+   if(next.join()!==S.stepsSeen.join()){S.stepsSeen=next;if(fileName)save();else{if(!dirty)savedKey=contentKey(S);cacheDraft();}}
  }
 function partialPanel(){
   return '<p class="guide" id="autoYearNote" role="status" hidden></p>'+
@@ -4090,7 +4093,7 @@ function onSetupClick(e){
    const manual=e.target.closest?.('[data-manual]')?.dataset.manual;
    if(manual){
      const fromChecks=step===9;
-     markSeen(step);jump(manual);
+     markSeen(step);jump(manual);refreshStatus();
      if(fromChecks&&step!==9){
        returnToChecks=true;
        $('stepPrev').textContent='← Diligências';
@@ -4100,7 +4103,7 @@ function onSetupClick(e){
    const btn=e.target.closest?.('[data-step],[data-problem]');
   if(btn){
     if(btn.dataset.problem!=null){jump(stepErrors[+btn.dataset.problem].k);return;}
-    markSeen(step);showStep(+btn.dataset.step,true);
+    markSeen(step);showStep(+btn.dataset.step,true);refreshStatus();
     return;
   }
   if(e.target.id==='slipInfo'){$('slipHelp').showModal();return;}
@@ -4342,8 +4345,8 @@ function nextSetupStep(){
    markSeen(step);showStep(step===7?8:flow[flow.indexOf(step)+1],true);refreshStatus();
  }
  $('btnToSim').addEventListener('click',nextSetupStep);
- $('stepPrev').addEventListener('click',()=>showStep(returnToChecks?9:step===7?8:flow[Math.max(0,flow.indexOf(step)-1)],true));
- $('mobileStep').addEventListener('change',e=>showStep(+e.target.value,true));
+ $('stepPrev').addEventListener('click',()=>{const to=returnToChecks?9:step===7?8:flow[Math.max(0,flow.indexOf(step)-1)];markSeen(step);showStep(to,true);refreshStatus();});
+ $('mobileStep').addEventListener('change',e=>{markSeen(step);showStep(+e.target.value,true);refreshStatus();});
 let previewTimer;
 $('viewSetup').addEventListener('input',e=>{
   const el=e.target;
