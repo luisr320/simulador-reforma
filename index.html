@@ -589,6 +589,10 @@ details.specialInfo li{margin:3px 0}
 #guide::backdrop{background:rgba(0,0,0,.52)}
 #guide .row{justify-content:space-between;align-items:flex-start}
 #guide h2{margin:0}
+#guide .row{flex-wrap:wrap;gap:8px}
+#guide .guideActions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#guide .guideActions a{display:inline-block;padding:6px 12px;border:1px solid var(--line);border-radius:8px;color:var(--accent);font-size:14px;font-weight:600;text-decoration:none}
+#guide .guideActions a:hover,#guide .guideActions a:focus-visible{border-color:var(--accent)}
 #guide h3{margin:0 0 4px;font-size:14px;color:var(--accent)}
 #guide p,#guide ol,#guide ul{margin:0 0 6px}
 #guide ol,#guide ul{padding-left:20px}
@@ -805,7 +809,7 @@ details.specialInfo li{margin:3px 0}
 </main>
 
 <dialog id="guide" aria-labelledby="guideTitle">
-  <div class="row"><h2 id="guideTitle">Guia de utilização</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
+  <div class="row"><h2 id="guideTitle">Guia de utilização</h2><span class="guideActions"><a id="calcSources" href="https://luisr320.github.io/simulador-reforma/calculos.html" target="_blank" rel="noopener">Ver a origem dos cálculos</a><form method="dialog"><button autofocus>Fechar</button></form></span></div>
   <p class="lead">Estima a pensão da Segurança Social e os benefícios do Anexo 2 do acordo TAP/SPAC para pilotos. Serve para planear. Os valores são estimativas e os teus dados não saem do teu computador.</p>
   <div class="save">
     <h3>Guardar a informação</h3>
@@ -922,7 +926,7 @@ details.specialInfo li{margin:3px 0}
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.33.22</footer>
+<footer id="appVersion">Ver. 0.33.24</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1546,7 +1550,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.33.22';   // atualizada por tools/version.cjs
+const APP_VERSION='0.33.24';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -2201,7 +2205,7 @@ const pct = (x,d=0) => (x*100).toLocaleString('pt-PT',{minimumFractionDigits:d,m
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LEGACY_PREFIX='simreforma.';
 const DRAFT_KEY='simreforma.draft.v1',TAB=Math.random().toString(36).slice(2);
-let S=blankState(),fileHandle=null,fileName='',dirty=false,rev=0,savedAt='',storageError='',savingTimer,writing=false,draftOk=true,recovered=false,restored=false,otherWindow=false;
+let S=blankState(),fileHandle=null,fileName='',dirty=false,rev=0,savedAt='',storageError='',savingTimer,writing=false,draftOk=true,recovered=false,otherWindow=false;
 // fileHandle está pronto a gravar com «Salvar»; pendingHandle é o ficheiro conhecido à espera de «Salvar» (sem autorização, alterado por fora ou gravação falhada).
 let pendingHandle=null,fileId='',fileHash='',handleReady,savedKey='',spinTimer;
 const profileSlug=s=>(s.name||'novo').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'novo';
@@ -2277,7 +2281,7 @@ async function relinkFile(){
   describeProfile();
 }
 function describeProfile(){
-  $('profileOrigin').textContent='Perfil · '+(S.name.trim()||'Sem nome')+' · '+(fileName?'«'+fileName+'»':'sem ficheiro')+' · '+S.queries.length+(S.queries.length===1?' consulta':' consultas');
+  $('profileOrigin').textContent='Perfil · '+(S.name.trim()||'Sem nome')+' · '+(fileName?'«'+fileName+'»':'sem ficheiro');
   const status=$('storageState');
   let state='saved',text;
   if(storageError){state='error';text=storageError;}
@@ -2290,8 +2294,7 @@ function describeProfile(){
       '⚠ Dados ainda não guardados '+where+' e não foi possível mantê-los neste navegador. Usa «Salvar» antes de sair.';
   }
   else if(savedAt)text=(fileHandle?'✓ Gravado em «'+fileName+'» às ':'✓ Guardado como «'+fileName+'» às ')+hhmm(savedAt);
-  else if(restored&&fileName)text='Últimos dados guardados neste navegador. Ficheiro: «'+fileName+'».';
-  else text=fileName?'Perfil aberto de «'+fileName+'».':'Perfil novo. Ainda não está guardado num ficheiro.';
+  else text=fileName?'':'Perfil novo. Ainda não está guardado num ficheiro.';
   status.dataset.state=state;status.textContent=text;
   $('saveProfile').classList?.toggle('changed',dirty&&hasData());
   // Uma alteração nova interrompe a animação da gravação anterior.
@@ -2337,7 +2340,7 @@ function save(){
 function flushProfile(){if(savingTimer)save();}
 function adopt(state,handle,name,hash='',writable=true){
   clearTimeout(savingTimer);savingTimer=null;
-  S=state;savedKey=contentKey(S);fileHandle=writable?handle:null;pendingHandle=writable?null:handle;fileId=handle?newFileId():'';fileHash=hash;fileName=name;dirty=false;rev++;savedAt='';storageError='';recovered=false;restored=false;otherWindow=false;cacheDraft();rememberHandle(handle);
+  S=state;savedKey=contentKey(S);fileHandle=writable?handle:null;pendingHandle=writable?null:handle;fileId=handle?newFileId():'';fileHash=hash;fileName=name;dirty=false;rev++;savedAt='';storageError='';recovered=false;otherWindow=false;cacheDraft();rememberHandle(handle);
 }
 // Estado em que o utilizador escolheu continuar sem guardar; se nada mudar entretanto, não se volta a perguntar.
 let discardedRev=-1,afterUnsaved=null;
@@ -2487,7 +2490,7 @@ if(typeof window!=='undefined'){
     const raw=localStorage.getItem(DRAFT_KEY);
     if(raw){
       const d=JSON.parse(raw);
-      S=importProfile(d.state);fileName=d.fileName||'';dirty=d.dirty!==false;recovered=dirty;restored=!dirty;savedAt='';fileId=d.fileId||'';fileHash=d.fileHash||'';savedKey=dirty?d.savedKey||'':contentKey(S);
+      S=importProfile(d.state);fileName=d.fileName||'';dirty=d.dirty!==false;recovered=dirty;savedAt='';fileId=d.fileId||'';fileHash=d.fileHash||'';savedKey=dirty?d.savedKey||'':contentKey(S);
       $('draftText').textContent='Recuperei as alterações'+(S.name.trim()?' de «'+S.name.trim()+'»':'')+' que ainda não estavam guardadas'+(fileName?' no ficheiro «'+fileName+'»':' num ficheiro')+' (rascunho de '+new Date(d.savedAt).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'})+'). Carrega em «Salvar» para as gravar.';
     }
   }catch(e){clearDraft();}
