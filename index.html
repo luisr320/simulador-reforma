@@ -174,9 +174,9 @@ input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 }
 @media print{#appVersion{display:none}}
 #cnpInfo{display:inline-grid;place-items:center;width:25px;height:25px;padding:0;border:1.5px solid currentColor;border-radius:50%;background:var(--infobg);color:var(--accent);font:bold 17px Georgia,serif;cursor:pointer}
-#slipInfo,#annInfo,#resgInfo{display:inline-grid;place-items:center;width:25px;height:25px;padding:0;border:1.5px solid currentColor;border-radius:50%;background:var(--infobg);color:var(--accent);font:bold 17px Georgia,serif;cursor:pointer}
+#slipInfo,#annInfo,#resgInfo,#jubInfo,#afterInfo{display:inline-grid;place-items:center;width:25px;height:25px;padding:0;border:1.5px solid currentColor;border-radius:50%;background:var(--infobg);color:var(--accent);font:bold 17px Georgia,serif;cursor:pointer}
 #cnpInfo:hover,#cnpInfo:focus-visible{background:var(--accent);color:var(--surface)}
-#slipInfo:hover,#slipInfo:focus-visible,#annInfo:hover,#annInfo:focus-visible,#resgInfo:hover,#resgInfo:focus-visible{background:var(--accent);color:var(--surface)}
+#slipInfo:hover,#slipInfo:focus-visible,#annInfo:hover,#annInfo:focus-visible,#resgInfo:hover,#resgInfo:focus-visible,#jubInfo:hover,#jubInfo:focus-visible,#afterInfo:hover,#afterInfo:focus-visible{background:var(--accent);color:var(--surface)}
 
 #queries{width:min(700px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px;box-sizing:border-box}
 #queries::backdrop{background:rgba(0,0,0,.58)}
@@ -187,21 +187,21 @@ input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 #queries textarea{font:inherit;line-height:1.45;color:inherit;background:var(--bg);border:1px solid var(--ring);border-radius:10px;padding:10px;resize:vertical}
 #queries summary{cursor:pointer;color:var(--accent);margin-top:10px}
 #cnpHelp{box-sizing:border-box;width:min(620px,94vw);max-height:88vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px}
-#slipHelp,#annHelp,#resgHelp{box-sizing:border-box;width:min(620px,94vw);max-height:88vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px}
+#slipHelp,#annHelp,#resgHelp,#jubHelp,#afterHelp{box-sizing:border-box;width:min(620px,94vw);max-height:88vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px}
 #cnpHelp::backdrop{background:rgba(0,0,0,.52)}
-#slipHelp::backdrop,#annHelp::backdrop,#resgHelp::backdrop{background:rgba(0,0,0,.52)}
+#slipHelp::backdrop,#annHelp::backdrop,#resgHelp::backdrop,#jubHelp::backdrop,#afterHelp::backdrop{background:rgba(0,0,0,.52)}
 #cnpHelp h2{margin:0}
-#slipHelp h2,#annHelp h2,#resgHelp h2{margin:0}
+#slipHelp h2,#annHelp h2,#resgHelp h2,#jubHelp h2,#afterHelp h2{margin:0}
 #cnpHelp li{margin:8px 0}
-#slipHelp li,#annHelp li,#resgHelp li{margin:8px 0}
+#slipHelp li,#annHelp li,#resgHelp li,#jubHelp li,#afterHelp li{margin:8px 0}
 #cnpHelp ol{padding-left:22px}
-#slipHelp ol,#annHelp ol,#resgHelp ol{padding-left:22px}
+#slipHelp ol,#annHelp ol,#resgHelp ol,#jubHelp ol,#afterHelp ol{padding-left:22px}
 #cnpHelp a{color:var(--accent)}
-#slipHelp a,#annHelp a,#resgHelp a{color:var(--accent)}
+#slipHelp a,#annHelp a,#resgHelp a,#jubHelp a,#afterHelp a{color:var(--accent)}
 #cnpHelp .row{justify-content:space-between}
-#slipHelp .row,#annHelp .row,#resgHelp .row{justify-content:space-between}
+#slipHelp .row,#annHelp .row,#resgHelp .row,#jubHelp .row,#afterHelp .row{justify-content:space-between}
 #cnpHelp p:last-child{margin-bottom:0}
-#slipHelp p:last-child,#annHelp p:last-child,#resgHelp p:last-child{margin-bottom:0}
+#slipHelp p:last-child,#annHelp p:last-child,#resgHelp p:last-child,#jubHelp p:last-child,#afterHelp p:last-child{margin-bottom:0}
 #exportNotice{box-sizing:border-box;width:min(520px,94vw);color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:22px}
 #exportNotice::backdrop{background:rgba(0,0,0,.58)}
 #exportNotice h2{margin:0 0 10px}
@@ -209,7 +209,7 @@ input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 #exportNotice .row{justify-content:flex-end}
 .withInfo{position:relative}
 .withInfo>label>span:first-child{display:block;min-height:25px;padding-right:34px}
-#resgInfo{position:absolute;top:0;right:0}
+#resgInfo,#jubInfo{position:absolute;top:0;right:0}
 #unsaved{box-sizing:border-box;width:min(520px,94vw);color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:22px}
 #unsaved::backdrop{background:rgba(0,0,0,.58)}
 #unsaved h2{margin:0 0 10px}
@@ -459,9 +459,9 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 #jubileeChoices .tile:first-child{background:var(--soft)}
 #jubileeChoices .tile .amount{font-size:22px}
 #jubileeChoices .tile dd{max-width:100%;overflow-wrap:normal}
-#queries,#cnpHelp,#slipHelp,#annHelp,#resgHelp{border-color:var(--line);padding:22px;border-radius:16px}
+#queries,#cnpHelp,#slipHelp,#annHelp,#resgHelp,#jubHelp,#afterHelp{border-color:var(--line);padding:22px;border-radius:16px}
 #queries h3{font-size:16px;margin-top:8px}
-#queries button,#cnpHelp button,#slipHelp button,#annHelp button,#resgHelp button{font-size:14px}
+#queries button,#cnpHelp button,#slipHelp button,#annHelp button,#resgHelp button,#jubHelp button,#afterHelp button{font-size:14px}
 #queries #qEditor button{margin-top:4px}
 #queries label{font-weight:600}
 #queries input:not([type=checkbox]){background:var(--page);border-color:var(--line)}
@@ -507,7 +507,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
  #simBody .hero label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
  #simBody .hero input{margin:0}
  #resultActions button{font-size:13px;padding:9px}
- #queries,#cnpHelp,#slipHelp,#annHelp,#resgHelp{padding:14px}
+ #queries,#cnpHelp,#slipHelp,#annHelp,#resgHelp,#jubHelp,#afterHelp{padding:14px}
  #queries input,#queries textarea{font-size:16px}
  #queries button{margin:5px 0}
  #dateShortcuts{align-items:flex-start}
@@ -920,13 +920,41 @@ details.specialInfo li{margin:3px 0}
   <p><strong>O que muda.</strong> Só a conferência do recibo. Este campo não altera o valor do prémio nem da pensão; o que os altera é a resposta a «Recebeste os 16 meses de remuneração base por inteiro?». Se mudares o mês, volta a responder se a seguradora já confirmou.</p>
   <p class="note"><b>De onde vem.</b> Acordo de Empresa TAP/SPAC, Regulamento de Remunerações, Anexo 2: o prémio vale 16 meses de remuneração base, mais acréscimos (n.º 5.2), e uma parte pode ser recebida antes da reforma (n.º 5.3). Nem esse anexo, nem a cláusula 21.ª, nem o memorando TAP/SPAC de 10-11-2016 sobre o resgate dizem que mês de vencimento se usa nessas contas.</p>
 </dialog>
+<dialog id="jubHelp" aria-labelledby="jubTitle">
+  <div class="row"><h2 id="jubTitle">Desde quando contam os meses extra do prémio</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
+  <p>É a data a partir da qual a TAP conta os anos que aumentam o teu prémio de jubilação. O prémio paga-se de uma vez e mede-se em meses de remuneração base: <strong>16 meses</strong> de partida, mais meses por cada ano completo que continues ao serviço depois dessa data.</p>
+  <table>
+    <thead><tr><th>Anos completos depois da data</th><th>Total de meses</th></tr></thead>
+    <tbody><tr><td>0</td><td>16</td></tr><tr><td>1</td><td>22 (+6)</td></tr><tr><td>2</td><td>27 (+5)</td></tr><tr><td>3</td><td>31 (+4)</td></tr><tr><td>4</td><td>34 (+3)</td></tr><tr><td>5 ou mais</td><td>36 (+2)</td></tr></tbody>
+  </table>
+  <p>Por isso, uma data mais cedo pode dar mais meses.</p>
+  <p><strong>O que escrever.</strong> Nada, a menos que a TAP (RH) te tenha indicado essa data.</p>
+  <p><strong>Se ficar em branco,</strong> o simulador usa como estimativa a mais tardia destas duas: a data em que ficas com a pensão completa ou a tua primeira data de reforma sem penalização. No regime especial (n.º 9 do Anexo 2), usa a data da pensão completa.</p>
+  <p><strong>Em qualquer caso,</strong> o simulador só conta o prémio se te reformares sem penalização e com a pensão já completa.</p>
+  <p><strong>Onde ver a data usada.</strong> Na «Simulação», em «Jubileu bruto estimado»: «acréscimos desde».</p>
+  <p class="note"><b>De onde vem.</b> Acordo de Empresa TAP/SPAC, Regulamento de Remunerações, Anexo 2: n.º 5.2 (meses e acréscimos) e n.º 9.3 (regime especial). O acordo pode ser lido de mais de uma forma quanto à data de início, por isso confirma-a com os RH.</p>
+</dialog>
+<dialog id="afterHelp" aria-labelledby="afterTitle">
+  <div class="row"><h2 id="afterTitle">Depois da reforma: o que são estes campos</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
+  <p><strong>Quando se aplicam.</strong> Só na projeção dos anos a seguir à reforma: na «Simulação», em «Projeção», «O que vale a tua reforma ao longo dos anos». Não mudam a pensão nem o complemento no dia da reforma, nem o prémio.</p>
+  <p><strong>São hipóteses tuas.</strong> Ninguém sabe os valores futuros. Experimenta vários e compara.</p>
+  <ul>
+    <li><strong>Inflação anual.</strong> Quanto sobem os preços por ano. Serve para mostrar o poder de compra do que vais receber. Com 2 %, 1 000 € recebidos 10 anos depois da reforma compram o que cerca de 820 € compravam no dia da reforma.</li>
+    <li><strong>Subida anual da tabela salarial dos pilotos.</strong> O complemento da TAP sobe nesta percentagem. Se, em «Remuneração», indicaste nas variações por ano um valor de tabela salarial para algum ano, nesse ano vale esse.</li>
+    <li><strong>Atualização anual da pensão da SS.</strong> Quanto sobe por ano a pensão da Segurança Social enquanto não passar de 12 IAS. A pensão da CGA, se a tiveres, sobe sempre nesta percentagem.</li>
+    <li><strong>Aplicar também acima de 12 IAS?</strong> 12 IAS são <span id="afterLim"></span>. Uma pensão da SS acima deste valor não é atualizada: o simulador mantém-na toda igual. Deixa em «Não». Põe «Sim» só se confirmaste que uma exceção do artigo 102.º se aplica a ti, ou para veres a diferença.</li>
+    <li><strong>Subida anual do IAS.</strong> Faz subir o limite de 12 IAS. Uma pensão que estava acima pode ficar abaixo e voltar a ser atualizada. Só interessa se a pensão estiver acima ou perto do limite.</li>
+  </ul>
+  <p><strong>Com os valores de origem</strong> (inflação 2 % e o resto a zero), nem a pensão nem o complemento sobem, por isso o poder de compra desce todos os anos.</p>
+  <p class="note"><b>De onde vem.</b> Limite de 12 IAS: DL 187/2007, artigo 102.º. Complemento a acompanhar a tabela salarial: Anexo 2 do acordo TAP/SPAC, n.º 3.5. A inflação e as percentagens são hipóteses, não regras.</p>
+</dialog>
 <dialog id="exportNotice" aria-labelledby="exportTitle">
   <h2 id="exportTitle">Perfil guardado</h2>
   <p>O navegador descarregou o ficheiro «<span id="exportName"></span>», normalmente para a pasta Transferências (Downloads). O nome aparece na lista de transferências do navegador. Move-o para um local seguro teu. Contém dados pessoais e financeiros. Depois de alterares o perfil, volta a guardá-lo.</p>
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.33.24</footer>
+<footer id="appVersion">Ver. 0.33.28</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1550,7 +1578,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.33.24';   // atualizada por tools/version.cjs
+const APP_VERSION='0.33.28';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -3198,7 +3226,7 @@ const SETUP=[
   {k:'ippvMinAge',lock:2,l:'Idade mínima de acesso',t:'number',step:1,u:'anos',h:'60 anos.'},
   {k:'ippvCalc',t:'calc',calc:'ippv',l:'Primeiro acesso sem penalização',h:'Uma data oficial indicada por ti substitui a estimativa.'},
   {k:'ippvManual',l:'Primeiro dia sem penalização confirmado pelo CNP',t:'date',h:'Deixa em branco para usar a estimativa. Preenche só se o CNP te indicou uma data que tenha em conta a tua carreira de piloto.',src:'Confirmação do CNP para o regime dos pilotos.'},
-  {k:'art5Age',l:'A bonificação oficiosa do art. 5.º conta para a idade pessoal?',t:'bool',h:'«Sim» reproduz o mapa do SPAC. A simulação da Segurança Social não a conta, porque só a apura no pedido de pensão. Segundo o SPAC (dezembro de 2026), o CNP conta a bonificação do art. 5.º, e a do art. 6.º quando requerida, nos anos acima de 40. Falta a data oficial para o teu caso. A data oficial indicada acima tem prioridade.'},
+  {k:'art5Age',l:'A bonificação oficiosa do art. 5.º conta para a idade pessoal?',t:'bool',h:'«Sim» reproduz a opinião do SPAC. A simulação da Segurança Social não a conta, porque só a apura no pedido de pensão. Segundo o SPAC, o CNP conta a bonificação do art. 5.º, e a do art. 6.º quando requerida, nos anos acima de 40. Falta a data oficial para o teu caso. A data oficial indicada acima tem prioridade.'},
   {k:'fixedAccess',l:'Usar a primeira data sem penalização (método antigo)?',t:'bool',h:'Mantém «Não». O art. 20.º n.º 8 do DL 187/2007 calcula a idade pessoal com a carreira que tiveres à data do requerimento. «Sim» usa a primeira data em que a idade iguala a idade pessoal calculada com a carreira desse dia. A data oficial indicada acima tem prioridade.'},
   {k:'absentDays',l:'Outros dias de falta (baixas, licenças sem vencimento)',t:'number',step:1,u:'dias',h:'Baixas, licenças sem vencimento e outras faltas ao serviço depois da idade pessoal. Cada 30 dias custam 1 mês de bonificação da Segurança Social, segundo o critério do CNP indicado pelo SPAC (somam-se os dias trabalhados e divide-se por 30). Com o extrato mensal importado, as faltas até ao último mês dele já estão contadas: aqui indicas só as que prevês depois. Sem extrato mensal, indica todas as faltas desde a idade pessoal. Deixa 0 se não esperas faltas.'},
   {k:'art9Rate',lock:2,l:'Bonificação mensal da SS (art. 9.º do DL 156/2009)',t:'number',step:0.05,u:'%',h:'1% por mês.'},
@@ -3314,6 +3342,7 @@ function fieldHTML(f){
   const field=`<label><span class="${f.req?'req':''}">${f.l}${f.u?` <span class="unit">(${f.u})</span>`:''}${f.lock?' <span class="lockTag">'+(f.lock===2?'legal':'do acordo')+' · só de leitura</span>':''}</span>${inp}${f.h?`<span class="h">${f.h}</span>`:''}${f.src?`<span class="h src">Onde obter: ${f.src}</span>`:''}</label>`;
   // A bola fica fora do rótulo: dentro dele, um toque no título acionava o botão.
   if(f.k==='resgateMonth')return '<div class="withInfo">'+field+'<button id="resgInfo" type="button" aria-label="Porque se pede o mês usado pela seguradora" aria-haspopup="dialog" aria-controls="resgHelp">i</button></div>';
+  if(f.k==='jubileeManual')return '<div class="withInfo">'+field+'<button id="jubInfo" type="button" aria-label="Explicar a data dos meses extra do prémio" aria-haspopup="dialog" aria-controls="jubHelp">i</button></div>';
   return field;
 }
 function cellHTML(tn,i,c,row){
@@ -3639,7 +3668,7 @@ function buildSetup(){
     card('Datas de acesso','<button id="reviewRetirementDate" data-manual="R">Escolher data da reforma</button>'+bonusSetup()+group('bonus').after,'sg_bonus')+
     card('Faltas ao serviço e meses de bonificação','<p id="absenceInfo" class="guide"></p>'+upload('days')+fields('absentDays'),'sg_absence')+
     fold('Comparar outras datas',table('presets'))+
-    fold('Depois da reforma',fields(...group('after').fields.map(f=>f.k))),
+    fold('Depois da reforma','<p class="guide">O que são estes campos e quando se aplicam <button id="afterInfo" type="button" aria-label="O que são os campos de depois da reforma e quando se aplicam" aria-haspopup="dialog" aria-controls="afterHelp">i</button></p>'+fields(...group('after').fields.map(f=>f.k))),
     card('Compra de tempo de piloto','<p class="guide">A Segurança Social pode contar tempo extra de piloto sem te cobrar. Essa parte é automática. Se não compraste tempo, deixa o campo abaixo a zero.</p>'+fields('extraBonus'))+card('Complemento mensal e prémio de jubilação da TAP',tapSetup(group('tap')),'sg_tap'),
     card('Como entregas o IRS?',fields('quociente'))+fold('Pensão da CGA ou outros rendimentos',fields('other','cga'),'id="otherIncome"')+
     fold('Dedução e tabelas de IRS',fields('dedEsp')+table('irs')+table('irsSol')),
@@ -4077,6 +4106,8 @@ function onSetupClick(e){
   if(e.target.id==='slipInfo'){$('slipHelp').showModal();return;}
   if(e.target.id==='annInfo'){$('annHelp').showModal();return;}
   if(e.target.id==='resgInfo'){$('resgHelp').showModal();return;}
+  if(e.target.id==='jubInfo'){$('jubHelp').showModal();return;}
+  if(e.target.id==='afterInfo'){$('afterLim').textContent=eur(12*S.IAS,2)+' por mês em '+S.refYear;$('afterHelp').showModal();return;}
   if(e.target.id==='cnpInfo'){
     $('cnpPdfNote').textContent=(isDate(S.R)?'O pedido inclui a data de simulação de '+fd(S.R)+'. ':'')+'Revê o PDF antes de o anexar. O simulador não envia o pedido.';
     $('cnpHelp').showModal();
@@ -4092,7 +4123,7 @@ function refreshStatus(){
   S.bonus=pilotBonus(S).rate;
   document.querySelectorAll('#viewSetup [data-k]').forEach(el=>{
     const key=el.dataset.k;
-    if(key==='jubileeManual') el.closest('label').hidden=!tapCovered(S)&&!S.jubileeManual;
+    if(key==='jubileeManual') el.closest('.withInfo').hidden=!tapCovered(S)&&!S.jubileeManual;
     if(key==='preBase')el.closest('label').hidden=!S.preDeal;
      if(key==='fullManual') el.closest('label').hidden=!tapCovered(S)&&!S.fullManual;
     if(key==='fiveStatus') el.closest('label').hidden=S.bonus!==10;
