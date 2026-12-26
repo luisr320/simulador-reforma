@@ -973,7 +973,7 @@ details.specialInfo li{margin:3px 0}
     <li><strong>Prémio de jubilação.</strong> Não se vence na invalidez; a exceção é o regime unificado a partir dos 60 anos. Quem já o resgatou fica com o que recebeu.</li>
     <li><strong>Indemnização por perda de licença.</strong> Meses de remuneração de base conforme a idade (Anexo 2-A). Não há para quem resgatou o prémio, nem para quem está em pré-reforma.</li>
     <li><strong>Depois de sair da TAP.</strong> O acordo não diz o que acontece aos benefícios de quem perde a licença já fora da empresa: a página mostra só a pensão.</li>
-    <li><strong>Regime unificado.</strong> Tem regras próprias por idade (n.º 9.4).</li>
+    <li><strong>Regime unificado.</strong> Até aos 50 anos há indemnização; dos 50 aos 59 escolhe-se entre a indemnização e o complemento do n.º 3.7.1. A partir dos 60 há esse complemento (n.º 9.4); o simulador conta-o também para quem recebeu a indemnização, o que está por confirmar com os RH.</li>
   </ul>
   <p class="note"><b>De onde vem.</b> DL 187/2007 (arts. 14.º a 16.º, 28.º a 35.º, 44.º a 46.º); DL 156/2009; Acordo de Empresa TAP/SPAC, RRRGS, Anexo 2 e Anexo 2-A; deliberação da comissão paritária de 29-07-2026. Vários pontos são leitura do simulador e estão assinalados como «por confirmar».</p>
 </dialog>
@@ -983,7 +983,7 @@ details.specialInfo li{margin:3px 0}
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.38.0</footer>
+<footer id="appVersion">Ver. 0.39.1</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1641,7 +1641,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.38.0';   // atualizada por tools/version.cjs
+const APP_VERSION='0.39.1';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -2318,15 +2318,20 @@ function computeDisability(S,date,type){
   const net=monthly=>{const annual=14*monthly,tax=irsTax(S,annual+S.other,0)-irsTax(S,S.other,0);return {annual,tax,perPay:(annual-tax)/14};};
   const option=(key,complement,indemnity,premium)=>({key,complement,indemnity,premium,total:pension+cga+complement,net:net(pension+cga+complement)});
   const factor2a=insured&&!redeemed?annex2aFactor(age,seniority):0, capital=factor2a*RB;
-  let branch='geral', n=0, n2=0, pct=0, options;
+  let branch='geral', n=0, n2=0, pct=0, options, later=null;
   if(!benefits){
     branch=left?'saiu':'fora'; options=[option('pensao',0,0,0)];
   }else if(unified){
     // N.º 9.4: sem o n.º 3.7.2. Até aos 50, o Anexo 2-A; dos 50 aos 59, o n.º 3.7.1 ou o Anexo 2-A; a partir dos 60, o n.º 3.7.1 e até 16 meses de prémio.
     n=Math.min(Number(S.nSenMax),roundYears(Math.max(0,months)));
-    n2=roundYears(Math.max(0,Math.floor(((monthsBetween(D(S.birth),d)-28*12)*135-4000*12)/100)));
-    pct=seniority>=3?clamp(S.gPctPerYear/100*(n+n2),S.gMin/100,S.gMax/100):0;
-    const complement=Math.max(0,pct*RB-pension-cga);
+    const extraYears=months=>roundYears(Math.max(0,Math.floor(((months-28*12)*135-4000*12)/100)));
+    const share=years=>seniority>=3?clamp(S.gPctPerYear/100*(n+years),S.gMin/100,S.gMax/100):0, topUp=share=>Math.max(0,share*RB-pension-cga);
+    n2=extraYears(monthsBetween(D(S.birth),d));
+    pct=share(n2);
+    const complement=topUp(pct);
+    // N.º 9.4, último parágrafo: a partir dos 60 anos, o complemento do n.º 3.7.1, também para quem recebeu a indemnização. O n′ conta anos
+    // trabalhados (deliberação de 29-07-2026), por isso usa a idade em que se perde a licença; «with60» é o valor se contasse até aos 60 anos.
+    if(age<60)later={date:iso(addMonths(D(S.birth),720)),complement,total:pension+cga+complement,with60:topUp(share(extraYears(720)))};
     if(age<50){branch='u50';options=[option('indemnizacao',0,capital,0)];}
     else if(age<60){branch='u5059';options=[option('complemento',complement,0,0)];if(insured&&!redeemed)options.push(option('indemnizacao',0,capital,0));}
     else{
@@ -2352,7 +2357,7 @@ function computeDisability(S,date,type){
   let oldIssue=dateIssue(same,date), old=null;
   if(!oldIssue){try{old=compute(same,date);}catch(e){oldIssue=e.message;}}
   return {date,type:absolute?'abs':'rel',age,seniority,ssDetail:sc,calibrated:Number(S.calValue)>0,pension,cga,RB,pre,fixedBase,left,insured,baseMonth:month,unknownBase:!fixedBase&&past&&!history,
-    stopDate,stopped,unclear,covered,benefits,unified,redeemed,branch,n,n2,pct,guaranteed:pct*RB,factor2a,options,minimum,minimumYear,belowMinimum:pension<minimum,old,oldIssue};
+    stopDate,stopped,unclear,covered,benefits,unified,redeemed,branch,n,n2,pct,guaranteed:pct*RB,factor2a,options,minimum,minimumYear,belowMinimum:pension<minimum,later,old,oldIssue};
 }
 // Comparação independente do cenário escolhido. O reconhecimento teórico
  // altera apenas os benefícios da empresa, nunca a prestação pública.
@@ -3437,6 +3442,11 @@ function renderDisability(){
   row('Complemento da TAP',o=>r.benefits?money(o.complement):'—',()=>r.benefits?money(old.complemento):'—');
   row('Total bruto por mês (14 pagamentos)',o=>money(o.total),()=>money(old.total),true);
   row('Líquido estimado por mês',o=>money(o.net.perPay),()=>money(old.net.perPay));
+  // Regime unificado: quem não tem complemento desde já passa a tê-lo aos 60 anos.
+  if(r.later&&r.options.some(o=>o.key==='indemnizacao')){
+    row('Complemento da TAP a partir dos 60 anos',()=>money(r.later.complement),()=>'—');
+    row('Total bruto por mês a partir dos 60 anos',()=>money(r.later.total),()=>'—');
+  }
   row('Pagamento único (bruto)',once,()=>old.premio>0?money(old.premio)+' · prémio':'—');
   // Leitura, a partir dos números.
   const main=r.options[0],reading=[];
@@ -3461,9 +3471,9 @@ function renderDisability(){
   else if(r.unified){
     const none=r.redeemed?' Como já resgataste o prémio, não há indemnização por perda de licença.':r.insured?'':' '+uninsured;
     flags.push(r.branch==='u60'?'Regime unificado, a partir dos 60 anos: não há indemnização; tens o complemento do n.º 3.7.1 e o prémio até 16 meses'+(r.redeemed?', menos o que já recebeste':'')+' (n.º 9.4 do Anexo 2).'
-      :r.branch==='u50'?'Regime unificado, até aos 50 anos: sem complemento; o do n.º 3.7.1 só começa aos 60 e não é calculado aqui.'+(none||' Tens a indemnização do Anexo 2-A, em valor bruto.')
-      :'Regime unificado, dos 50 aos 59 anos: '+(none?'tens o complemento do n.º 3.7.1.'+none:'escolhes entre o complemento do n.º 3.7.1 e a indemnização do Anexo 2-A, em valor bruto.'));
-    flags.push('As regras e as idades de fronteira do n.º 9.4 estão por confirmar com os RH.');
+      :r.branch==='u50'?'Regime unificado, até aos 50 anos: sem complemento até fazeres 60 anos. A partir de '+fd(r.later.date)+' tens o do n.º 3.7.1.'+(none||' Tens a indemnização do Anexo 2-A, em valor bruto.')
+      :'Regime unificado, dos 50 aos 59 anos: '+(none?'tens o complemento do n.º 3.7.1.'+none:'escolhes entre o complemento do n.º 3.7.1 e a indemnização do Anexo 2-A, em valor bruto. Com a indemnização, tens esse complemento só a partir de '+fd(r.later.date)+'.'));
+    flags.push('As regras e as idades de fronteira do n.º 9.4 estão por confirmar com os RH.'+(r.later&&r.options.some(o=>o.key==='indemnizacao')?' O complemento a partir dos 60 anos está em valores da data em que perdes a licença. O acordo não diz que idade conta no n′: o simulador usa a que tens quando perdes a licença'+(Math.abs(r.later.with60-r.later.complement)<.005?'':'; se contassem os 60 anos, o complemento seria '+money(r.later.with60))+'.'+(r.options.some(o=>o.indemnity>0)?' Também não diz expressamente que quem recebeu a indemnização tem este complemento: o simulador conta-o, e falta os RH confirmarem.':''):''));
   }else{
     flags.push(r.redeemed?'Na invalidez o prémio de jubilação não se vence. Como já fizeste o resgate, ficas com o que recebeste, sem devolver nada, e não há indemnização por perda de licença (deliberação TAP/SPAC de 29-07-2026).'
       :!r.insured?'Na invalidez o prémio de jubilação não se vence. '+uninsured
@@ -3487,8 +3497,8 @@ function renderDisability(){
     step('Percentagem garantida (Anexo 2, n.º 3.7.2)',r.seniority+' anos de antiguidade: n = '+r.n+' × 3,2 % + n′ = '+r.n2+' × 1,33 %, entre 40 % e 80 % = <b>'+pctText(r.pct)+'</b>.');
     step('Complemento',pctText(r.pct)+' × '+money(r.RB)+' (remuneração de base) = '+money(r.guaranteed)+', menos a pensão'+(r.cga>0?' e a CGA':'')+' = <b>'+money(main.complement)+'</b>.');
     if(r.insured&&!r.redeemed)step('Indemnização (Anexo 2-A)','Aos '+r.age+' anos, o fator é '+r.factor2a+' × '+money(r.RB)+' = <b>'+money(main.indemnity)+'</b>.');
-  }else if(r.benefits&&r.branch!=='u50'){
-    step('Complemento (n.º 3.7.1, por força do n.º 9.4)','n = '+r.n+', n′ = '+r.n2+' (fórmula do n.º 9.1): '+pctText(r.pct)+' × '+money(r.RB)+' = '+money(r.guaranteed)+', menos a pensão'+(r.cga>0?' e a CGA':'')+'.');
+  }else if(r.benefits){
+    step(r.branch==='u50'?'Complemento a partir dos 60 anos (n.º 3.7.1, por força do n.º 9.4)':'Complemento (n.º 3.7.1, por força do n.º 9.4)','n = '+r.n+', n′ = '+r.n2+' (fórmula do n.º 9.1): '+pctText(r.pct)+' × '+money(r.RB)+' = '+money(r.guaranteed)+', menos a pensão'+(r.cga>0?' e a CGA':'')+' = <b>'+money((r.later||r.options[0]).complement)+'</b>.');
   }
   if(r.unified){
     const paid=r.options.find(o=>o.indemnity>0),bonus=r.options.find(o=>o.premium>0);
