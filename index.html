@@ -160,7 +160,7 @@ input.invalid,select.invalid,textarea.invalid{border-color:var(--bad)!important;
 .sgroup h2{margin-bottom:4px}
 :is(#setupIndex,#resultsIndex) button{font-size:12.5px;padding:3px 9px}
 #setupMsg{margin-top:6px}
-@media print{ button,nav.tabs,.live,.theme{display:none} section{break-inside:avoid} }
+@media print{ button,#showIntro,nav.tabs,.live,.theme{display:none} section{break-inside:avoid} }
 input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 .lockTag{font-size:11px;font-weight:600;color:var(--ink2);border:1px solid var(--axis);border-radius:999px;padding:0 7px;margin-left:4px;white-space:nowrap}
 #pensionMap{font-size:13px;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
@@ -649,10 +649,12 @@ html:root[data-theme=dark]{
   --sombra:0,0,0;--op:.5;--poco:#0a141d;--poco-s:.7;--brilho:.13;--page:#0d1924;
 }
 
-/* «Ver as contas», no Resumo */
+/* «Ver a apresentação» e «Ver as contas», no Resumo */
 .titleRow{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:10px}
 .titleRow h2{margin:0;min-width:0}
-#showCalc{flex:none;font-size:13px}
+.titleKeys{flex:none;display:flex;gap:10px}
+:is(#showCalc,#showIntro){font-size:13px;line-height:normal;text-align:center;text-decoration:none;color:var(--ink)}
+@media(max-width:620px){.titleKeys{flex-direction:column}}
 #rrNote{margin:14px 0}
 .byRR{display:grid;gap:4px;margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:13px}
 .byRR div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
@@ -727,6 +729,7 @@ html:root #viewSetup .drop .btn{box-shadow:inset 0 2px 7px rgba(var(--sombra),va
 /* 4. Botões que afundam, como no ORCA */
 html:root button:not(.taskLink,.removeQuery,.problem,.docQuery,.termHelp,#setupIndex button,#resultsIndex button,.tabs button,.themePanel [aria-pressed=true]),
 html:root .theme summary,
+html:root #showIntro,
 html:root #guide .guideActions a{
   background-image:linear-gradient(180deg,rgba(255,255,255,calc(var(--brilho)*.5)),#0000 45%,rgba(var(--sombra),.13));
   border-color:var(--bordo-l) var(--bordo-e) var(--bordo-e) var(--bordo-l);
@@ -740,6 +743,7 @@ html:root :is(button.on,.dock button.on,.actions button.on,.drop button.on):not(
 html:root #profileActions #saveProfile.changed{background:linear-gradient(180deg,#ffe989,#ffd84d 50%,#efc225) #ffd84d;border-color:#fff0a8 #b48c00 #b48c00 #fff0a8;box-shadow:inset 0 1px 0 #fff,0 var(--hb) 0 #8a6d00,0 calc(var(--hb) + 1px) 6px rgba(var(--sombra),.35)}
 html:root button:not(.taskLink,.removeQuery,.problem,.docQuery,.termHelp,#setupIndex button,#resultsIndex button,:disabled):active,
 html:root .theme summary:active,
+html:root #showIntro:active,
 html:root #guide .guideActions a:active{
   transform:translateY(calc(var(--hb) - 1px));filter:brightness(.88);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 0 var(--aresta),0 2px 3px rgba(var(--sombra),.35)!important;
@@ -822,7 +826,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   </div>
   <div class="row" id="dateShortcuts"><span>Datas rápidas</span><span id="presets" class="row"></span></div>
 <section id="resumo">
-  <div class="titleRow"><h2>Quanto podes receber?</h2><button id="showCalc" type="button" aria-haspopup="dialog" aria-controls="calcHelp">Ver as contas</button></div>
+  <div class="titleRow"><h2>Quanto podes receber?</h2><span class="titleKeys"><a id="showIntro" class="btn" href="https://luisr320.github.io/simulador-reforma/apresentacao.html" target="_blank" rel="noopener">Ver a apresentação</a><button id="showCalc" type="button" aria-haspopup="dialog" aria-controls="calcHelp">Ver as contas</button></span></div>
   <p class="note">Estimativa para planeamento. Confirma a pensão com a Segurança Social e os benefícios com a companhia.</p>
   <button id="pendingTasks"></button>
   <details id="alertsBox"><summary id="alertCount">Pontos a confirmar</summary><div id="flags"></div></details>
@@ -1162,7 +1166,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.44.0</footer>
+<footer id="appVersion">Ver. 0.45.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1820,7 +1824,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.44.0';   // atualizada por tools/version.cjs
+const APP_VERSION='0.45.0';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
