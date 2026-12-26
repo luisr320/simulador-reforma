@@ -806,7 +806,7 @@ details.specialInfo li{margin:3px 0}
   </div>
   <div class="sum" id="daysImport">
     <div class="cap">03 · Faltas ao serviço</div><h3>Extrato mensal da Segurança Social <span class="optional">Opcional</span></h3><div id="daysBadge"></div>
-    <p>Serve para contar os dias de falta (baixas, licenças sem vencimento) desde a tua idade pessoal. Cada 30 dias de falta custam 1 mês de bonificação. O simulador guarda só os dias de cada mês, sem o nome, o NISS nem os valores.</p>
+    <p>Serve para contar os dias de falta (baixas, licenças sem vencimento) desde a tua idade pessoal. Cada 30 dias de falta custam 1 mês de bonificação. Não muda os dias nem os salários da carreira, que vêm do extrato anual. O simulador guarda só os dias de cada mês, sem o nome, o NISS nem os valores.</p>
     <details><summary>Como obter o extrato mensal?</summary><p>Na Segurança Social Direta, abre «Carreira contributiva» e depois «Registo de remunerações». Em «Remunerações» escolhe <strong>Mensais por período</strong>. Como data inicial indica um mês igual ou anterior à tua idade pessoal (por exemplo, 2023-01) e como data final o último mês disponível. Prime em «Pesquisar» e depois em <strong>Descarregar extrato mensal por período</strong>.</p></details>
     <label class="btn" role="button" tabindex="0" data-drop="days"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg><span>Arrasta ou escolhe o extrato mensal</span><small>PDF com texto selecionável · leitura local</small><input id="daysFile" type="file" accept=".pdf,application/pdf" hidden></label>
     <button id="daysReplace" class="replace-upload" hidden>Substituir extrato mensal</button>
@@ -983,7 +983,7 @@ details.specialInfo li{margin:3px 0}
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.37.6</footer>
+<footer id="appVersion">Ver. 0.38.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1010,7 +1010,7 @@ const DEFAULT_STATE = {
   queries:[],
   ssSource:'',ssThrough:'',ssComplete:false,paySource:'',faChecked:false,faEvidence:'',
   name:'',role:'',birth:'',ssStart:'',tapStart:'',pilotStart:'',R:'',refYear:2026,presets:[],
-  otherAirline:false,serviceEnd:'',unworkedMonths:0,absentDays:0,requestDate:'',preDeal:false,preBase:null,
+  otherAirline:false,serviceEnd:'',contribUntil:'',unworkedMonths:0,absentDays:0,requestDate:'',preDeal:false,preBase:null,
    nextAnnuity:'',milService:false,milStart:'',milDisp:'',cgaStart:'',faYears:0,annex:false,
   bonus:0,extraBonus:0,ipp:65,ippvRedMonths:4,ippvMinAge:60,ippvManual:'',
   art9:true,art9Rate:1,fixedAccess:false,art5Age:true,accessChanged:false,fullManual:'',jubileeManual:'',legacyRaise:false,previousFullDate:'',previousPresumption:false,
@@ -1065,9 +1065,8 @@ function rrCareer(s,date){
     const shown=y===m&&s.partialAmount>0?yearDays(y,s.ssStart,+s.partialMonth.slice(5)*30):0;
     if(stopped&&shown&&yearDays(y,s.ssStart,until)<=shown){pay=s.partialAmount;kind='Acumulado';}
     else if(stopped&&!shown&&(y<s.refYear||y===Number(s.refYear)&&s.reportedDays[y]!=null)) kind='Registado';
-    else if(y===end||until<360||monthsAfter(s,y)){
-      // Depois do ano de partida, os dias do extrato mensal dizem que parte do salário previsto houve.
-      const elapsed=monthsAfter(s,y)?rec.days:yearDays(y,s.ssStart,until);
+    else if(y===end||until<360){
+      const elapsed=yearDays(y,s.ssStart,until);
       const span=yearDays(y,s.ssStart);
       pay*=elapsed/span;
       kind=elapsed<span?'Proporcional':'Ano completo';
@@ -1242,6 +1241,9 @@ function applyStatement(s,report,month,estimate,zeroGaps){
   }
   for(const y of report.missing){x.reportedDays[y]=0;x.rem[y]=0;}
   if(last>x.refYear) x.refYear=last;
+  // As correções feitas a um extrato parcial só valiam para os dias que ele mostrava: um extrato diferente apaga-as.
+  const open=partialYear(s), until=month?last+'-'+String(month).padStart(2,'0'):'';
+  if(open&&report.rows.some(r=>r.y===open)&&(until!==s.partialMonth||x.reportedDays[open]!==s.reportedDays[open])){delete x.days[open];delete x.pilotDays[open];}
   x.ssThrough=last+'-'+String(month||12).padStart(2,'0');
   x.ssComplete=!month;
   if(month){
@@ -1500,6 +1502,11 @@ function validateSetup(S){
    if(tapCovered(S)){
      for(const k of ['requestDate','serviceEnd'])if(S[k]&&(!isDate(S[k])||S[k]<S.tapStart||S[k]>S.R))
        err(k,'Indica uma data entre a admissão e a reforma ou deixa em branco para a projeção.');
+     if(S.contribUntil&&S.serviceEnd&&!S.preDeal){
+       const paid=[partialYear(S)?S.partialMonth:'',...Object.entries(S.monthDays?.days||{}).filter(x=>x[1]>0).map(x=>x[0])].sort().at(-1);
+       if(!contributionsStop(S)||isDate(S.ssStart)&&S.contribUntil<S.ssStart.slice(0,7))err('contribUntil','Indica um mês depois do início dos descontos ou deixa em branco.');
+       else if(S.contribUntil<paid)warn('contribUntil','Indicaste '+S.contribUntil.slice(5)+'/'+S.contribUntil.slice(0,4)+' como último mês com descontos, mas o extrato mostra descontos até '+paid.slice(5)+'/'+paid.slice(0,4)+'.');
+     }
      if(S.preDeal&&!S.serviceEnd)err('serviceEnd','Indica quando terminou o serviço efetivo antes da pré-reforma.');
      if(S.preDeal&&S.preBase!=null&&!(S.preBase>0))err('preBase','O valor confirmado para as prestações complementares deve ser positivo.');
      if(!Number.isInteger(S.unworkedMonths)||S.unworkedMonths<0||S.unworkedMonths>1200)err('unworkedMonths','Indica meses completos sem serviço efetivo, a partir de zero.');
@@ -1552,6 +1559,9 @@ function validateSetup(S){
     for(const [y,v] of Object.entries(S.pilotDays)){
       if(!Number.isInteger(v)||v<0||v>Math.min(yearDays(y,S.pilotStart),annualDays(S,y)??yearDays(y,S.ssStart))||v>0&&S.rem[y]===0) err('rem','Dias de piloto incoerentes em '+y+'.');
     }
+    const open=partialYear(S), shown=30*+S.partialMonth.slice(5);
+    if(open&&S.days[open]>shown) warn('rem','O extrato de '+open+' vai até '+S.partialMonth.slice(5)+'/'+open+'. Dos '+S.days[open]+' dias que escreveste em «Dias corrigidos» contam '+shown+': os meses seguintes já se somam.');
+    if(!open&&annualDays(S,ry)===0&&S.rem[ry]>0) warn('rem','Verifica os dias de '+ry+'. Há remuneração com zero dias, por isso o ano não conta para a carreira.');
   }
   for(const k of ['VB','VE','VS','cga','other','dedEsp','premioResgatado','calValue','art9Rate','penMonthly','extraBonus','gMin']) if(S[k]<0||S[k]>1e10) err(k,'Valor fora dos limites em '+k+'.');
   const years=new Set();
@@ -1631,7 +1641,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.37.6';   // atualizada por tools/version.cjs
+const APP_VERSION='0.38.0';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -1874,6 +1884,8 @@ function yearDays(y,start,end=360){
 function annualDays(S,y){
   return S.days[y]??S.reportedDays[y];
 }
+// Ano com extrato parcial ativo (o mês e o valor já declarado), ou 0.
+const partialYear=S=>S.partialAmount>0&&/^\d{4}-\d{2}$/.test(S.partialMonth)?+S.partialMonth.slice(0,4):0;
 // Anos de descontos, anteriores ao ano de partida, de que não se sabe o número de dias (o extrato anual da SS traz-os todos).
 function yearsWithoutDays(S,ry){
   if(!isDate(S.ssStart)||!Number.isInteger(ry))return 0;
@@ -1889,55 +1901,29 @@ function lastDay(S,y,date){
   const stop=last.getUTCFullYear();
   return y>stop?0:y===stop?Math.min(at,next?30*(last.getUTCMonth()+1):day360(last)):at;
 }
-// Primeiro dia sem descontos de quem deixou de trabalhar: o da saída, a não ser que haja registo de descontos depois dela (noutro lado).
-// Nos meses que cobre, vale o extrato mensal, mesmo depois do ano de partida. Os dias do extrato anual só provam descontos nos meses seguintes
-// e nunca depois do último mês desse extrato: podem somar dois empregadores. O ano de partida sem dias nem extrato é uma previsão e não prova nada.
-function contributionsStop(S){
-  const months=S.monthDays?.days||{},stops=[S.serviceEnd],ry=Number(S.refYear),keys=Object.keys(months).sort();
-  for(let y=+S.serviceEnd.slice(0,4);y<=Math.max(ry,+(keys.at(-1)||'').slice(0,4));y++){
-    const seen=keys.filter(m=>+m.slice(0,4)===y),paid=seen.filter(m=>months[m]>0).at(-1),last=seen.length?+seen.at(-1).slice(5):0;
-    if(paid)stops.push(iso(addMonths(D(paid+'-01'),1)));
-    if(y>ry||last===12)continue;
-    const through=[S.partialMonth,S.ssThrough].find(m=>m&&+m.slice(0,4)===y),limit=30*(through?+through.slice(5):12);
-    const declared=annualDays(S,y)??(y<ry?(S.rem[y]>0?360:0):through?limit:0);
-    // Dias que sobram para os meses que o extrato mensal não mostra. Se não cabem neles, há registos simultâneos: só contam se ainda descontava.
-    const extra=declared-(last?30*(+seen[0].slice(5)-1)+seen.reduce((n,m)=>n+months[m],0):0),free=limit-30*last;
-    const days=last&&extra>free&&paid!==seen.at(-1)?0:Math.min(extra,free);
-    if(days>0)stops.push(iso(new Date(Date.UTC(y,last+Math.floor(days/30),days%30+1))));
-  }
-  return stops.sort().at(-1);
-}
+// Primeiro dia sem descontos de quem saiu da TAP: o mês a seguir ao último com descontos, que se pergunta em Benefícios TAP. Sem resposta, fica
+// vazio e nenhum aviso mostra valor: os extratos não chegam para o deduzir (dois empregadores, meses por declarar, trabalho noutro lado).
+const contributionsStop=S=>/^\d{4}-(0[1-9]|1[0-2])$/.test(S.contribUntil)?iso(addMonths(D(S.contribUntil+'-01'),1)):'';
 // Recibo de um mês do histórico, se tiver vencimento de categoria: uma linha vazia ou a zeros não conta.
 const paySlip=(S,month)=>S.rbHist.find(x=>x.m===month&&[x.vb,x.ve,x.vs].every(Number.isFinite)&&x.vb>0);
 // Os descontos param a meio do ano de partida e não há extrato desse ano: não se sabe se o salário é o recebido ou a previsão do ano inteiro.
-const stopUnclear=S=>{const y=Number(S.refYear),stop=contributionsStop(S);return stop>y+'-01-01'&&stop<=y+'-12-31'&&S.reportedDays[y]==null&&!(+(S.partialMonth||'').slice(0,4)===y&&S.partialAmount>0);};
+const stopUnclear=S=>{const y=Number(S.refYear),stop=contributionsStop(S);return stop>y+'-01-01'&&stop<=y+'-12-31'&&S.reportedDays[y]==null&&partialYear(S)!==y;};
 // Parte do custo dos 25 % que corresponde ao tempo comprado.
 const tapShare=S=>S.tapQuote==null?null:Number(S.tapQuote)*Math.min(Number(S.extraBonus)||0,25)/25;
-// Ano depois do de partida que o extrato mensal já mostra, no todo ou em parte.
-const monthsAfter=(S,y)=>y>S.refYear&&!!S.monthDays&&monthKey(y,1)<=S.monthDays.last;
-// Dias de descontos de um ano, até ao dia «end». No ano de partida com extrato parcial, o salário é o previsto para o ano inteiro: os dias
-// declarados vão até ao mês do extrato e os meses seguintes contam. Nesses meses, e depois do ano de partida, vale o extrato mensal se os mostrar.
-function contributedDays(S,y,end){
-  const declared=annualDays(S,y),ry=Number(S.refYear);
-  const later=from=>{
-    let days=0;
-    for(let m=from;m<=12;m++){const cap=clamp(end-30*(m-1),0,30);days+=Math.min(cap,S.monthDays?.days[monthKey(y,m)]??cap);}
-    return days;
-  };
-  if(y===ry&&declared!=null&&S.partialAmount>0&&+S.partialMonth.slice(0,4)===y){
-    const month=+S.partialMonth.slice(5);
-    return Math.min(declared,30*month)+later(month+1);
-  }
-  if(monthsAfter(S,y)) return later(1);
-  return declared??(S.rem[y]===0?0:(S.continuous||y>=S.refYear?360:0));
+// Dias de um ano até ao dia «end», a partir dos que o extrato declara ou dos que os corrigem. Num ano com extrato parcial, o salário é o previsto
+// para o ano inteiro: esses dias vão até ao mês do extrato e os meses seguintes somam-se sempre. O extrato mensal não entra aqui: só conta faltas.
+function daysTo(S,y,days,end){
+  if(partialYear(S)!==y) return days;
+  const shown=30*+S.partialMonth.slice(5);
+  return Math.min(days,shown)+Math.max(0,end-shown);
 }
 function careerRecords(S,R){
   const rows=[], last=R.getUTCFullYear();
   let short=0,shortPilot=0;
   for(let y=+S.ssStart.slice(0,4);y<=last;y++){
-    const end=lastDay(S,y,R);
-    const days=Math.min(yearDays(y,S.ssStart,end),contributedDays(S,y,end));
-    const pilot=Math.min(days,yearDays(y,S.pilotStart,end),S.pilotDays[y]??360);
+    const end=lastDay(S,y,R),declared=annualDays(S,y);
+    const days=Math.min(yearDays(y,S.ssStart,end),declared==null?S.rem[y]===0?0:(S.continuous||y>=S.refYear?360:0):daysTo(S,y,declared,end));
+    const pilot=Math.min(days,yearDays(y,S.pilotStart,end),S.pilotDays[y]==null?360:daysTo(S,y,S.pilotDays[y],end));
     let counted=y<1994?days>0:days>=120, flying=y<1994?pilot>0:pilot>=120;
     // Um grupo de anos curtos completa 120 dias e conta um só ano. O excedente não transita (regra da SS).
     if(!counted&&y>=1994){short+=days;if(short>=120){counted=true;short=0;}}
@@ -2353,11 +2339,11 @@ function computeDisability(S,date,type){
     ({n,n2,pct}=disabilityGuarantee(S,seniority));
     options=[option('complemento',seniority>=3?Math.max(0,pct*RB-pension-cga):0,capital,0)];
   }
-  // Quem saiu pode ter deixado de descontar: a pensão nesse caso, para mostrar ao lado da que conta com salários até à data.
-  const stopDate=left?contributionsStop(S):'';
+  // Quem saiu e disse até quando descontou: a pensão nesse caso, para mostrar ao lado da que conta com salários até à data.
+  const stopDate=left?contributionsStop(S):'', stops=stopDate&&stopDate<date;
   let stopped=null;
-  const unclear=left&&S.rrMode==='career'&&stopDate<date&&stopUnclear(S);
-  if(left&&S.rrMode==='career'&&stopDate<date&&!unclear){const Q={...P,contribEnd:stopDate};stopped=disabilityIssue(Q,date,type)?0:ssSpac(Q,d).statBase;}
+  const unclear=!!stops&&S.rrMode==='career'&&stopUnclear(S);
+  if(stops&&S.rrMode==='career'&&!unclear){const Q={...P,contribEnd:stopDate};stopped=disabilityIssue(Q,date,type)?0:ssSpac(Q,d).statBase;}
   // Valor mínimo (arts. 44.º a 46.º): só se avisa; na invalidez absoluta é o de 40 anos.
   const minimumYear=clamp(d.getUTCFullYear(),2024,2026);
   const minimum=PENSION_MINIMA[minimumYear][absolute?3:sc.N<15?0:sc.N<=20?1:sc.N<=30?2:3];
@@ -3359,14 +3345,17 @@ function iasNote(s,y){
 // Numa tabela com vários anos, o valor de cada um está na linha «IAS usado».
 const iasTableNote=s=>Number(s.iasGrowth)?'IAS de cada ano na linha «IAS usado», a subir '+pct(s.iasGrowth/100,2)+' por ano desde '+Math.max(iasOwnYear(s),...Object.keys(IAS_OFFICIAL).map(Number)):iasNote(s,+s.R.slice(0,4));
 // Quanto seria a pensão de velhice se os descontos parassem quando o piloto deixou de trabalhar.
-const unclearText=s=>'Para saberes a pensão se não voltares a descontar, importa o extrato anual da Segurança Social: sem ele, não se sabe se o salário que indicaste para '+s.refYear+' é o que recebeste ou o previsto para o ano inteiro.';
+const unclearText=s=>'Para saberes a pensão com descontos só até '+documentMonth(+s.contribUntil.slice(0,4),+s.contribUntil.slice(5))+', importa o extrato anual da Segurança Social: sem ele, não se sabe se o salário que indicaste para '+s.refYear+' é o que recebeste ou o previsto para o ano inteiro.';
+const ASK_UNTIL='Se já deixaste ou vais deixar de descontar antes disso, indica em Benefícios TAP o último mês com descontos para veres também essa pensão.';
+const paidUntil=s=>'Com descontos só até '+documentMonth(+s.contribUntil.slice(0,4),+s.contribUntil.slice(5));
 function stoppedText(r){
   const stop=contributionsStop(S);
   if(stop>=r.Rstr)return '';
+  if(S.rrMode==='career'&&!stop)return ' A pensão da Segurança Social conta com salários e descontos até à reforma. '+ASK_UNTIL;
   if(S.rrMode==='career'&&stopUnclear(S))return ' A pensão da Segurança Social conta com salários e descontos até à reforma. '+unclearText(S);
   if(S.rrMode!=='career')return ' A pensão conta com descontos até à reforma; se pararem antes, será diferente.';
-  try{const q=compute({...S,contribEnd:stop},r.Rstr);return Math.abs(q.ssPaid-r.ssPaid)<.005?'':' A pensão da Segurança Social conta com salários e descontos até à reforma. Se não descontares depois de '+fd(stop)+', seria '+eur(q.ssPaid,2)+' em vez de '+eur(r.ssPaid,2)+(Number(S.absentDays)>0?', com as faltas que indicaste a contar primeiro como dias depois da saída':'')+'.';}
-  catch(e){return ' A pensão conta com descontos até à reforma. Se não descontares depois de '+fd(stop)+', podes não ter direito nesta data.';}
+  try{const q=compute({...S,contribEnd:stop},r.Rstr);return Math.abs(q.ssPaid-r.ssPaid)<.005?'':' A pensão da Segurança Social conta com salários e descontos até à reforma. '+paidUntil(S)+', seria '+eur(q.ssPaid,2)+' em vez de '+eur(r.ssPaid,2)+(Number(S.absentDays)>0?', com as faltas que indicaste a contar primeiro como dias depois desse mês':'')+'.';}
+  catch(e){return ' A pensão conta com descontos até à reforma. '+paidUntil(S)+', podes não ter direito nesta data.';}
 }
 function rrSource(s){
   return 'Carreira SS · '+iasTableNote(s)+' · IRS de '+s.refYear+' · Coeficientes oficiais de 2024 a 2026. A partir de 2027, projeções anuais de '+pct(s.futureI/100,2)+' (I) e '+pct(s.futureII/100,2)+' (II).';
@@ -3462,7 +3451,7 @@ function renderDisability(){
   // Pontos a confirmar deste cenário.
   const flags=[];
   const uninsured='O seguro por perda de licença só cobre quem está ao serviço de voo (RRRGS, cláusula 20.ª), por isso não há indemnização nesta data.';
-  if(r.left)flags.push('O perfil diz que deixaste de trabalhar na TAP em '+fd(S.serviceEnd)+', sem pré-reforma. O acordo não diz se quem perde a licença depois de sair mantém o complemento, nem com que remuneração de base. Por isso a página mostra só a pensão da Segurança Social, nas duas colunas. Pergunta aos RH.'+(r.stopped==null?(S.rrMode==='map'&&r.stopDate<date?' A pensão conta com descontos até à data em que perdes a licença; se pararem antes, será diferente.':r.unclear?' A pensão conta com salários e descontos até à data em que perdes a licença. '+unclearText(S):''):' A pensão conta com salários e descontos até à data em que perdes a licença. Se não descontares depois de '+fd(r.stopDate)+', '+(r.stopped>0?'a de invalidez seria '+money(r.stopped)+' em vez de '+money(r.pension)+'.':'podes não ter os anos de registos necessários.')));
+  if(r.left)flags.push('O perfil diz que deixaste de trabalhar na TAP em '+fd(S.serviceEnd)+', sem pré-reforma. O acordo não diz se quem perde a licença depois de sair mantém o complemento, nem com que remuneração de base. Por isso a página mostra só a pensão da Segurança Social, nas duas colunas. Pergunta aos RH.'+(r.stopped==null?(r.stopDate>=date?'':S.rrMode==='map'?' A pensão conta com descontos até à data em que perdes a licença; se pararem antes, será diferente.':' A pensão conta com salários e descontos até à data em que perdes a licença. '+(r.unclear?unclearText(S):ASK_UNTIL)):' A pensão conta com salários e descontos até à data em que perdes a licença. '+paidUntil(S)+', '+(r.stopped>0?'a de invalidez seria '+money(r.stopped)+' em vez de '+money(r.pension)+'.':'podes não ter os anos de registos necessários.')));
   if(r.insured&&S.serviceEnd===date)flags.push('Perdes a licença no mesmo dia em que deixas de trabalhar na TAP. O simulador conta-te como estando ao serviço, porque é a perda da licença que te faz parar. Se já tinhas saído antes, corrige a data em Benefícios TAP.');
   const points=S.rrMode==='map'?rrRows(S):[];
   const nearest=!points.length?'':date<points[0].d?points[0].d:date>points.at(-1).d?points.at(-1).d:'';
@@ -3690,6 +3679,7 @@ const SETUP=[
  {id:'tap',title:'7 · Acordo TAP/SPAC e prémio de jubilação',note:'Anexo 2 do RRRGS de 2023. Confirma o enquadramento do teu caso junto da TAP. Os valores fixos do acordo são apresentados abaixo.',fields:[
   {k:'requestDate',l:'Quando apresentas o pedido de pensão?',t:'date',h:'Para a data principal. O complemento usa a remuneração nessa data. Se não souberes, usamos a data da reforma.'},
    {k:'serviceEnd',l:'Primeiro dia sem trabalho efetivo na TAP',t:'date',h:'Só se saíres do serviço antes da reforma. Inclui a passagem à pré-reforma.'},
+   {k:'contribUntil',l:'Último mês com descontos para a Segurança Social',t:'month',h:'Só se deixaste ou vais deixar de descontar antes da reforma. Conta os descontos por outro trabalho depois da TAP. Em branco, a pensão conta com descontos até à reforma.'},
    {k:'unworkedMonths',l:'Meses completos sem trabalho efetivo',t:'number',step:1,h:'Só no período entre a idade pessoal de reforma e o fim do serviço, para o complemento normal. Confirma com a TAP. Não subtraias automaticamente meses por um dia de baixa.'},
    {k:'preDeal',l:'Celebraste um acordo individual de pré-reforma?',t:'bool',h:'No regime de pré-reforma, confirma quais são as condições do acordo.'},
    {k:'preBase',l:'Base mensal confirmada para os benefícios (€)',t:'number',step:0.01,h:'Usa o valor específico do acordo ou confirmado pela TAP. Não copies a prestação mensal de pré-reforma. Se faltar, estimamos o vencimento na primeira idade de acesso.'},
@@ -3782,9 +3772,9 @@ function remHTML(){
   const first=isDate(S.ssStart)?Math.min(ry,Math.max(1900,+S.ssStart.slice(0,4))):ry;
   const last=isDate(S.R)?Math.min(2150,Math.max(ry,+S.R.slice(0,4))):ry;
   const totals=isDate(S.ssStart)&&isDate(S.R)&&S.R<='2150-12-31'?new Map(careerRecords(S,D(S.R)).map(row=>[row.y,row.days])):new Map();
-  let html='<p>Usa uma linha por ano. Se importaste o extrato da Segurança Social, basta conferir os dados. No ano incompleto, o simulador já somou os meses em falta ao total bruto. Não voltes a somá-los.</p><details><summary>Como preencher a tabela à mão</summary><ul><li><b>Bruto anual</b> · Soma dos salários declarados antes dos descontos. No ano da reforma indica o que receberias se trabalhasses o ano inteiro.</li><li><b>Dias no extrato</b> · Copia o número indicado pela Segurança Social, mesmo acima de 360. Se não houve descontos nesse ano, escreve 0 nos dias e no salário.</li><li><b>Dias corrigidos</b> · Deixa em branco, salvo se souberes que há dias contados duas vezes. O valor que indicares aqui substitui os dias do extrato.</li><li><b>Dias como piloto</b> · Só precisas de corrigir se parte do tempo após começares como piloto foi noutra atividade. Não uses o número de dias de voo.</li><li><b>Dias usados</b> · O simulador calcula esta coluna até à data da reforma.</li></ul></details><div class="tbl"><table class="ed"><tr><th>Ano</th><th>Bruto anual (€)</th><th>Dias no extrato</th><th>Dias corrigidos</th><th>Dias como piloto</th><th>Dias usados</th></tr>';
+  let html='<p>Usa uma linha por ano. Se importaste o extrato da Segurança Social, basta conferir os dados. No ano incompleto, o simulador já somou os meses em falta ao total bruto. Não voltes a somá-los.</p><details><summary>Como preencher a tabela à mão</summary><ul><li><b>Bruto anual</b> · Soma dos salários declarados antes dos descontos. No ano da reforma indica o que receberias se trabalhasses o ano inteiro.</li><li><b>Dias no extrato</b> · Copia o número indicado pela Segurança Social, mesmo acima de 360. Se não houve descontos nesse ano, escreve 0 nos dias e no salário.</li><li><b>Dias corrigidos</b> · Deixa em branco, salvo se souberes que há dias contados duas vezes. O valor que indicares aqui substitui os dias do extrato. Se o ano ainda não está todo declarado, corrige só os dias até ao último mês do extrato: os seguintes somam-se.</li><li><b>Dias como piloto</b> · Só precisas de corrigir se parte do tempo após começares como piloto foi noutra atividade. Não uses o número de dias de voo. Se o ano ainda não está todo declarado, indica só os dias até ao último mês do extrato: os seguintes somam-se.</li><li><b>Dias usados</b> · O simulador calcula esta coluna até à data da reforma.</li></ul></details><div class="tbl"><table class="ed"><tr><th>Ano</th><th>Bruto anual (€)</th><th>Dias no extrato</th><th>Dias corrigidos</th><th>Dias como piloto</th><th>Dias usados</th></tr>';
   for(let y=first;y<=last;y++){
-    html+='<tr><th>'+y+(y===ry?' *':'')+(S.partialMonth.slice(0,4)===String(y)?'<br><small>Salário previsto para o ano inteiro · dias já declarados; os que faltam somam-se em «Dias usados»</small>':'')+'</th>';
+    html+='<tr><th>'+y+(y===ry?' *':'')+(partialYear(S)===y?'<br><small>Salário previsto para o ano inteiro. Os dias por declarar somam-se em «Dias usados».</small>':'')+'</th>';
     for(const k of ['rem','reportedDays','days','pilotDays']){
       html+=`<td><input aria-label="${k} ${y}" type="number" min="0" step="${k==='rem'?0.01:1}" data-series="${k}" data-year="${y}" value="${esc(S[k][y]??'')}" ${k==='rem'&&y>ry?'disabled placeholder="projeção"':''}></td>`;
     }
@@ -3808,7 +3798,7 @@ function tapSetup(g){
   const grid=keys=>'<div class="params">'+keys.map(k=>fieldHTML(FIELD[k])).join('')+'</div>';
   return '<button data-step="0">Alterar enquadramento em Perfil</button><div id="schemeNote" class="guide"></div><div id="tapReview"><h3>Como a TAP determina a data da pensão completa</h3>'+
     '<p class="note" id="tapRule"></p>'+
-     '<details id="workRules"><summary>Pedido, períodos sem serviço, pré-reforma ou outra companhia</summary>'+grid(['requestDate','serviceEnd','unworkedMonths','preDeal','preBase','otherAirline'])+
+     '<details id="workRules"><summary>Pedido, períodos sem serviço, pré-reforma ou outra companhia</summary>'+grid(['requestDate','serviceEnd','contribUntil','unworkedMonths','preDeal','preBase','otherAirline'])+
      '<p>Sem indicação em contrário, a estimativa pressupõe trabalho contínuo até à reforma. Em pré-reforma, prevalece a cláusula expressa do acordo. Na sua falta usa-se a primeira das idades pessoal e normal. Confirma o valor com a TAP quando não houver um recibo dessa data. Consulta as deliberações sobre <a href="https://bte.dgcp.mtsss.gov.pt/documentos/2026/3/00450047.pdf#page=3" target="_blank" rel="noopener">pré-reforma</a> e <a href="https://bte.dgcp.mtsss.gov.pt/completos/2026/bte32_2026.pdf#page=148" target="_blank" rel="noopener">anos de serviço para o complemento</a>.</p></details>'+
     '<h3>Quem paga o tempo de piloto adicional?</h3>'+grid(['tapOnly','tapFunding','fiveStatus'])+
     '<details><summary>O que pode ficar a teu cargo?</summary><p>O acordo prevê que a TAP financie a compra de 25% de tempo adicional pelos anos de serviço na empresa, se cumprires as condições dos n.os 4.1 e 4.2. Se a bonificação automática for de 10%, confirma quem paga os 5% em falta ou se a TAP dispensou esse pagamento.</p><p>Se pedires à TAP que compre tempo anterior à admissão, esse custo fica a teu cargo. A empresa pode descontá-lo das verbas de saída, depois do prémio ou da indemnização e, se necessário, do complemento mensal, até 5% da pensão garantida por mês (n.º 4.4).</p></details>'+
@@ -3928,7 +3918,7 @@ function partialPanel(){
     '<label><span id="remainingLabel">Quanto esperas receber pelos meses em falta? (€)</span><input id="partialRemaining" data-partial="remaining" type="number" step="0.01" min="0" aria-describedby="remainingHint"><span class="h" id="remainingHint">Soma apenas os valores brutos sujeitos a descontos que ainda não aparecem no extrato. Inclui salários, subsídios e prémios em falta. Se não falta nada, escreve 0.</span></label>'+
     '<div class="partialExample" id="partialBalance" role="status"></div></div>'+
     '<p><b>Exemplo</b> · Se o extrato vai até novembro e já mostra 55 000 €, e esperas 5 000 € em dezembro, escreve apenas <b>5 000 €</b>. O simulador calcula o total de 60 000 €.</p>'+
-    '<details><summary>Quando tiveres o extrato completo</summary><p>Importa o novo PDF e escolhe «Ano completo». Se preferires preencher à mão, apaga primeiro o mês e o valor já declarado. Depois, corrige o total anual e os dias na tabela «Salários e dias de descontos por ano».</p></details></div></details>';
+    '<details><summary>Quando tiveres o extrato completo</summary><p>Importa o novo PDF e escolhe «Ano completo». Se preferires preencher à mão, apaga primeiro o mês e o valor já declarado. Depois, corrige o total anual e os dias na tabela «Salários e dias de descontos por ano», incluindo as colunas «Dias corrigidos» e «Dias como piloto» se as tiveres preenchido.</p></details></div></details>';
 }
 function remainingPeriod(month){
   const names=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -4373,7 +4363,7 @@ function updateWizard(v,r){
   }
   $('extraTap').hidden=!tapCovered(S);
    $('schemeNote').textContent='O Anexo 2 exige admissão até 31/12/2007 e inscrição como piloto na Segurança Social em 31/05/2007. Confirma a inscrição nessa data, sobretudo se houve interrupções. Fora desse regime, o plano complementar TAP é de contribuição definida (7,5% da base, 14 vezes por ano, 80% da contribuição pela TAP e 20% pelo piloto). O saldo desse fundo não está incluído na pensão estimada.';
-   if(v.errors.some(e=>['requestDate','serviceEnd','unworkedMonths','preBase'].includes(e.k)))$('workRules').open=true;
+   if(v.errors.some(e=>['requestDate','serviceEnd','contribUntil','unworkedMonths','preBase'].includes(e.k)))$('workRules').open=true;
   $('resgateFields').hidden=!S.adiantRecebido;
   renderRedemption();
   updatePartialPanel();
@@ -4542,6 +4532,7 @@ function refreshStatus(){
     const key=el.dataset.k;
     if(key==='jubileeManual') el.closest('.withInfo').hidden=!tapCovered(S)&&!S.jubileeManual;
     if(key==='preBase')el.closest('label').hidden=!S.preDeal;
+    if(key==='contribUntil')el.closest('label').hidden=!S.serviceEnd||S.preDeal;
      if(key==='fullManual') el.closest('label').hidden=!tapCovered(S)&&!S.fullManual;
     if(key==='fiveStatus') el.closest('label').hidden=S.bonus!==10;
     if(key==='fiveQuote') el.closest('label').hidden=(S.bonus!==10||S.fiveStatus!=='paid')&&!(S.fiveQuote<0);
@@ -5207,7 +5198,9 @@ $('ssApply').addEventListener('click',()=>{
       const auto=autoYearState(next);
       if(auto){ if(Math.abs(+remaining-auto.est.amount)<0.01)applyAutoYear(next); else next.autoYear=false; }
     }
+    const open=partialYear(S), dropped=open&&['days','pilotDays'].some(k=>S[k][open]!=null&&next[k][open]==null);
     S=next;buildSetup();syncInputs();refreshStatus();save();
+    if(dropped)$('ssStatus').textContent='Apaguei os dias que tinhas corrigido em '+open+', porque eram do extrato anterior. Se o extrato novo ainda tiver dias em duplicado, corrige-os em Carreira.';
   }catch(e){$('ssStatus').textContent=e.message;renderUpload('ss','error');}
 });
 
