@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulador de Reforma</title>
+<script id="themeStart">
+// Modo de cor escolhido no topo (Sistema, Claro ou Escuro), aplicado antes de a página aparecer. «data-theme» diz sempre o que se vê.
+const systemDark=matchMedia('(prefers-color-scheme: dark)');
+function themeMode(){try{const m=localStorage.getItem('simreforma:tema');return m==='light'||m==='dark'?m:'system';}catch(e){return 'system';}}
+function applyTheme(mode){document.documentElement.dataset.theme=mode==='system'?(systemDark.matches?'dark':'light'):mode;}
+applyTheme(themeMode());
+</script>
 <style>
 :root{
   color-scheme: light;
@@ -13,8 +20,8 @@
   --good:#086c52;--warn:#865600;--bad:#b12930;
   --warnbg:#fff6e0; --badbg:#fdecec; --infobg:#eaf3fd; --goodbg:#e9f6ec;
 }
-@media (prefers-color-scheme: dark){
-  :root{
+@media screen{
+  :root[data-theme=dark]{
     color-scheme: dark;
     --page:#0d1924;--surface:#152533;--ink:#ecf4fa;--ink2:#afc3d1;--line:#314859;--axis:#516a7b;
     --mint:#72daca;--soft:#123732;--s1:#77b7ff;--s2:#ff9657;--s3:#4de2c2;
@@ -134,7 +141,6 @@ nav.tabs{display:flex;flex-wrap:wrap}
 /* ---- página Setup ---- */
 #viewSetup .params{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 #viewSetup .params input[type=text],#viewSetup .params select{width:100%}
-#viewSetup .params input[type=number],#viewSetup .params input[type=date]{width:100%;max-width:220px}
 #viewSetup .params .unit{color:var(--ink2)}
 .req::after{content:" *";color:var(--bad);font-weight:700}
 .params .h.src{color:var(--accent)}
@@ -154,7 +160,7 @@ input.invalid,select.invalid,textarea.invalid{border-color:var(--bad)!important;
 .sgroup h2{margin-bottom:4px}
 :is(#setupIndex,#resultsIndex) button{font-size:12.5px;padding:3px 9px}
 #setupMsg{margin-top:6px}
-@media print{ button,nav.tabs,.live{display:none} section{break-inside:avoid} }
+@media print{ button,nav.tabs,.live,.theme{display:none} section{break-inside:avoid} }
 input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 .lockTag{font-size:11px;font-weight:600;color:var(--ink2);border:1px solid var(--axis);border-radius:999px;padding:0 7px;margin-left:4px;white-space:nowrap}
 #pensionMap{font-size:13px;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
@@ -253,15 +259,15 @@ nav.tabs button{font-size:14px;border:0;padding:9px 16px}
 #viewSetup h3{margin-top:16px;font-size:16px;letter-spacing:-.2px}
 #viewSetup h3:first-child{margin-top:0}
 :is(#viewSetup,#simBody) .stack{display:grid;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr)}
-:is(#viewSetup,#simBody) .rail{position:sticky;top:12px;max-height:calc(100dvh - 146px);overflow:auto;padding:16px 12px}
+:is(#viewSetup,#simBody) .rail{position:sticky;top:12px;padding:16px 12px}
 :is(#viewSetup,#simBody) .railhead{padding:0 8px 12px}
 :is(#viewSetup,#simBody) .cap{font-size:11px;letter-spacing:1.4px;font-weight:750;text-transform:uppercase}
 #viewSetup progress{display:block;width:100%;height:6px;border:0;border-radius:4px;overflow:hidden;accent-color:var(--mint);margin:10px 0 6px;background:var(--line)}
 #viewSetup progress::-webkit-progress-bar{background:var(--line)}
 #viewSetup progress::-webkit-progress-value{background:var(--mint)}
-:is(#setupIndex,#resultsIndex) button{border:0;display:flex;align-items:center;gap:11px;font-size:14px;text-align:left;width:100%;padding:11px 10px;font-weight:550;margin:2px 0}
+:is(#setupIndex,#resultsIndex) button{border:0;display:flex;align-items:center;gap:11px;font-size:14px;text-align:left;width:100%;padding:var(--rowPad,11px) 10px;font-weight:550;margin:2px 0}
 :is(#setupIndex,#resultsIndex) button[aria-current]{background:var(--soft);color:var(--mint);font-weight:700}
-:is(#setupIndex,#resultsIndex) button[data-step="7"]{border-top:1px solid var(--line);margin-top:12px;padding-top:16px}
+:is(#setupIndex,#resultsIndex) button[data-step="7"]{border-top:1px solid var(--line);margin-top:12px;padding-top:calc(var(--rowPad,11px) + 5px)}
 :is(#viewSetup,#simBody) .ico{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 :is(#setupIndex,#resultsIndex) .state{margin-left:auto;flex:none;white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink2)}
 :is(#setupIndex,#resultsIndex) .done{font-weight:bold;color:var(--mint)}
@@ -270,12 +276,22 @@ nav.tabs button{font-size:14px;border:0;padding:9px 16px}
 :is(#viewSetup,#simBody) .hero .cap{color:#8ce4cf}
 :is(#viewSetup,#simBody) .hero p{margin:0;color:#daeaed;max-width:78%}
 #viewSetup .route{position:absolute;width:170px;height:105px;right:4px;top:10px;pointer-events:none}
-#viewSetup .params{grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:18px 20px;margin-top:12px}
+/* Colunas iguais em todos os quadros; em cada linha, títulos, caixas e ajudas ficam à mesma altura. Um Sim/Não sozinho ocupa só o que precisa. */
+#viewSetup .params{grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:18px 20px;margin-top:12px}
+@supports(grid-template-rows:subgrid){
+ #viewSetup .params:not(.results){row-gap:5px}
+ #viewSetup .params:not(.results)>*{grid-row:span 4;margin-bottom:10px}
+ #viewSetup .params:not(.results)>:only-child{margin-bottom:0}
+ #viewSetup .params:not(.results)>:is(label,.withInfo),#viewSetup .params>.withInfo>label{display:grid;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr)}
+ #viewSetup .params>.withInfo>label{grid-row:span 4}
+ #viewSetup .params:not(.results) label>span:first-child{align-self:end}
+}
 #viewSetup .params>*{min-width:0}
 #viewSetup .params label{gap:5px;font-weight:600}
 #viewSetup .params .h{font-size:12.5px;line-height:1.42;font-weight:400;color:var(--ink2)}
 #viewSetup .params .src{display:none}
 #viewSetup .params :is(input,select){width:100%;max-width:100%;height:43px;min-width:0;border-radius:9px;padding:8px 10px;font-weight:450;border-color:var(--axis);font-variant-numeric:tabular-nums}
+#viewSetup .params>label:only-child>select{width:auto;justify-self:start;align-self:flex-start}
 #viewSetup .params input:not(.invalid),#viewSetup select:not(.invalid){border-color:var(--line);background:var(--page)}
 #viewSetup :focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 #viewSetup details>summary{cursor:pointer;color:var(--mint);padding:7px 0}
@@ -455,6 +471,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 @media screen and (max-width:850px){#reviewDocsMobile{display:block;margin-top:12px}}
 #chart1,#chart2,#ruler{overflow:auto}
 #chart1 svg,#chart2 svg,#ruler svg{display:block;min-width:540px}
+@media screen{#ruler svg{min-width:820px}}
 #viewSim section{min-width:0;overflow-wrap:anywhere}
 #viewSim .tbl,#viewSim section>div[style*="overflow-x"]{max-width:100%}
 #viewSim th,#viewSim td{overflow-wrap:normal}
@@ -555,9 +572,14 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 }
 /* Cabeçalho fixo (título, menu e perfil). Só em ecrãs largos e altos; em ecrãs pequenos ocuparia demasiado espaço. */
 @media screen and (min-width:851px) and (min-height:541px){
- header{position:sticky;top:0;z-index:30;background:var(--page);padding-block:10px;border-bottom:1px solid var(--line);box-shadow:0 0 0 100vmax var(--page);clip-path:inset(0 -100vmax)}
+ header{position:sticky;top:0;z-index:30;background:var(--page);padding-block:10px;border-bottom:1px solid var(--line);box-shadow:1200px 0 var(--page),-1200px 0 var(--page),2400px 0 var(--page),-2400px 0 var(--page)}
  html{scroll-padding-top:var(--head,0px)}
- :is(#viewSetup,#simBody) .rail{top:calc(var(--head,0px) + 12px);max-height:calc(100dvh - var(--head,0px) - 146px)}
+ :is(#viewSetup,#simBody) .rail{top:calc(var(--head,0px) + 12px)}
+ :is(#viewSetup,#simBody) .rail.tall{position:static}
+ .rail.slim :is(.railhead,.railFoot){display:none}
+ :is(#viewSetup,#simBody) .rail.slim{padding:8px 12px}
+ .rail.slim :is(#setupIndex,#resultsIndex) button{margin:0;font-size:13px;line-height:1.2}
+ :is(#viewSetup,#simBody) .rail.slim .ico{width:16px;height:16px}
  .live{top:var(--head,0px)}
 }
 #profileBar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
@@ -612,11 +634,151 @@ details.specialInfo li{margin:3px 0}
 #guide button{font-size:14px}
 @media(max-width:900px){#guide .cols{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){#guide{padding:14px}#guide .cols{grid-template-columns:1fr}}
+/* Relevo (aspeto 3D): placas salientes, mostradores encovados e botões que afundam. Só no ecrã; a impressão fica igual.
+   «html:root» dá a estas regras a prioridade de que precisam sobre as anteriores. */
+@media screen{
+html:root{
+  --alto:#ffffff; --baixo:#dde6ec; --aresta:#a9bac6; --bordo-l:#e9f0f4; --bordo-e:#b9c8d2;
+  --sombra:23,46,66; --op:.16; --poco:#e9eff3; --poco-s:.16; --brilho:.95; --h:4px; --hb:3px;
+  --page:#e6edf1;
+}
+
+html:root[data-theme=dark]{
+  --alto:#1d3142;--baixo:#101d29;--aresta:#050b11;--bordo-l:#3e586b;--bordo-e:#0c1620;
+  --sombra:0,0,0;--op:.5;--poco:#0a141d;--poco-s:.7;--brilho:.13;--page:#0d1924;
+}
+
+/* «Ver as contas», no Resumo */
+#showCalc{display:block;margin-top:12px;font-size:13px}
+#calcHelp{box-sizing:border-box;width:min(760px,94vw);max-height:88vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border-radius:16px;padding:22px}
+#calcHelp::backdrop{background:rgba(0,0,0,.52)}
+#calcHelp .row{justify-content:space-between;flex-wrap:nowrap}
+#calcHelp h2{margin:0}
+#calcHelp ol{padding-left:22px;margin:8px 0}
+#calcHelp li{margin:8px 0}
+.calcKey{padding:10px 14px;border-radius:10px;background:var(--soft)}
+@media(max-width:540px){#calcHelp{padding:14px}}
+
+/* Seletor do modo de cor */
+.theme{position:relative;margin:0 0 0 auto;flex:none}
+.theme+nav.tabs{margin-left:0}
+.theme svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.theme summary{display:flex;align-items:center;gap:7px;list-style:none;padding:8px 11px;border:1px solid var(--axis);border-radius:9px;background-color:var(--surface);color:var(--ink);font-size:14px;font-weight:600}
+.theme summary::-webkit-details-marker{display:none}
+.theme summary svg:last-child{width:13px;height:13px;color:var(--ink2)}
+.theme[open] summary svg:last-child{transform:rotate(180deg)}
+.themePanel{position:absolute;z-index:40;right:0;top:calc(100% + 10px);width:min(345px,calc(100vw - 28px));padding:12px;display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:10px;border:1px solid;border-color:var(--bordo-l) var(--bordo-e) var(--bordo-e) var(--bordo-l);border-radius:12px;background:var(--surface);box-shadow:inset 0 1px 0 rgba(255,255,255,var(--brilho)),0 var(--h) 0 var(--aresta),0 14px 30px rgba(0,0,0,.35)}
+#themeTitle{grid-column:1/-1;font-size:13px;color:var(--ink2)}
+.themePanel button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 6px;font-size:14px}
+html:root .themePanel button[aria-pressed=true]{background:var(--soft);color:var(--mint);border-color:var(--mint);box-shadow:inset 0 2px 5px rgba(var(--sombra),calc(var(--poco-s) + .08)),0 0 0 1px var(--mint)}
+@media(max-width:850px){header h1{flex:1 1 0;min-width:0}.theme summary{padding:8px 10px}}
+
+/* 1. Placas: secções, painéis, menu lateral */
+html:root :is(#viewSetup,#simBody) :is(section,.panel,.drop),
+html:root :is(#viewSetup,#simBody) .hero{
+  border:1px solid;border-color:var(--bordo-l) var(--bordo-e) var(--bordo-e) var(--bordo-l);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,var(--brilho)),0 var(--h) 0 var(--aresta),0 calc(var(--h) + 6px) 16px rgba(var(--sombra),var(--op));
+}
+html:root :is(#viewSetup,#simBody) :is(section,.panel,.drop){background:linear-gradient(180deg,var(--alto),var(--surface) 90px)}
+html:root :is(#viewSetup,#simBody) .hero{
+  border-color:#3d6c80 #0a2230 #0a2230 #3d6c80;
+  background:linear-gradient(180deg,#ffffff24,#0000 45%,#00000038),linear-gradient(112deg,#102b45,#124955);
+  box-shadow:inset 0 1px 0 #ffffff55,0 var(--h) 0 #061723,0 calc(var(--h) + 6px) 16px rgba(var(--sombra),calc(var(--op) + .08));
+}
+html:root :is(#viewSetup,#simBody) .stack{gap:calc(16px + var(--h))}
+html:root #simBody .hero h2,html:root #viewSetup .hero h2{text-shadow:0 2px 2px #0008}
+
+/* 2. Blocos dentro das placas */
+html:root :is(.tile,.phase,#viewSim .sum,#alertsBox,details.specialInfo,.legacyRow){
+  border:1px solid;border-color:var(--bordo-l) var(--bordo-e) var(--bordo-e) var(--bordo-l);
+  background-image:linear-gradient(180deg,rgba(255,255,255,calc(var(--brilho)*.45)),#0000 55%,rgba(var(--sombra),.05));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,var(--brilho)),0 calc(var(--h) - 1px) 0 var(--aresta),0 calc(var(--h) + 2px) 8px rgba(var(--sombra),var(--op));
+}
+html:root :is(#tiles,.cases){gap:calc(12px + var(--h))}
+html:root .flag{box-shadow:inset 0 1px 0 rgba(255,255,255,var(--brilho)),0 2px 0 rgba(var(--sombra),.22),0 3px 6px rgba(var(--sombra),var(--op))}
+html:root #alertsBox .flag{box-shadow:none}
+html:root :is(.badge,.taskCounts span,.optional){box-shadow:inset 0 1px 0 rgba(255,255,255,calc(var(--brilho)*.7)),0 1px 2px rgba(var(--sombra),.35)}
+
+/* 3. Mostradores encovados: campos, tabelas, gráficos, barras */
+html:root :is(input:not([type=checkbox],[type=file],[type=radio]),select,textarea):not(.invalid,#Rdate){
+  background-color:var(--poco)!important;border:1px solid;border-color:var(--aresta) var(--bordo-l) var(--bordo-l) var(--aresta)!important;
+  box-shadow:inset 0 2px 4px rgba(var(--sombra),var(--poco-s)),0 1px 0 rgba(255,255,255,var(--brilho));
+}
+html:root #Rdate{border-color:#04121c #5d8797 #5d8797 #04121c;background:linear-gradient(180deg,#061622,#0d2c3c);box-shadow:inset 0 2px 5px #000c,0 1px 0 #ffffff33}
+html:root :is(.tbl,#chart1,#chart2,#ruler,.barTrack){
+  border:1px solid;border-color:var(--aresta) var(--bordo-l) var(--bordo-l) var(--aresta);border-radius:10px;background:var(--surface);
+  box-shadow:inset 0 3px 6px rgba(var(--sombra),var(--poco-s)),0 1px 0 rgba(255,255,255,var(--brilho));
+}
+html:root :is(#chart1,#chart2,#ruler){padding:10px;margin-top:8px}
+html:root .tbl:has(>h2,>h3){padding:12px}
+html:root #viewSetup progress{height:10px;border-radius:6px;box-shadow:inset 0 2px 3px rgba(var(--sombra),.45),0 1px 0 rgba(255,255,255,var(--brilho))}
+html:root #viewSetup progress::-webkit-progress-bar{background:var(--poco);box-shadow:inset 0 2px 3px rgba(var(--sombra),.4)}
+html:root #viewSetup progress::-webkit-progress-value{background:linear-gradient(180deg,#ffffff66,#0000 50%,#0003),var(--mint)}
+html:root #viewSetup .drop .btn{box-shadow:inset 0 2px 7px rgba(var(--sombra),var(--poco-s))}
+
+/* 4. Botões que afundam, como no ORCA */
+html:root button:not(.taskLink,.removeQuery,.problem,.docQuery,.termHelp,#setupIndex button,#resultsIndex button,.tabs button,.themePanel [aria-pressed=true]),
+html:root .theme summary,
+html:root #guide .guideActions a{
+  background-image:linear-gradient(180deg,rgba(255,255,255,calc(var(--brilho)*.5)),#0000 45%,rgba(var(--sombra),.13));
+  border-color:var(--bordo-l) var(--bordo-e) var(--bordo-e) var(--bordo-l);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,var(--brilho)),0 var(--hb) 0 var(--aresta),0 calc(var(--hb) + 1px) 6px rgba(var(--sombra),calc(var(--op) + .1));
+  transition:transform .1s,filter .1s,box-shadow .1s;
+}
+html:root :is(button.on,.dock button.on,.actions button.on,.drop button.on):not(.tabs button){
+  background:linear-gradient(180deg,#149183,#076c61 55%,#05574e) #076c61!important;border-color:#3aa899 #04453e #04453e #3aa899!important;
+  box-shadow:inset 0 1px 0 #ffffff66,0 var(--hb) 0 #033a34,0 calc(var(--hb) + 1px) 6px rgba(var(--sombra),calc(var(--op) + .14))!important;
+}
+html:root #profileActions #saveProfile.changed{background:linear-gradient(180deg,#ffe989,#ffd84d 50%,#efc225) #ffd84d;border-color:#fff0a8 #b48c00 #b48c00 #fff0a8;box-shadow:inset 0 1px 0 #fff,0 var(--hb) 0 #8a6d00,0 calc(var(--hb) + 1px) 6px rgba(var(--sombra),.35)}
+html:root button:not(.taskLink,.removeQuery,.problem,.docQuery,.termHelp,#setupIndex button,#resultsIndex button,:disabled):active,
+html:root .theme summary:active,
+html:root #guide .guideActions a:active{
+  transform:translateY(calc(var(--hb) - 1px));filter:brightness(.88);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 0 var(--aresta),0 2px 3px rgba(var(--sombra),.35)!important;
+}
+html:root button:disabled{opacity:.5}
+/* menu principal: calha encovada com a tecla ativa saliente */
+html:root header nav.tabs{background:var(--poco);border-color:var(--aresta) var(--bordo-l) var(--bordo-l) var(--aresta);padding:4px 4px calc(4px + var(--hb));box-shadow:inset 0 2px 6px rgba(var(--sombra),var(--poco-s)),0 1px 0 rgba(255,255,255,var(--brilho))}
+html:root header nav.tabs button{padding-block:7.5px}
+html:root .tabs button:not(.on){background:transparent;box-shadow:none}
+html:root .tabs button.on{background:linear-gradient(180deg,#149183,#076c61 55%,#05574e) #076c61;box-shadow:inset 0 1px 0 #ffffff66,0 var(--hb) 0 #033a34,0 calc(var(--hb) + 1px) 5px rgba(var(--sombra),.35)}
+/* menu lateral: a página aberta fica premida */
+html:root :is(#setupIndex,#resultsIndex) button[aria-current]{box-shadow:inset 0 2px 5px rgba(var(--sombra),calc(var(--poco-s) + .08)),0 1px 0 rgba(255,255,255,var(--brilho))}
+html:root header h1:before{background-color:#0a7a6e;box-shadow:inset 0 1px 0 #ffffff77,0 var(--hb) 0 #033a34,0 calc(var(--hb) + 1px) 5px rgba(var(--sombra),.35)}
+
+/* 5. Janelas e barra do fundo */
+html:root dialog{
+  border:1px solid!important;border-color:var(--bordo-l) var(--bordo-e) var(--bordo-e) var(--bordo-l)!important;
+  background:linear-gradient(180deg,var(--alto),var(--surface) 110px)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,var(--brilho)),0 calc(var(--h) + 3px) 0 var(--aresta),0 28px 60px rgba(0,0,0,.5);
+}
+html:root #viewSetup .dock{background:linear-gradient(180deg,var(--alto),var(--baixo));border-top-color:var(--bordo-e);box-shadow:inset 0 1px 0 rgba(255,255,255,var(--brilho)),0 -6px 18px rgba(var(--sombra),var(--op))}
+html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;border-color:var(--aresta) var(--bordo-l) var(--bordo-l) var(--aresta);background:var(--poco);box-shadow:inset 0 2px 5px rgba(var(--sombra),var(--poco-s)),0 1px 0 rgba(255,255,255,var(--brilho))}
+@media(max-width:850px){
+ html:root #setupLive>*{padding:1px 8px}
+ html:root #setupLive{gap:6px 8px}
+ html:root :is(#viewSetup,#simBody) .stack{gap:14px}
+}
+@media(prefers-reduced-motion:reduce){html:root button{transition:none!important}}
+}
 </style>
 </head>
 <body>
 <header>
   <h1 id="hTitle">Simulador de Reforma</h1>
+  <details class="theme">
+    <summary>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#theme-system"/></svg>
+      <span>Tema</span>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+    <div class="themePanel" role="group" aria-labelledby="themeTitle">
+      <div id="themeTitle">Modo de cor</div>
+      <button type="button" data-mode="system"><svg aria-hidden="true" viewBox="0 0 24 24"><g id="theme-system"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="M2 14h20M12 18v3m-5 0h10"/></g></svg>Sistema</button>
+      <button type="button" data-mode="light"><svg aria-hidden="true" viewBox="0 0 24 24"><g id="theme-light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg>Claro</button>
+      <button type="button" data-mode="dark"><svg aria-hidden="true" viewBox="0 0 24 24"><path id="theme-dark" d="M21 14A9 9 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/></svg>Escuro</button>
+    </div>
+  </details>
   <nav class="tabs" aria-label="Menu principal"><button id="navSetup">Configuração</button><button id="navSim" class="on">Simulação</button></nav>
   <div id="profileBar">
     <div id="profileInfo"><span id="profileOrigin"></span><span id="storageState" role="status"></span></div>
@@ -964,6 +1126,10 @@ details.specialInfo li{margin:3px 0}
   <p><strong>Com os valores de origem</strong> (inflação 2 % e o resto a zero), nem a pensão nem o complemento sobem, por isso o poder de compra desce todos os anos.</p>
   <p class="note"><b>De onde vem.</b> Limite de 12 IAS: DL 187/2007, artigo 102.º. Complemento a acompanhar a tabela salarial: Anexo 2 do acordo TAP/SPAC, n.º 3.5. A inflação e as percentagens são hipóteses, não regras.</p>
 </dialog>
+<dialog id="calcHelp" aria-labelledby="calcTitle">
+  <div class="row"><h2 id="calcTitle">As contas da tua pensão</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
+  <div id="calcBody"></div>
+</dialog>
 <dialog id="invHelp" aria-labelledby="invTitle">
   <div class="row"><h2 id="invTitle">Reforma por invalidez: regras e fontes</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
   <p><strong>Quando se aplica.</strong> Perda definitiva da licença de voo, por certificação médica aeronáutica (DL 156/2009, art. 3.º). É invalidez relativa: incapacidade para a própria profissão. A absoluta é para qualquer trabalho.</p>
@@ -983,7 +1149,7 @@ details.specialInfo li{margin:3px 0}
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.39.1</footer>
+<footer id="appVersion">Ver. 0.42.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1641,7 +1807,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.39.1';   // atualizada por tools/version.cjs
+const APP_VERSION='0.42.0';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -3039,7 +3205,7 @@ function renderTasks(){
  }
  function renderTiles(r){
   const t=[];
-  t.push(`<div class="tile"><div class="k">Pensão mensal antes de impostos · 14 pagamentos por ano</div><div class="v">${eur(r.total)}</div><div class="s">${pct(r.total/r.RB,0)} da RB · ${eur(r.annualGross)} por ano</div></div>`);
+  t.push(`<div class="tile"><div class="k">Pensão mensal antes de impostos · 14 pagamentos por ano</div><div class="v">${eur(r.total)}</div><div class="s">${pct(r.total/r.RB,0)} da RB · ${eur(r.annualGross)} por ano</div><button id="showCalc" type="button" aria-haspopup="dialog" aria-controls="calcHelp">Ver as contas</button></div>`);
   t.push(`<div class="tile"><div class="k">Pensão mensal depois do IRS · 14 pagamentos por ano</div><div class="v">${eur(r.net.perPay)}</div><div class="s">IRS ≈ ${eur(r.net.tax)}/ano (${pct(r.net.eff,0)}) · ${eur(r.net.perMonth12)} em média ×12</div></div>`);
   const sc=r.ssDetail;
   function tile(title,value,sub){
@@ -3057,6 +3223,15 @@ function renderTasks(){
   $('tilesNote').textContent='Pensão da Segurança Social antes de somar bonificações ou descontar penalizações mensais · '+eur(sc.base,2)+' · RR2 '+eur(sc.RR2,2)+(sc.RR1?' · RR1 '+eur(sc.RR1,2):'')+' · '+sc.rg+' anos do regime geral, dos quais '+sc.pilots+' de piloto. A pensão líquida desconta o IRS adicional da pensão e exclui os outros rendimentos.';
   $('resumoTxt').textContent='Reforma em '+fd(r.R)+' · '+r.lastYearDays+(r.lastYearDays===1?' dia':' dias')+' no último ano · '+(r.penalized?r.monthsEarly+' meses de antecipação':r.a9m+' meses de bonificação')+'.';
 }
+// Teto de 92 %: um só aviso, sempre que outra leitura dê uma pensão diferente (com o Anexo 2 o complemento pode absorver a diferença no total).
+function ceilingText(r){
+  const lowPension=r.ss.low*r.fs,highPension=r.ss.high*r.fs;
+  const better=highPension-r.ssPaid>1?' Na leitura mais favorável, com o teto sobre a maior remuneração de referência em qualquer caso, a pensão seria '+eur(highPension,2)+' e o total mensal '+eur(r.totalHigh,2)+' (hipótese, não usada nos cálculos).':'';
+  if(r.ssPaid-lowPension>1)return 'A pensão da Segurança Social é a média ponderada, com o teto de 92 % sobre a RR1, a melhor das remunerações de referência que serviram de base (DL 187/2007, art. 37.º, n.º 6). O SPAC informou que o CNP aplica esse limite sobre a RR2. Se o fizer também neste tipo de pensão, a tua seria '+eur(lowPension,2)+' em vez de '+eur(r.ssPaid,2)+', e o total mensal '+eur(r.totalLow,2)+'. Confirma com o CNP antes de contares com o valor mais alto.'+better;
+  if(better)return r.ssDetail.capFrom==='RR2'?'A pensão da Segurança Social usa o teto de 92 % sobre a RR2, que é a prática atual do CNP segundo o SPAC. O SPAC contesta-a em tribunal.'+better
+    :'A pensão da Segurança Social é a média ponderada, com o teto de 92 % sobre a melhor das remunerações de referência que serviram de base.'+better;
+  return '';
+}
 function flagsFor(r){
   const flags=validateSetup(S).warns.map(x=>x.msg);
   if(r.covered) flags.push(r.rule.label+' · '+fd(r.Dfull)+'. '+funding(S,r.rule).status+'. Consulta Benefícios para os custos e a comparação. Os montantes são anteriores a eventuais compensações do n.º 4.4.');
@@ -3073,12 +3248,7 @@ function flagsFor(r){
     if(row.y>S.refYear&&row.y<=r.R.getUTCFullYear())
       flags.push(row.y+' · Tabela salarial '+pct((row.base??S.gRB)/100,1)+' · Bruto anual previsto '+pct((row.gross??S.gRem)/100,1)+'.');
   }
-  // Teto de 92 %: um só aviso, sempre que outra leitura dê uma pensão diferente (com o Anexo 2 o complemento pode absorver a diferença no total).
-  const lowPension=r.ss.low*r.fs,highPension=r.ss.high*r.fs;
-  const better=highPension-r.ssPaid>1?' Na leitura mais favorável, com o teto sobre a maior remuneração de referência em qualquer caso, a pensão seria '+eur(highPension,2)+' e o total mensal '+eur(r.totalHigh,2)+' (hipótese, não usada nos cálculos).':'';
-  if(r.ssPaid-lowPension>1)flags.push('A pensão da Segurança Social é a média ponderada, com o teto de 92 % sobre a RR1, a melhor das remunerações de referência que serviram de base (DL 187/2007, art. 37.º, n.º 6). O SPAC informou que o CNP aplica esse limite sobre a RR2. Se o fizer também neste tipo de pensão, a tua seria '+eur(lowPension,2)+' em vez de '+eur(r.ssPaid,2)+', e o total mensal '+eur(r.totalLow,2)+'. Confirma com o CNP antes de contares com o valor mais alto.'+better);
-  else if(better)flags.push(r.ssDetail.capFrom==='RR2'?'A pensão da Segurança Social usa o teto de 92 % sobre a RR2, que é a prática atual do CNP segundo o SPAC. O SPAC contesta-a em tribunal.'+better
-    :'A pensão da Segurança Social é a média ponderada, com o teto de 92 % sobre a melhor das remunerações de referência que serviram de base.'+better);
+  const ceiling=ceilingText(r);if(ceiling)flags.push(ceiling);
   if(S.ssSim){const sm=simSummary();if(sm.kind==='warn')flags.push('A simulação da Segurança Social difere do simulador ('+sm.text.replace(/^Diverge · /,'')+'). Abre «Confirmar dados» para ver a conferência e as causas prováveis.');}
   if(!S.fixedAccess&&!S.ippvManual) flags.push('A idade pessoal usa a carreira apurada à data de cada cenário, até aos 65 anos (art. 20.º n.º 8 do DL 187/2007). Confirma com o CNP se a bonificação do art. 5.º conta para esse efeito. Segundo o SPAC, o CNP conta a do art. 5.º e a do art. 6.º, quando requerida.');
   if(r.penalized) flags.push('Simulação condicionada à admissão da reforma antecipada pelo CNP. Admite penalização do artigo 36.º, sem prémio. O complemento parte da pensão antes dos cortes. Confirma eventual restituição do tempo adquirido.');
@@ -3405,9 +3575,10 @@ function pensionBaseSteps(sc,year,rrNote){
   return steps;
 }
 // A conta da pensão, passo a passo, com os números do perfil e da data escolhida.
-function renderPensionSteps(r){
+function pensionSteps(r){
   const sc=r.ssDetail,money=x=>eur(x,2),rate=pctText;
-  const steps=pensionBaseSteps(sc,r.R.getUTCFullYear(),S.rrMode==='career'?'O detalhe ano a ano está em «Conferir as RR».':'Vêm do mapa indicado.');
+  const rr=S.rrMode==='career'?rrCareer(S,r.R):null;
+  const steps=pensionBaseSteps(sc,r.R.getUTCFullYear(),rr?(rr.n1?'RR1 = '+rr.n1+' melhores dos últimos 15 anos ÷ '+14*rr.n1+'; ':'')+'RR2 = '+rr.n2+' melhores anos ÷ '+14*rr.n2+', com os salários revalorizados. O detalhe ano a ano está em Mapa de pensão, em «Conferir as RR».':'Vêm do mapa indicado.');
   const step=(title,body)=>steps.push('<li><b>'+title+'.</b> '+body+'</li>');
   if(r.penalized)step('Redução por antecipação (art. 36.º)',r.monthsEarly+' meses × '+rate(S.penMonthly/100)+' → coeficiente '+mapNumber(sc.coef,'coef')+'. '+money(sc.base)+' × coeficiente = <b>'+money(sc.bonified)+'</b>.');
   else if(sc.coef>1){
@@ -3419,7 +3590,36 @@ function renderPensionSteps(r){
   const factor=calFactor(S);
   const scaled=factor!==1||r.fs!==1?money(sc.central)+(factor!==1?' × ajuste pela simulação oficial '+mapNumber(factor,'coef'):'')+(r.fs!==1?' × fator de sustentabilidade '+mapNumber(r.fs,'coef'):'')+' = ':'';
   step('Pensão mensal da Segurança Social',scaled+'<b>'+money(r.ssPaid)+'</b>, em 14 pagamentos por ano.');
-  $('pensionSteps').innerHTML='<details class="sum"><summary>Como se calcula a pensão da Segurança Social, com os teus números</summary><p>Data de reforma '+fd(S.R)+'.</p><ol>'+steps.join('')+'</ol></details>';
+  return steps;
+}
+function renderPensionSteps(r){
+  $('pensionSteps').innerHTML='<details class="sum"><summary>Como se calcula a pensão da Segurança Social, com os teus números</summary><p>Data de reforma '+fd(S.R)+'.</p><ol>'+pensionSteps(r).join('')+'</ol></details>';
+}
+// «Ver as contas», no Resumo: a pensão, o complemento e o total, do princípio ao fim.
+function calcHTML(r){
+  const sc=r.ssDetail,money=x=>eur(x,2),rate=pctText,num=x=>(Math.round(x*100)/100).toLocaleString('pt-PT');
+  const step=(title,body)=>'<li><b>'+title+'.</b> '+body+'</li>';
+  const parts=[['Segurança Social',r.ssPaid]].concat(r.cga?[['CGA',r.cga]]:[],r.covered?[['complemento da TAP',r.complemento]]:[]);
+  const sum=parts.map(([k,v])=>k+' '+money(v)).join(' + ');
+  const capped=!r.penalized&&sc.coef>1&&sc.central<sc.bonified-.005&&sc.central>sc.base+.005;
+  let html='<p>Reforma em '+fd(r.R)+', aos '+num(Math.floor(r.age))+' anos. Recebes <b>'+money(r.total)+'</b> por mês antes de impostos, em 14 pagamentos por ano'+(parts.length>1?': '+sum:'')+'.</p>'+
+    (capped?'<p class="calcKey">A pensão da Segurança Social fica no teto: <b>92 % da '+(sc.both?'melhor remuneração de referência':sc.capFrom)+'</b>.</p>':'')+
+    '<h3>1. Pensão da Segurança Social</h3><ol>'+pensionSteps(r).join('')+'</ol>';
+  const ceiling=ceilingText(r);
+  if(ceiling)html+='<p class="flag warn"><b>Ponto discutível.</b> '+ceiling+'</p>';
+  html+='<h3>2. Complemento da TAP (Anexo 2, n.º 3.7.1)</h3>';
+  if(!r.eligible)html+='<p>'+(!r.covered?'Não entra: o perfil não está abrangido pelo Anexo 2.':S.otherAirline?'Não entra: exerces como piloto noutra companhia depois da reforma.':'Não entra: são precisos 10 anos de antiguidade na companhia.')+'</p>';
+  else{
+    const before=r.penalized?sc.base*calFactor(S):r.ss.central,years=S.gPctPerYear/100*(r.nSen+r.nPrime);
+    html+='<ol>'+
+      step('Antiguidade (n)',r.nSen+' anos (máximo '+S.nSenMax+').')+
+      step('Anos adicionais (n′)',r.nPrime+(r.nPrime===1?' ano':' anos')+' ('+r.nPrimeMonths+' meses'+(r.rule.special?', pela fórmula do n.º 9.1: (idade − 28) × 1,35 − 40':' de trabalho após '+fd(r.ippv)+', quando já podias reformar-te sem redução')+').')+
+      step('Percentagem garantida',rate(S.gPctPerYear/100)+' × ('+r.nSen+' + '+r.nPrime+') = '+rate(years)+(Math.abs(years-r.gPct)>1e-9?'. Fica em <b>'+rate(r.gPct)+'</b>, porque o acordo a limita entre '+rate(S.gMin/100)+' e '+rate(S.gMax/100):'')+'.')+
+      step('Pensão garantida',rate(r.gPct)+' × '+money(r.benefitBase)+' (remuneração de base'+(+r.refDate!==+r.R?' em '+fd(r.refDate):' prevista à data da reforma')+') = <b>'+money(r.garantida)+'</b>.')+
+      step('Complemento',money(r.garantida)+' − '+money(before)+(r.penalized?' (pensão antes da redução por antecipação)':' (pensão da Segurança Social)')+(r.cga?' − '+money(r.cga)+' (CGA)':'')+' = <b>'+money(r.complemento)+'</b>'+(r.garantida<before+r.cga?', porque a pensão já passa a garantida e o complemento nunca é negativo':'')+'.')+
+      '</ol>';
+  }
+  return html+'<h3>3. Total por mês</h3><p>'+sum+' = <b>'+money(r.total)+'</b>. Em 14 pagamentos, são '+money(r.annualGross)+' por ano, antes de impostos.</p>';
 }
 // ---- «E se perder a licença?»: a reforma por invalidez, à parte da velhice ----
 const nextMonthFirst=()=>{const now=new Date();return iso(new Date(Date.UTC(now.getFullYear(),now.getMonth()+1,1)));};
@@ -3540,7 +3740,7 @@ function buildEvents(r){
   if(S.hrConfirmDate) add(S.hrConfirmDate,'Confirmação dos RH',D(S.hrConfirmDate)<r.Dfull?'Anterior à data calculada. Verifica a pensão completa.':'');
   for(const [k,label] of [['copRelease','Largada como copiloto'],['cmdRelease','Largada como comandante']])
     if(isDate(S[k])&&!S.events.some(e=>e.t===label&&e.d===S[k]))add(S[k],label);
-  for(const e of S.events) if(isDate(e.d)) add(e.d,esc(e.t),esc(e.x),e.k?'key':'');
+  for(const e of S.events) if(isDate(e.d)){add(e.d,esc(e.t),esc(e.x),e.k?'key':'');ev[ev.length-1].own=true;}
   add(r.ippv,S.ippvManual?'Acesso indicado pelo CNP':'Primeiro acesso estimado sem penalização');
   add(r.Dfull,'Pensão completa estimada');
   if(r.covered)add(r.jubileeStart,'Início dos acréscimos de jubileu · cenário',r.jubileeReason);
@@ -3554,19 +3754,25 @@ function buildEvents(r){
 function renderEvents(r){
   const ev=buildEvents(r), seen=new Set();
   $('events').innerHTML=ev.map(e=>{ const past=e.d<TODAY; const cls=(past?'':'fut ')+(e.k==='key'?'key':''); return `<div class="ev ${cls}"><div class="d">${fd(e.d)} ${past?'<span class="pill">passado</span>':''}</div><div class="t">${e.t}</div>${e.x?`<div class="x">${e.x}</div>`:''}</div>`; }).join('');
-  // régua: de 2 meses antes de hoje (início do mês) até 3 meses depois do último marco principal
-  const lastKey=Math.max(r.R.getTime()+60*MS,D(birthday65()).getTime(),addMonths(D(S.birth),66*12+11).getTime());
-  const s0=new Date(TODAY.getTime()-60*MS); const start=new Date(Date.UTC(s0.getUTCFullYear(),s0.getUTCMonth(),1));
+  // Régua: a reforma e todos os marcos pessoais. Começa no primeiro marco, ou 2 meses antes de hoje, e vai até 3 meses depois do último.
+  const marks=ev.filter(e=>e.own||e.k==='key'),times=marks.map(e=>e.d.getTime());
+  const lastKey=Math.max(r.R.getTime()+60*MS,D(birthday65()).getTime(),addMonths(D(S.birth),66*12+11).getTime(),...times);
+  const s0=new Date(TODAY.getTime()-60*MS),recent=Date.UTC(s0.getUTCFullYear(),s0.getUTCMonth(),1),first=Math.min(...times);
+  const start=new Date(first<recent?Date.UTC(new Date(first).getUTCFullYear(),0,1):recent);
   const end=new Date(Math.max(lastKey+90*MS,start.getTime()+365*MS));
-  const W=1000,H=250,ax=190,ml=14,mr=14; const X=d=>ml+(d-start)/(end-start)*(W-ml-mr);
-  const fut=ev.filter(e=>e.d>=start&&e.d<=end&&e.k==='key'||(e.d>=start&&e.d<=end&&e.t.indexOf('Idade legal')===0)||(e.d>=start&&e.d<=end&&e.t.indexOf('Prazo')===0));
-  let s=`<line x1="${ml}" x2="${W-mr}" y1="${ax}" y2="${ax}" stroke="var(--axis)" stroke-width="2"/>`;
-  for(let y=start.getUTCFullYear()+1;y<=end.getUTCFullYear();y++){ const x=X(D(y+'-01-01')); s+=`<line x1="${x}" x2="${x}" y1="${ax-5}" y2="${ax+5}" stroke="var(--axis)"/><text x="${x}" y="${ax+22}" text-anchor="middle" font-size="12" fill="var(--ink2)">${y}</text>`; }
-  const tx=X(TODAY); if(TODAY>=start&&TODAY<=end) s+=`<line x1="${tx}" x2="${tx}" y1="30" y2="${ax}" stroke="var(--good)" stroke-dasharray="4 3"/><text x="${tx+4}" y="30" font-size="11" fill="var(--good)">hoje</text>`;
-  const lanes=[-999,-999,-999,-999]; const ly=[ax-34,ax-84,ax-134,ax-184];
-  fut.forEach(e=>{ const x=X(e.d); let li=lanes.findIndex(l=>x-l>=210); if(li<0) li=lanes.indexOf(Math.min(...lanes)); lanes[li]=x;
-    const raw=e.s||e.t.replace(/<[^>]+>/g,''); const short=raw.length>40?raw.slice(0,38)+'…':raw; const anchor=x>W-230?'end':'start', dx=anchor==='end'?-6:6;
-    s+=`<line x1="${x}" x2="${x}" y1="${ly[li]+6}" y2="${ax}" stroke="var(--s2)"/><circle cx="${x}" cy="${ax}" r="4.5" fill="var(--s2)"/><text x="${x+dx}" y="${ly[li]-6}" text-anchor="${anchor}" font-size="11.5" font-weight="600" fill="var(--ink)">${esc(fd(e.d))}</text><text x="${x+dx}" y="${ly[li]+7}" text-anchor="${anchor}" font-size="11" fill="var(--ink2)">${esc(short)}</text>`; });
+  const W=1000,ml=14,mr=250,labelW=245,step=34; const X=d=>ml+(d-start)/(end-start)*(W-ml-mr);
+  // Os rótulos abrem para a direita. Do fim para o princípio, cada um sobe acima dos que lhe ficam por baixo: assim nenhuma linha corta um rótulo.
+  const lanes=[];
+  for(let i=marks.length-1;i>=0;i--){let lane=0;for(let j=i+1;j<marks.length&&X(marks[j].d)<X(marks[i].d)+labelW;j++)lane=Math.max(lane,lanes[j]+1);lanes[i]=lane;}
+  const ax=46+step*Math.max(3,...lanes.map(l=>l+1)),H=ax+36;
+  let s=`<line x1="${ml}" x2="${X(end)}" y1="${ax}" y2="${ax}" stroke="var(--axis)" stroke-width="2"/>`;
+  const years=[1,2,5,10].find(n=>n*365*MS/(end-start)*(W-ml-mr)>=40)||20;
+  for(let y=start.getUTCFullYear();y<=end.getUTCFullYear();y++){ const d=D(y+'-01-01'); if(d<start||y%years)continue; const x=X(d); s+=`<line x1="${x}" x2="${x}" y1="${ax-5}" y2="${ax+5}" stroke="var(--axis)"/><text x="${x}" y="${ax+22}" text-anchor="middle" font-size="12" fill="var(--ink2)">${y}</text>`; }
+  const tx=X(TODAY); if(TODAY>=start&&TODAY<=end) s+=`<line x1="${tx}" x2="${tx}" y1="18" y2="${ax}" stroke="var(--good)" stroke-dasharray="4 3"/><text x="${tx+5}" y="16" font-size="12" fill="var(--good)">hoje</text>`;
+  const halo='paint-order="stroke" stroke="var(--surface)" stroke-width="4" stroke-linejoin="round"';
+  marks.forEach((e,i)=>{ const x=X(e.d),y=ax-34-step*lanes[i],color=e.k==='key'?'var(--s2)':'var(--s1)';
+    const raw=e.t.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'"); const short=raw.length>42?raw.slice(0,40).trimEnd()+'…':raw;
+    s+=`<g class="mark"><title>${esc(fd(e.d)+' · '+raw)}</title><line x1="${x}" x2="${x}" y1="${y-10}" y2="${ax}" stroke="${color}"/><circle cx="${x}" cy="${ax}" r="4.5" fill="${color}"/><text x="${x+6}" y="${y}" font-size="11.5" font-weight="600" fill="var(--ink)" ${halo}>${esc(fd(e.d))}</text><text x="${x+6}" y="${y+13}" font-size="11.5" fill="var(--ink2)" ${halo}>${esc(short)}</text></g>`; });
   $('ruler').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Linha do tempo de ${start.getUTCFullYear()} a ${end.getUTCFullYear()}">${s}</svg>`;
 }
 function renderStatic(r){
@@ -4607,7 +4813,7 @@ function resetProfile(){
   step=6;seen.clear();(S.stepsSeen||[]).forEach(i=>seen.add(i));clearTimeout(previewTimer);
   closeStatement();closePay();
   queryBadge();buildSetup();refreshStatus();syncInputs();setMsg('');
-  for(const id of ['rrDetail','pensionSteps','invResult','pensionMap','pdfStatus','mapSource','resumoTxt','flags','tiles','tilesNote','jubileeChoices','jubileeDetails','presets','chart1','chart2','monthlyBars','awardBars','cmpTable','projTable','projNote','events','ruler','sensTable','calnote']) $(id).replaceChildren();
+  for(const id of ['rrDetail','pensionSteps','calcBody','invResult','pensionMap','pdfStatus','mapSource','resumoTxt','flags','tiles','tilesNote','jubileeChoices','jubileeDetails','presets','chart1','chart2','monthlyBars','awardBars','cmpTable','projTable','projNote','events','ruler','sensTable','calnote']) $(id).replaceChildren();
 }
 function download(name,text,type='application/json'){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
 let VIEW='sim',resultPage=0;
@@ -4659,6 +4865,7 @@ $('resultsIndex').addEventListener('click',e=>{
   if(item)selectResult(+item.dataset.result);
 });
 $('mobileResults').addEventListener('change',e=>selectResult(+e.target.value));
+$('tiles').addEventListener('click',e=>{if(e.target.closest('#showCalc')){$('calcBody').innerHTML=calcHTML(compute(S,S.R));$('calcHelp').showModal();$('calcHelp').scrollTop=0;}});
 $('invInfo').addEventListener('click',()=>$('invHelp').showModal());
 $('invDate').addEventListener('change',e=>{S.invDate=e.target.value;save();renderDisability();});
 $('invType').addEventListener('change',e=>{S.invType=e.target.value;save();renderDisability();});
@@ -4863,10 +5070,47 @@ $('openGuide').addEventListener('click',()=>$('guide').showModal());
 if(typeof ResizeObserver!=='undefined'){
   // O cabeçalho fixo empurra para baixo os elementos que também ficam fixos.
   const head=document.querySelector('body > header');
+  // Modo de cor: fica guardado neste navegador, à parte do perfil.
+  const picker=document.querySelector('.theme'),modes=[...picker.querySelectorAll('[data-mode]')];
+  const showTheme=mode=>{
+    applyTheme(mode);
+    picker.querySelector('use').setAttribute('href','#theme-'+mode);
+    picker.querySelector('summary').title='Tema: '+modes.find(b=>b.dataset.mode===mode).textContent;
+    modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  };
+  const closePicker=()=>{picker.open=false;picker.querySelector('summary').focus({preventScroll:true});};
+  modes.forEach(b=>b.onclick=()=>{
+    try{localStorage.setItem('simreforma:tema',b.dataset.mode);}catch(e){}
+    showTheme(b.dataset.mode);closePicker();
+  });
+  document.addEventListener('pointerdown',e=>{if(picker.open&&!picker.contains(e.target))picker.open=false;});
+  picker.addEventListener('keydown',e=>{if(picker.open&&e.key==='Escape'){e.stopPropagation();closePicker();}});
+  systemDark.addEventListener('change',()=>showTheme(modes.find(b=>b.getAttribute('aria-pressed')==='true').dataset.mode));
+  addEventListener('storage',e=>{if(e.key==='simreforma:tema')showTheme(themeMode());});
+  showTheme(themeMode());
   const syncHead=()=>document.documentElement.style.setProperty('--head',getComputedStyle(head).position==='sticky'?head.offsetHeight+'px':'0px');
-  new ResizeObserver(syncHead).observe(head);
-  window.addEventListener('resize',syncHead);
-  syncHead();
+  // Menu lateral sem scroll próprio: as linhas apertam até caberem todas no ecrã; se for preciso, esconde-se o cabeçalho e o rodapé do menu.
+  // Se nem assim couberem, o menu deixa de ficar fixo e anda com a página.
+  const fitRails=()=>document.querySelectorAll('.rail').forEach(rail=>{
+    const rows=rail.querySelectorAll('nav button').length;
+    if(!rows||!rail.offsetHeight||!rail.querySelector('nav').offsetHeight)return;
+    const dock=rail.parentElement.querySelector('.dock'),below=dock?innerHeight-dock.getBoundingClientRect().top:$('appVersion').offsetHeight;
+    const room=innerHeight-(getComputedStyle(head).position==='sticky'?head.offsetHeight:0)-below-24;
+    let fit;
+    for(const slim of [false,true]){
+      rail.classList.toggle('slim',slim);
+      rail.style.setProperty('--rowPad','11px');
+      fit=Math.min(11,Math.floor((11-(rail.offsetHeight-room)/(2*rows))*4)/4);
+      if(fit>=(slim?1:3))break;
+    }
+    rail.classList.toggle('tall',fit<1);
+    if(fit<1)rail.classList.remove('slim');
+    rail.style.setProperty('--rowPad',(fit<1?4:fit)+'px');
+  });
+  const sync=()=>{syncHead();fitRails();},watch=new ResizeObserver(sync);
+  [head,...document.querySelectorAll('.rail,.dock')].forEach(e=>watch.observe(e));
+  window.addEventListener('resize',sync);
+  sync();
 }
 $('btnBlank').addEventListener('click',()=>leaveProfile(createProfile));
 // PDF.js é carregado apenas quando se escolhe um extrato. PDF e texto ficam em memória.
