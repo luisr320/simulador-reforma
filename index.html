@@ -174,9 +174,9 @@ input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 }
 @media print{#appVersion{display:none}}
 #cnpInfo{display:inline-grid;place-items:center;width:25px;height:25px;padding:0;border:1.5px solid currentColor;border-radius:50%;background:var(--infobg);color:var(--accent);font:bold 17px Georgia,serif;cursor:pointer}
-#slipInfo,#annInfo,#resgInfo,#jubInfo,#afterInfo{display:inline-grid;place-items:center;width:25px;height:25px;padding:0;border:1.5px solid currentColor;border-radius:50%;background:var(--infobg);color:var(--accent);font:bold 17px Georgia,serif;cursor:pointer}
+#slipInfo,#annInfo,#resgInfo,#jubInfo,#afterInfo,#invInfo{display:inline-grid;place-items:center;width:25px;height:25px;padding:0;border:1.5px solid currentColor;border-radius:50%;background:var(--infobg);color:var(--accent);font:bold 17px Georgia,serif;cursor:pointer}
 #cnpInfo:hover,#cnpInfo:focus-visible{background:var(--accent);color:var(--surface)}
-#slipInfo:hover,#slipInfo:focus-visible,#annInfo:hover,#annInfo:focus-visible,#resgInfo:hover,#resgInfo:focus-visible,#jubInfo:hover,#jubInfo:focus-visible,#afterInfo:hover,#afterInfo:focus-visible{background:var(--accent);color:var(--surface)}
+#slipInfo:hover,#slipInfo:focus-visible,#annInfo:hover,#annInfo:focus-visible,#resgInfo:hover,#resgInfo:focus-visible,#jubInfo:hover,#jubInfo:focus-visible,#afterInfo:hover,#afterInfo:focus-visible,#invInfo:hover,#invInfo:focus-visible{background:var(--accent);color:var(--surface)}
 
 #queries{width:min(700px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px;box-sizing:border-box}
 #queries::backdrop{background:rgba(0,0,0,.58)}
@@ -187,21 +187,26 @@ input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 #queries textarea{font:inherit;line-height:1.45;color:inherit;background:var(--bg);border:1px solid var(--ring);border-radius:10px;padding:10px;resize:vertical}
 #queries summary{cursor:pointer;color:var(--accent);margin-top:10px}
 #cnpHelp{box-sizing:border-box;width:min(620px,94vw);max-height:88vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px}
-#slipHelp,#annHelp,#resgHelp,#jubHelp,#afterHelp{box-sizing:border-box;width:min(620px,94vw);max-height:88vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px}
+#slipHelp,#annHelp,#resgHelp,#jubHelp,#afterHelp,#invHelp{box-sizing:border-box;width:min(620px,94vw);max-height:88vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px}
 #cnpHelp::backdrop{background:rgba(0,0,0,.52)}
-#slipHelp::backdrop,#annHelp::backdrop,#resgHelp::backdrop,#jubHelp::backdrop,#afterHelp::backdrop{background:rgba(0,0,0,.52)}
+#slipHelp::backdrop,#annHelp::backdrop,#resgHelp::backdrop,#jubHelp::backdrop,#afterHelp::backdrop,#invHelp::backdrop{background:rgba(0,0,0,.52)}
 #cnpHelp h2{margin:0}
-#slipHelp h2,#annHelp h2,#resgHelp h2,#jubHelp h2,#afterHelp h2{margin:0}
+#slipHelp h2,#annHelp h2,#resgHelp h2,#jubHelp h2,#afterHelp h2,#invHelp h2{margin:0}
 #cnpHelp li{margin:8px 0}
-#slipHelp li,#annHelp li,#resgHelp li,#jubHelp li,#afterHelp li{margin:8px 0}
+#slipHelp li,#annHelp li,#resgHelp li,#jubHelp li,#afterHelp li,#invHelp li{margin:8px 0}
 #cnpHelp ol{padding-left:22px}
-#slipHelp ol,#annHelp ol,#resgHelp ol,#jubHelp ol,#afterHelp ol{padding-left:22px}
+#slipHelp ol,#annHelp ol,#resgHelp ol,#jubHelp ol,#afterHelp ol,#invHelp ol{padding-left:22px}
+#invResult table{margin:10px 0}
+#invResult li,#pensionSteps li{margin:6px 0}
+#invResult ol{padding-left:20px;margin:6px 0 0}
+#pensionSteps ol{padding-left:20px;margin:6px 0 0}
+#pensionSteps table{margin:6px 0}
 #cnpHelp a{color:var(--accent)}
-#slipHelp a,#annHelp a,#resgHelp a,#jubHelp a,#afterHelp a{color:var(--accent)}
+#slipHelp a,#annHelp a,#resgHelp a,#jubHelp a,#afterHelp a,#invHelp a{color:var(--accent)}
 #cnpHelp .row{justify-content:space-between}
-#slipHelp .row,#annHelp .row,#resgHelp .row,#jubHelp .row,#afterHelp .row{justify-content:space-between}
+#slipHelp .row,#annHelp .row,#resgHelp .row,#jubHelp .row,#afterHelp .row,#invHelp .row{justify-content:space-between}
 #cnpHelp p:last-child{margin-bottom:0}
-#slipHelp p:last-child,#annHelp p:last-child,#resgHelp p:last-child,#jubHelp p:last-child,#afterHelp p:last-child{margin-bottom:0}
+#slipHelp p:last-child,#annHelp p:last-child,#resgHelp p:last-child,#jubHelp p:last-child,#afterHelp p:last-child,#invHelp p:last-child{margin-bottom:0}
 #exportNotice{box-sizing:border-box;width:min(520px,94vw);color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:22px}
 #exportNotice::backdrop{background:rgba(0,0,0,.58)}
 #exportNotice h2{margin:0 0 10px}
@@ -459,9 +464,9 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 #jubileeChoices .tile:first-child{background:var(--soft)}
 #jubileeChoices .tile .amount{font-size:22px}
 #jubileeChoices .tile dd{max-width:100%;overflow-wrap:normal}
-#queries,#cnpHelp,#slipHelp,#annHelp,#resgHelp,#jubHelp,#afterHelp{border-color:var(--line);padding:22px;border-radius:16px}
+#queries,#cnpHelp,#slipHelp,#annHelp,#resgHelp,#jubHelp,#afterHelp,#invHelp{border-color:var(--line);padding:22px;border-radius:16px}
 #queries h3{font-size:16px;margin-top:8px}
-#queries button,#cnpHelp button,#slipHelp button,#annHelp button,#resgHelp button,#jubHelp button,#afterHelp button{font-size:14px}
+#queries button,#cnpHelp button,#slipHelp button,#annHelp button,#resgHelp button,#jubHelp button,#afterHelp button,#invHelp button{font-size:14px}
 #queries #qEditor button{margin-top:4px}
 #queries label{font-weight:600}
 #queries input:not([type=checkbox]){background:var(--page);border-color:var(--line)}
@@ -507,7 +512,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
  #simBody .hero label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
  #simBody .hero input{margin:0}
  #resultActions button{font-size:13px;padding:9px}
- #queries,#cnpHelp,#slipHelp,#annHelp,#resgHelp,#jubHelp,#afterHelp{padding:14px}
+ #queries,#cnpHelp,#slipHelp,#annHelp,#resgHelp,#jubHelp,#afterHelp,#invHelp{padding:14px}
  #queries input,#queries textarea{font-size:16px}
  #queries button{margin:5px 0}
  #dateShortcuts{align-items:flex-start}
@@ -687,6 +692,7 @@ details.specialInfo li{margin:3px 0}
   </div>
   <p class="note" id="mapSource"></p>
   <div id="rrDetail"></div>
+  <div id="pensionSteps"></div>
   <p class="note swipeHint">Desliza a tabela para consultar as restantes colunas.</p>
   <div class="tbl" tabindex="0" role="region" aria-label="Mapa de pensão"><table id="pensionMap"></table></div>
   <p class="note">A percentagem mais alta mostra o que aconteceria se comprasses tempo adicional de piloto. O financiamento pela TAP é analisado em Benefícios. A tabela não deduz o custo da aquisição. Confirma o montante e quem o suporta. O travessão indica que o limite não se aplica ou que falta a RR1. As datas manuais e a calibração mantêm-se nas comparações.</p>
@@ -696,6 +702,15 @@ details.specialInfo li{margin:3px 0}
   <div id="ruler" tabindex="0" role="region" aria-label="Cronologia da carreira"></div>
   <h3>Todos os eventos</h3>
   <div class="tl" id="events"></div>
+</section>
+<section id="invalidez">
+  <h2>Se perderes a licença de voo <button id="invInfo" type="button" aria-label="Regras e fontes da reforma por invalidez" aria-haspopup="dialog" aria-controls="invHelp">i</button></h2>
+  <p class="note">Perda definitiva da licença. Este cenário não altera a simulação da reforma.</p>
+  <div class="params">
+    <label><span>Data em que perdes a licença</span><input type="date" id="invDate"></label>
+    <label><span>Tipo de invalidez</span><select id="invType"><option value="rel">Só para voar (relativa)</option><option value="abs">Para qualquer trabalho (absoluta)</option></select></label>
+  </div>
+  <div id="invResult" role="status"></div>
 </section>
 <section id="alertas">
   <h2>Cuidados a ter</h2>
@@ -833,6 +848,7 @@ details.specialInfo li{margin:3px 0}
         <li>Confere <strong>Perfil</strong>, <strong>Carreira</strong>, <strong>Remuneração</strong> e <strong>Reforma</strong>. Os recibos completam o ano em curso automaticamente.</li>
         <li>Em <strong>Simulação</strong>, escolhe o <strong>Início da reforma</strong> e lê «Quanto podes receber?».</li>
         <li>Lê os <strong>Pontos a confirmar</strong>. Em <strong>Diligências</strong> regista os pedidos enviados e as respostas.</li>
+        <li>Em <strong>Perda de licença</strong> vês a invalidez.</li>
       </ol>
     </div>
     <div>
@@ -936,17 +952,30 @@ details.specialInfo li{margin:3px 0}
 </dialog>
 <dialog id="afterHelp" aria-labelledby="afterTitle">
   <div class="row"><h2 id="afterTitle">Depois da reforma: o que são estes campos</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
-  <p><strong>Quando se aplicam.</strong> Só na projeção dos anos a seguir à reforma: na «Simulação», em «Projeção», «O que vale a tua reforma ao longo dos anos». Não mudam a pensão nem o complemento no dia da reforma, nem o prémio.</p>
+  <p><strong>Quando se aplicam.</strong> Na projeção dos anos a seguir à reforma: na «Simulação», em «Projeção», «O que vale a tua reforma ao longo dos anos». A subida do IAS também conta para o cálculo da pensão, se a reforma for depois do ano de partida. Os outros campos não mudam a pensão nem o complemento no dia da reforma, nem o prémio.</p>
   <p><strong>São hipóteses tuas.</strong> Ninguém sabe os valores futuros. Experimenta vários e compara.</p>
   <ul>
     <li><strong>Inflação anual.</strong> Quanto sobem os preços por ano. Serve para mostrar o poder de compra do que vais receber. Com 2 %, 1 000 € recebidos 10 anos depois da reforma compram o que cerca de 820 € compravam no dia da reforma.</li>
     <li><strong>Subida anual da tabela salarial dos pilotos.</strong> O complemento da TAP sobe nesta percentagem. Se, em «Remuneração», indicaste nas variações por ano um valor de tabela salarial para algum ano, nesse ano vale esse.</li>
     <li><strong>Atualização anual da pensão da SS.</strong> Quanto sobe por ano a pensão da Segurança Social enquanto não passar de 12 IAS. A pensão da CGA, se a tiveres, sobe sempre nesta percentagem.</li>
     <li><strong>Aplicar também acima de 12 IAS?</strong> 12 IAS são <span id="afterLim"></span>. Uma pensão da SS acima deste valor não é atualizada: o simulador mantém-na toda igual. Deixa em «Não». Põe «Sim» só se confirmaste que uma exceção do artigo 102.º se aplica a ti, ou para veres a diferença.</li>
-    <li><strong>Subida anual do IAS.</strong> Faz subir o limite de 12 IAS. Uma pensão que estava acima pode ficar abaixo e voltar a ser atualizada. Só interessa se a pensão estiver acima ou perto do limite.</li>
+    <li><strong>Subida anual do IAS.</strong> O IAS define os escalões da pensão da Segurança Social e o limite de 12 IAS. Se subir, a pensão calculada para anos futuros muda um pouco, e uma pensão que estava acima do limite pode ficar abaixo e voltar a ser atualizada.</li>
   </ul>
   <p><strong>Com os valores de origem</strong> (inflação 2 % e o resto a zero), nem a pensão nem o complemento sobem, por isso o poder de compra desce todos os anos.</p>
   <p class="note"><b>De onde vem.</b> Limite de 12 IAS: DL 187/2007, artigo 102.º. Complemento a acompanhar a tabela salarial: Anexo 2 do acordo TAP/SPAC, n.º 3.5. A inflação e as percentagens são hipóteses, não regras.</p>
+</dialog>
+<dialog id="invHelp" aria-labelledby="invTitle">
+  <div class="row"><h2 id="invTitle">Reforma por invalidez: regras e fontes</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
+  <p><strong>Quando se aplica.</strong> Perda definitiva da licença de voo, por certificação médica aeronáutica (DL 156/2009, art. 3.º). É invalidez relativa: incapacidade para a própria profissão. A absoluta é para qualquer trabalho.</p>
+  <ul>
+    <li><strong>Pensão.</strong> A pensão estatutária, com a carreira até essa data e as bonificações de piloto. Sem penalização, sem os 1 % por mês e sem fator de sustentabilidade. Precisa de 5 anos com registos (3 na absoluta).</li>
+    <li><strong>Complemento da TAP.</strong> Com 3 ou mais anos de antiguidade: 3,2 % por ano até 20 e 1,33 % por ano acima de 20, entre 40 % e 80 % da remuneração de base, menos a pensão (Anexo 2, n.º 3.7.2).</li>
+    <li><strong>Prémio de jubilação.</strong> Não se vence na invalidez; a exceção é o regime unificado a partir dos 60 anos. Quem já o resgatou fica com o que recebeu.</li>
+    <li><strong>Indemnização por perda de licença.</strong> Meses de remuneração de base conforme a idade (Anexo 2-A). Não há para quem resgatou o prémio, nem para quem está em pré-reforma.</li>
+    <li><strong>Depois de sair da TAP.</strong> O acordo não diz o que acontece aos benefícios de quem perde a licença já fora da empresa: a página mostra só a pensão.</li>
+    <li><strong>Regime unificado.</strong> Tem regras próprias por idade (n.º 9.4).</li>
+  </ul>
+  <p class="note"><b>De onde vem.</b> DL 187/2007 (arts. 14.º a 16.º, 28.º a 35.º, 44.º a 46.º); DL 156/2009; Acordo de Empresa TAP/SPAC, RRRGS, Anexo 2 e Anexo 2-A; deliberação da comissão paritária de 29-07-2026. Vários pontos são leitura do simulador e estão assinalados como «por confirmar».</p>
 </dialog>
 <dialog id="exportNotice" aria-labelledby="exportTitle">
   <h2 id="exportTitle">Perfil guardado</h2>
@@ -954,7 +983,7 @@ details.specialInfo li{margin:3px 0}
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.33.29</footer>
+<footer id="appVersion">Ver. 0.37.6</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -995,6 +1024,7 @@ const DEFAULT_STATE = {
   cga:0,other:0,calDate:'',calValue:0,quociente:false,dedEsp:4587.09,
   adiantRecebido:false,baseResgatada:false,premioResgatado:0,resgateDate:'',hrConfirmDate:'',
   resgateMonth:'',resgateConfirmed:false,
+  invDate:'',invType:'rel',   // cenário «E se perder a licença?»
   infl:2,gTab:0,ssUpdate:0,updateAbove:false,iasGrowth:0,rbHist:[],slips:[],ssSim:null,monthDays:null,stepsSeen:[],autoYear:true,events:[],spacContact:'',done:{},
   gPctPerYear:3.2, gMin:40, gMax:80, nSenMax:20,         // Anexo 2 do RRRGS: pensão garantida = 3,2% × (n+n′) da RB, entre 40% e 80%; n máx. 20
   premioBase:16, premioExtra:[{m:6},{m:5},{m:4},{m:3},{m:2}],   // prémio de jubilação: 16 meses de RB + acréscimos por até 5 anos de serviço bonificado
@@ -1030,8 +1060,14 @@ function rrCareer(s,date){
     if(rec.days<=0) continue;
     let pay=remAnnual(s,y);
     let kind=y>s.refYear?'Projetado':'Registado';
-    if(y===end){
-      const elapsed=yearDays(y,s.ssStart,day360(date));
+    const until=lastDay(s,y,date),stopped=until<(y===end?day360(date):360);
+    // Ano em que os descontos param. Um ano fechado, ou o que o extrato já mostra pago, conta por inteiro; o resto do ano de partida é previsão.
+    const shown=y===m&&s.partialAmount>0?yearDays(y,s.ssStart,+s.partialMonth.slice(5)*30):0;
+    if(stopped&&shown&&yearDays(y,s.ssStart,until)<=shown){pay=s.partialAmount;kind='Acumulado';}
+    else if(stopped&&!shown&&(y<s.refYear||y===Number(s.refYear)&&s.reportedDays[y]!=null)) kind='Registado';
+    else if(y===end||until<360||monthsAfter(s,y)){
+      // Depois do ano de partida, os dias do extrato mensal dizem que parte do salário previsto houve.
+      const elapsed=monthsAfter(s,y)?rec.days:yearDays(y,s.ssStart,until);
       const span=yearDays(y,s.ssStart);
       pay*=elapsed/span;
       kind=elapsed<span?'Proporcional':'Ano completo';
@@ -1150,10 +1186,22 @@ function cleanMonthDays(x){
 }
 // Faltas do extrato mensal desde a idade pessoal: 30 menos os dias declarados em cada mês completo, depois do mês da idade pessoal
 // e antes do mês da reforma. Acompanha a idade pessoal em uso. Os meses sem nenhum registo contam como 30 dias de falta.
+// Fim do período que pode dar bonificação: a reforma, os 65 anos ou, para quem deixou de descontar, esse dia.
+const bonusEnd=(S,R)=>new Date(Math.min(+R,+accessDate(S),S.contribEnd?+D(S.contribEnd):Infinity));
+// Faltas indicadas à mão. Se os descontos param antes da reforma, contam primeiro como dias depois de parar, que já estão fora da bonificação;
+// com extrato mensal são todas posteriores a ele.
+function manualAbsence(S,R){
+  const days=Number(S.absentDays)||0;
+  const to=new Date(Math.min(+R,+accessDate(S)));
+  if(!S.contribEnd||!days||D(S.contribEnd)>=to) return days;
+  if(S.monthDays&&S.contribEnd<=iso(addMonths(D(S.monthDays.last+'-01'),1))) return 0;
+  const from=D(S.contribEnd);
+  return Math.max(0,days-(360*(to.getUTCFullYear()-from.getUTCFullYear())+day360(to)-day360(from)));
+}
 function statementAbsence(S,R){
   const md=S.monthDays, out={days:0,months:[],from:'',to:'',notYet:false,uncovered:false};
   if(!md)return out;
-  const start=referenceDate(S,R), end=new Date(Math.min(+R,+accessDate(S)));
+  const start=referenceDate(S,R), end=bonusEnd(S,R);
   const next=(y,m)=>m>10?monthKey(y+1,1):monthKey(y,m+2);          // m = mês 0-11; devolve o mês seguinte
   const prev=(y,m)=>m<1?monthKey(y-1,12):monthKey(y,m);            // mês anterior ao de m
   const from=next(start.getUTCFullYear(),start.getUTCMonth());
@@ -1332,15 +1380,18 @@ function ssSimCompare(S){
   const rem={...S.rem};
   for(const [y,v] of Object.entries(sim.years))if(+y>=sim.estFrom&&+y<R.getUTCFullYear())rem[y]=v;
   const rate=sim.inflation??S.futureI;
-  const S2={...S,rem,R:sim.access,futureI:rate,futureII:sim.growth??rate,art5Age:false,fixedAccess:false,ippvManual:'',calValue:0,rrMode:'career'};
+  const S2={...S,rem,R:sim.access,iasGrowth:0,futureI:rate,futureII:sim.growth??rate,art5Age:false,fixedAccess:false,ippvManual:'',calValue:0,rrMode:'career'};
   const sc=ssSpac(S2,R),months=art9Months(S2,R),parts=careerParts(S2,R);
   // Sem os dados do Perfil (por exemplo, a data de nascimento) as contas não dão números: não há conferência possível.
-  if(![sc.RR2,sc.base,sc.bonified,months,parts.rg+parts.cga].every(Number.isFinite))throw new Error('Perfil incompleto.');
+  // Pressuposto do simulador: a simulação oficial mostra a pensão estatutária e o total sem o teto de 92 %.
+  // Só foi conferido com uma simulação real em que o teto não chegava a atuar.
+  const total=sc.statBase*sc.coef;
+  if(![sc.RR2,sc.statBase,total,months,parts.rg+parts.cga].every(Number.isFinite))throw new Error('Perfil incompleto.');
   const rows=[
     ['Remuneração de referência',sim.rr,sc.RR2,'eur'],
-    ['Valor base bruto',sim.base,sc.base,'eur'],
+    ['Valor base bruto',sim.base,sc.statBase,'eur'],
     ['Meses de bonificação',sim.bonusMonths,months,'n'],
-    ['Valor total bruto',sim.total,sc.bonified,'eur'],
+    ['Valor total bruto',sim.total,total,'eur'],
     ['Anos de carreira contados',sim.careerYears,parts.rg+parts.cga,'n']
   ].map(([label,official,model,kind])=>({label,official,model,kind,diff:model-official,pct:official?(model-official)/official:0}));
   const salaries=[];
@@ -1420,7 +1471,8 @@ function validateSetup(S){
   }
   [['VB','Vencimento de categoria'],['VE','Vencimento de exercício'],['VS','Vencimento de senioridade']].forEach(([k,l])=>{ const v=num(S[k]); if(isNaN(v)) err(k,'Indica o valor de «'+l+'» no recibo. Se não recebes esta parcela, escreve 0.'); else if(v<0) err(k,l+': não pode ser negativo.'); });
   if(!isNaN(num(S.VB))&&!isNaN(num(S.VE))&&!isNaN(num(S.VS))&&num(S.VB)+num(S.VE)+num(S.VS)<=0) err('VB','A remuneração base (VB+VE+VS) tem de ser maior que zero.');
-  if(!(num(S.IAS)>0)) err('IAS','Indica o valor do IAS do ano de partida.');
+  if(!(num(S.IAS)>0)) err('IAS','Indica o valor do IAS.');
+  else if(!iasOfficialYear(S)) warn('IAS','O IAS indicado ('+Number(S.IAS).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €) não é um dos valores oficiais que o simulador tem (2024 a 2026). Conta como sendo de '+S.refYear+'.');
   const auto=pilotBonus(S), bonus=auto.rate;
   if(!(num(S.ipp)>0)) err('ipp','Idade de acesso: indica um valor positivo.');
   if(S.ippvManual && !isDate(S.ippvManual)) err('ippvManual','Idade pessoal (data manual): data inválida.');
@@ -1511,6 +1563,7 @@ function validateSetup(S){
   for(const k of ['infl','gTab','iasGrowth','ssUpdate','gRB','gRem','rrRevalue']) if(S[k]<=-100||S[k]>100) err(k,'A taxa anual deve ser superior a −100% e até 100%.');
   if(!(S.rrScale>0&&S.rrScale<=100)||!(S.nMax>0&&S.nMax<=40)) err('rrScale','Confirma o fator das RR e o limite de anos (1 a 40).');
   if(S.penMonthly>1||S.art9Rate>10) err('penMonthly','Verifica as taxas mensais.');
+  if(S.fsApply===true) warn('fsApply','Tens o fator de sustentabilidade ligado. Só se aplica no regime antigo de reforma antecipada. Confirma com o CNP.');
   if(new Set(S.FS.map(x=>x.y)).size!==S.FS.length) err('FS','Fatores de sustentabilidade com ano repetido.');
   if(S.FS.some(x=>!Number.isInteger(x.y)||!(x.f>0&&x.f<=1))||!(S.fsDefault>0&&S.fsDefault<=1)) err('FS','Indica um ano e um fator superior a zero e até 1.');
   if(S.premioExtra.some(x=>!(num(x.m)>=0))) err('premioExtra','Preenche os meses de cada acréscimo.');
@@ -1519,7 +1572,7 @@ function validateSetup(S){
   if(S.irs.some(x=>x.rate>100)||S.irs.at(-1)?.lim!=null) err('irs','Confirma as taxas e o escalão sem limite.');
   if(Object.values(S.rem).some(x=>x<0)) err('rem','As remunerações não podem ser negativas.');
   if(okB&&okP&&okS&&okT&&okR&&!errors.length){
-    if(S.R.slice(0,4)!=ry) warn('refYear','Escolheste um ano de reforma diferente do ano dos salários. O simulador mantém os valores de IAS e IRS que indicaste. Confere-os em Avançado e Fiscalidade.');
+    if(S.R.slice(0,4)!=ry) warn('refYear','Escolheste um ano de reforma diferente do ano dos salários. O simulador mantém o IRS que indicaste e faz subir o IAS com a percentagem de «Depois da reforma». Confere-os em Avançado e Fiscalidade.');
     const dates=[['R',S.R],...S.presets.filter(x=>x.d).map(x=>['presets',x.d])];
     if(S.calValue>0) dates.push(['calDate',S.calDate]);
     for(const [k,d] of dates){
@@ -1529,7 +1582,7 @@ function validateSetup(S){
     }
   }
   if(S.rrMode==='career'){
-    if(S.calValue>0) warn('calValue','Em Avançado, indicaste uma pensão oficial. Esse valor está a ajustar a estimativa da Segurança Social em todas as datas.');
+    if(S.calValue>0) warn('calValue','Em Avançado, indicaste uma pensão oficial. Esse valor está a ajustar a pensão de velhice da Segurança Social em todas as datas.');
     if(okS&&+S.ssStart.slice(0,4)<1952) err('ssStart','Não há coeficientes para o início indicado.');
     if(S.futureI<=-100||S.futureI>100||S.futureII<=-100||S.futureII>100) err('futureI','Confirma as taxas futuras de revalorização.');
     if(okS&&Number.isInteger(ry)&&ry<=2100){
@@ -1578,7 +1631,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.33.29';   // atualizada por tools/version.cjs
+const APP_VERSION='0.37.6';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -1642,6 +1695,7 @@ function importProfile(text){
   if(!Object.hasOwn(st,'rrMode')) s.rrMode=s.rrPts.length?'map':'career';
   if(!['map','career'].includes(s.rrMode)) invalid();
   if(!s.irs.length) invalid();
+  if(!['rel','abs'].includes(s.invType)) s.invType='rel';
   for(const key of ['otherPension','unified','tapFunding']) if(!['unknown','yes','no'].includes(s[key])) invalid();
   if(!['unknown','paid','waived','no'].includes(s.fiveStatus)) invalid();
   if(st.fullMode && !Object.hasOwn(st,'previousFullDate')){
@@ -1827,13 +1881,62 @@ function yearsWithoutDays(S,ry){
   for(let y=+S.ssStart.slice(0,4);y<ry;y++) if(annualDays(S,y)==null&&S.rem[y]!==0) n++;
   return n;
 }
+// Último dia do ano y que conta para descontos, no calendário de 360 dias: até à data do cálculo e, se indicada, até ao fim dos descontos.
+function lastDay(S,y,date){
+  const at=y===date.getUTCFullYear()?day360(date):360;
+  if(!S.contribEnd) return at;
+  const last=new Date(+D(S.contribEnd)-MS), next=D(S.contribEnd).getUTCDate()===1;   // véspera; um mês completo vale 30 dias
+  const stop=last.getUTCFullYear();
+  return y>stop?0:y===stop?Math.min(at,next?30*(last.getUTCMonth()+1):day360(last)):at;
+}
+// Primeiro dia sem descontos de quem deixou de trabalhar: o da saída, a não ser que haja registo de descontos depois dela (noutro lado).
+// Nos meses que cobre, vale o extrato mensal, mesmo depois do ano de partida. Os dias do extrato anual só provam descontos nos meses seguintes
+// e nunca depois do último mês desse extrato: podem somar dois empregadores. O ano de partida sem dias nem extrato é uma previsão e não prova nada.
+function contributionsStop(S){
+  const months=S.monthDays?.days||{},stops=[S.serviceEnd],ry=Number(S.refYear),keys=Object.keys(months).sort();
+  for(let y=+S.serviceEnd.slice(0,4);y<=Math.max(ry,+(keys.at(-1)||'').slice(0,4));y++){
+    const seen=keys.filter(m=>+m.slice(0,4)===y),paid=seen.filter(m=>months[m]>0).at(-1),last=seen.length?+seen.at(-1).slice(5):0;
+    if(paid)stops.push(iso(addMonths(D(paid+'-01'),1)));
+    if(y>ry||last===12)continue;
+    const through=[S.partialMonth,S.ssThrough].find(m=>m&&+m.slice(0,4)===y),limit=30*(through?+through.slice(5):12);
+    const declared=annualDays(S,y)??(y<ry?(S.rem[y]>0?360:0):through?limit:0);
+    // Dias que sobram para os meses que o extrato mensal não mostra. Se não cabem neles, há registos simultâneos: só contam se ainda descontava.
+    const extra=declared-(last?30*(+seen[0].slice(5)-1)+seen.reduce((n,m)=>n+months[m],0):0),free=limit-30*last;
+    const days=last&&extra>free&&paid!==seen.at(-1)?0:Math.min(extra,free);
+    if(days>0)stops.push(iso(new Date(Date.UTC(y,last+Math.floor(days/30),days%30+1))));
+  }
+  return stops.sort().at(-1);
+}
+// Recibo de um mês do histórico, se tiver vencimento de categoria: uma linha vazia ou a zeros não conta.
+const paySlip=(S,month)=>S.rbHist.find(x=>x.m===month&&[x.vb,x.ve,x.vs].every(Number.isFinite)&&x.vb>0);
+// Os descontos param a meio do ano de partida e não há extrato desse ano: não se sabe se o salário é o recebido ou a previsão do ano inteiro.
+const stopUnclear=S=>{const y=Number(S.refYear),stop=contributionsStop(S);return stop>y+'-01-01'&&stop<=y+'-12-31'&&S.reportedDays[y]==null&&!(+(S.partialMonth||'').slice(0,4)===y&&S.partialAmount>0);};
+// Parte do custo dos 25 % que corresponde ao tempo comprado.
+const tapShare=S=>S.tapQuote==null?null:Number(S.tapQuote)*Math.min(Number(S.extraBonus)||0,25)/25;
+// Ano depois do de partida que o extrato mensal já mostra, no todo ou em parte.
+const monthsAfter=(S,y)=>y>S.refYear&&!!S.monthDays&&monthKey(y,1)<=S.monthDays.last;
+// Dias de descontos de um ano, até ao dia «end». No ano de partida com extrato parcial, o salário é o previsto para o ano inteiro: os dias
+// declarados vão até ao mês do extrato e os meses seguintes contam. Nesses meses, e depois do ano de partida, vale o extrato mensal se os mostrar.
+function contributedDays(S,y,end){
+  const declared=annualDays(S,y),ry=Number(S.refYear);
+  const later=from=>{
+    let days=0;
+    for(let m=from;m<=12;m++){const cap=clamp(end-30*(m-1),0,30);days+=Math.min(cap,S.monthDays?.days[monthKey(y,m)]??cap);}
+    return days;
+  };
+  if(y===ry&&declared!=null&&S.partialAmount>0&&+S.partialMonth.slice(0,4)===y){
+    const month=+S.partialMonth.slice(5);
+    return Math.min(declared,30*month)+later(month+1);
+  }
+  if(monthsAfter(S,y)) return later(1);
+  return declared??(S.rem[y]===0?0:(S.continuous||y>=S.refYear?360:0));
+}
 function careerRecords(S,R){
   const rows=[], last=R.getUTCFullYear();
   let short=0,shortPilot=0;
   for(let y=+S.ssStart.slice(0,4);y<=last;y++){
-    const end=y===last?day360(R):360;
-    const inferred=S.rem[y]===0?0:(S.continuous||y>=S.refYear?360:0);
-    const days=Math.min(yearDays(y,S.ssStart,end),annualDays(S,y)??inferred);
+    const end=lastDay(S,y,R);
+    const days=Math.min(yearDays(y,S.ssStart,end),contributedDays(S,y,end));
     const pilot=Math.min(days,yearDays(y,S.pilotStart,end),S.pilotDays[y]??360);
     let counted=y<1994?days>0:days>=120, flying=y<1994?pilot>0:pilot>=120;
     // Um grupo de anos curtos completa 120 dias e conta um só ano. O excedente não transita (regra da SS).
@@ -1854,7 +1957,8 @@ function careerParts(S,R){
   const rows=careerRecords(S,R), years=rows.filter(x=>x.counted);
   const rg=years.length, pilots=rows.filter(x=>x.flying).length;
   const C3=years.filter(x=>x.y<=2001).length,C4=rg-C3;
-  const round=x=>Math.ceil(x-0.5);
+  // Meio ano arredonda para cima (indicação de revisor externo sobre a prática do CNP; por confirmar).
+  const round=x=>Math.floor(x+0.5);
   const acquired=S.tapOnly&&S.tapStart>S.pilotStart?rows.reduce((sum,row)=>sum+tapDays(S,row,row.y===R.getUTCFullYear()?day360(R):360),0)/360:pilots;
   const art5=round(pilotBonus(S).rate*pilots/100),art6=round(S.extraBonus*acquired/100),cga=faY(S);
   return {rg,pilots,C3,C4,art5,art6,cga,totalRG:rg+art5+art6,total:rg+art5+art6+cga};
@@ -1892,10 +1996,10 @@ function art9Months(S,R){
   // Art. 9 do DL 156/2009. A taxa depende dos meses elegíveis.
   // Critério do CNP e da DGSS, segundo o SPAC (23-12-2026): somam-se os dias trabalhados entre a idade pessoal e a reforma, em meses
   // de 30 dias, e divide-se por 30; a parte inteira são os meses bonificados. Sem faltas, dá os meses completos a partir do mês seguinte.
-  const end=new Date(Math.min(+R,+accessDate(S)));
+  const end=bonusEnd(S,R);
   const start=referenceDate(S,R);
   const span=360*(end.getUTCFullYear()-start.getUTCFullYear())+day360(end)-day360(start);
-  return Math.max(0,Math.floor((span-1-statementAbsence(S,R).days-(Number(S.absentDays)||0))/30));
+  return Math.max(0,Math.floor((span-1-statementAbsence(S,R).days-manualAbsence(S,R))/30));
 }
 // Anos a comprar pelo art. 6.º para chegar à idade pessoal mínima (60 anos): a carreira contada tem de chegar a 40 + (65 − 60) × 12 / 4 = 55 anos.
 function minPurchase(S,R){
@@ -1905,6 +2009,14 @@ function minPurchase(S,R){
   const full=careerParts(tapScenario(S),R);
   const max=Math.max(0,Math.round(full.art6));
   return {target,have,needed:Math.max(0,target-have),max,date:personalDate(tapScenario(S),R)};
+}
+// Art. 21.º, n.º 2 do DL 187/2007: a antecipação do regime atual pede 60 anos e, enquanto tiver essa idade, 40 ou mais anos contados.
+// Só informa: não impede o cálculo.
+function earlyAccess(S,R){
+  if(!earlyMonths(S,R)) return null;
+  const eve=new Date(+addMonths(D(S.birth),61*12)-MS);
+  const years=ageCareer(S,new Date(Math.min(+R,+eve)));
+  return {ok:years>=40,years};
 }
 function earlyMonths(S,R){
   const start=referenceDate(S,R);
@@ -1924,11 +2036,29 @@ function spacRR(S,R,key){
   return ys[ys.length-1];
 }
 // pensão anual por ano de carreira: taxas por escalões marginais da RR (2,3% / 2,25% / 2,2% / 2,1% / 2%) em múltiplos do IAS
-function accrual(RR,IAS){
-  const lim=[1.1,2,4,8,Infinity], rate=[0.023,0.0225,0.022,0.021,0.02]; let t=0, prev=0;
-  for(let i=0;i<lim.length;i++){ const top=Math.min(RR,lim[i]*IAS); if(top>prev) t+=(top-prev)*rate[i]; prev=lim[i]*IAS; if(RR<=lim[i]*IAS) break; }
-  return t;
+// As cinco parcelas da RR (art. 32.º): limite superior em múltiplos do IAS, valor da parcela e taxa anual.
+function accrualParts(RR,IAS){
+  const lim=[1.1,2,4,8,Infinity], rate=[0.023,0.0225,0.022,0.021,0.02]; let prev=0;
+  return lim.map((upTo,i)=>{const amount=Math.max(0,Math.min(RR,upTo*IAS)-prev);prev=upTo*IAS;return {upTo,amount,rate:rate[i]};});
 }
+function accrual(RR,IAS){ return accrualParts(RR,IAS).reduce((t,p)=>t+p.amount*p.rate,0); }
+// IAS do ano y: o do ano de partida, a subir com a hipótese de «Subida anual do IAS».
+// A subida conta desde o ano a que o valor indicado pertence: o ano do valor oficial ou, se não for um deles, o ano de partida.
+// Assim, avançar o ano de partida não muda a pensão. Nos outros anos com valor oficial usa sempre esse valor, e a subida conta desde o último.
+const IAS_OFFICIAL={2024:509.26,2025:522.50,2026:537.13};
+const iasOfficialYear=S=>Number(Object.keys(IAS_OFFICIAL).find(y=>IAS_OFFICIAL[y]===Number(S.IAS)))||0;
+const iasOwnYear=S=>iasOfficialYear(S)||Number(S.refYear)||2026;
+const iasYearAt=(S,y)=>{const own=iasOwnYear(S);return y>=own||IAS_OFFICIAL[y]?y:own;};
+const iasAt=(S,y)=>{
+  const own=iasOwnYear(S);
+  if(y===own) return Number(S.IAS);
+  if(IAS_OFFICIAL[y]) return IAS_OFFICIAL[y];
+  if(y<own) return Number(S.IAS);
+  const last=Math.max(...Object.keys(IAS_OFFICIAL).map(Number)), from=Math.max(own,last);
+  return (from===own?Number(S.IAS):IAS_OFFICIAL[from])*Math.pow(1+(Number(S.iasGrowth)||0)/100,y-from);
+};
+// Pensões mínimas por escalão de anos (menos de 15, 15 a 20, 21 a 30, mais de 30): Portarias 424/2023, 372-B/2024/1 e 480-B/2025/1.
+const PENSION_MINIMA={2024:[319.49,335.15,369.83,462.28],2025:[331.79,348.05,384.07,480.08],2026:[341.08,357.80,394.82,493.52]};
 function ssSpac(S,R){
   const P=careerParts(S,R);
   let RR1,RR2;
@@ -1940,27 +2070,49 @@ function ssSpac(S,R){
     RR1=spacRR(S,R,'rr1')*scale; RR2=spacRR(S,R,'rr2')*scale;
   }
   const N=Math.min(Number(S.nMax)||40,P.totalRG+P.cga);
-  const P2=N<=20?Math.max(0.30,0.02*N)*RR2:N*accrual(RR2,S.IAS);
-  const P1=clamp(0.02*N,0.30,0.80)*RR1, cap12=12*S.IAS;
+  const ias=iasAt(S,R.getUTCFullYear());
+  const P2=N<=20?Math.max(0.30,0.02*N)*RR2:N*accrual(RR2,ias);
+  const P1=clamp(0.02*N,0.30,0.80)*RR1, cap12=12*ias;
   const special=S.ssStart<"2002-01-01"&&P1>P2&&P2>cap12, weighted=S.ssStart<'2002-01-01'&&P.rg>0&&!special;
   const limited=P2>P1?P1:Math.min(P1,cap12);
   const mixed=weighted?(limited*P.C3+P2*P.C4)/P.rg:null;
   // Portarias 424/2023, 372-B/2024/1 e 480-B/2025/1. Art. 33.º, n.º 5.
   const minimumYear=clamp(R.getUTCFullYear(),2024,2026);
-  const minima={2024:[319.49,335.15,369.83,462.28],2025:[331.79,348.05,384.07,480.08],2026:[341.08,357.80,394.82,493.52]};
-  const minimum=minima[minimumYear][N<15?0:N<=20?1:N<=30?2:3];
-  const betterP2=weighted && P2>mixed && P2>minimum;
+  const minimum=PENSION_MINIMA[minimumYear][N<15?0:N<=20?1:N<=30?2:3];
+  const e=earlyMonths(S,R),coef=e?Math.max(0,1-S.penMonthly*e/100):1+S.art9Rate*art9Months(S,R)/100;
+  const cappedOf=(b,rr)=>coef>1?Math.max(b,Math.min(b*coef,0.92*rr)):b*coef;
+  // Art. 37.º, n.º 6: teto de 92 % da melhor das RR que serviram de base. Na média ponderada (art. 33.º) servem a RR1 e a RR2, cada uma se tiver
+  // anos na média; quando a pensão é só a P2 (art. 32.º, art. 101.º, n.º 3, ou art. 33.º, n.º 5) serve a RR2.
+  const avgP1=!!(weighted&&P.C3>0),avgP2=!avgP1||P.C4>0,avgRR=avgP1&&avgP2?Math.max(RR1,RR2):avgP1?RR1:RR2;
+  // Art. 33.º, n.º 5: a P2 fica garantida se for mais favorável. Compara-se o que cada via paga no fim, depois da bonificação e do teto,
+  // para a garantia nunca baixar a pensão (leitura do simulador).
+  const finalAvg=weighted?cappedOf(mixed,avgRR):0,finalP2=cappedOf(P2,RR2);
+  const betterP2=weighted&&P2>minimum&&(finalP2>finalAvg||(finalP2===finalAvg&&P2>mixed));
+  // Pensão estatutária, sem bonificação nem teto: serve a invalidez e a conferência com a simulação oficial.
+  const statP2=weighted&&P2>mixed&&P2>minimum, statBase=weighted&&!statP2?mixed:P2;
+  const keptAverage=statP2&&!betterP2;
   const base=weighted&&!betterP2?mixed:P2;
   const branch=betterP2?'P2 mais favorável (art. 33.º, n.º 5)':weighted?'Média ponderada ('+P.C3+' anos até 2001 e '+P.C4+' desde 2002)'+(limited<P1?' com limite de P1':''):
     special?'P2 pelo artigo 101.º, n.º 3':'P2 pelo artigo 32.º';
-  const e=earlyMonths(S,R),coef=e?Math.max(0,1-S.penMonthly*e/100):1+S.art9Rate*art9Months(S,R)/100;
   const bonified=base*coef;
-  const capped=rr=>coef>1?Math.max(base,Math.min(bonified,0.92*rr)):bonified;
-  return {...P,RR1,RR2,N,P1,P2,mixed,minimum,minimumYear,base,coef,bonified,central:capped(RR2),high:RR1?capped(RR1):capped(RR2),branch};
+  const usesP1=avgP1&&!betterP2,usesP2=!usesP1||avgP2;
+  const both=usesP1&&usesP2,capFrom=both?'both':usesP1?'RR1':'RR2',capRR=usesP1?avgRR:RR2;
+  const central=cappedOf(base,capRR),top=Math.max(RR1||0,RR2);
+  // Leitura alternativa (teto sobre a maior RR em qualquer caso), só para mostrar.
+  const high=Math.max(central,cappedOf(base,top),weighted&&P2>minimum?cappedOf(P2,top):0);
+  // Leitura baixa: o teto sobre a RR2 em qualquer caso, a prática do CNP segundo o SPAC.
+  const low=Math.min(central,cappedOf(statBase,RR2));
+  const ruleOf=p2=>p2?'art33n5':weighted?'art33':special?'art101n3':'art32';
+  const rule=ruleOf(betterP2), statRule=ruleOf(statP2);
+  return {...P,RR1,RR2,N,P1,P2,mixed,minimum,minimumYear,base,statBase,statRule,coef,bonified,central,low,high,capRR,both,capFrom,branch,keptAverage,
+    ias,iasYear:iasYearAt(S,R.getUTCFullYear()),cap12,limited,rule,P2parts:N>20?accrualParts(RR2,ias):null,weights:{C3:P.C3,C4:P.C4,C:P.rg}};
 }
 function calFactor(S){
   const val=Number(S.calValue)||0; if(val<=0) return 1;
-  const d=D(S.calDate), c=ssSpac(S,d).central*(earlyMonths(S,d)&&S.fsApply?fsFor(S,d.getUTCFullYear()):1);
+  // A simulação oficial usa o IAS em vigor: a base do ajuste não leva a subida do IAS, que se aplica depois, por cima.
+  // Nem a paragem dos descontos de quem saiu: a simulação oficial foi feita com a carreira normal.
+  const S0={...S,iasGrowth:0,contribEnd:''};
+  const d=D(S.calDate), c=ssSpac(S0,d).central*(earlyMonths(S0,d)&&S.fsApply?fsFor(S,d.getUTCFullYear()):1);
   return c>0? val/c : 1;
 }
 function actualFullDate(S){
@@ -2049,7 +2201,7 @@ function funding(s,rule){
   const b65=addMonths(birth,Math.round(S.ipp*12));
   const ippv=personalDate(S,R), adjustmentDate=ippv;
   const a9m=art9Months(S,R), a9=sc.coef;
-  const ss={central:sc.central*f, low:sc.central*f, high:sc.high*f};   // central: teto 92% × RR2 · alta: teto 92% × RR1 (as duas leituras do mapa do SPAC)
+  const ss={central:sc.central*f, low:sc.low*f, high:sc.high*f};   // central: teto 92% × RR que serviu de base · alta: teto 92% × a maior RR (leitura contestada em tribunal)
   const monthsEarly=earlyMonths(S,R);
   const penalized=monthsEarly>0;
   const rule=fullRule(S),Dfull=rule.date;
@@ -2069,13 +2221,15 @@ function funding(s,rule){
    // A base do complemento reporta-se ao requerimento. Em pré-reforma
    // prevalece a cláusula expressa ou a primeira das idades de acesso.
    const pre=covered&&S.preDeal&&isDate(S.serviceEnd)&&S.serviceEnd<=Rstr;
-   const refDate=pre?new Date(Math.min(+ippv,+b65)):covered&&isDate(S.requestDate)&&Rstr===S.R?D(S.requestDate):R;
+   const refDate=pre?new Date(Math.min(+ippv,+b65,+R)):covered&&isDate(S.requestDate)&&Rstr===S.R?D(S.requestDate):R;
    const fixedBase=pre&&S.preBase>0;
-   const history=S.rbHist.find(row=>row.m===iso(refDate).slice(0,7)&&[row.vb,row.ve,row.vs].every(Number.isFinite));
+   const history=paySlip(S,iso(refDate).slice(0,7));
    const past=iso(refDate).slice(0,7)<(S.paySource||refY+'-01');
    const unknownBase=!fixedBase&&past&&!history;
    const benefitBase=fixedBase?S.preBase:past&&history?history.vb+history.ve+history.vs:projectedPay(S,refDate).RB;
-   const RB=pre?benefitBase:pay.RB;
+   // O prémio usa a remuneração à data da reforma: numa data passada, a do recibo desse mês.
+   const monthR=Rstr.slice(0,7), slipR=monthR<(S.paySource||refY+'-01')?paySlip(S,monthR):null;
+   const RB=pre?benefitBase:slipR?slipR.vb+slipR.ve+slipR.vs:pay.RB;
    const garantida=gPct*benefitBase;
   const cga=Number(S.cga)||0;
   const fs=(penalized&&S.fsApply)?fsFor(S,yR):1;     // o mapa do SPAC não aplica o fator de sustentabilidade
@@ -2090,7 +2244,10 @@ function funding(s,rule){
   const baseM=Number(S.premioBase)||0;
    const premioMaxMonths=baseM+S.premioExtra.reduce((a,b)=>a+b.m,0);
    const earned=covered&&!penalized&&R>=Dfull;
+   // Segunda hipótese, só para informar: a deliberação TAP/SPAC de 29-07-2026 admite a pensão completa formada na idade pessoal. Não entra em nenhum total.
    const confirmed=covered&&isDate(S.jubileeManual);
+   const alt=covered&&!penalized&&R<Dfull&&!rule.hr&&!rule.assumed&&!(confirmed&&S.jubileeManual>Rstr)?jubileeAward(S,confirmed?D(S.jubileeManual):ippv,workedTo,true,RB):null;
+   const premioAlt=alt?alt.amount:0,premioAltMonths=alt?alt.months:0;
    const jubileeStart=confirmed?D(S.jubileeManual):rule.assumed?Dfull:new Date(Math.max(+Dfull,+ippv));
    const jubileeReason=confirmed?'Data indicada pela TAP':rule.assumed?'Equiparação do n.º 9.3':
      Dfull>ippv?'Pensão completa posterior ao acesso sem redução':'Primeiro acesso sem redução';
@@ -2115,10 +2272,101 @@ function funding(s,rule){
 
   const salaryForgone=remAnnual(S,yR);
   const lastYearDays=recY?recY.days:0;
-  return {pay,benefitBase,refDate,unknownBase,pre,fixedBase,workedTo,nPrimeMonths,payment,covered,eligible,earned,lastYearDays,R,Rstr,age,ippv,adjustmentDate,b65,a9m,a9,salaryForgone,penalized,monthsEarly,penPct,fs,Dfull,rule,nSen,nPrime,gPct,RB,garantida,ss,ssDetail:sc,cga,
+  return {earlyAccess:earlyAccess(S,R),pay,benefitBase,refDate,unknownBase,pre,fixedBase,workedTo,nPrimeMonths,payment,covered,eligible,earned,lastYearDays,R,Rstr,age,ippv,adjustmentDate,b65,a9m,a9,salaryForgone,penalized,monthsEarly,penPct,fs,Dfull,rule,nSen,nPrime,gPct,RB,garantida,ss,ssDetail:sc,cga,
     complemento:T.compl,ssPaid:T.ssPaid,total:T.total,totalLow:TL.total,totalHigh:TH.total,complLow:TL.compl,complHigh:TH.compl,
-    jubileeStart,jubileeReason,extras,premioMaxMonths,premioBaseMonths:baseM,premioMonths,premioMesesReceber,premioTotal,premio,premio20,premio36,premioNet20:premio20-premioTaxOf(premio20),premioNet36:premio36-premioTaxOf(premio36),premioTax,premioNet:premio-premioTax,annualGross,net,replacement:salaryForgone>0?annualGross/salaryForgone:0,
+    slipBase:!!slipR,jubileeStart,jubileeReason,extras,premioMaxMonths,premioBaseMonths:baseM,premioMonths,premioMesesReceber,premioTotal,premio,premioAlt,premioAltMonths,premio20,premio36,premioNet20:premio20-premioTaxOf(premio20),premioNet36:premio36-premioTaxOf(premio36),premioTax,premioNet:premio-premioTax,annualGross,net,replacement:salaryForgone>0?annualGross/salaryForgone:0,
     salYTD,statAbove:(ss.central+cga)>garantida};
+}
+// ---- Reforma por invalidez (perda definitiva da licença de voo). Cenário à parte: não muda a velhice. ----
+// DL 156/2009, art. 3.º; DL 187/2007, arts. 14.º a 16.º; Anexo 2, n.os 2, 3.7.2, 5 e 9.4; deliberação TAP/SPAC de 29-07-2026.
+// Anexo 2-A: capital por perda de licença, em meses de remuneração de base. Nos três primeiros anos de serviço, 60 em qualquer idade.
+function annex2aFactor(age,seniority){
+  if(seniority<3) return 60;
+  if(age>=60) return 0;
+  return age<=40?39:age<=45?29:27-2*(age-46);
+}
+// Anexo 2, n.º 3.7.2: anos completos de antiguidade, sem arredondar; n até 20 e n′ acima de 20. Pede 3 anos de antiguidade.
+function disabilityGuarantee(S,seniority){
+  const cap=Number(S.nSenMax), n=Math.min(cap,seniority), n2=Math.max(0,seniority-cap);
+  const pct=seniority>=3?clamp(S.gPctPerYear/100*n+0.0133*n2,S.gMin/100,S.gMax/100):0;
+  return {n,n2,pct};
+}
+// Motivo pelo qual não há cálculo nessa data; texto vazio quando há.
+function disabilityIssue(S,date,type){
+  if(!isDate(date)) return 'Indica a data em que perdes a licença.';
+  if(date<'2024-01-01') return 'O cálculo está disponível a partir de 2024.';
+  if(date>'2150-12-31') return 'Data fora do período do modelo.';
+  if([S.ssStart,S.tapStart,S.pilotStart].some(x=>isDate(x)&&date<x)) return 'A data não pode ser anterior ao início da carreira ou à admissão.';
+  if(D(date)>=accessDate(S)) return 'Aos 65 anos já não há invalidez: é a reforma por velhice.';
+  const need=type==='abs'?3:5;                       // art. 16.º do DL 187/2007
+  if(careerParts(S,D(date)).rg+faY(S)<need) return 'Menos de '+need+' anos com registos: não há direito à pensão de invalidez.';
+  return '';
+}
+function computeDisability(S,date,type){
+  const issue=disabilityIssue(S,date,type); if(issue) throw new RangeError(issue);
+  const d=D(date), absolute=type==='abs';
+  // Pensão de invalidez = pensão estatutária (arts. 28.º a 34.º): sem penalização, sem bonificação de 1 % e sem fator de sustentabilidade.
+  // A P2 compara-se com a média sem o coeficiente nem o teto da velhice, que aqui não existem.
+  const oldAge=ssSpac(S,d), sc={...oldAge,base:oldAge.statBase,rule:oldAge.statRule,keptAverage:false};
+  // O ajuste pela simulação oficial compara pensões de velhice, com bonificação e teto: não serve para a invalidez.
+  const pension=sc.base, cga=Number(S.cga)||0;
+  const age=Math.floor(monthsBetween(D(S.birth),d)/12);
+  // As duas colunas partem deste perfil. Não contam: voar noutra companhia (sem licença não se voa), a data do pedido (a base é a desta data),
+  // o ajuste pela simulação oficial (compara pensões de velhice) e um resgate posterior à data, que ainda não existia.
+  const P={...S,otherAirline:false,requestDate:'',calValue:0,adiantRecebido:resgOn(S)&&!(isDate(S.resgateDate)&&S.resgateDate>date)};
+  // Remuneração de base à data: como na velhice, o recibo desse mês quando a data já passou.
+  // Em pré-reforma vale a base do acordo ou, sem ela, a da primeira das idades de acesso, nunca depois da data: a mesma que a velhice usa.
+  const covered=tapCovered(S);
+  const pre=covered&&S.preDeal&&isDate(S.serviceEnd)&&S.serviceEnd<=date, fixedBase=pre&&S.preBase>0;
+  // Quem já saiu da TAP antes desta data, sem pré-reforma: o acordo não diz se mantém os benefícios, nem com que base. Mostra-se só a pensão.
+  const left=covered&&!pre&&isDate(S.serviceEnd)&&S.serviceEnd<date, benefits=covered&&!left;
+  const unified=benefits&&S.unified==='yes';
+  const months=monthsBetween(D(S.tapStart),d), seniority=Math.floor(months/12);
+  // Cláusula 20.ª do RRRGS: o seguro cobre os pilotos ao serviço de voo, enquanto se mantiverem ao serviço.
+  const insured=benefits&&!pre;
+  const refDate=pre?new Date(Math.min(+personalDate(S,d),+accessDate(S),+d)):d;
+  const month=iso(refDate).slice(0,7), past=month<(S.paySource||Number(S.refYear)+'-01');
+  const history=paySlip(S,month);
+  const RB=fixedBase?S.preBase:past&&history?history.vb+history.ve+history.vs:projectedPay(S,refDate).RB;
+  const redeemed=benefits&&resgOn(P);
+  const net=monthly=>{const annual=14*monthly,tax=irsTax(S,annual+S.other,0)-irsTax(S,S.other,0);return {annual,tax,perPay:(annual-tax)/14};};
+  const option=(key,complement,indemnity,premium)=>({key,complement,indemnity,premium,total:pension+cga+complement,net:net(pension+cga+complement)});
+  const factor2a=insured&&!redeemed?annex2aFactor(age,seniority):0, capital=factor2a*RB;
+  let branch='geral', n=0, n2=0, pct=0, options;
+  if(!benefits){
+    branch=left?'saiu':'fora'; options=[option('pensao',0,0,0)];
+  }else if(unified){
+    // N.º 9.4: sem o n.º 3.7.2. Até aos 50, o Anexo 2-A; dos 50 aos 59, o n.º 3.7.1 ou o Anexo 2-A; a partir dos 60, o n.º 3.7.1 e até 16 meses de prémio.
+    n=Math.min(Number(S.nSenMax),roundYears(Math.max(0,months)));
+    n2=roundYears(Math.max(0,Math.floor(((monthsBetween(D(S.birth),d)-28*12)*135-4000*12)/100)));
+    pct=seniority>=3?clamp(S.gPctPerYear/100*(n+n2),S.gMin/100,S.gMax/100):0;
+    const complement=Math.max(0,pct*RB-pension-cga);
+    if(age<50){branch='u50';options=[option('indemnizacao',0,capital,0)];}
+    else if(age<60){branch='u5059';options=[option('complemento',complement,0,0)];if(insured&&!redeemed)options.push(option('indemnizacao',0,capital,0));}
+    else{
+      branch='u60';
+      const full=Math.min(16,Number(S.premioBase)||0)*RB;
+      const premium=redeemed?(S.baseResgatada?0:Math.max(0,full-(Number(S.premioResgatado)||0))):full;
+      options=[option('complemento',complement,0,premium)];
+    }
+  }else{
+    ({n,n2,pct}=disabilityGuarantee(S,seniority));
+    options=[option('complemento',seniority>=3?Math.max(0,pct*RB-pension-cga):0,capital,0)];
+  }
+  // Quem saiu pode ter deixado de descontar: a pensão nesse caso, para mostrar ao lado da que conta com salários até à data.
+  const stopDate=left?contributionsStop(S):'';
+  let stopped=null;
+  const unclear=left&&S.rrMode==='career'&&stopDate<date&&stopUnclear(S);
+  if(left&&S.rrMode==='career'&&stopDate<date&&!unclear){const Q={...P,contribEnd:stopDate};stopped=disabilityIssue(Q,date,type)?0:ssSpac(Q,d).statBase;}
+  // Valor mínimo (arts. 44.º a 46.º): só se avisa; na invalidez absoluta é o de 40 anos.
+  const minimumYear=clamp(d.getUTCFullYear(),2024,2026);
+  const minimum=PENSION_MINIMA[minimumYear][absolute?3:sc.N<15?0:sc.N<=20?1:sc.N<=30?2:3];
+  // Velhice na mesma data, para comparar, quando já é possível.
+  const same={...P,annex:P.annex&&!left};
+  let oldIssue=dateIssue(same,date), old=null;
+  if(!oldIssue){try{old=compute(same,date);}catch(e){oldIssue=e.message;}}
+  return {date,type:absolute?'abs':'rel',age,seniority,ssDetail:sc,calibrated:Number(S.calValue)>0,pension,cga,RB,pre,fixedBase,left,insured,baseMonth:month,unknownBase:!fixedBase&&past&&!history,
+    stopDate,stopped,unclear,covered,benefits,unified,redeemed,branch,n,n2,pct,guaranteed:pct*RB,factor2a,options,minimum,minimumYear,belowMinimum:pension<minimum,old,oldIssue};
 }
 // Comparação independente do cenário escolhido. O reconhecimento teórico
  // altera apenas os benefícios da empresa, nunca a prestação pública.
@@ -2147,11 +2395,11 @@ function funding(s,rule){
  }
  // projeção depois da reforma: pensão SS congelada acima de 12 IAS; complemento TAP segue a tabela salarial (Anexo 2, n.º 3.5)
 function afterRetirement(S,r,years){
-  const infl=S.infl/100, gI=S.iasGrowth/100, gS=S.ssUpdate/100, rows=[];
+  const infl=S.infl/100, gS=S.ssUpdate/100, rows=[];
   let ss=r.ssPaid, cga=r.cga, compl=r.complemento; const y0=r.R.getUTCFullYear(); const first=r.total;
   for(let t=0;t<=years;t++){
     if(t>0){
-      const lim=12*S.IAS*Math.pow(1+gI,y0+t-(Number(S.refYear)||2026));
+      const lim=12*iasAt(S,y0+t);
       const ssNew=ss>lim&&!S.updateAbove?ss:ss*(1+gS);                 // acima de 12 IAS não é atualizada
       const cgaNew=cga*(1+gS);
       compl=Math.max(0,compl*(1+salaryRate(S,y0+t,'base',S.gTab)/100));
@@ -2195,6 +2443,7 @@ function pensionMap(s,dates){
   group('Remuneração de referência e pensão');
   row('RR1','eur',(r,p)=>p.RR1||null);
   row('RR2','eur',(r,p)=>p.RR2);
+  row('IAS usado','eur',(r,p)=>p.ias);
   row('Pensão estatutária P2','eur',(r,p)=>p.P2);
   if(columns.some(c=>c.p.mixed!=null)){
     row('Média ponderada','eur',(r,p)=>p.mixed);
@@ -2210,9 +2459,11 @@ function pensionMap(s,dates){
   row('Pensão após ajuste, sem teto','eur',(r,p)=>p.bonified);
   row('Teto de 92% da RR1','eur',(r,p)=>p.coef>1&&p.RR1?0.92*p.RR1:null);
   row('Teto de 92% da RR2','eur',(r,p)=>p.coef>1?0.92*p.RR2:null);
-  row('SS · hipótese RR1','eur',(r,p)=>p.RR1?r.ss.high*r.fs:null);
-  row('SS · hipótese central RR2','eur',r=>r.ssPaid,true);
-  group('Resultado do perfil · hipótese RR2');
+  row('Teto usado','eur',(r,p)=>p.coef>1?0.92*p.capRR:null);
+  row('SS · com teto sobre a RR2','eur',r=>r.ss.low*r.fs);
+  row('SS · com teto sobre a maior RR','eur',(r,p)=>p.RR1?r.ss.high*r.fs:null);
+  row('SS · valor usado no perfil','eur',r=>r.ssPaid,true);
+  group('Resultado do perfil');
   row('Remuneração base','eur',r=>r.RB);
   row('Garantia TAP','eur',r=>r.garantida);
   row('Complemento TAP','eur',r=>r.complemento);
@@ -2739,7 +2990,7 @@ function renderTasks(){
      line('Total mensal bruto',eur(x.monthly,2))+line('Compra a teu cargo',x.cost==null?'Por confirmar':eur(x.cost,2))+'</dl></article>').join('');
    const equalPay=rows.every(x=>cents(x.monthly)===cents(rows[0].monthly));
     const sc=model.base.ssDetail;
-    const capped=sc.bonified>sc.central&&cents(sc.central)===cents(.92*sc.RR2);
+    const capped=sc.bonified>sc.central&&cents(sc.central)===cents(.92*sc.capRR);
     const maxGuarantee=model.base.gPct===S.gMax/100;
     const samePension=rows.every(x=>cents(x.pension)===cents(rows[0].pension));
     // Limite superior: acréscimos contados desde a pensão completa. Depende de confirmação escrita da TAP.
@@ -2748,7 +2999,7 @@ function renderTasks(){
     const fromFullNote=fromFull&&fromFull.extra>rows[0].extra?
       '<p class="note"><b>Hipótese a confirmar com a TAP:</b> se os acréscimos contarem desde a pensão completa ('+fd(model.base.Dfull)+'), os meses adicionais passam de '+rows[0].extra+' para '+fromFull.extra+' e o jubileu bruto para '+eur(fromFull.amount,2)+' ('+(fromFull.amount>=rows[0].amount?'+':'')+eur(fromFull.amount-rows[0].amount,2)+' face ao cenário 1). Não altera a pensão nem o complemento mensal.</p>':'';
     const explanation=equalPay&&samePension?
-      (capped?'Sem a compra, a pensão da Segurança Social já atinge o limite usado na simulação de 92% da remuneração de referência da carreira. ':'')+
+      (capped?'Sem a compra, a pensão da Segurança Social já atinge o limite usado na simulação de 92% da remuneração de referência que serviu de base. ':'')+
       (maxGuarantee?'A garantia mensal da TAP também já atingiu o máximo de '+pct(model.base.gPct,0)+' da remuneração base. ':''):'';
     const added=S.premioExtra.slice(rows[0].years,rows[1].years).map((item,i)=>(rows[0].years+i+1)+'.º ano (+'+item.m+')').join(' e ');
    const delta=rows[1].extra-rows[0].extra;
@@ -2771,7 +3022,7 @@ function renderTasks(){
    const box=$('jubileeDetails');
    box.innerHTML='';
    if(!r.covered)return;
-   const flat=r.pre?r.RB:projectedPay({...S,gRB:0,salaryRates:[]},r.R).RB;
+   const flat=r.pre||r.slipBase?r.RB:projectedPay({...S,gRB:0,salaryRates:[]},r.R).RB;
    const rates=[];
    for(let y=S.refYear+1;y<=r.R.getUTCFullYear();y++){
      const rate=salaryRate(S,y,'base',S.gRB);
@@ -2823,20 +3074,34 @@ function flagsFor(r){
      if(r.rule.special)flags.push('Regime especial do n.º 9.1 aplicado ('+r.rule.reasons.join(' e ')+'). Abre «Regime especial do n.º 9.1» em Benefícios TAP ou no Prémio de jubilação para ver o que foi considerado e o que confirmar com a TAP.');
      if(r.unknownBase)flags.push('Falta o recibo de '+iso(r.refDate).slice(0,7)+'. A base do complemento é provisória. Confirma o valor antes de usares este cenário.');
      if(r.pre||+r.refDate!==+r.R)flags.push(r.fixedBase?'Base das prestações complementares indicada no acordo individual.':'Base do complemento referida a '+fd(r.refDate)+'. Confirma o valor com a TAP.');
-     if(S.otherAirline||r.penalized)flags.push('Verifica a restituição do financiamento da TAP. O n.º 6 prevê '+(r.penalized?'a totalidade por antecipação penalizada':'metade por exercício noutra companhia')+'. A simulação não desconta essa dívida.');
+     if(isDate(S.serviceEnd)&&S.serviceEnd<r.Rstr&&!S.preDeal)flags.push('O perfil diz que deixaste de trabalhar na TAP em '+fd(S.serviceEnd)+', sem pré-reforma. A antiguidade e a remuneração de base contam até à reforma. Se saíste mesmo da empresa, o acordo não diz se manténs o complemento e o prémio: confirma com os RH.'+stoppedText(r));
+     if(S.otherAirline||r.penalized)flags.push('Verifica a restituição do financiamento da TAP. O n.º 6 prevê '+(r.penalized?'a totalidade por antecipação penalizada':'metade por exercício noutra companhia')+'. A simulação não desconta essa dívida.'+(Number(S.tapQuote)>0&&S.extraBonus>0&&!funding(S,r.rule).blocked?' Com o custo que indicaste para os 25 %'+(S.extraBonus<25?', na proporção dos '+mm(S.extraBonus)+' % adquiridos':'')+', seriam '+eur(tapShare(S)*(r.penalized?1:0.5),2)+'.':''));
      if(r.R.getUTCFullYear()>2026)flags.push('As regras do acordo foram projetadas para além da vigência inicial de 2026. Confirma as condições em vigor ao pedir a reforma.');
    }
    for(const row of S.salaryRates){
     if(row.y>S.refYear&&row.y<=r.R.getUTCFullYear())
       flags.push(row.y+' · Tabela salarial '+pct((row.base??S.gRB)/100,1)+' · Bruto anual previsto '+pct((row.gross??S.gRem)/100,1)+'.');
   }
-  if(r.totalHigh-r.total>1)flags.push('A pensão da Segurança Social usa o teto de 92 % sobre a RR2, que é a prática atual do CNP segundo o SPAC. O SPAC contesta-a em tribunal. Com o teto sobre a RR1, o total mensal seria '+eur(r.totalHigh,2)+' (hipótese, não usada nos cálculos).');
+  // Teto de 92 %: um só aviso, sempre que outra leitura dê uma pensão diferente (com o Anexo 2 o complemento pode absorver a diferença no total).
+  const lowPension=r.ss.low*r.fs,highPension=r.ss.high*r.fs;
+  const better=highPension-r.ssPaid>1?' Na leitura mais favorável, com o teto sobre a maior remuneração de referência em qualquer caso, a pensão seria '+eur(highPension,2)+' e o total mensal '+eur(r.totalHigh,2)+' (hipótese, não usada nos cálculos).':'';
+  if(r.ssPaid-lowPension>1)flags.push('A pensão da Segurança Social é a média ponderada, com o teto de 92 % sobre a RR1, a melhor das remunerações de referência que serviram de base (DL 187/2007, art. 37.º, n.º 6). O SPAC informou que o CNP aplica esse limite sobre a RR2. Se o fizer também neste tipo de pensão, a tua seria '+eur(lowPension,2)+' em vez de '+eur(r.ssPaid,2)+', e o total mensal '+eur(r.totalLow,2)+'. Confirma com o CNP antes de contares com o valor mais alto.'+better);
+  else if(better)flags.push(r.ssDetail.capFrom==='RR2'?'A pensão da Segurança Social usa o teto de 92 % sobre a RR2, que é a prática atual do CNP segundo o SPAC. O SPAC contesta-a em tribunal.'+better
+    :'A pensão da Segurança Social é a média ponderada, com o teto de 92 % sobre a melhor das remunerações de referência que serviram de base.'+better);
   if(S.ssSim){const sm=simSummary();if(sm.kind==='warn')flags.push('A simulação da Segurança Social difere do simulador ('+sm.text.replace(/^Diverge · /,'')+'). Abre «Confirmar dados» para ver a conferência e as causas prováveis.');}
   if(!S.fixedAccess&&!S.ippvManual) flags.push('A idade pessoal usa a carreira apurada à data de cada cenário, até aos 65 anos (art. 20.º n.º 8 do DL 187/2007). Confirma com o CNP se a bonificação do art. 5.º conta para esse efeito. Segundo o SPAC, o CNP conta a do art. 5.º e a do art. 6.º, quando requerida.');
   if(r.penalized) flags.push('Simulação condicionada à admissão da reforma antecipada pelo CNP. Admite penalização do artigo 36.º, sem prémio. O complemento parte da pensão antes dos cortes. Confirma eventual restituição do tempo adquirido.');
-  if(r.covered&&r.R<r.Dfull) flags.push('Ainda sem pensão completa nesta estimativa. Confirma o direito ao prémio com a companhia.');
+  if(r.earlyAccess&&!r.earlyAccess.ok) flags.push('Com 60 anos, a carreira contada é de '+r.earlyAccess.years+' anos. A reforma antecipada do regime atual exige 40 (DL 187/2007, art. 21.º, n.º 2). Confirma com o CNP se podes antecipar e em que regime.'+(()=>{
+    const y=r.R.getUTCFullYear(),f=fsFor(S,y);
+    if(r.fs<1)return ' O fator de sustentabilidade de '+y+' ('+mapNumber(r.fs,'coef')+') já está aplicado.';
+    return f<1?' No regime antigo, a pensão leva também o fator de sustentabilidade de '+y+' ('+mapNumber(f,'coef')+'): seriam '+eur(r.ssPaid*f,2)+' em vez de '+eur(r.ssPaid,2)+'. Para o aplicar, escolhe «Sim» em «Aplicar o fator de sustentabilidade», em Avançado.'
+      :' No regime antigo, a pensão leva também o fator de sustentabilidade, que ainda não está na tabela para '+y+'.';
+  })());
+  if(r.covered&&r.R<r.Dfull) flags.push(r.premioAlt>0
+    ?'O simulador estima que a tua pensão completa (40 anos de carreira, contados ao dia) se forma em '+fd(r.Dfull)+'. Antes disso o prémio aparece a zero. Se a TAP considerar a pensão completa formada na idade pessoal (deliberação TAP/SPAC de 29-07-2026), o prémio seria de '+eur(r.premioAlt,2)+' ('+mm(r.premioAlt/r.RB)+' meses'+(r.premioAlt<r.premioAltMonths*r.RB-.005?', já sem o que recebeste':'')+'). Confirma com os RH.'
+    :'Ainda sem pensão completa nesta estimativa. Confirma o direito ao prémio com a companhia.');
   if(r.R>r.b65) flags.push('Após a idade de acesso a bonificação fica limitada. Confirma os dias de descontos e a atividade permitida.');
-  if(r.ssPaid>12*S.IAS&&!S.updateAbove) flags.push('Projeção com pensão SS congelada acima de 12 IAS. Confirma as exceções do artigo 102.º e a opção de Reforma.');
+  if(r.ssPaid>12*iasAt(S,r.R.getUTCFullYear())&&!S.updateAbove) flags.push('Projeção com pensão SS congelada acima de 12 IAS. Confirma as exceções do artigo 102.º e a opção de Reforma.');
   if(r.pre||S.unworkedMonths) flags.push('Os períodos sem serviço indicados em Benefícios só ajustam o complemento normal e a data de fim de serviço limita os acréscimos do jubileu. Confirma separadamente as remunerações e os meses de bonificação com a Segurança Social.');
   if(S.rrMode==='map'&&S.mapRem) flags.push('Remuneração anual considerada no mapa '+eur(S.mapRem)+'. Projeção salarial do perfil '+eur(r.salaryForgone)+'.');
   if(S.rrMode==='map'&&S.rrRevalue) flags.push('Confirma que o mapa ainda não inclui esta revalorização.');
@@ -2905,7 +3170,7 @@ function cmpTable(rs,selStr){
     ['Pensão garantida (% da RB)',r=>pct(r.gPct,1)],
     ['Pensão garantida (€/mês)',r=>eur(r.garantida)],
     ['Pensão SS paga',r=>eur(r.ssPaid)],
-    ['Pensão SS (alternativa com teto sobre RR1)',r=>r.ssDetail.RR1?eur(r.ss.high*r.fs):'—'],
+    ['Pensão SS (com teto sobre a maior remuneração de referência)',r=>r.ssDetail.RR1?eur(r.ss.high*r.fs):'—'],
     ['CGA',r=>eur(r.cga)],['Pagamento do prémio',r=>r.premio?iso(r.payment).slice(0,7):'—'],['Complemento TAP',r=>eur(r.complemento)],
     ['<b>Total bruto /mês (×14)</b>',r=>'<b>'+eur(r.total)+'</b>'],
     ['Total bruto /ano',r=>eur(r.annualGross)],
@@ -3015,9 +3280,9 @@ function mapPDF(s,includeArchive){
       'O traço indica que o limite ou a rubrica não se aplicava ao cenário.',
       'As contribuições para a aquisição de tempo são estimativas históricas. Confirma o custo atual com a companhia e o CNP.'
     ]:[
-      s.rrMode==='career'?rrSource(s):'Mapa de '+fd(s.mapDate)+'   ·   IAS '+eur(s.IAS,2)+'   ·   Ajuste anual das RR '+pct(s.rrRevalue/100,2)+'   ·   Fator '+s.rrScale+'   ·   IRS de referência '+s.refYear+'   ·   '+(s.quociente?'Tributação conjunta':'Tributação individual'),
+      s.rrMode==='career'?rrSource(s):'Mapa de '+fd(s.mapDate)+'   ·   '+iasTableNote(s)+'   ·   Ajuste anual das RR '+pct(s.rrRevalue/100,2)+'   ·   Fator '+s.rrScale+'   ·   IRS de referência '+s.refYear+'   ·   '+(s.quociente?'Tributação conjunta':'Tributação individual'),
       s.rrMode==='career'?'RR1 pelos 10 melhores dos últimos 15 anos com registos. RR2 pelos melhores 40 anos no regime geral. O último ano é proporcional. Os valores futuros são estimativas.':'As RR são interpoladas entre datas do mapa. Fora do intervalo usa-se o ponto mais próximo. O extrato da SS atualiza a carreira. O traço indica um limite inaplicável ou a ausência de RR1.',
-      'Tabela salarial '+pct(s.gRB/100,2)+(s.payMode==='off'?' sem progressões':' com progressões estimadas')+'. '+s.salaryRates.filter(a=>a.y>s.refYear&&a.y<=+last.slice(0,4)&&a.base!=null).map(a=>'Em '+a.y+' aplica-se '+pct(a.base/100,2)+'.').join(' ')+' A projeção da companhia usa a hipótese RR2.',
+      'Tabela salarial '+pct(s.gRB/100,2)+(s.payMode==='off'?' sem progressões':' com progressões estimadas')+'. '+s.salaryRates.filter(a=>a.y>s.refYear&&a.y<=+last.slice(0,4)&&a.base!=null).map(a=>'Em '+a.y+' aplica-se '+pct(a.base/100,2)+'.').join(' ')+' A projeção da companhia usa a pensão indicada em «SS · valor usado no perfil».',
       'Em '+fd(picked.date)+' com '+mapNumber(picked.rate,'num')+'% de bonificação, a reforma bruta mensal é '+eur(picked.r.total,2)+' e o prémio bruto estimado é '+eur(picked.r.premio,2)+'.',
       picked.r.rule.label+' · '+funding(s,picked.r.rule).status+'. Adicional sobre '+(s.tapOnly?'o serviço TAP':'a carreira de piloto')+'. Custos e compensações não deduzidos. Valores estimados.'
     ];
@@ -3085,8 +3350,26 @@ $('btnMapPdf').addEventListener('click',()=>{
     $('pdfStatus').textContent='PDF gerado. Consulta as transferências do navegador.';
   }catch(e){$('pdfStatus').textContent='Não foi possível gerar o PDF. '+e.message;}
 });
+// O IAS que entra na conta de um ano, e de onde vem: o mesmo texto no mapa, no PDF e nos passos.
+function iasNote(s,y){
+  const value=eur(iasAt(s,y),2),from=Math.max(iasOwnYear(s),...Object.keys(IAS_OFFICIAL).map(Number)),growth=Number(s.iasGrowth)||0;
+  if(y<=from)return 'IAS de '+iasYearAt(s,y)+' ('+value+')';
+  return growth?'IAS estimado para '+y+' ('+value+', '+pct(growth/100,2)+' por ano desde '+from+')':'IAS de '+from+' ('+value+'), sem subida até '+y;
+}
+// Numa tabela com vários anos, o valor de cada um está na linha «IAS usado».
+const iasTableNote=s=>Number(s.iasGrowth)?'IAS de cada ano na linha «IAS usado», a subir '+pct(s.iasGrowth/100,2)+' por ano desde '+Math.max(iasOwnYear(s),...Object.keys(IAS_OFFICIAL).map(Number)):iasNote(s,+s.R.slice(0,4));
+// Quanto seria a pensão de velhice se os descontos parassem quando o piloto deixou de trabalhar.
+const unclearText=s=>'Para saberes a pensão se não voltares a descontar, importa o extrato anual da Segurança Social: sem ele, não se sabe se o salário que indicaste para '+s.refYear+' é o que recebeste ou o previsto para o ano inteiro.';
+function stoppedText(r){
+  const stop=contributionsStop(S);
+  if(stop>=r.Rstr)return '';
+  if(S.rrMode==='career'&&stopUnclear(S))return ' A pensão da Segurança Social conta com salários e descontos até à reforma. '+unclearText(S);
+  if(S.rrMode!=='career')return ' A pensão conta com descontos até à reforma; se pararem antes, será diferente.';
+  try{const q=compute({...S,contribEnd:stop},r.Rstr);return Math.abs(q.ssPaid-r.ssPaid)<.005?'':' A pensão da Segurança Social conta com salários e descontos até à reforma. Se não descontares depois de '+fd(stop)+', seria '+eur(q.ssPaid,2)+' em vez de '+eur(r.ssPaid,2)+(Number(S.absentDays)>0?', com as faltas que indicaste a contar primeiro como dias depois da saída':'')+'.';}
+  catch(e){return ' A pensão conta com descontos até à reforma. Se não descontares depois de '+fd(stop)+', podes não ter direito nesta data.';}
+}
 function rrSource(s){
-  return 'Carreira SS · IAS '+eur(s.IAS,2)+' · IRS de '+s.refYear+' · Coeficientes oficiais de 2024 a 2026. A partir de 2027, projeções anuais de '+pct(s.futureI/100,2)+' (I) e '+pct(s.futureII/100,2)+' (II).';
+  return 'Carreira SS · '+iasTableNote(s)+' · IRS de '+s.refYear+' · Coeficientes oficiais de 2024 a 2026. A partir de 2027, projeções anuais de '+pct(s.futureI/100,2)+' (I) e '+pct(s.futureII/100,2)+' (II).';
 }
 function renderRRDetail(){
   const target=$('rrDetail');
@@ -3099,8 +3382,138 @@ function renderRRDetail(){
   if(point) message+=' No mapa externo para a mesma data, antes de ajustes, RR1 '+(point.rr1?eur(point.rr1,2):'—')+' e RR2 '+eur(point.rr2,2)+'.';
   target.innerHTML='<details class="sum"><summary>Conferir as RR de '+fd(S.R)+'</summary><p>'+message+'</p><p>RR1 considera até 10 dos últimos 15 anos com registos. RR2 considera até 40 anos. Divide-se cada soma selecionada por 14 vezes os anos usados. O traço identifica valores excluídos. Coeficientes apresentados com quatro casas decimais.</p><div class="tbl"><table><thead><tr><th>Ano</th><th>Valor usado</th><th>Bruto</th><th>Coef. RR1</th><th>Incluído RR1</th><th>Coef. RR2</th><th>Incluído RR2</th></tr></thead><tbody>'+rows+'</tbody></table></div></details>';
 }
+const pctText=x=>(Math.round(x*10000)/100).toLocaleString('pt-PT')+' %';
+// Passos comuns à velhice e à invalidez: anos, remunerações de referência, P2, P1 e a regra aplicada.
+function pensionBaseSteps(sc,year,rrNote){
+  const money=x=>eur(x,2),rate=pctText;
+  const n=x=>(Math.round(x*100)/100||0).toLocaleString('pt-PT'),old=S.ssStart<'2002-01-01';
+  const steps=[];
+  const step=(title,body)=>steps.push('<li><b>'+title+'.</b> '+body+'</li>');
+  step('Anos de carreira (N)','Segurança Social '+n(sc.rg)+' + bonificação de piloto (DL 156/2009, art. 5.º) '+n(sc.art5)+' + tempo comprado (art. 6.º) '+n(sc.art6)+' + outros regimes '+n(sc.cga)+' = '+n(sc.total)+' anos. Contam <b>'+n(sc.N)+'</b> (máximo '+n(Number(S.nMax)||40)+').');
+  step('Remunerações de referência','RR1 '+(sc.RR1>0?money(sc.RR1):'não aplicável')+' · RR2 <b>'+money(sc.RR2)+'</b>. '+rrNote);
+  if(sc.P2parts){
+    let prev=0;
+    const rows=sc.P2parts.map(p=>{
+      const label=p.upTo===Infinity?'Acima de '+n(prev)+' IAS':prev?'De '+n(prev)+' a '+n(p.upTo)+' IAS':'Até '+n(p.upTo)+' IAS';
+      prev=p.upTo;
+      return p.amount>0?'<tr><td>'+label+'</td><td>'+money(p.amount)+'</td><td>'+rate(p.rate)+'</td><td>'+money(sc.N*p.amount*p.rate)+'</td></tr>':'';
+    }).join('');
+    step('P2 (DL 187/2007, art. 32.º)','Cada parcela da RR2 × taxa × '+n(sc.N)+' anos, com o '+iasNote(S,year)+'.'+
+      '<div class="tbl"><table><thead><tr><th>Parcela da RR2</th><th>Valor</th><th>Taxa por ano</th><th>× '+n(sc.N)+' anos</th></tr></thead><tbody>'+rows+'<tr><th>P2</th><td></td><td></td><th>'+money(sc.P2)+'</th></tr></tbody></table></div>');
+  }else step('P2 (DL 187/2007, art. 32.º)','Até 20 anos: RR2 × '+rate(Math.max(0.30,0.02*sc.N))+' (2 % por ano, mínimo 30 %) = <b>'+money(sc.P2)+'</b>.');
+  if(old)step('P1 (art. 34.º)','RR1 × '+rate(clamp(0.02*sc.N,0.30,0.80))+' (2 % por ano, entre 30 % e 80 %) = <b>'+money(sc.P1)+'</b>.');
+  const limit='12 IAS = '+money(sc.cap12);
+  step('Regra aplicada',({
+    art33:()=>'Média ponderada (art. 33.º): ('+money(sc.limited)+' × '+sc.weights.C3+' anos até 2001 + '+money(sc.P2)+' × '+sc.weights.C4+' anos desde 2002) ÷ '+sc.weights.C+' = <b>'+money(sc.base)+'</b>.'+(sc.limited<sc.P1?' A P1 fica limitada a '+limit+' (art. 101.º, n.º 1).':'')+(sc.keptAverage?' A P2 sozinha é maior ('+money(sc.P2)+'), mas com o teto de 92 % sobre a RR2 a pensão final ficaria mais baixa; por isso fica a média (art. 33.º, n.º 5, leitura do simulador).':''),
+    art33n5:()=>'Fica a P2, <b>'+money(sc.base)+'</b>, porque é mais favorável do que a média ponderada ('+money(sc.mixed)+') (art. 33.º, n.º 5).',
+    art101n3:()=>'A P1 ('+money(sc.P1)+') é maior do que a P2 ('+money(sc.P2)+') e ambas passam '+limit+': a pensão calcula-se pelo art. 32.º, ou seja, fica a P2, <b>'+money(sc.base)+'</b> (art. 101.º, n.º 3).',
+    art32:()=>'Fica a P2, <b>'+money(sc.base)+'</b> (art. 32.º).'})[sc.rule]());
+  return steps;
+}
+// A conta da pensão, passo a passo, com os números do perfil e da data escolhida.
+function renderPensionSteps(r){
+  const sc=r.ssDetail,money=x=>eur(x,2),rate=pctText;
+  const steps=pensionBaseSteps(sc,r.R.getUTCFullYear(),S.rrMode==='career'?'O detalhe ano a ano está em «Conferir as RR».':'Vêm do mapa indicado.');
+  const step=(title,body)=>steps.push('<li><b>'+title+'.</b> '+body+'</li>');
+  if(r.penalized)step('Redução por antecipação (art. 36.º)',r.monthsEarly+' meses × '+rate(S.penMonthly/100)+' → coeficiente '+mapNumber(sc.coef,'coef')+'. '+money(sc.base)+' × coeficiente = <b>'+money(sc.bonified)+'</b>.');
+  else if(sc.coef>1){
+    step('Bonificação (DL 156/2009, art. 9.º)',r.a9m+' meses × '+rate(S.art9Rate/100)+' → coeficiente '+mapNumber(sc.coef,'coef')+'. '+money(sc.base)+' × coeficiente = '+money(sc.bonified)+'.');
+    const top=0.92*sc.capRR;
+    step('Teto de 92 % (art. 37.º, n.º 6)','92 % de '+money(sc.capRR)+' ('+(sc.both?'a maior entre a RR1 e a RR2, que serviram de base':sc.capFrom)+') = '+money(top)+'. '+
+      (top<sc.base?'O teto fica abaixo da pensão sem bonificação, por isso fica <b>'+money(sc.base)+'</b>.':sc.bonified>top?'A pensão fica no teto: <b>'+money(sc.central)+'</b>.':'A pensão não chega ao teto: <b>'+money(sc.central)+'</b>.'));
+  }else step('Bonificação e teto','Sem meses de bonificação nesta data.');
+  const factor=calFactor(S);
+  const scaled=factor!==1||r.fs!==1?money(sc.central)+(factor!==1?' × ajuste pela simulação oficial '+mapNumber(factor,'coef'):'')+(r.fs!==1?' × fator de sustentabilidade '+mapNumber(r.fs,'coef'):'')+' = ':'';
+  step('Pensão mensal da Segurança Social',scaled+'<b>'+money(r.ssPaid)+'</b>, em 14 pagamentos por ano.');
+  $('pensionSteps').innerHTML='<details class="sum"><summary>Como se calcula a pensão da Segurança Social, com os teus números</summary><p>Data de reforma '+fd(S.R)+'.</p><ol>'+steps.join('')+'</ol></details>';
+}
+// ---- «E se perder a licença?»: a reforma por invalidez, à parte da velhice ----
+const nextMonthFirst=()=>{const now=new Date();return iso(new Date(Date.UTC(now.getFullYear(),now.getMonth()+1,1)));};
+function renderDisability(){
+  const date=isDate(S.invDate)?S.invDate:nextMonthFirst(),type=S.invType,money=x=>eur(x,2);
+  if(document.activeElement!==$('invDate'))$('invDate').value=date;
+  $('invType').value=type;
+  const issue=disabilityIssue(S,date,type);
+  let r=null,failure=issue;
+  if(!issue){try{r=computeDisability(S,date,type);}catch(e){failure=e.message;}}
+  if(failure){$('invResult').innerHTML='<div class="flag warn">'+esc(failure)+'</div>';return;}
+  const old=r.old,names={complemento:'com complemento',indemnizacao:'com indemnização',pensao:''};
+  const heads=r.options.map(o=>'Invalidez'+(r.options.length>1?' · '+names[o.key]:''));
+  if(old)heads.push('Velhice na mesma data');
+  const once=o=>o.indemnity>0?money(o.indemnity)+' · indemnização':o.premium>0?money(o.premium)+' · prémio':'—';
+  const rows=[];
+  const row=(label,get,oldValue,strong)=>rows.push('<tr'+(strong?' class="mapTotal"':'')+'><th>'+label+'</th>'+r.options.map(o=>'<td>'+get(o)+'</td>').join('')+(old?'<td>'+oldValue()+'</td>':'')+'</tr>');
+  row('Pensão da Segurança Social',()=>money(r.pension),()=>money(old.ssPaid));
+  if(r.cga>0)row('Pensão da CGA',()=>money(r.cga),()=>money(old.cga));
+  row('Complemento da TAP',o=>r.benefits?money(o.complement):'—',()=>r.benefits?money(old.complemento):'—');
+  row('Total bruto por mês (14 pagamentos)',o=>money(o.total),()=>money(old.total),true);
+  row('Líquido estimado por mês',o=>money(o.net.perPay),()=>money(old.net.perPay));
+  row('Pagamento único (bruto)',once,()=>old.premio>0?money(old.premio)+' · prémio':'—');
+  // Leitura, a partir dos números.
+  const main=r.options[0],reading=[];
+  if(!old)reading.push(r.age<60?'Ainda não tens 60 anos: nesta data só a invalidez é possível.':'Nesta data a reforma por velhice não é possível: '+r.oldIssue);
+  else{
+    if(!r.benefits)reading.push(old.penalized?'A velhice nesta data seria antecipada, com penalização.':'Nesta data já te podes reformar por velhice sem penalização.');
+    else reading.push(old.penalized?'A velhice nesta data seria antecipada, com penalização e sem prémio.':old.premio>0?'Nesta data já te podes reformar por velhice sem penalização, com prémio de '+money(old.premio)+'.':'Nesta data já te podes reformar por velhice sem penalização, mas sem prémio.');
+    const diff=old.total-main.total;
+    if(r.options.length>1)reading.push('Com o complemento:');
+    reading.push(Math.abs(diff)<0.005?'O total por mês é igual nas duas.':diff>0?'Por mês, a velhice dá mais '+money(diff)+' do que a invalidez.':'Por mês, a invalidez dá mais '+money(-diff)+' do que a velhice.');
+  }
+  // Pontos a confirmar deste cenário.
+  const flags=[];
+  const uninsured='O seguro por perda de licença só cobre quem está ao serviço de voo (RRRGS, cláusula 20.ª), por isso não há indemnização nesta data.';
+  if(r.left)flags.push('O perfil diz que deixaste de trabalhar na TAP em '+fd(S.serviceEnd)+', sem pré-reforma. O acordo não diz se quem perde a licença depois de sair mantém o complemento, nem com que remuneração de base. Por isso a página mostra só a pensão da Segurança Social, nas duas colunas. Pergunta aos RH.'+(r.stopped==null?(S.rrMode==='map'&&r.stopDate<date?' A pensão conta com descontos até à data em que perdes a licença; se pararem antes, será diferente.':r.unclear?' A pensão conta com salários e descontos até à data em que perdes a licença. '+unclearText(S):''):' A pensão conta com salários e descontos até à data em que perdes a licença. Se não descontares depois de '+fd(r.stopDate)+', '+(r.stopped>0?'a de invalidez seria '+money(r.stopped)+' em vez de '+money(r.pension)+'.':'podes não ter os anos de registos necessários.')));
+  if(r.insured&&S.serviceEnd===date)flags.push('Perdes a licença no mesmo dia em que deixas de trabalhar na TAP. O simulador conta-te como estando ao serviço, porque é a perda da licença que te faz parar. Se já tinhas saído antes, corrige a data em Benefícios TAP.');
+  const points=S.rrMode==='map'?rrRows(S):[];
+  const nearest=!points.length?'':date<points[0].d?points[0].d:date>points.at(-1).d?points.at(-1).d:'';
+  if(nearest)flags.push('Esta data fica fora do mapa das remunerações de referência. O simulador usa o ponto mais próximo, de '+fd(nearest)+'. Para acertar, acrescenta em Avançado uma linha com a RR1 e a RR2 desta data.');
+  if(!r.covered)flags.push('Os benefícios da TAP fora do Anexo 2 (plano de contribuição definida e seguro do Anexo 1) não são calculados. Aqui vês só a pensão da Segurança Social.');
+  else if(r.left);
+  else if(r.unified){
+    const none=r.redeemed?' Como já resgataste o prémio, não há indemnização por perda de licença.':r.insured?'':' '+uninsured;
+    flags.push(r.branch==='u60'?'Regime unificado, a partir dos 60 anos: não há indemnização; tens o complemento do n.º 3.7.1 e o prémio até 16 meses'+(r.redeemed?', menos o que já recebeste':'')+' (n.º 9.4 do Anexo 2).'
+      :r.branch==='u50'?'Regime unificado, até aos 50 anos: sem complemento; o do n.º 3.7.1 só começa aos 60 e não é calculado aqui.'+(none||' Tens a indemnização do Anexo 2-A, em valor bruto.')
+      :'Regime unificado, dos 50 aos 59 anos: '+(none?'tens o complemento do n.º 3.7.1.'+none:'escolhes entre o complemento do n.º 3.7.1 e a indemnização do Anexo 2-A, em valor bruto.'));
+    flags.push('As regras e as idades de fronteira do n.º 9.4 estão por confirmar com os RH.');
+  }else{
+    flags.push(r.redeemed?'Na invalidez o prémio de jubilação não se vence. Como já fizeste o resgate, ficas com o que recebeste, sem devolver nada, e não há indemnização por perda de licença (deliberação TAP/SPAC de 29-07-2026).'
+      :!r.insured?'Na invalidez o prémio de jubilação não se vence. '+uninsured
+      :r.factor2a===0?'Na invalidez o prémio de jubilação não se vence. A partir dos 60 anos também não há indemnização por perda de licença (Anexo 2-A).'
+      :'Na invalidez o prémio de jubilação não se vence. Tens a indemnização por perda de licença (Anexo 2-A). Que se soma ao complemento está por confirmar com os RH e a seguradora. O valor é bruto: o IRS não é estimado.');
+    if(S.unified==='unknown')flags.push('Confirma em Perfil se trabalhas enquanto recebes uma pensão do regime unificado: as regras mudam.');
+  }
+  flags.push('Passa a pensão de velhice quando atingires a idade normal de acesso. Confirma com o CNP se são os 65 anos ou a idade geral, e se o valor é recalculado.');
+  if(r.belowMinimum)flags.push('A pensão fica abaixo do mínimo de '+money(r.minimum)+'. A Segurança Social paga a diferença como complemento social; o simulador não a soma.');
+  if(r.pre)flags.push('Estás em pré-reforma nesta data. '+(r.fixedBase?'A remuneração de base usada é a do acordo, como na velhice.':'O perfil não tem a remuneração de base do acordo: usa-se a de '+r.baseMonth.slice(5)+'-'+r.baseMonth.slice(0,4)+'.')+' Confirma com a TAP o que acontece se perderes a licença já em pré-reforma.');
+  if(r.calibrated)flags.push('O ajuste que fizeste pela simulação oficial não conta nesta página, nem na velhice ao lado, para as duas colunas se poderem comparar. A simulação da reforma continua a usá-lo.');
+  if(S.requestDate&&r.benefits)flags.push('A data do pedido que indicaste não conta nesta página: a remuneração de base é a da data em que perdes a licença.');
+  if(S.otherAirline)flags.push('O perfil diz que vais voar noutra companhia depois da reforma. Aqui não conta: sem licença não podes voar.');
+  if(r.unknownBase)flags.push('Falta o recibo de '+r.baseMonth+'. A remuneração de base desse mês é provisória.');
+  if(r.cga>0)flags.push('A pensão da CGA entra no total e é deduzida no complemento, mesmo que ainda não esteja a ser paga nessa data. Confirma.');
+  // A conta, passo a passo.
+  const steps=pensionBaseSteps(r.ssDetail,Number(date.slice(0,4)),S.rrMode==='career'?'Calculadas até à data da incapacidade.':nearest?'Vêm do ponto do mapa mais próximo, de '+fd(nearest)+'.':'Vêm do mapa indicado.');
+  const step=(title,body)=>steps.push('<li><b>'+title+'.</b> '+body+'</li>');
+  step('Sem penalização, bonificação mensal nem fator de sustentabilidade','Na invalidez a pensão é a estatutária (DL 187/2007, arts. 28.º a 34.º e 35.º, n.º 5)'+': <b>'+money(r.pension)+'</b>.');
+  if(r.benefits&&!r.unified){
+    step('Percentagem garantida (Anexo 2, n.º 3.7.2)',r.seniority+' anos de antiguidade: n = '+r.n+' × 3,2 % + n′ = '+r.n2+' × 1,33 %, entre 40 % e 80 % = <b>'+pctText(r.pct)+'</b>.');
+    step('Complemento',pctText(r.pct)+' × '+money(r.RB)+' (remuneração de base) = '+money(r.guaranteed)+', menos a pensão'+(r.cga>0?' e a CGA':'')+' = <b>'+money(main.complement)+'</b>.');
+    if(r.insured&&!r.redeemed)step('Indemnização (Anexo 2-A)','Aos '+r.age+' anos, o fator é '+r.factor2a+' × '+money(r.RB)+' = <b>'+money(main.indemnity)+'</b>.');
+  }else if(r.benefits&&r.branch!=='u50'){
+    step('Complemento (n.º 3.7.1, por força do n.º 9.4)','n = '+r.n+', n′ = '+r.n2+' (fórmula do n.º 9.1): '+pctText(r.pct)+' × '+money(r.RB)+' = '+money(r.guaranteed)+', menos a pensão'+(r.cga>0?' e a CGA':'')+'.');
+  }
+  if(r.unified){
+    const paid=r.options.find(o=>o.indemnity>0),bonus=r.options.find(o=>o.premium>0);
+    if(paid)step('Indemnização (Anexo 2-A)','Aos '+r.age+' anos, o fator é '+r.factor2a+' × '+money(r.RB)+' = <b>'+money(paid.indemnity)+'</b>.');
+    if(bonus)step('Prémio até 16 meses (n.º 9.4)',Math.min(16,Number(S.premioBase)||0)+' meses × '+money(r.RB)+(r.redeemed?', menos o que já recebeste':'')+' = <b>'+money(bonus.premium)+'</b>.');
+  }
+  $('invResult').innerHTML='<div class="tbl" tabindex="0" role="region" aria-label="Invalidez e velhice na mesma data"><table id="invTable"><thead><tr><th>'+fd(date)+' · '+r.age+' anos</th>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'+
+    '<p id="invReading">'+esc(reading.join(' '))+'</p>'+
+    '<details class="sum"><summary>Como se chega a estes valores</summary><ol>'+steps.join('')+'</ol></details>'+
+    flags.map(x=>'<div class="flag warn">'+esc(x)+'</div>').join('');
+}
 function renderPensionMap(){
   renderRRDetail();
+  renderPensionSteps(compute(S,S.R));
   const {columns,rows,width}=currentMap(S);
   $('archiveOption').hidden=!mapArchive(S);
   $('pdfStatus').textContent='';
@@ -3110,7 +3523,7 @@ function renderPensionMap(){
   const body=rows.map(row=>row.type==='group'?'<tr class="mapGroup"><th>'+row.label+'</th><td colspan="'+columns.length+'"></td></tr>':
     '<tr class="'+(row.strong?'mapTotal':'')+'"><th>'+row.label+'</th>'+row.values.map((v,i)=>'<td class="'+(i%width===0?'mapStart ':'')+(columns[i].date===S.R&&columns[i].rate===S.bonus+S.extraBonus?'mapActive':'')+'">'+number(v,row.type)+'</td>').join('')+'</tr>').join('');
   $('pensionMap').innerHTML='<thead><tr><th>Data de reforma</th>'+head+'</tr><tr><th>Bonificação total</th>'+cells+'</tr></thead><tbody>'+body+'</tbody>';
-  $('mapSource').textContent=S.rrMode==='career'?rrSource(S):'Mapa de '+fd(S.mapDate)+' · IAS '+eur(S.IAS,2)+' · ajuste anual das RR '+pct(S.rrRevalue/100,2)+' · fator '+S.rrScale+'. As RR vêm do mapa e são interpoladas entre datas. Fora do intervalo usa-se o ponto mais próximo. O extrato anual atualiza os anos de carreira. As taxas salariais afetam a projeção da companhia.';
+  $('mapSource').textContent=S.rrMode==='career'?rrSource(S):'Mapa de '+fd(S.mapDate)+' · '+iasTableNote(S)+' · ajuste anual das RR '+pct(S.rrRevalue/100,2)+' · fator '+S.rrScale+'. As RR vêm do mapa e são interpoladas entre datas. Fora do intervalo usa-se o ponto mais próximo. O extrato anual atualiza os anos de carreira. As taxas salariais afetam a projeção da companhia.';
 }
 function sensTable(){
   const cases=[['Perfil atual',S],['Sem tempo adicional adquirido',{...S,extraBonus:0}],['Sem revalorização adicional',{...S,rrRevalue:0,futureI:0,futureII:0}]];
@@ -3166,7 +3579,7 @@ function renderStatic(r){
      'A carreira usa anos civis e grupos de 120 dias desde 1994. O tempo de piloto segue a mesma aproximação. Para os meses de bonificação contam-se os dias que ficam entre a idade pessoal e a reforma (meses de 30 dias, no máximo até à idade limite), tiram-se as faltas e cada 30 dias completos dão um mês. '+(S.fixedAccess?'A idade pessoal é a da primeira data sem penalização, porque tens essa opção antiga ligada.':'A idade pessoal é calculada com a carreira à data de cada reforma simulada.')+' Uma data indicada pelo CNP prevalece. Para estimar a data da pensão completa, o tempo de cada ano é repartido por igual pelos seus dias. Usa datas oficiais quando disponíveis.',
     'Art. 33.º, n.º 5 · Quando há média ponderada, aplica-se P2 se superar a média e o mínimo do regime geral. Para anos posteriores a 2026 usam-se os mínimos de 2026. Confirma mínimos especiais ou proporcionais com o CNP.',
     'Os pesos anteriores e posteriores a 2002 usam os anos do regime geral. Os tempos extra e bonificados entram na taxa de formação. A aproximação deve ser confrontada com o CNP.',
-    S.rrMode==='career'?'No ano da reforma, o salário conta na proporção dos dias até essa data. As remunerações da CGA não entram nas RR do regime geral. As bonificações de tempo não criam salários fictícios.':'RR interpoladas entre pontos e constantes fora do intervalo antes do ajuste opcional. Para o teto da bonificação usa-se RR2. A tabela mostra também a hipótese RR1 quando disponível.',
+    S.rrMode==='career'?'No ano da reforma, o salário conta na proporção dos dias até essa data. As remunerações da CGA não entram nas RR do regime geral. As bonificações de tempo não criam salários fictícios.':'RR interpoladas entre pontos e constantes fora do intervalo antes do ajuste opcional. O teto da bonificação usa a melhor remuneração de referência que serviu de base: na média ponderada, a maior entre a RR1 e a RR2; quando a pensão é só a P2, a RR2. A tabela mostra os dois tetos.',
     'A estimativa do IRS usa uma tabela fixa e tributação marginal. O prémio é tratado como rendimento do trabalho no mês seguinte à data da reforma. O ano da reforma usa salário proporcional e contribuição de 11%. Não inclui benefícios fiscais ou a situação completa do agregado.',
     'Os valores de IAS e IRS iniciais são de 2026. A projeção aplica taxas constantes e deve ser revista com a legislação de cada ano.'
   ].map(t=>'<li>'+t+'</li>').join('');
@@ -3267,12 +3680,12 @@ const SETUP=[
 
   {k:'rrScale',l:'Multiplicador dos valores do mapa',t:'number',step:0.01,h:'Deixa 1 para manter os valores. Por exemplo, 1,05 aumenta todas as remunerações de referência em 5%.'},
   {k:'nMax',lock:2,l:'Máximo de anos usados para calcular a taxa da pensão',t:'number',step:1,u:'anos',h:'O cálculo da taxa usa até 40 anos. Outros cálculos podem contar mais anos.'},
-  {k:'IAS',l:'IAS do ano de partida',t:'number',step:0.01,u:'€',req:1,h:'537,13 € em 2026.',src:'Portaria do IAS (Diário da República).'},
+  {k:'IAS',l:'IAS (Indexante dos Apoios Sociais)',t:'number',step:0.01,u:'€',req:1,h:'537,13 € em 2026. A subida anual conta desde o ano do valor oficial (2024 a 2026). Outro valor conta como sendo do ano de partida.',src:'Portaria do IAS (Diário da República).'},
   {k:'penMonthly',lock:2,l:'Penalização por mês de antecipação',t:'number',step:0.025,u:'%',h:'0,5% (art. 36.º DL 187/2007).'},
-  {k:'fsApply',l:'Aplicar o fator de sustentabilidade',t:'bool',h:'Só conta em reformas antes da idade pessoal. O fator é o do ano em que a pensão começa, e não o do ano seguinte. Confirma a aplicação com o CNP.'},
+  {k:'fsApply',l:'Aplicar o fator de sustentabilidade',t:'bool',h:'Em regra, «Não». O fator só se aplica a quem se reforma antes da idade pessoal pelo regime antigo, sem ter 40 anos de descontos aos 60; nesse caso a simulação avisa e diz quanto seria. No regime atual não se aplica (DL 187/2007, art. 35.º, n.º 5).'},
   {k:'fsDefault',l:'Fator a usar nos anos que faltam na tabela',t:'number',step:0.0001,h:'Só se aplica se ativares a opção de sustentabilidade. O valor 1 mantém a pensão. O valor 0,90 reduz a pensão em 10%.'},
   {k:'calDate',l:'Para que data de reforma foi feita a simulação oficial?',t:'date',h:'Preenche apenas se vais indicar também o valor da pensão abaixo. Usa a data de início da pensão, não a data em que recebeste a simulação.'},
-  {k:'calValue',l:'Quanto indica a simulação oficial da Segurança Social por mês?',t:'number',step:1,u:'€',h:'Indica o valor bruto mensal, sem o complemento da TAP. O simulador ajusta todas as estimativas da Segurança Social na mesma proporção. Deixa 0 para não fazer este ajuste.',src:'Simulação oficial da SS (Segurança Social Direta).'}],
+  {k:'calValue',l:'Quanto indica a simulação oficial da Segurança Social por mês?',t:'number',step:1,u:'€',h:'Indica o valor bruto mensal, sem o complemento da TAP. O simulador ajusta na mesma proporção todas as estimativas da reforma por velhice. Não mexe na perda de licença. Deixa 0 para não fazer este ajuste.',src:'Simulação oficial da SS (Segurança Social Direta).'}],
   tables:['rrPts','FS'],after:'<p class="note" id="calnote2"></p>'},
  {id:'tap',title:'7 · Acordo TAP/SPAC e prémio de jubilação',note:'Anexo 2 do RRRGS de 2023. Confirma o enquadramento do teu caso junto da TAP. Os valores fixos do acordo são apresentados abaixo.',fields:[
   {k:'requestDate',l:'Quando apresentas o pedido de pensão?',t:'date',h:'Para a data principal. O complemento usa a remuneração nessa data. Se não souberes, usamos a data da reforma.'},
@@ -3314,7 +3727,7 @@ const SETUP=[
   {k:'gTab',l:'Subida anual da tabela salarial dos pilotos',t:'number',step:0.1,u:'%',h:'O complemento da TAP é atualizado por esta percentagem.'},
   {k:'ssUpdate',l:'Atualização anual da pensão da SS quando está abaixo de 12 IAS',t:'number',step:0.1,u:'%',h:'Para testar uma exceção ao limite de 12 IAS, ativa a opção seguinte.'},
   {k:'updateAbove',l:'Aplicar também a atualização acima de 12 IAS?',t:'bool',h:'Confirma a aplicação das exceções do artigo 102.º do DL 187/2007.'},
-  {k:'iasGrowth',l:'Subida anual do IAS',t:'number',step:0.1,u:'%',h:'Hipótese usada na projeção após a reforma.'}]},
+  {k:'iasGrowth',l:'Subida anual do IAS',t:'number',step:0.1,u:'%',h:'Hipótese. Conta para o cálculo da pensão, se a reforma for depois do ano de partida, e para a projeção depois da reforma.'}]},
  {id:'extra',title:'10 · Marcos pessoais e contactos',fields:[
   {k:'spacContact',l:'Contacto do sindicato / associação',t:'text',h:'Aparece em Diligências, no final da lista de tarefas.'},
   ],
@@ -3323,7 +3736,7 @@ const SETUP=[
 const TABLES={
  presets:{title:'Datas de reforma a comparar',note:'Aparecem nos gráficos e na tabela em Simulação → Comparar datas. A data em que fazes a idade de acesso entra sempre. A etiqueta é opcional (vazia, mostra a data).',cols:[{f:'d',l:'Data',t:'date'},{f:'l',l:'Etiqueta (opcional)',t:'text'}],blank:{d:'',l:''}},
  salaryRates:{title:'Variações salariais por ano',note:'Cada linha substitui as taxas gerais apenas nesse ano. A taxa da tabela aplica-se à remuneração base ou, após a reforma, ao complemento TAP. O bruto anual inclui a parte variável. Indica 0 para manter o valor anterior ou deixa uma taxa vazia para usar a taxa geral.',cols:[{f:'y',l:'Ano',t:'number',step:1},{f:'base',l:'Tabela salarial (%)',t:'number',step:0.1},{f:'gross',l:'Bruto anual (%)',t:'number',step:0.1}],blank:{y:null,base:null,gross:null}},
- rbHist:{title:'Histórico das folhas de vencimento (informativo)',note:'Só serve para comparar o crescimento real da RB com o pressuposto. Uma linha por folha relevante (mês, VB, VE, VS).',cols:[{f:'m',l:'Mês',t:'month'},{f:'vb',l:'VB (€)',t:'number',step:0.01},{f:'ve',l:'VE (€)',t:'number',step:0.01},{f:'vs',l:'VS (€)',t:'number',step:0.01},{f:'sen',l:'Senioridades',t:'number',step:1}],blank:{m:'',vb:null,ve:null,vs:null,sen:null}},
+ rbHist:{title:'Histórico das folhas de vencimento',note:'Serve para comparar o crescimento real da RB com o pressuposto. Para datas de reforma ou de perda de licença já passadas, o complemento e o prémio usam a folha desse mês. Uma linha por folha relevante (mês, VB, VE, VS).',cols:[{f:'m',l:'Mês',t:'month'},{f:'vb',l:'VB (€)',t:'number',step:0.01},{f:'ve',l:'VE (€)',t:'number',step:0.01},{f:'vs',l:'VS (€)',t:'number',step:0.01},{f:'sen',l:'Senioridades',t:'number',step:1}],blank:{m:'',vb:null,ve:null,vs:null,sen:null}},
  rrPts:{title:'Mapa externo · RR1 e RR2 por data de reforma',note:'Para inscrições desde 2002 basta RR2. RR1 = remuneração de referência da fórmula P1 (10 melhores anos dos últimos 15); RR2 = a da carreira completa (P2). Copia-as do mapa/simulação da pensão (linhas «RR1» e «RR2», uma coluna por data de reforma simulada). O simulador interpola entre datas e, depois da última, mantém o valor.',cols:[{f:'d',l:'Data de reforma da coluna',t:'date'},{f:'rr1',l:'RR1 (€/mês)',t:'number',step:0.01},{f:'rr2',l:'RR2 (€/mês)',t:'number',step:0.01}],blank:{d:'',rr1:null,rr2:null}},
  FS:{title:'Fator de sustentabilidade por ano',note:'Só se aplica a reformas antes da idade pessoal e com a opção ligada. Usa o fator do ano em que a pensão começa (o de 2027 é 0,8196, da Portaria n.º 583/2026/1). Anos sem valor usam o fator por defeito.',cols:[{f:'y',l:'Ano',t:'number',step:1},{f:'f',l:'Fator',t:'number',step:0.0001}],blank:{y:null,f:null}},
  premioExtra:{lock:true,fixed:true,title:'Acréscimos do prémio de jubilação (Anexo 2, n.º 5.2)',note:'Meses de remuneração base por cada ano completo de serviço bonificado. Confirma a data de início com a TAP.',lab:i=>`${i+1}.º ano`,cols:[{f:'m',l:'Meses de RB',t:'number',step:1}],blank:{m:0}},
@@ -3371,7 +3784,7 @@ function remHTML(){
   const totals=isDate(S.ssStart)&&isDate(S.R)&&S.R<='2150-12-31'?new Map(careerRecords(S,D(S.R)).map(row=>[row.y,row.days])):new Map();
   let html='<p>Usa uma linha por ano. Se importaste o extrato da Segurança Social, basta conferir os dados. No ano incompleto, o simulador já somou os meses em falta ao total bruto. Não voltes a somá-los.</p><details><summary>Como preencher a tabela à mão</summary><ul><li><b>Bruto anual</b> · Soma dos salários declarados antes dos descontos. No ano da reforma indica o que receberias se trabalhasses o ano inteiro.</li><li><b>Dias no extrato</b> · Copia o número indicado pela Segurança Social, mesmo acima de 360. Se não houve descontos nesse ano, escreve 0 nos dias e no salário.</li><li><b>Dias corrigidos</b> · Deixa em branco, salvo se souberes que há dias contados duas vezes. O valor que indicares aqui substitui os dias do extrato.</li><li><b>Dias como piloto</b> · Só precisas de corrigir se parte do tempo após começares como piloto foi noutra atividade. Não uses o número de dias de voo.</li><li><b>Dias usados</b> · O simulador calcula esta coluna até à data da reforma.</li></ul></details><div class="tbl"><table class="ed"><tr><th>Ano</th><th>Bruto anual (€)</th><th>Dias no extrato</th><th>Dias corrigidos</th><th>Dias como piloto</th><th>Dias usados</th></tr>';
   for(let y=first;y<=last;y++){
-    html+='<tr><th>'+y+(y===ry?' *':'')+(S.partialMonth.slice(0,4)===String(y)?'<br><small>Salário previsto para o ano inteiro · dias já declarados</small>':'')+'</th>';
+    html+='<tr><th>'+y+(y===ry?' *':'')+(S.partialMonth.slice(0,4)===String(y)?'<br><small>Salário previsto para o ano inteiro · dias já declarados; os que faltam somam-se em «Dias usados»</small>':'')+'</th>';
     for(const k of ['rem','reportedDays','days','pilotDays']){
       html+=`<td><input aria-label="${k} ${y}" type="number" min="0" step="${k==='rem'?0.01:1}" data-series="${k}" data-year="${y}" value="${esc(S[k][y]??'')}" ${k==='rem'&&y>ry?'disabled placeholder="projeção"':''}></td>`;
     }
@@ -3432,7 +3845,7 @@ function specialRegimeHTML(r){
     'Com a TAP: se a data da pensão completa é a presumida no n.º 9.2 ou a calculada com a tua carreira, e como interpreta «não resulte nenhuma antecipação». A majoração de 35 % e o início aos 28 anos são convenções do acordo e não a tua carreira real.',
     'Com a TAP: a fórmula do n′, o arredondamento e o início dos acréscimos do prémio (n.º 9.3).',
     letters.includes('9.1 a')?'Com a CGA ou a outra entidade: que a pensão foi atribuída e o seu valor. Indica-o em «Pensão bruta mensal paga pela CGA», nas opções avançadas.':'',
-    letters.includes('9.1 c')?'Para a alínea c): o n.º 9.3 só refere as alíneas a) e b) para o complemento, mas a deliberação de agosto de 2026 aplica a fórmula do n′ a todos os pilotos do n.º 9.1 e o n.º 9.4 dá-lhes o complemento do n.º 3.7.1 a partir dos 60 anos. O n.º 3.7.2 e a incapacidade (n.º 9.4) não estão calculados.':'',
+    letters.includes('9.1 c')?'Para a alínea c): o n.º 9.3 só refere as alíneas a) e b) para o complemento, mas a deliberação de agosto de 2026 aplica a fórmula do n′ a todos os pilotos do n.º 9.1 e o n.º 9.4 dá-lhes o complemento do n.º 3.7.1 a partir dos 60 anos. Na invalidez, a alínea c) não tem o n.º 3.7.2: valem as regras do n.º 9.4, calculadas na «Simulação», em «Perda de licença».':'',
     rule.provisional?'Responde às duas perguntas em Perfil: até lá este resultado é provisório.':''
   ].filter(Boolean);
   return '<details class="specialInfo"><summary>Regime especial do n.º 9.1: o que foi considerado e o que confirmar</summary>'+
@@ -3456,7 +3869,8 @@ function showTapReview(s,r){
   if(f.gap&&!f.blocked) lines.push('Os 5% exigem pagamento ou dispensa. O cenário soma-os apenas se financiados pelo piloto.');
   const money=n=>n==null?'valor ainda desconhecido':eur(n,2);
   if(!f.blocked){
-    lines.push('Parte da TAP · '+money(f.confirmed?s.tapQuote:null)+'. A teu cargo pelo serviço na TAP · '+money(f.pilotCost)+'.');
+    const bought=Math.min(Number(s.extraBonus)||0,25);
+    lines.push('Parte da TAP '+(bought>0?'nos '+mm(bought)+' % comprados':'numa compra dos 25 %')+' · '+money(!f.confirmed?null:bought>0?tapShare(s):s.tapQuote)+'. A teu cargo pelo serviço na TAP · '+money(f.pilotCost)+'.');
     if(!f.confirmed&&pilotBonus(s).rate===15) lines.push('Se a Segurança Social reconhecer os 15% automáticos e a TAP pagar os 25% adicionais relativos ao serviço na empresa, essa compra custa-te 0 €.');
   }
   if(!rule.assumed&&pilotBonus(s).rate>0){
@@ -3804,7 +4218,7 @@ function renderDocumentReview(r){
     dateRow(6,'Início dos acréscimos do jubileu','jubileeManual',tap&&r?.jubileeStart,'TAP',['p103','p106']);
   if(tap)rows.push(row(7,'Financiamento da compra de tempo','tapFunding',
     S.tapFunding==='yes'?'Confirmado':S.tapFunding==='no'?'Recusado':'Por confirmar',S.tapFunding==='unknown'?'est':'calc',
-    [S.tapQuote==null?'Custo da aquisição por confirmar.':'Custo indicado · '+eur(S.tapQuote,2)],
+    [S.tapQuote==null?'Custo da aquisição por confirmar.':'Custo indicado para os 25 % · '+eur(S.tapQuote,2)],
     queries.filter(x=>x.key==='p102'),'Rever financiamento e custo'));
   $('docList').innerHTML=rows.join('');
   syncDocToggle();
@@ -4110,7 +4524,7 @@ function onSetupClick(e){
   if(e.target.id==='annInfo'){$('annHelp').showModal();return;}
   if(e.target.id==='resgInfo'){$('resgHelp').showModal();return;}
   if(e.target.id==='jubInfo'){$('jubHelp').showModal();return;}
-  if(e.target.id==='afterInfo'){$('afterLim').textContent=eur(12*S.IAS,2)+' por mês em '+S.refYear;$('afterHelp').showModal();return;}
+  if(e.target.id==='afterInfo'){$('afterLim').textContent=eur(12*S.IAS,2)+' por mês em '+iasOwnYear(S);$('afterHelp').showModal();return;}
   if(e.target.id==='cnpInfo'){
     $('cnpPdfNote').textContent=(isDate(S.R)?'O pedido inclui a data de simulação de '+fd(S.R)+'. ':'')+'Revê o PDF antes de o anexar. O simulador não envia o pedido.';
     $('cnpHelp').showModal();
@@ -4192,7 +4606,7 @@ function resetProfile(){
   step=6;seen.clear();(S.stepsSeen||[]).forEach(i=>seen.add(i));clearTimeout(previewTimer);
   closeStatement();closePay();
   queryBadge();buildSetup();refreshStatus();syncInputs();setMsg('');
-  for(const id of ['rrDetail','pensionMap','pdfStatus','mapSource','resumoTxt','flags','tiles','tilesNote','jubileeChoices','jubileeDetails','presets','chart1','chart2','monthlyBars','awardBars','cmpTable','projTable','projNote','events','ruler','sensTable','calnote']) $(id).replaceChildren();
+  for(const id of ['rrDetail','pensionSteps','invResult','pensionMap','pdfStatus','mapSource','resumoTxt','flags','tiles','tilesNote','jubileeChoices','jubileeDetails','presets','chart1','chart2','monthlyBars','awardBars','cmpTable','projTable','projNote','events','ruler','sensTable','calnote']) $(id).replaceChildren();
 }
 function download(name,text,type='application/json'){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
 let VIEW='sim',resultPage=0;
@@ -4204,6 +4618,7 @@ const resultSections=[
   ['Cenários','Testar pressupostos',['sens'],7],
   ['Mapa de pensão','Mapa de pensão',['mapa'],6],
   ['Cronologia','Datas importantes',['timeline'],3],
+  ['Perda de licença','E se perder a licença?',['invalidez'],4],
   ['Guia e fontes','Como interpretar a simulação',['alertas','perguntas','parametros','limites','fontes'],6]
 ];
 function resultPages(){
@@ -4243,6 +4658,9 @@ $('resultsIndex').addEventListener('click',e=>{
   if(item)selectResult(+item.dataset.result);
 });
 $('mobileResults').addEventListener('change',e=>selectResult(+e.target.value));
+$('invInfo').addEventListener('click',()=>$('invHelp').showModal());
+$('invDate').addEventListener('change',e=>{S.invDate=e.target.value;save();renderDisability();});
+$('invType').addEventListener('change',e=>{S.invType=e.target.value;save();renderDisability();});
 $('resultPrev').onclick=()=>selectResult(resultPages()[resultPages().indexOf(resultPage)-1]);
 $('resultNext').onclick=()=>selectResult(resultPages()[resultPages().indexOf(resultPage)+1]??0);
 function markCurrentTab(){
@@ -4277,7 +4695,7 @@ function render(){
   $('chart2Title').textContent='Prémio de jubilação a receber, por data'+(resgOn(S)&&S.baseResgatada?' (só os meses acrescentados: o valor base já foi resgatado'+(resgY()?' em '+resgY():'')+')':'');
   list.sort((a,b)=>a.R-b.R);
   chart1(list); chart2(list); cmpTable(list,R); sensTable(); renderPensionMap();
-  renderEvents(r); renderProjection(r); renderStatic(r); updateTaskNotice();selectResult(resultPage,false);
+  renderEvents(r); renderProjection(r); renderDisability(); renderStatic(r); updateTaskNotice();selectResult(resultPage,false);
   const f=calFactor(S); $('calnote').textContent=f!==1?`Ajuste pela simulação oficial · multiplicador de ${f.toFixed(3).replace('.',',')} sobre a pensão SS do modelo.`:'';
 }
 $('Rdate').addEventListener('change',e=>{ if(e.target.value){ S.R=e.target.value; rebuildTable('rem'); save(); render(); syncInputs(); } });
@@ -4399,7 +4817,7 @@ function renderRedemption(){
   if(month&&!S.resgateMonth&&!(base>0)){
     const [year,m]=month.split('-').map(Number);
     const prior=(m===1?year-1:year)+'-'+String(m===1?12:m-1).padStart(2,'0');
-    if(S.rbHist.some(r=>r.m===prior))$('resgateInfo').textContent+=' Tens o recibo de '+documentMonth(...prior.split('-'))+' no histórico. Se a seguradora confirmar que usou esse mês, seleciona-o no campo acima.';
+    if(paySlip(S,prior))$('resgateInfo').textContent+=' Tens o recibo de '+documentMonth(...prior.split('-'))+' no histórico. Se a seguradora confirmar que usou esse mês, seleciona-o no campo acima.';
   }
   box.querySelector('[data-drop]').hidden=!key||base>0||!!box.reading;
   $('resgateReplace').hidden=!key||!(base>0)||!!box.reading;
@@ -4455,7 +4873,7 @@ let pendingPay=null,payId=0;
 // Avisa quando faltam meses nos 13 que terminam no recibo mais recente (contando os recibos já guardados e os que vão ser guardados).
 function renderPayCoverage(){
   const box=$('payCoverage');if(!box)return;
-  const have=new Set([...(S.rbHist||[]).map(r=>r.m),...(pendingPay||[]).map(x=>x.period)].filter(m=>/^\d{4}-\d{2}$/.test(String(m))));
+  const have=new Set([...(S.rbHist||[]).filter(r=>r.vb>0).map(r=>r.m),...(pendingPay||[]).map(x=>x.period)].filter(m=>/^\d{4}-\d{2}$/.test(String(m))));
   if(!have.size){box.hidden=true;return;}
   const last=[...have].sort().pop();
   let y=+last.slice(0,4),n=+last.slice(5);
