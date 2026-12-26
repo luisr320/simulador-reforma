@@ -649,7 +649,14 @@ html:root[data-theme=dark]{
 }
 
 /* «Ver as contas», no Resumo */
-#showCalc{display:block;margin-top:12px;font-size:13px}
+.titleRow{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:10px}
+.titleRow h2{margin:0;min-width:0}
+#showCalc{flex:none;font-size:13px}
+#rrNote{margin:14px 0}
+.byRR{display:grid;gap:4px;margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:13px}
+.byRR div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
+.byRR dt{color:var(--ink2)}
+.byRR dd{margin:0;font-weight:600;white-space:nowrap}
 #calcHelp{box-sizing:border-box;width:min(760px,94vw);max-height:88vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border-radius:16px;padding:22px}
 #calcHelp::backdrop{background:rgba(0,0,0,.52)}
 #calcHelp .row{justify-content:space-between;flex-wrap:nowrap}
@@ -811,10 +818,11 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   </div>
   <div class="row" id="dateShortcuts"><span>Datas rápidas</span><span id="presets" class="row"></span></div>
 <section id="resumo">
-  <h2>Quanto podes receber?</h2>
+  <div class="titleRow"><h2>Quanto podes receber?</h2><button id="showCalc" type="button" aria-haspopup="dialog" aria-controls="calcHelp">Ver as contas</button></div>
   <p class="note">Estimativa para planeamento. Confirma a pensão com a Segurança Social e os benefícios com a companhia.</p>
   <button id="pendingTasks"></button>
   <details id="alertsBox"><summary id="alertCount">Pontos a confirmar</summary><div id="flags"></div></details>
+  <p class="note" id="rrNote"></p>
   <div class="grid g4" id="tiles"></div>
 
   <p class="note" id="tilesNote"></p>
@@ -1149,7 +1157,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.42.0</footer>
+<footer id="appVersion">Ver. 0.43.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1807,7 +1815,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.42.0';   // atualizada por tools/version.cjs
+const APP_VERSION='0.43.0';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -2420,12 +2428,18 @@ function funding(s,rule){
   const contrib=next?0:0.11*salYTD;
   const premioTaxOf=pp=>pp>0?irsTax(S,yrInc+pp,contrib)-irsTax(S,yrInc,contrib):0;
   const premioTax=premioTaxOf(premio);
+  // A mesma reforma com o teto de 92 % sobre cada remuneração de referência, com o IRS de cada caso. Só para mostrar, e só quando a RR1 é a maior e o teto muda a pensão.
+  const withCap=(rr,t)=>{
+    const gross=14*t.total,tx=irsTax(S,gross+S.other,0)-irsTax(S,S.other,0),inc=(next?gross:salYTD+gross*monthsLeft/12)+S.other;
+    return {rr,...t,inUse:Math.abs(t.ssPaid-T.ssPaid)<.005,netPay:(gross-tx)/14,premioNet:premio-(premio>0?irsTax(S,inc+premio,contrib)-irsTax(S,inc,contrib):0)};
+  };
+  const byRR=sc.RR1>sc.RR2&&TH.ssPaid-TL.ssPaid>.005?[withCap('RR2',TL),withCap('RR1',TH)]:null;
   const age=monthsBetween(birth,R)/12;
 
   const salaryForgone=remAnnual(S,yR);
   const lastYearDays=recY?recY.days:0;
   return {earlyAccess:earlyAccess(S,R),pay,benefitBase,refDate,unknownBase,pre,fixedBase,workedTo,nPrimeMonths,payment,covered,eligible,earned,lastYearDays,R,Rstr,age,ippv,adjustmentDate,b65,a9m,a9,salaryForgone,penalized,monthsEarly,penPct,fs,Dfull,rule,nSen,nPrime,gPct,RB,garantida,ss,ssDetail:sc,cga,
-    complemento:T.compl,ssPaid:T.ssPaid,total:T.total,totalLow:TL.total,totalHigh:TH.total,complLow:TL.compl,complHigh:TH.compl,
+    complemento:T.compl,ssPaid:T.ssPaid,total:T.total,totalLow:TL.total,totalHigh:TH.total,complLow:TL.compl,complHigh:TH.compl,byRR,
     slipBase:!!slipR,jubileeStart,jubileeReason,extras,premioMaxMonths,premioBaseMonths:baseM,premioMonths,premioMesesReceber,premioTotal,premio,premioAlt,premioAltMonths,premio20,premio36,premioNet20:premio20-premioTaxOf(premio20),premioNet36:premio36-premioTaxOf(premio36),premioTax,premioNet:premio-premioTax,annualGross,net,replacement:salaryForgone>0?annualGross/salaryForgone:0,
     salYTD,statAbove:(ss.central+cga)>garantida};
 }
@@ -3204,22 +3218,31 @@ function renderTasks(){
      '</p><div class="tbl"><table><thead><tr><th>Cenário</th><th>Início</th><th>Anos (máx. 5)</th><th>Meses adicionais</th><th>Bruto a receber</th>'+(rates.length?'<th>Sem aumentos gerais</th>':'')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div></details>'+specialRegimeHTML(r);
  }
  function renderTiles(r){
-  const t=[];
-  t.push(`<div class="tile"><div class="k">Pensão mensal antes de impostos · 14 pagamentos por ano</div><div class="v">${eur(r.total)}</div><div class="s">${pct(r.total/r.RB,0)} da RB · ${eur(r.annualGross)} por ano</div><button id="showCalc" type="button" aria-haspopup="dialog" aria-controls="calcHelp">Ver as contas</button></div>`);
-  t.push(`<div class="tile"><div class="k">Pensão mensal depois do IRS · 14 pagamentos por ano</div><div class="v">${eur(r.net.perPay)}</div><div class="s">IRS ≈ ${eur(r.net.tax)}/ano (${pct(r.net.eff,0)}) · ${eur(r.net.perMonth12)} em média ×12</div></div>`);
-  const sc=r.ssDetail;
-  function tile(title,value,sub){
-    t.push(`<div class="tile"><div class="k">${title}</div><div class="v">${value}</div><div class="s">${sub}</div></div>`);
+  const t=[],sc=r.ssDetail;
+  // Em cada caixa, o valor com o teto de 92 % sobre a RR2 e sobre a RR1. «same» é o texto das caixas que não dependem da RR.
+  const both=(get,same)=>!r.byRR?'':same&&cents(get(r.byRR[0]))===cents(get(r.byRR[1]))?'<dl class="byRR"><div><dt>'+same+'</dt></div></dl>':
+    '<dl class="byRR">'+r.byRR.map(x=>'<div><dt>'+(same?'Líquido com a ':'Com a ')+x.rr+(x.inUse?' (em uso)':'')+'</dt><dd>'+eur(get(x),2)+'</dd></div>').join('')+'</dl>';
+  const fixed=()=>both(()=>0,'Igual com a RR1 e com a RR2.');
+  function tile(title,value,sub,extra){
+    t.push(`<div class="tile"><div class="k">${title}</div><div class="v">${value}</div><div class="s">${sub}</div>${extra}</div>`);
   }
-  tile('Pensão mensal da Segurança Social',eur(r.ssPaid),sc.total+' anos contados, incluindo tempo extra. '+sc.branch);
+  tile('Pensão mensal antes de impostos · 14 pagamentos por ano',eur(r.total),pct(r.total/r.RB,0)+' da RB · '+eur(r.annualGross)+' por ano',both(x=>x.total));
+  tile('Pensão mensal depois do IRS · 14 pagamentos por ano',eur(r.net.perPay),'IRS ≈ '+eur(r.net.tax)+'/ano ('+pct(r.net.eff,0)+') · '+eur(r.net.perMonth12)+' em média ×12',both(x=>x.netPay));
+  tile('Pensão mensal da Segurança Social',eur(r.ssPaid),sc.total+' anos contados, incluindo tempo extra. '+sc.branch,both(x=>x.ssPaid));
   tile('Complemento mensal da TAP',eur(r.complemento,2),r.eligible?
      'Garantia de '+pct(r.gPct,1)+' de '+eur(r.benefitBase,2)+'. Contam '+r.nSen+' anos de antiguidade e '+r.nPrime+' adicionais '+
-     (r.rule.special?'pela fórmula especial do n.º 9.1.':'por serviço após '+fd(r.ippv)+'.'):(r.covered&&S.otherAirline?'Excluído por exercício como piloto noutra companhia após a reforma.':'Confere a data de admissão e o enquadramento em Benefícios.'));
+     (r.rule.special?'pela fórmula especial do n.º 9.1.':'por serviço após '+fd(r.ippv)+'.'):(r.covered&&S.otherAirline?'Excluído por exercício como piloto noutra companhia após a reforma.':'Confere a data de admissão e o enquadramento em Benefícios.'),r.eligible?both(x=>x.compl):fixed());
    renderJubilee(r);
-   tile('Jubileu bruto estimado · pagamento único',eur(r.premio,2),r.earned?mm(r.premioMesesReceber)+' meses de base · acréscimos desde '+fd(r.jubileeStart)+' · '+(S.jubileeManual?'data indicada':'por confirmar')+' · líquido estimado '+eur(r.premioNet)+' · pagamento em '+iso(r.payment).slice(0,7):'Sem prémio incluído neste cenário');
-  tile('Primeiro dia sem redução por antecipação',fd(r.ippv),(S.ippvManual?'Data oficial indicada':S.fixedAccess?'Estimativa pela primeira data sem penalização':'Estimativa pela carreira à data da reforma')+(r.covered?' · Pensão completa para a parte inicial do prémio em '+fd(r.Dfull):''));
-  if(r.cga) tile('CGA',eur(r.cga),'Prestação indicada no perfil');
+   tile('Jubileu bruto estimado · pagamento único',eur(r.premio,2),r.earned?mm(r.premioMesesReceber)+' meses de base · acréscimos desde '+fd(r.jubileeStart)+' · '+(S.jubileeManual?'data indicada':'por confirmar')+' · líquido estimado '+eur(r.premioNet)+' · pagamento em '+iso(r.payment).slice(0,7):'Sem prémio incluído neste cenário',both(x=>x.premioNet,'Igual com a RR1 e com a RR2.'));
+  tile('Primeiro dia sem redução por antecipação',fd(r.ippv),(S.ippvManual?'Data oficial indicada':S.fixedAccess?'Estimativa pela primeira data sem penalização':'Estimativa pela carreira à data da reforma')+(r.covered?' · Pensão completa para a parte inicial do prémio em '+fd(r.Dfull):''),fixed());
+  if(r.cga) tile('CGA',eur(r.cga),'Prestação indicada no perfil',fixed());
   $('tiles').innerHTML=t.join('');
+  const used=r.byRR&&r.byRR.find(x=>x.inUse);
+  $('rrNote').textContent=r.byRR?'Cada caixa mostra também o valor com o teto de 92 % sobre a RR2 e sobre a RR1. '+
+    (!used?'O valor em destaque aplica o teto à remuneração de referência que serviu de base.':used.rr==='RR2'?'Em uso está a RR2, a prática atual do CNP segundo o SPAC, que a contesta em tribunal.':
+      'Em uso está a RR1, a melhor das que serviram de base (DL 187/2007, art. 37.º, n.º 6). O CNP pode aplicar a RR2.'):
+    sc.RR1&&r.ss.high-r.ss.low<.005?'Nesta data, os valores são iguais com o teto de 92 % sobre a RR1 ou sobre a RR2.':'';
+  $('rrNote').hidden=!$('rrNote').textContent;
   $('tilesNote').textContent='Pensão da Segurança Social antes de somar bonificações ou descontar penalizações mensais · '+eur(sc.base,2)+' · RR2 '+eur(sc.RR2,2)+(sc.RR1?' · RR1 '+eur(sc.RR1,2):'')+' · '+sc.rg+' anos do regime geral, dos quais '+sc.pilots+' de piloto. A pensão líquida desconta o IRS adicional da pensão e exclui os outros rendimentos.';
   $('resumoTxt').textContent='Reforma em '+fd(r.R)+' · '+r.lastYearDays+(r.lastYearDays===1?' dia':' dias')+' no último ano · '+(r.penalized?r.monthsEarly+' meses de antecipação':r.a9m+' meses de bonificação')+'.';
 }
@@ -4865,7 +4888,7 @@ $('resultsIndex').addEventListener('click',e=>{
   if(item)selectResult(+item.dataset.result);
 });
 $('mobileResults').addEventListener('change',e=>selectResult(+e.target.value));
-$('tiles').addEventListener('click',e=>{if(e.target.closest('#showCalc')){$('calcBody').innerHTML=calcHTML(compute(S,S.R));$('calcHelp').showModal();$('calcHelp').scrollTop=0;}});
+$('showCalc').addEventListener('click',()=>{$('calcBody').innerHTML=calcHTML(compute(S,S.R));$('calcHelp').showModal();$('calcHelp').scrollTop=0;});
 $('invInfo').addEventListener('click',()=>$('invHelp').showModal());
 $('invDate').addEventListener('change',e=>{S.invDate=e.target.value;save();renderDisability();});
 $('invType').addEventListener('change',e=>{S.invType=e.target.value;save();renderDisability();});
