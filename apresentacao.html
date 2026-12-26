@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contas da reforma de piloto</title>
+<meta name="claude:search" content="Apresentação interativa em português que explica como se calcula a reforma de um piloto: idade de acesso, remunerações de referência, bonificação, teto de 92 %, complemento da companhia, prémio de jubilação e compra de tempo. Mudam-se os valores de exemplo e as contas refazem-se. Desenho de céu azul com nuvens e um avião.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1626);--ink:light-dark(#0c2238,#eaf2fb);--soft:light-dark(#4a6076,#a9bed3);--sky:light-dark(#1668c7,#0f3f7a);--sky2:light-dark(#6db3f2,#1f66ad);--pale:light-dark(#e3f1ff,#12263f);--line:light-dark(#bcd3ea,#2b4666);--hot:#f4502a;--hotink:light-dark(#c2330f,#ff8b6b);--blue:light-dark(#1668c7,#6db3f2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 B612,Verdana,sans-serif;overflow-x:clip;padding-bottom:120px}
+h1,h2{line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,50px)}h2{font-size:clamp(27px,3.4vw,40px);max-width:24ch}
+h3{font-size:18px;margin:0 0 6px;line-height:1.25}
+p{margin:10px 0;max-width:66ch}a{color:inherit}
+section{padding:clamp(40px,6vw,84px) max(5vw,16px)}
+section>*{max-width:1240px;margin-inline:auto}
+section>p,section>h2{margin-left:max(0px,calc((100% - 1240px)/2))}
+.sky{background:linear-gradient(var(--sky),var(--sky2));color:#fff;padding-top:clamp(24px,3vw,44px);padding-bottom:0}
+.pale{background:var(--pale)}.blue{background:var(--sky);color:#fff}
+.sky p{color:#fff}
+#prof{display:block;width:100%;height:clamp(330px,46vw,470px);margin-top:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:clamp(20px,4vw,56px);margin-top:26px;align-items:start}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:18px 26px;padding:22px 0 0}
+label{display:block;font-size:15px}form label b{display:block}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--hot);cursor:pointer}
+button,.pick span{font:inherit;font-size:15px;min-height:44px;border-radius:8px;border:1px solid currentColor;background:none;color:inherit;padding:8px 14px;cursor:pointer}
+:is(button,a,input):focus-visible,.pick input:focus-visible+span{outline:3px solid var(--hot);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.big{font-size:clamp(34px,5.4vw,60px);line-height:1;font-weight:700;margin:4px 0;white-space:nowrap}
+.sub{color:var(--soft);font-size:15px}.blue .sub{color:#dcebfa}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:9px 0;align-items:baseline}
+.row i{grid-column:1/-1;height:16px;background:var(--line);border-radius:3px;overflow:hidden;font-style:normal}
+.row u{display:block;height:100%;background:var(--blue);transition:width .35s}
+.row.on u,.on2{background:var(--hot)}
+.age{position:relative;height:118px;margin-top:20px}
+.age>i{position:absolute;top:52px;left:0;right:0;height:22px;background:var(--line);border-radius:4px}
+.age>u{position:absolute;top:52px;height:22px;background:var(--hot);border-radius:4px;transition:.35s}
+.age span{position:absolute;top:82px;transform:translateX(-50%);font-size:14px}
+.age span:first-of-type{transform:none}.age span.end{transform:translateX(-100%)}
+.age strong{position:absolute;top:8px;white-space:nowrap;transition:.35s}
+.car{display:flex;align-items:flex-end;gap:2px;height:190px;border-bottom:2px solid var(--ink)}
+.car i{flex:1;background:var(--line);transition:background .3s}.car i.on{background:var(--hot)}
+.cells{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:14px 0}
+.cells i{aspect-ratio:1;border-radius:4px;border:2px solid #ffffff80;transition:background .3s}
+.cells i.a{background:#fff;border-color:#fff}.cells i.b{background:var(--hot);border-color:var(--hot)}
+.blocks{display:flex;gap:5px;align-items:flex-end;margin-top:22px;height:210px}
+.blocks div{display:flex;flex-direction:column;justify-content:flex-end;flex:1;height:100%;font-size:14px;text-align:center}
+.blocks i{background:var(--line);border-radius:4px 4px 0 0;font-style:normal;font-weight:700;padding-top:4px;transition:background .3s}
+.blocks .on i{background:var(--hot);color:#1d0800}.blocks .base i{background:var(--blue);color:light-dark(#fff,#08182b)}
+.pick{display:inline-flex;gap:6px}.pick label{position:relative}.pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pick span{display:flex;align-items:center}.pick input:checked+span{background:var(--hot);border-color:var(--hot);color:#1d0800;font-weight:700}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:0 clamp(24px,5vw,70px);margin-top:24px}
+.cmp dl{margin:0;border-top:4px solid var(--ink)}.cmp .use{border-color:var(--hot)}
+.cmp dl>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.cmp dd{margin:0;white-space:nowrap}
+.cmp h3{padding-top:12px}.cmp dl>.tot{font-weight:700;font-size:20px;border:0}
+.steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:26px}
+.steps li{border-top:4px solid var(--blue);padding-top:12px;font-size:15px}.steps h3{color:var(--blue)}
+.ask{padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:4px 50px}
+.ask li{padding:14px 0;border-bottom:1px solid var(--line)}.ask b{display:block}
+#bar{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;justify-content:center}
+#bar label{font-size:14px}#bar input[type=range]{width:min(210px,42vw);vertical-align:middle;height:36px}
+#bar .t{font-weight:700;white-space:nowrap;font-size:18px}#bar button{min-height:40px;padding:6px 12px}
+#bar .lab b{display:inline-block;width:4.2em}
+@media(max-width:620px){#bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;padding-top:4px}#bar .lab{grid-column:1/-1;display:flex;align-items:center;gap:8px}#bar .lab input{flex:1}#bar .t{font-size:17px;grid-column:3;grid-row:2;align-self:center}#bar .pick{grid-column:1/3;grid-row:2}#bar .pick span{padding:6px 10px;font-size:14px}#where{grid-row:3;grid-column:2;text-align:center;align-self:center}#prev{grid-row:3;grid-column:1}#next{grid-row:3;grid-column:3}body{padding-bottom:180px}html{scroll-padding-bottom:170px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<section class="sky" id="inicio">
+  <h1>Como se chega à reforma de um piloto</h1>
+  <p>A Segurança Social paga até um teto. A TAP completa até ao valor garantido. Muda os valores e vê a conta subir ou descer.</p>
+  <svg id="prof" role="img" aria-label="Pensão por mês, passo a passo"></svg>
+</section>
+<section class="pale" style="padding-top:18px">
+  <p class="sub">Exemplo com valores redondos, não é o caso de ninguém: reforma aos 65 anos, 40 anos de descontos e 20 ou mais na TAP. Tudo em valores brutos por mês, pagos 14 vezes por ano.</p>
+  <form onsubmit="return false">
+    <label>Remuneração base na TAP <b id="oRB"></b><input type="range" id="fRB" min="12000" max="24000" step="100" value="20000"></label>
+    <label>RR1, os melhores anos recentes <b id="oR1"></b><input type="range" id="fR1" min="12000" max="32000" step="100" value="25500"></label>
+    <label>RR2, a carreira toda <b id="oR2"></b><input type="range" id="fR2" min="9000" max="22000" step="100" value="15500"></label>
+    <label>Anos contados, sem compra <b id="oY"></b><input type="range" id="fY" min="46" max="56" step="1" value="52"></label>
+  </form>
+</section>
+
+<section id="idade">
+  <h2>Mais anos de carreira baixam a idade de acesso</h2>
+  <div class="two">
+    <div>
+      <p>A idade dos pilotos é 65 anos. Cada ano contado acima de 40 tira 4 meses, até ao mínimo de 60.</p>
+      <p>Contam os descontos, o serviço militar ou a CGA e o tempo extra de piloto: 15 % automáticos (art. 5.º) e o que se comprar (art. 6.º).</p>
+      <p class="sub">Trabalhar depois dessa idade é o que dá bonificação na Segurança Social, anos no complemento e meses no prémio.</p>
+    </div>
+    <div>
+      <p id="ageCalc" style="margin-top:0"></p>
+      <div class="age" id="age"></div>
+    </div>
+  </div>
+</section>
+
+<section class="pale" id="salarios">
+  <h2>Há duas médias de salários, e a diferença é grande</h2>
+  <div class="two">
+    <div>
+      <p><b>RR1:</b> os 10 melhores dos últimos 15 anos, a dividir por 140.</p>
+      <p><b>RR2:</b> os 40 melhores anos, a dividir por 560.</p>
+      <p>Os salários antigos são atualizados antes da conta. Mesmo assim, a RR2 apanha os anos de início de carreira e fica mais baixa.</p>
+      <div class="pick" role="radiogroup" aria-label="Anos a destacar"><label><input type="radio" name="car" id="car1" checked><span>Anos da RR1</span></label><label><input type="radio" name="car" id="car2"><span>Anos da RR2</span></label></div>
+    </div>
+    <div><div class="car" id="car" role="img" aria-label="Quarenta anos de salários de exemplo, com os anos usados em destaque"></div><p class="sub">Uma carreira de exemplo, do primeiro ao 40.º ano.</p></div>
+  </div>
+</section>
+
+<section id="base">
+  <h2>A pensão base sai da RR2, às fatias</h2>
+  <div class="two">
+    <div>
+      <p>Cada fatia da RR2 tem uma taxa por ano, multiplicada por 40 anos. As fatias medem-se em IAS (537,13 € em 2026). É a chamada <b>P2</b>.</p>
+      <p>A P1, que usa a RR1, daria mais. Mas quando as duas passam 12 IAS (6 445,56 €) e a P1 é a maior, a lei manda usar só a P2 (DL 187/2007, art. 101.º, n.º 3).</p>
+      <p class="sub">P2</p><p class="big" id="oP2"></p>
+    </div>
+    <div id="slices"></div>
+  </div>
+</section>
+
+<section class="blue" id="complemento">
+  <h2>A TAP completa até à pensão garantida</h2>
+  <div class="two">
+    <div>
+      <p>Cada ano vale 3,2 % da remuneração base: até 20 anos de antiguidade, mais os anos trabalhados depois da idade de acesso. O máximo é 80 %.</p>
+      <div class="cells" id="cells" role="img" aria-label="Anos que contam para a garantia"></div>
+      <p class="sub">Branco: antiguidade. Laranja: anos depois da idade de acesso.</p>
+    </div>
+    <div>
+      <p class="sub" style="margin-top:0">Garantia</p><p class="big" id="oG"></p><p id="gCalc"></p>
+      <p class="sub">Complemento da TAP</p><p class="big" id="oC"></p><p id="cCalc"></p>
+    </div>
+  </div>
+</section>
+
+<section id="teto">
+  <h2>O teto pode cortar a bonificação</h2>
+  <p>Por cada mês completo de trabalho, a contar do mês seguinte ao da idade de acesso, a pensão sobe 1 %. Cinco anos dão 59 meses. Depois fica limitada a 92 % de uma remuneração de referência. A dúvida é qual.</p>
+  <div class="cmp" id="caps"></div>
+  <p class="sub">Segundo o SPAC, o CNP aplica hoje o teto sobre a RR2. O SPAC defende a RR1 e contesta em tribunal. Quando a pensão já passa a garantia, o complemento é zero.</p>
+</section>
+
+<section class="pale" id="premio">
+  <h2>O prémio cresce até cinco anos depois do acesso</h2>
+  <div class="two">
+    <div>
+      <p>São 16 meses de remuneração base, mais 6, 5, 4, 3 e 2 meses por cada ano completo de trabalho depois da idade de acesso, até cinco anos.</p>
+      <p class="sub">Só os acréscimos</p><p class="big" id="oX"></p><p id="xCalc"></p>
+      <p class="sub">Os 16 meses de base saem desta conta se já foram recebidos em adiantamento. O início dos acréscimos está por confirmar com a TAP.</p>
+    </div>
+    <div class="blocks" id="blocks"></div>
+  </div>
+</section>
+
+<section id="compra">
+  <h2>Comprar anos antecipa a idade de acesso</h2>
+  <p id="buyText"></p>
+  <div class="cmp" id="buyCmp"></div>
+</section>
+
+<section class="pale" id="custo">
+  <h2>O custo depende de uma dúvida na lei</h2>
+  <div class="two">
+    <div>
+      <p>A lei dos pilotos manda usar a média dos salários da carreira e a taxa de um decreto de 1999, que era de 20 %. Esse decreto foi revogado. O Código Contributivo que o substituiu prevê 26,9 % sobre os últimos 12 meses.</p>
+      <p><b>Quem paga:</b> o acordo diz que a TAP suporta a totalidade dos 25 % sobre o tempo de serviço na TAP, se o Estado reconhecer os 15 % automáticos.</p>
+      <p><b>Devolução:</b> metade, para quem for voar noutra companhia depois da reforma. Tudo, para quem se reformar antes com penalização.</p>
+    </div>
+    <div>
+      <div id="cost"></div>
+      <form onsubmit="return false">
+        <label>Salário médio anual da carreira <b id="oM"></b><input type="range" id="fM" min="100000" max="320000" step="5000" value="210000"></label>
+        <label>Salário dos últimos 12 meses <b id="oL"></b><input type="range" id="fL" min="150000" max="500000" step="5000" value="400000"></label>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="falta">
+  <h2>O que falta confirmar, e com quem</h2>
+  <ul class="ask">
+    <li><b>CNP: a idade de acesso</b>Conta os 15 % automáticos e os anos comprados? O SPAC diz que sim.</li>
+    <li><b>CNP: o teto</b>92 % da RR2 ou da RR1.</li>
+    <li><b>CNP: o custo da compra</b>Que taxa e que salário aplica aos pilotos, e se dá para comprar só os anos que faltam.</li>
+    <li><b>TAP: o pagamento da compra</b>Confirmação por escrito de que a paga e de como a paga.</li>
+    <li><b>TAP: o início dos acréscimos do prémio</b>A partir da idade de acesso ou da data da pensão completa.</li>
+    <li><b>Seguradora: o adiantamento do prémio</b>Só para quem o recebeu: se cobriu os 16 meses por inteiro.</li>
+  </ul>
+</section>
+
+<section class="pale" id="passos">
+  <h2>A ordem dos passos</h2>
+  <ol class="steps">
+    <li><h3>Agora</h3>Perguntar ao CNP a idade de acesso, a taxa e o custo. Pedir à TAP a confirmação do pagamento.</li>
+    <li><h3>Cerca de 3 meses antes</h3>Pedir a pensão ao CNP. A compra do art. 6.º pede-se ao mesmo tempo: a lei só a aceita nesse momento.</li>
+    <li><h3>Data da reforma</h3>Começam a pensão da Segurança Social e o complemento da TAP.</li>
+    <li><h3>Mês seguinte</h3>A TAP paga o prémio de jubilação.</li>
+  </ol>
+  <p class="sub" style="margin-top:34px">Fontes: <a href="https://diariodarepublica.pt/dr/detalhe/decreto-lei/156-2009-492405">DL 156/2009</a> (arts. 4.º a 9.º), DL 187/2007 (arts. 20.º, 32.º, 37.º e 101.º), <a href="https://files.diariodarepublica.pt/gratuitos/1s/1999/06/132a00.pdf">DL 199/99</a> (art. 40.º), <a href="https://files.diariodarepublica.pt/1s/2009/09/18000/0649006528.pdf">Código Contributivo</a> (arts. 249.º a 253.º) e <a href="https://files.diariodarepublica.pt/bases_especiais/regtrab/2023/08/08/220186744.pdf#page=64">Anexo 2 do acordo TAP/SPAC</a>. A prática do CNP e o prazo de 3 meses são indicações do SPAC. Estimativa para perceber as contas: não substitui a resposta do CNP e da TAP.</p>
+</section>
+
+<nav id="bar" aria-label="Apresentação">
+  <button id="prev" type="button">Anterior</button>
+  <label class="lab">Anos comprados <b id="oB"></b><input type="range" id="fB" min="0" max="10" step="1" value="3"></label>
+  <div class="pick" role="radiogroup" aria-label="Teto de 92 %"><label><input type="radio" name="cap" id="cap2" checked><span>Teto RR2</span></label><label><input type="radio" name="cap" id="cap1"><span>Teto RR1</span></label></div>
+  <span class="t" id="oT"></span>
+  <button id="next" type="button">Seguinte</button>
+  <span class="sub" id="where"></span>
+</nav>
+
+<script>
+{
+const $=i=>document.getElementById(i),IAS=537.13;
+const eur=(x,d=0)=>x.toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'}).replace(/\s/g,'\u00a0')+'\u00a0€';
+const num=(x,d=1)=>x.toLocaleString('pt-PT',{maximumFractionDigits:d});
+const plural=(n,a,b)=>n+' '+(n===1?a:b);
+const BANDS=[[1.1,.023],[2,.0225],[4,.022],[8,.021],[Infinity,.02]];
+const slices=rr=>{let from=0;return BANDS.map(([to,rate])=>{const amount=Math.max(0,Math.min(rr,to*IAS)-from*IAS),r={from,to,rate,amount,value:amount*rate*40};from=to;return r;});};
+// Reforma aos 65, 40 anos de descontos; a RR1 fica sempre bem acima da RR2, para valer o art. 101.º, n.º 3.
+function calc(s,buy=s.buy,cap=s.cap){
+  const years=s.y+buy,early=Math.min(60,4*Math.max(0,years-40)),P2=slices(s.r2).reduce((t,x)=>t+x.value,0);
+  const bonus=Math.max(0,early-1),raw=P2*(1+bonus/100),top=.92*(cap===1?s.r1:s.r2),ss=Math.max(P2,Math.min(raw,top));
+  const extra=Math.floor(early/12)+(early%12>6?1:0),pct=Math.min(.8,.032*(20+extra)),gar=pct*s.rb,comp=Math.max(0,gar-ss);
+  const full=Math.floor(early/12),months=[6,5,4,3,2].slice(0,full).reduce((a,b)=>a+b,0);
+  return {years,early,P2,bonus,raw,top,ss,extra,pct,gar,comp,total:ss+comp,full,months,premium:months*s.rb};
+}
+const ageText=m=>{const a=780-m;return Math.floor(a/12)+' anos'+(a%12?' e '+plural(a%12,'mês','meses'):'');};
+const read=()=>{const v=i=>+$(i).value;if(v('fR1')<v('fR2')+500)$('fR1').value=v('fR2')+500;return {rb:v('fRB'),r1:v('fR1'),r2:v('fR2'),y:v('fY'),buy:v('fB'),cap:$('cap1').checked?1:2,m:v('fM'),l:v('fL')};};
+
+let shown=null,frame=0;
+function drawProfile(c,s){
+  const svg=$('prof'),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const small=W<620,top=small?70:62,ground=H-58,max=Math.max(c.raw,c.total,c.gar,18000)*1.04,y=v=>ground-v/max*(ground-top);
+  const n=4,gap=small?8:26,w=(W-gap*(n+1))/n,x=i=>gap+i*(w+gap),mid=i=>x(i)+w/2,fs=small?13:19;
+  const text=(tx,ty,t,o='')=>`<text x="${tx}" y="${ty}" text-anchor="middle" fill="#fff" font-size="${fs}" ${o}>${t}</text>`;
+  const cloud=(cx,cy,k,o)=>`<g transform="translate(${cx} ${cy}) scale(${k})" fill="#fff" opacity="${o}"><ellipse rx="62" ry="13"/><ellipse cx="-24" cy="-10" rx="25" ry="17"/><ellipse cx="13" cy="-15" rx="31" ry="23"/></g>`;
+  const capY=y(c.top),cut=c.raw>c.ss+.5,names=small?['Base','Bónus','Teto','Total']:['Pensão base','Com a bonificação','Depois do teto','Com o complemento'];
+  let g=`<defs><pattern id="h" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="9" fill="#fff" opacity=".6"/></pattern></defs>`;
+  g+=cloud(W*.1,38,small?.5:.8,.35)+cloud(W*.83,ground-90,small?.5:.9,.18);
+  g+=`<rect x="0" y="${ground}" width="${W}" height="${H-ground}" fill="#0b2c55"/><path d="M0 ${ground+20}H${W}" stroke="#fff" stroke-width="3" stroke-dasharray="26 20" opacity="0"/>`;
+  const col=(i,a,b,f)=>`<rect x="${x(i)}" y="${y(b)}" width="${w}" height="${Math.max(0,y(a)-y(b))}" fill="${f}"/>`;
+  g+=col(0,0,c.P2,'#fff')+col(1,0,c.ss,'#fff')+(cut?col(1,c.ss,c.raw,'url(#h)'):'')+col(2,0,c.ss,'#fff')+col(3,0,c.ss,'#fff')+(c.comp>.5?col(3,c.ss,c.total,'#f4502a'):'');
+  // o teto: uma camada de nuvens à altura de 92 % da RR escolhida
+  if(capY>top-50){g+=`<path d="M0 ${capY}H${x(3)-gap/2}" stroke="#fff" stroke-width="2" stroke-dasharray="7 6"/>`;if(cut)g+=cloud(x(2)-gap/2,capY-4,small?.55:.95,1);}
+  g+=text(mid(0),y(c.P2)+(small?20:28),eur(c.P2),'font-weight="700" style="fill:#0b2c55"')+text(mid(1),y(c.raw)-10,eur(c.raw),'font-weight="700"')+text(mid(2),y(c.ss)-(cut?(small?34:48):10),eur(c.ss),'font-weight="700"')+text(mid(3),y(c.total)-10,eur(c.total),'font-weight="700"');
+  if(c.comp>.5&&y(c.ss)-y(c.total)>17)g+=`<text x="${mid(3)}" y="${(y(c.ss)+y(c.total))/2+5}" text-anchor="middle" font-size="${small?13:15}" font-weight="700" fill="#1d0800">${small?eur(c.comp):'TAP '+eur(c.comp)}</text>`;
+  names.forEach((t,i)=>{g+=`<text x="${mid(i)}" y="${ground+25}" text-anchor="middle" fill="#fff" font-size="${small?13:16}">${t}</text>`;});
+  [['P2'],['+'+Math.round(c.bonus)+' %'],['92 % da RR'+s.cap],[num(c.pct*100)+' % da base']].forEach(([t],i)=>{if(!small||i<3)g+=`<text x="${mid(i)}" y="${ground+45}" text-anchor="middle" fill="#fff" opacity=".85" font-size="13">${i===3&&c.comp<.5?'acima da garantia':t}</text>`;});
+  // avião, por cima do total
+  const k=small?.62:1,px=mid(3),py=y(c.total)-(small?42:58);
+  g+=`<g transform="translate(${px} ${py}) scale(${k}) rotate(-7)"><path d="M-52 2C-52-6-40-8-30-8H34C48-8 58-2 58 3 58 7 48 9 34 9H-34C-46 9-52 6-52 2Z" fill="#fff"/><path d="M-52 2C-52 6-46 9-34 9H34C48 9 58 7 58 3H-52Z" fill="#c9dcef"/><path d="M-50-4-62-30H-50L-32-7Z" fill="#f4502a"/><path d="M6 3-22 26H-10L26 3Z" fill="#9dbbd9"/><path d="M44-6C50-5 54-2 56 0H45Z" fill="#0b2c55"/></g>`;
+  svg.innerHTML=g;
+}
+function animate(target,s){
+  cancelAnimationFrame(frame);
+  const from=shown,keys=['P2','bonus','raw','top','ss','comp','total','gar','pct'];
+  if(!from||matchMedia('(prefers-reduced-motion:reduce)').matches){shown={...target};drawProfile(shown,s);return;}
+  const start=performance.now();
+  const tick=now=>{const t=Math.min(1,(now-start)/420),e=1-(1-t)**3;shown={...target};for(const k of keys)shown[k]=from[k]+(target[k]-from[k])*e;drawProfile(shown,s);if(t<1)frame=requestAnimationFrame(tick);};
+  frame=requestAnimationFrame(tick);
+}
+const list=(title,rows,use)=>`<dl class="${use?'use':''}"><h3>${title}</h3>${rows.map(([k,v,t])=>`<div class="${t?'tot':''}"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+const bars=rows=>{const max=Math.max(...rows.map(r=>r[1]));return rows.map(([k,v,on,t])=>`<div class="row ${on?'on':''}"><span>${k}</span><b>${t||eur(v)}</b><i><u style="width:${max?v/max*100:0}%"></u></i></div>`).join('');};
+const SAL=Array.from({length:40},(_,i)=>26+i*1.35+(i>28?(i-28)*2.3:0)+[0,3,-2,4,-3][i%5]);
+SAL[32]-=26;SAL[33]-=27;
+const best=SAL.map((v,i)=>[v,i]).slice(-15).sort((a,b)=>b[0]-a[0]).slice(0,10).map(x=>x[1]);
+function drawCareer(){const all=$('car2').checked,m=Math.max(...SAL);$('car').innerHTML=SAL.map((v,i)=>`<i class="${all||best.includes(i)?'on':''}" style="height:${v/m*100}%"></i>`).join('');}
+
+function render(){
+  const s=read(),c=calc(s);
+  $('oRB').textContent=eur(s.rb);$('oR1').textContent=eur(s.r1);$('oR2').textContent=eur(s.r2);$('oY').textContent=s.y;$('oB').textContent=plural(s.buy,'ano','anos');$('oM').textContent=eur(s.m);$('oL').textContent=eur(s.l);
+  $('oT').textContent=eur(c.total)+' por mês';
+  animate(c,s);
+  const over=c.years-40;
+  $('ageCalc').innerHTML=`${s.y} anos${s.buy?' + '+plural(s.buy,'comprado','comprados'):''} = ${c.years}. São ${over} acima de 40, ou seja, ${4*over} meses a menos${4*over>60?' (o máximo é 60)':''}.`;
+  const p=(300-c.early*5)/3;
+  $('age').innerHTML=`<i></i><u style="left:${p}%;right:0"></u><strong style="${p>50?'right:0':'left:'+p+'%'}">Acesso aos ${ageText(c.early)}</strong>`+[60,61,62,63,64,65].map((a,i)=>`<span class="${i===5?'end':''}" style="left:${i*20}%">${a}</span>`).join('');
+  $('oP2').textContent=eur(c.P2,2);
+  const parts=slices(s.r2);let last='';
+  $('slices').innerHTML=bars(parts.filter(x=>x.amount>0).map(x=>[(x.to===Infinity?'Acima de '+num(x.from)+' IAS':x.from?'De '+num(x.from)+' a '+num(x.to)+' IAS':'Até '+num(x.to)+' IAS')+' · '+num(x.rate*100,2)+' % por ano',x.value,0,eur(x.value,2)]));
+  $('cells').innerHTML=Array.from({length:25},(_,i)=>`<i class="${i<20?'a':i<20+c.extra?'b':''}"></i>`).join('');
+  $('oG').textContent=eur(c.gar);$('gCalc').textContent=`3,2 % × (20 + ${c.extra}) = ${num(c.pct*100)} % de ${eur(s.rb)}`;
+  $('oC').textContent=eur(c.comp);$('cCalc').textContent=c.comp>0?`${eur(c.gar)} − ${eur(c.ss)} de pensão`:`A pensão (${eur(c.ss)}) já passa a garantia.`;
+  const cap=n=>{const x=calc(s,s.buy,n);return list('Teto sobre a RR'+n,[['Pensão com a bonificação',eur(x.raw)],['92 % da RR'+n,eur(x.top)],['Pensão da Segurança Social',eur(x.ss)],['Complemento da TAP',eur(x.comp)],['Total por mês',eur(x.total),1]],s.cap===n);};
+  $('caps').innerHTML=cap(2)+cap(1);
+  $('oX').textContent=eur(c.premium);$('xCalc').textContent=`${plural(c.full,'ano completo','anos completos')} · ${c.months} meses × ${eur(s.rb)}`;
+  $('blocks').innerHTML=[['Base',16,'base'],...[6,5,4,3,2].map((m,i)=>[(i+1)+'.º ano',m,i<c.full?'on':''])].map(([k,m,k2])=>`<div class="${k2}"><i style="height:${24+m*9.6}px">${m}</i>${k}</div>`).join('');
+  const z=calc(s,0),gain=c.total-z.total,prem=c.premium-z.premium;
+  $('buyText').textContent=s.buy===0?'Escolhe os anos comprados na barra de baixo para comparar.':
+    `Com ${plural(s.buy,'ano comprado','anos comprados')}, o acesso passa dos ${ageText(z.early)} para os ${ageText(c.early)}. `+(Math.abs(c.ss-z.ss)<.5?'A pensão da Segurança Social fica igual, porque já está no teto. ':'A pensão da Segurança Social sobe '+eur(c.ss-z.ss)+'. ')+(gain>.5||prem>0?`Ganha-se ${eur(gain)} por mês e ${eur(prem)} no prémio.`:'Neste exemplo, não se ganha nada.');
+  const side=(t,x,u)=>list(t,[['Anos contados',x.years],['Idade de acesso',ageText(x.early)],['Pensão da Segurança Social',eur(x.ss)],['Complemento da TAP',eur(x.comp)],['Acréscimos do prémio',eur(x.premium)],['Total por mês',eur(x.total),1]],u);
+  $('buyCmp').innerHTML=side('Sem comprar',z,0)+side(s.buy?'Com '+plural(s.buy,'ano comprado','anos comprados'):'Com compra',c,1);
+  const n=s.buy||1;
+  $('cost').innerHTML=`<h3>Custo de ${plural(n,'ano','anos')}</h3>`+bars([['20 % da média da carreira',.2*s.m*n,1],['26,9 % da média da carreira',.269*s.m*n],['26,9 % dos últimos 12 meses',.269*s.l*n]])+'<p class="sub">A primeira leitura parece a mais provável, porque a lei dos pilotos tem uma regra própria. Falta a confirmação do CNP.</p>';
+}
+const pages=[...document.querySelectorAll('section[id]')];
+const current=()=>{let k=0;pages.forEach((e,i)=>{if(e.getBoundingClientRect().top<innerHeight*.4)k=i;});if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)k=pages.length-1;return k;};
+const place=()=>{const k=current();$('where').textContent=(k+1)+' de '+pages.length;$('prev').disabled=k===0;$('next').disabled=k===pages.length-1;};
+const go=d=>{const e=pages[Math.max(0,Math.min(pages.length-1,current()+d))];e.scrollIntoView();};
+$('prev').addEventListener('click',()=>go(-1));$('next').addEventListener('click',()=>go(1));
+addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='ArrowRight'){e.preventDefault();go(1);}if(e.key==='ArrowLeft'){e.preventDefault();go(-1);}});
+addEventListener('scroll',place,{passive:true});
+document.querySelectorAll('input').forEach(e=>e.addEventListener('input',e.name==='car'?drawCareer:render));
+const ro=new ResizeObserver(()=>{if(shown)drawProfile(shown,read());place();});ro.observe($('prof'));
+drawCareer();render();place();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
