@@ -381,6 +381,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 @media print{#viewSetup .dock,:is(#viewSetup,#simBody) .rail,:is(#viewSetup,#simBody) .actions{display:none}}
 .termHelp{color:inherit;text-decoration:underline dotted;text-decoration-color:currentColor;text-underline-offset:.2em;text-decoration-thickness:1px;cursor:help;white-space:nowrap}
 .termHelp.termInControl{cursor:inherit}
+.termHelp.termPhrase{white-space:normal}
 .termHelp:hover,.termHelp:focus-visible,.termHelp[aria-describedby]{background:rgba(38,173,153,.18);border-radius:3px}
 .termHelp:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 #termTip{position:fixed;z-index:10000;max-width:min(310px,calc(100vw - 20px));padding:12px 15px;border-radius:12px;background:#102d45;color:#f5fbff;font:14px/1.45 system-ui,sans-serif;box-shadow:0 6px 24px #001c3544;border:1px solid #578197}
@@ -633,6 +634,24 @@ details.specialInfo li{margin:3px 0}
 #guide .limits{margin-top:6px;padding:10px 14px;border-radius:10px;background:var(--warnbg);color:var(--ink)}
 #guide .limits h3{color:var(--warn)}
 #guide button{font-size:14px}
+#glossary{box-sizing:border-box;width:min(860px,95vw);height:min(760px,92vh);max-height:none;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 22px 22px}
+#glossary::backdrop{background:rgba(0,0,0,.52)}
+.glossaryHead{position:sticky;top:0;z-index:1;background:var(--surface);padding:20px 0 6px;border-bottom:1px solid var(--line)}
+.glossaryHead .row{justify-content:space-between;flex-wrap:nowrap}
+.glossaryHead h2{margin:0}
+.glossaryHead button{font-size:14px}
+.glossaryHead label{display:block;margin-top:10px;font-size:14px}
+.glossaryHead input{box-sizing:border-box;width:100%;margin-top:4px;font-size:16px}
+.glossaryHead .note{margin:6px 0 0}
+#glossaryList h3{margin:20px 0 4px;font-size:16px;color:var(--accent)}
+#glossaryList dl{margin:0}
+#glossaryList dl>div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:2px 20px;padding:10px 0;border-bottom:1px solid var(--line)}
+#glossaryList :is(.glossaryGroup,dl>div)[hidden]{display:none}
+#glossaryList dt{font-weight:650}
+#glossaryList dd{margin:0}
+#glossaryList dd span{display:block;margin-top:3px}
+#glossaryList dd small{display:block;margin-top:3px;color:var(--ink2);font-size:13px}
+@media(max-width:620px){#glossary{padding:0 14px 14px}.glossaryHead{padding-top:14px}#glossaryList dl>div{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){#guide .cols{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){#guide{padding:14px}#guide .cols{grid-template-columns:1fr}}
 /* Relevo (aspeto 3D): placas salientes, mostradores encovados e botões que afundam. Só no ecrã; a impressão fica igual.
@@ -1003,7 +1022,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
 </main>
 
 <dialog id="guide" aria-labelledby="guideTitle">
-  <div class="row"><h2 id="guideTitle">Guia de utilização</h2><span class="guideActions"><a id="calcSources" href="https://luisr320.github.io/simulador-reforma/calculos.html" target="_blank" rel="noopener">Ver a origem dos cálculos</a><form method="dialog"><button autofocus>Fechar</button></form></span></div>
+  <div class="row"><h2 id="guideTitle">Guia de utilização</h2><span class="guideActions"><a id="calcSources" href="https://luisr320.github.io/simulador-reforma/calculos.html" target="_blank" rel="noopener">Ver a origem dos cálculos</a><button id="openGlossary" type="button" aria-haspopup="dialog" aria-controls="glossary">Glossário</button><form method="dialog"><button autofocus>Fechar</button></form></span></div>
   <p class="lead">Estima a pensão da Segurança Social e os benefícios do Anexo 2 do acordo TAP/SPAC para pilotos. Serve para planear. Os valores são estimativas e os teus dados não saem do teu computador.</p>
   <div class="save">
     <h3>Guardar a informação</h3>
@@ -1042,6 +1061,14 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
     <h3>O que o simulador não faz</h3>
     <p>Não determina o direito à reforma e não substitui o requerimento ao CNP, à TAP ou à CGA. Algumas interpretações dependem de confirmação oficial: a idade pessoal de acesso e o efeito da bonificação, o limite de 92 %, e o início dos acréscimos do prémio. A leitura de recibos foi afinada para os da TAP. <strong>Antes de decidires a reforma, comprar tempo (art. 6.º do DL 156/2009) ou resgatar o prémio, confirma por escrito com o CNP, a TAP e o SPAC.</strong></p>
   </div>
+</dialog>
+<dialog id="glossary" aria-labelledby="glossaryTitle">
+  <div class="glossaryHead">
+    <div class="row"><h2 id="glossaryTitle">Glossário</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
+    <label for="glossarySearch">Procurar um termo</label><input id="glossarySearch" type="search" autocomplete="off" placeholder="Por exemplo: teto, RR2, jubileu">
+    <p class="note" id="glossaryCount" aria-live="polite"></p>
+  </div>
+  <div id="glossaryList"></div>
 </dialog>
 <dialog id="legacy" aria-labelledby="legacyTitle">
   <h2 id="legacyTitle">Dados antigos neste navegador</h2>
@@ -1166,7 +1193,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.45.0</footer>
+<footer id="appVersion">Ver. 0.46.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1824,7 +1851,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.45.0';   // atualizada por tools/version.cjs
+const APP_VERSION='0.46.0';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -5575,72 +5602,155 @@ if(typeof ResizeObserver!=='undefined'){
   window.addEventListener('resize',reserve);
   reserve();
 }
-// Glossário comum à configuração e aos resultados. Não altera os valores dos campos.
+// Glossário: uma só lista para a janela «Glossário» e para as explicações que aparecem ao tocar num termo. Não altera os valores dos campos.
+// n: chave (a sigla, tal como se escreve); h: título; d: o que é; u: para que serve na conta; f: de onde vem;
+// m: expressões que também se sublinham, só a primeira vez em cada página. Sem «n» em maiúsculas, a entrada não é sigla (s:0).
+const GLOSSARY=[
+  ['Segurança Social',[
+    {n:'carreira',s:0,h:'Carreira contributiva',d:'Anos com descontos registados na Segurança Social.',u:'No valor da pensão contam no máximo 40 anos. Os que passarem de 40 baixam a idade de acesso.',f:'DL 187/2007, art. 20.º',m:'carreira contributiva'},
+    {n:'prazo',s:0,h:'Prazo de garantia',d:'Número mínimo de anos com registos para ter direito à pensão.',u:'Na invalidez são 5 anos, ou 3 se for absoluta.',f:'DL 187/2007',m:'prazo de garantia'},
+    {n:'revalorizacao',s:0,h:'Revalorização',d:'Atualização dos salários antigos, com coeficientes publicados todos os anos.',u:'Faz-se antes de escolher os melhores anos para a RR1 e a RR2.',f:'Portaria 88/2026/1, para as pensões de 2026',m:'revalorizaç(?:ão|ões)'},
+    {n:'RR',h:'RR · Remuneração de referência',d:'Remuneração de referência. Valor mensal calculado a partir das remunerações registadas e revalorizadas.',u:'É a base da pensão. Há duas: a RR1 e a RR2.',f:'DL 187/2007, art. 28.º',m:'remuneraç(?:ão|ões) de referência'},
+    {n:'RR1',d:'Remuneração de referência da fórmula P1. Considera os 10 melhores anos dos últimos 15 com registos.',u:'Somam-se esses 10 anos e divide-se por 140. Só para quem se inscreveu antes de 2002.',f:'DL 187/2007, art. 34.º'},
+    {n:'RR2',d:'Remuneração de referência da fórmula P2. Considera a carreira contributiva, até aos 40 melhores anos.',u:'Com 40 anos, soma-se tudo e divide-se por 560. Costuma ser mais baixa do que a RR1, porque apanha o início da carreira.',f:'DL 187/2007, art. 28.º'},
+    {n:'taxa',s:0,h:'Taxa de formação',d:'Percentagem da remuneração de referência que cada ano de descontos dá à pensão.',u:'Na P1 é de 2 % por ano. Na P2 vai de 2,3 % a 2 %, por fatias da RR2.',f:'DL 187/2007, arts. 32.º e 34.º',m:'taxas? de formação'},
+    {n:'P1',d:'Primeira componente da pensão estatutária. Usa a remuneração de referência RR1 e a taxa de formação da fórmula antiga.',u:'RR1 × 2 % × anos, até 80 %.',f:'DL 187/2007, art. 34.º'},
+    {n:'P2',d:'Pensão estatutária calculada pela fórmula da carreira contributiva, com base na remuneração de referência RR2.',u:'Se a P1 for maior e as duas passarem 12 IAS, a pensão é só a P2.',f:'DL 187/2007, arts. 32.º e 101.º, n.º 3'},
+    {n:'C3',d:'Anos contributivos relevantes até 31 de dezembro de 2001. Determinam o peso de P1 na fórmula transitória.',f:'DL 187/2007, art. 33.º'},
+    {n:'C4',d:'Anos contributivos relevantes desde 1 de janeiro de 2002. Determinam o peso de P2 na fórmula transitória.',f:'DL 187/2007, art. 33.º'},
+    {n:'IAS',d:'Indexante dos Apoios Sociais. Valor de referência usado nos escalões e limites do cálculo da pensão.',u:'Em 2026 é de 537,13 €. A pensão acima de 12 IAS não é atualizada todos os anos, salvo opção em contrário na simulação.',f:'DL 187/2007, arts. 101.º e 102.º'},
+    {n:'estatutaria',s:0,h:'Pensão estatutária',d:'Pensão que resulta da fórmula, antes de penalizações e do fator de sustentabilidade.',u:'É o ponto de partida: depois entram a bonificação e o teto de 92 %, ou a penalização.',f:'DL 187/2007, arts. 32.º a 34.º',m:'pensão estatutária'},
+    {n:'teto',s:0,h:'Teto de 92 %',d:'Limite da pensão depois da bonificação: 92 % da remuneração de referência.',u:'Corta o que passar desse valor. Quando a pensão é só a P2, falta confirmar se se aplica à RR2 ou à RR1. A diferença pode ser grande.',f:'DL 187/2007, art. 37.º, n.º 6',m:'(?:teto|limite) de 92\\s%'},
+    {n:'penalizacao',s:0,h:'Penalização',d:'Corte por pedir a reforma antes da idade pessoal de acesso.',u:'Tira 0,5 % por cada mês de antecipação, para sempre. Também se perde o prémio de jubilação.',f:'DL 187/2007, art. 36.º; Anexo 2, n.º 5.2',m:'penalização'},
+    {n:'FS',h:'FS · Fator de sustentabilidade',d:'Fator de sustentabilidade. Coeficiente que ajusta a pensão nos casos em que é aplicável.',u:'Não se aplica a quem se reforma na idade pessoal ou depois. Só entra na conta se ligares essa opção.',f:'DL 187/2007, art. 35.º',m:'fator de sustentabilidade'}
+  ]],
+  ['Regras dos pilotos',[
+    {n:'IPPV',h:'IPPV · Idade pessoal',d:'Idade pessoal de acesso à pensão de velhice. Depende da carreira contributiva.',u:'65 anos, menos 4 meses por cada ano de carreira acima de 40, até ao mínimo de 60. A partir daí não há penalização.',f:'DL 156/2009, art. 4.º; DL 187/2007, art. 20.º, n.º 8',m:'idade pessoal(?: de acesso)?'},
+    {n:'bonificacao',s:0,h:'Bonificação',d:'Aumento dado aos pilotos. Usa-se para duas coisas: os anos a mais na carreira (arts. 5.º e 6.º) e a subida de 1 % por mês de trabalho depois da idade pessoal (art. 9.º).',u:'Os anos a mais baixam a idade de acesso. O 1 % por mês sobe a pensão, até ao teto de 92 %.',f:'DL 156/2009, arts. 5.º, 6.º e 9.º',m:'bonificaç(?:ão|ões)'},
+    {n:'extra',s:0,h:'Tempo extra de piloto',d:'Anos que o Estado soma à carreira sem custo: 15 % do tempo como piloto para quem tem 15 anos até 2001, ou 10 % para os restantes inscritos até 1-06-2007.',u:'Baixa a idade pessoal. Falta o CNP confirmar por escrito que conta para essa idade.',f:'DL 156/2009, art. 5.º',m:'tempo extra'},
+    {n:'compra',s:0,h:'Compra de tempo',d:'Anos a mais que se podem juntar à carreira, pagando as contribuições.',u:'Pode antecipar a idade pessoal. O preço e quem o paga têm de ser confirmados pelo CNP e pela TAP.',f:'DL 156/2009, art. 6.º; Anexo 2, n.º 4',m:'compra de tempo|comprar tempo|tempo comprado'},
+    {n:'faltas',s:0,h:'Faltas',d:'Dias sem registo na Segurança Social depois da idade pessoal.',u:'Descontam nos meses de bonificação. Cada mês pede 30 dias.',f:'Critério do CNP segundo o SPAC'},
+    {n:'licenca',s:0,h:'Perda de licença',d:'Perda definitiva da licença de voo, por certificação médica aeronáutica.',u:'Dá direito a reforma por invalidez. Vê-se na página «Perda de licença», à parte da reforma normal.',f:'DL 156/2009, art. 3.º',m:'perda d[ae] licença'},
+    {n:'relativa',s:0,h:'Invalidez relativa',d:'Incapacidade para a própria profissão. É o caso da perda de licença de voo.',f:'DL 187/2007, arts. 14.º a 16.º',m:'invalidez relativa'},
+    {n:'absoluta',s:0,h:'Invalidez absoluta',d:'Incapacidade para qualquer trabalho.',f:'DL 187/2007, arts. 14.º a 16.º',m:'invalidez absoluta'}
+  ]],
+  ['Vencimento e benefícios da TAP',[
+    {n:'RB',h:'RB · Remuneração base',d:'Remuneração base mensal na companhia. Soma os vencimentos de categoria, exercício e senioridade.',u:'É sobre ela que se calculam o complemento e o prémio de jubilação.',f:'Anexo 2, n.º 3.6',m:'remuneração (?:de )?base'},
+    {n:'VB',h:'VB · Vencimento de categoria',d:'Vencimento de categoria. Parcela da remuneração base identificada pela rubrica 1001 no recibo TAP.',f:'Recibo de vencimento'},
+    {n:'VE',h:'VE · Anuidades técnicas',d:'Vencimento de exercício. Corresponde às anuidades técnicas no recibo TAP.',u:'Cada ano na função dá uma anuidade, de cerca de 2 % do vencimento de categoria. O máximo é 32, ou 33 com a adicional de 2024.',f:'Acordo de empresa, Regulamento de Remunerações, cláusula 4.ª',m:'anuidades?(?: técnicas?)?'},
+    {n:'VS',h:'VS · Senioridades',d:'Vencimento de senioridade. Parcela da remuneração base associada à senioridade do piloto.',u:'Cada senioridade vale 1,5 % do vencimento de categoria.',f:'Acordo de empresa, Regulamento de Remunerações, cláusula 5.ª',m:'senioridades?'},
+    {n:'largada',s:0,h:'Largada',d:'Data em que o piloto acaba a formação e começa a exercer a função, como copiloto ou como comandante.',u:'Serve para saber quando entram as anuidades e as senioridades.',m:'largadas?'},
+    {n:'antiguidade',s:0,h:'Antiguidade (n)',d:'Anos de serviço na TAP, da admissão até à reforma.',u:'Na pensão garantida contam no máximo 20. São precisos pelo menos 10 para ter complemento.',f:'Anexo 2, n.os 2 e 3.7.1',m:'antiguidade'},
+    {n:'n′',h:'Anos adicionais (n′)',d:'Anos trabalhados depois da idade pessoal de acesso.',u:'Somam-se à antiguidade. Cada um vale mais 3,2 % na pensão garantida.',f:'Anexo 2, n.º 3.7.1; BTE 32/2026'},
+    {n:'garantida',s:0,h:'Pensão garantida',d:'Valor mensal que a TAP garante, somando as pensões públicas e o complemento.',u:'3,2 % da remuneração base por cada ano (n + n′), entre 40 % e 80 %.',f:'Anexo 2, n.º 3.7.1',m:'pensão garantida'},
+    {n:'complemento',s:0,h:'Complemento da TAP',d:'O que a TAP paga por mês, além da pensão da Segurança Social.',u:'É a pensão garantida menos as pensões da Segurança Social e da CGA. Se estas já passarem a garantia, é zero.',f:'Anexo 2, n.º 3.7.1',m:'complementos?(?! especial)(?: da TAP)?'},
+    {n:'completa',s:0,h:'Pensão completa',d:'Data em que a carreira chega a 40 anos, já com o tempo extra de piloto.',u:'O prémio de jubilação só existe a partir dela. A data certa é a que os RH confirmarem.',f:'Anexo 2, n.os 5.2 e 9',m:'pensão completa'},
+    {n:'jubileu',s:0,h:'Prémio de jubilação (jubileu)',d:'Valor pago de uma vez pela TAP a quem se reforma sem penalização e com pensão completa.',u:'São 16 meses de remuneração base, mais os acréscimos.',f:'Anexo 2, n.º 5.2',m:'prémio de jubilação|jubileu'},
+    {n:'acrescimos',s:0,h:'Acréscimos do prémio',d:'Meses que se juntam ao prémio por cada ano completo de trabalho a mais: 6, 5, 4, 3 e 2.',u:'Ao fim de cinco anos são 20 meses. Falta a TAP confirmar em que data começam a contar.',f:'Anexo 2, n.º 5.2',m:'acréscimos'},
+    {n:'adiantamento',s:0,h:'Adiantamento do prémio (resgate)',d:'Parte do prémio de jubilação recebida antes da reforma, paga pela seguradora.',u:'O que já recebeste desconta-se no prémio. Depois do resgate não há indemnização por perda de licença.',f:'Anexo 2, n.º 5.3',m:'adiantamento|resgate'},
+    {n:'indemnizacao',s:0,h:'Indemnização por perda de licença',d:'Valor pago de uma vez a quem perde a licença ao serviço de voo.',u:'Vai de 1 a 60 meses de remuneração base, conforme a idade e os anos de serviço.',f:'RRRGS, Anexo 2-A e cláusula 20.ª'},
+    {n:'prereforma',s:0,h:'Pré-reforma',d:'Acordo com a companhia para deixar de trabalhar antes da reforma.',u:'Muda a remuneração base que se usa no complemento e tira a indemnização por perda de licença.',f:'BTE 3/2026',m:'pré-reforma'},
+    {n:'especial',s:0,h:'Regime especial 9.1',d:'Regras próprias para três casos: pensão de outro regime, início como piloto depois dos 29 anos, ou pensão do regime unificado.',u:'Muda os anos adicionais e, nalguns casos, a data da pensão completa. Não muda a pensão da Segurança Social.',f:'Anexo 2, n.º 9',m:'regime (?:especial )?(?:do n\\.º )?9\\.1'}
+  ]],
+  ['Documentos e dados',[
+    {n:'recibo',s:0,h:'Recibo de vencimento',d:'Documento mensal da TAP com as três parcelas da remuneração base e os descontos.',u:'Dá a remuneração base e completa o ano em curso.'},
+    {n:'anual',s:0,h:'Extrato anual',d:'Lista de salários e dias declarados à Segurança Social em cada ano.',u:'É a base da RR1, da RR2 e da contagem dos anos.',f:'Segurança Social Direta',m:'extrato anual'},
+    {n:'mensal',s:0,h:'Extrato mensal',d:'Dias declarados à Segurança Social em cada mês.',u:'Serve só para contar as faltas depois da idade pessoal.',f:'Segurança Social Direta',m:'extrato mensal'},
+    {n:'corrigidos',s:0,h:'Dias corrigidos',d:'Dias que escreves à mão para substituir os do extrato num ano.',u:'Usa-se só se souberes que o extrato conta dias a mais ou a menos. No ano do extrato parcial, valem até ao último mês desse extrato.'},
+    {n:'diaspiloto',s:0,h:'Dias como piloto',d:'Dias de descontos de cada ano em que trabalhaste como piloto. Não são dias de voo.',u:'Servem para calcular o tempo extra de piloto.'},
+    {n:'diligencias',s:0,h:'Diligências',d:'Pedidos a fazer às entidades, com as datas e as respostas.'},
+    {n:'PA 12',d:'Declaração de autorização a terceiros. Permite autorizar outra pessoa a consultar dados ou levantar documentos.'},
+    {n:'IRS',d:'Imposto sobre o Rendimento das Pessoas Singulares. Entra na estimativa do rendimento líquido.'}
+  ]],
+  ['Entidades e textos legais',[
+    {n:'SS',d:'Segurança Social. Gere os registos de contribuições e as pensões do regime geral.'},
+    {n:'CNP',d:'Centro Nacional de Pensões. É o serviço da Segurança Social que analisa e atribui pensões.'},
+    {n:'CGA',d:'Caixa Geral de Aposentações. Gere o regime de aposentação de subscritores da Administração Pública.'},
+    {n:'FA',d:'Força Aérea. O tempo de serviço indicado deve ser conferido com a certidão.'},
+    {n:'AT',d:'Autoridade Tributária e Aduaneira.'},
+    {n:'SPAC',d:'Sindicato dos Pilotos da Aviação Civil.'},
+    {n:'RH',d:'Recursos Humanos. Departamento da companhia que pode confirmar as datas e condições do acordo.'},
+    {n:'AE',d:'Acordo de empresa. Define as condições de trabalho acordadas entre a empresa e o sindicato.'},
+    {n:'RRRGS',d:'Regulamento de Remunerações, Reformas e Garantias Sociais. O Anexo 2 trata dos benefícios de reforma abrangidos pelo acordo.'},
+    {n:'anexo2',s:0,h:'Anexo 2',d:'Parte do acordo com o complemento, a compra de tempo e o prémio de jubilação.',u:'Aplica-se a quem foi admitido na TAP até 2007 e já era piloto em 31-05-2007.',f:'Acordo de empresa, RRRGS, cláusula 17.ª'},
+    {n:'BTE',d:'Boletim do Trabalho e Emprego. Publica os acordos de empresa.'},
+    {n:'DL',d:'Decreto-Lei. O número e o ano identificam o diploma legal.'}
+  ]],
+  // Sem grupo: explicam-se ao tocar, mas não entram na janela, porque não ajudam a perceber a reforma.
+  ['',[
+    {n:'PDF',d:'Portable Document Format. Formato dos documentos que podes importar ou descarregar.'},
+    {n:'HTML',d:'HyperText Markup Language. O ficheiro do simulador abre diretamente no navegador.'},
+    {n:'JSON',d:'JavaScript Object Notation. Formato do ficheiro que guarda o perfil e permite recuperá-lo.'},
+    {n:'MB',d:'Megabyte. Unidade de tamanho de um ficheiro.'},
+    {n:'OBS',d:'Observações. Campo do documento onde podem constar indicações adicionais.'},
+    {n:'TC',d:'Tribunal Constitucional.'},{n:'DN',d:'Diário de Notícias.'},{n:'RTP',d:'Rádio e Televisão de Portugal.'},
+    {n:'APCMC',d:'Associação Portuguesa dos Comerciantes de Materiais de Construção.'}
+  ]]
+];
+// Explicação de um termo: não repete o que o título já diz e não deixa partir «92 %» na mudança de linha.
+const glossaryText=t=>{const first=t.d.split('. ')[0];return (t.h?.includes(first)?t.d.slice(first.length+2):t.d).replace(/ %/g,'\u00a0%');};
+// Janela «Glossário»: os termos por tema, com pesquisa sem distinguir maiúsculas nem acentos.
+function installGlossaryWindow(){
+  if(typeof MutationObserver==='undefined')return;
+  const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  $('glossaryList').innerHTML=GLOSSARY.filter(([group])=>group).map(([group,list])=>'<div class="glossaryGroup"><h3>'+group+'</h3><dl>'+list.map(t=>
+    '<div><dt>'+(t.h||t.n)+'</dt><dd>'+glossaryText(t)+(t.u?' <span>'+t.u.replace(/ %/g,'\u00a0%')+'</span>':'')+(t.f?'<small>'+t.f+'</small>':'')+'</dd></div>').join('')+'</dl></div>').join('');
+  const rows=[...$('glossaryList').querySelectorAll('dl>div')].map(el=>[el,plain(el.textContent)]);
+  const filter=()=>{
+    const words=plain($('glossarySearch').value).split(/\s+/).filter(Boolean);let shown=0;
+    for(const [el,text] of rows){const ok=words.every(w=>text.includes(w));el.hidden=!ok;if(ok)shown++;}
+    for(const section of $('glossaryList').children)section.hidden=!section.querySelector('dl>div:not([hidden])');
+    $('glossaryCount').textContent=!shown?'Nenhum termo com essa pesquisa.':shown===1?'1 termo':shown+' termos';
+  };
+  $('glossarySearch').addEventListener('input',filter);
+  $('openGlossary').addEventListener('click',()=>{$('glossarySearch').value='';filter();$('glossary').showModal();$('glossary').scrollTop=0;});
+  filter();
+}
+installGlossaryWindow();
+// Explica os termos ao passar o rato, ao tocar ou com o teclado, na configuração e nos resultados.
 function installGlossary(){
   if(typeof MutationObserver==='undefined')return;
-  const terms={
-    SS:'Segurança Social. Gere os registos de contribuições e as pensões do regime geral.',
-    CNP:'Centro Nacional de Pensões. É o serviço da Segurança Social que analisa e atribui pensões.',
-    CGA:'Caixa Geral de Aposentações. Gere o regime de aposentação de subscritores da Administração Pública.',
-    FA:'Força Aérea. O tempo de serviço indicado deve ser conferido com a certidão.',
-    SPAC:'Sindicato dos Pilotos da Aviação Civil.',
-    RH:'Recursos Humanos. Departamento da companhia que pode confirmar as datas e condições do acordo.',
-    AE:'Acordo de empresa. Define as condições de trabalho acordadas entre a empresa e o sindicato.',
-    RRRGS:'Regulamento de Remunerações, Reformas e Garantias Sociais. O Anexo 2 trata dos benefícios de reforma abrangidos pelo acordo.',
-    BTE:'Boletim do Trabalho e Emprego. Publica os acordos de empresa.',
-    DL:'Decreto-Lei. O número e o ano identificam o diploma legal.',
-    IAS:'Indexante dos Apoios Sociais. Valor de referência usado nos escalões e limites do cálculo da pensão.',
-    IRS:'Imposto sobre o Rendimento das Pessoas Singulares. Entra na estimativa do rendimento líquido.',
-    IPPV:'Idade pessoal de acesso à pensão de velhice. Depende da carreira contributiva.',
-    RR:'Remuneração de referência. Valor mensal calculado a partir das remunerações registadas e revalorizadas.',
-    RR1:'Remuneração de referência da fórmula P1. Considera os 10 melhores anos dos últimos 15 com registos.',
-    RR2:'Remuneração de referência da fórmula P2. Considera a carreira contributiva, até aos 40 melhores anos.',
-    P1:'Primeira componente da pensão estatutária. Usa a remuneração de referência RR1 e a taxa de formação da fórmula antiga.',
-    P2:'Pensão estatutária calculada pela fórmula da carreira contributiva, com base na remuneração de referência RR2.',
-    C3:'Anos contributivos relevantes até 31 de dezembro de 2001. Determinam o peso de P1 na fórmula transitória.',
-    C4:'Anos contributivos relevantes desde 1 de janeiro de 2002. Determinam o peso de P2 na fórmula transitória.',
-    FS:'Fator de sustentabilidade. Coeficiente que ajusta a pensão nos casos em que é aplicável.',
-    RB:'Remuneração base mensal na companhia. Soma os vencimentos de categoria, exercício e senioridade.',
-    VB:'Vencimento de categoria. Parcela da remuneração base identificada pela rubrica 1001 no recibo TAP.',
-    VE:'Vencimento de exercício. Corresponde às anuidades técnicas no recibo TAP.',
-    VS:'Vencimento de senioridade. Parcela da remuneração base associada à senioridade do piloto.',
-    'PA 12':'Declaração de autorização a terceiros. Permite autorizar outra pessoa a consultar dados ou levantar documentos.',
-    'PDF':'Portable Document Format. Formato dos documentos que podes importar ou descarregar.',
-    HTML:'HyperText Markup Language. O ficheiro do simulador abre diretamente no navegador.',
-    JSON:'JavaScript Object Notation. Formato do ficheiro que guarda o perfil e permite recuperá-lo.',
-    MB:'Megabyte. Unidade de tamanho de um ficheiro.',
-    OBS:'Observações. Campo do documento onde podem constar indicações adicionais.',
-    TC:'Tribunal Constitucional.',DN:'Diário de Notícias.',RTP:'Rádio e Televisão de Portugal.',
-    AT:'Autoridade Tributária e Aduaneira.',APCMC:'Associação Portuguesa dos Comerciantes de Materiais de Construção.'
-  };
-  const pattern=new RegExp('(?<![\\p{L}\\p{N}_])('+Object.keys(terms).join('|')+')(?![\\p{L}\\p{N}_])','gu');
+  const entries=GLOSSARY.flatMap(([,list])=>list),terms=Object.fromEntries(entries.map(t=>[t.n,t]));
+  // As siglas procuram-se tal como se escrevem; as expressões, com ou sem maiúscula inicial.
+  const phrases=entries.filter(t=>t.m).map(t=>[t.n,t.m.split(/\|(?![^(]*\))/).map(x=>/^\p{Ll}/u.test(x)?'['+x[0].toUpperCase()+x[0]+']'+x.slice(1):x.replace(/^\(\?:teto\|limite\)/,'(?:[Tt]eto|[Ll]imite)')).join('|')]);
+  const phraseTests=phrases.map(([n,m])=>[n,new RegExp('^(?:'+m+')$','u')]);
+  const pattern=new RegExp('(?<![\\p{L}\\p{N}_])('+[...phrases.map(x=>x[1]),...entries.filter(t=>t.s!==0).map(t=>t.n).sort((a,b)=>b.length-a.length)].join('|')+')(?![\\p{L}\\p{N}_])','gu');
   const tip=document.createElement('div');
   tip.id='termTip';tip.hidden=true;tip.setAttribute('role','tooltip');
   document.body.append(tip);
-  const skip='script,style,svg,template,textarea,select,.termHelp,#termTip,[contenteditable],#hTitle';
+  const skip='script,style,svg,template,textarea,select,.termHelp,#termTip,#glossary,[contenteditable],#hTitle';
+  const plainPlaces='button,a,summary,label,h1,h2,h3,h4,th,.cap,.hero,[role="button"]',pages='#setupBody>*,#resultsBody>*,body>dialog';
   function decorate(text){
     const parent=text.parentElement;
-    if(!parent||parent.closest(skip)||!/[A-Z]{2}|[PC][1-4]/.test(text.data))return;
-    const matches=[...text.data.matchAll(pattern)];
+    if(!parent||parent.closest(skip)||text.data.length<2)return;
+    // Uma expressão sublinha-se só na primeira vez em cada página, e nunca em botões, títulos ou nomes de campos.
+    const own=parent.closest(plainPlaces)?null:parent.closest(pages),seen=new Set();
+    const page=own&&(resultSections.find(([,,ids])=>ids.includes(own.id))?.[2].map($)||[own]);
+    const matches=[...text.data.matchAll(pattern)].filter(m=>{
+      if(terms[m[0]]&&terms[m[0]].s!==0)return true;
+      const key=phraseTests.find(x=>x[1].test(m[0]))[0];
+      if(!page||seen.has(key)||page.some(e=>e.querySelector('.termHelp[data-term="'+key+'"]')))return false;
+      seen.add(key);m.term=key;return true;
+    });
     if(!matches.length)return;
     const fragment=document.createDocumentFragment();
     const control=parent.closest('button,a,summary,[role="button"],label.btn');
     let from=0;
     for(const m of matches){
-      const key=m[0],term=document.createElement('abbr');
+      const word=m[0],key=m.term||word,term=document.createElement(m.term?'span':'abbr');
       fragment.append(text.data.slice(from,m.index));
-      term.className='termHelp';term.textContent=key;
+      term.className=m.term?'termHelp termPhrase':'termHelp';term.textContent=word;
       term.dataset.term=key;
       if(!control){
         term.tabIndex=0;
         term.setAttribute('role','button');
-        term.setAttribute('aria-label',key+' — '+terms[key]);
+        term.setAttribute('aria-label',word+' — '+terms[key].d);
       }else{
         // A área do botão ou ligação mantém a ação original.
         term.classList.add('termInControl');
-        term.setAttribute('aria-label',terms[key]);
+        term.setAttribute('aria-label',terms[key].d);
       }
-      fragment.append(term);from=m.index+key.length;
+      fragment.append(term);from=m.index+word.length;
     }
     fragment.append(text.data.slice(from));
     text.replaceWith(fragment);
@@ -5663,8 +5773,8 @@ function installGlossary(){
     if(current===el){if(lock)pinned=true;return;}
     hide();current=el;pinned=lock;
     const key=el.dataset.term;
-    const heading=document.createElement('strong');heading.textContent=key;
-    tip.replaceChildren(heading,document.createTextNode(terms[key]));
+    const heading=document.createElement('strong');heading.textContent=terms[key].h||key;
+    tip.replaceChildren(heading,document.createTextNode(glossaryText(terms[key])));
     const container=el.closest('dialog')||document.body;
     if(tip.parentNode!==container)container.append(tip);
     tip.hidden=false;el.setAttribute('aria-describedby',tip.id);
