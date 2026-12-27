@@ -434,7 +434,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
  #jubileeChoices dl{margin:auto 0 0;font-size:14px}
  #jubileeChoices dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;padding:7px 0;border-top:1px solid var(--ring)}
  #jubileeChoices dd{margin:0;font-weight:600}
- #jubileeChoices .caseText{font-size:14px;line-height:1.5}
+ #jubileeChoices .caseText{font-size:14px;line-height:1.5}#jubileeChoices>div.caseText{margin-top:18px}
  #jubileeChoices summary,#jubileeDetails summary{cursor:pointer;font-weight:600;padding:14px 0}
  #jubileeChoices .task{cursor:pointer}
  #jubileeChoices .progress{padding:10px 0}
@@ -1193,7 +1193,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.48.5</footer>
+<footer id="appVersion">Ver. 0.48.7</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1857,7 +1857,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.48.5';   // atualizada por tools/version.cjs
+const APP_VERSION='0.48.7';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -2633,7 +2633,7 @@ function computeDisability(S,date,type){
      const amount=eligible?tap.premio:0;
      return {start:tap.jubileeStart,eligible,years:eligible?tap.extras.filter(x=>x.ok).length:0,
        extra:eligible?tap.extras.reduce((a,x)=>a+(x.ok?x.months:0),0):0,
-       amount,rb:tap.RB,baseMonths:eligible?tap.premioBaseMonths:0,difference:(cents(amount)-cents(base.premio))/100,
+       amount,rb:tap.RB,baseMonths:eligible?tap.premioBaseMonths:0,penalized:pension.penalized,fullOn:tap.R<tap.Dfull?tap.Dfull:null,difference:(cents(amount)-cents(base.premio))/100,
        pension:pension.ssPaid,complement,monthly:pension.ssPaid+complement+pension.cga,cost};
    }
    const rows=[row(base,base,base.complemento,base.earned,0),
@@ -3214,25 +3214,18 @@ function renderTasks(){
        (done?'':'<button data-new-task="'+t.key+'">Registar pedido</button>')+taskLinks(t.fields)+'</div></article>';
   }).join('')+esc(S.spacContact);
 }
- // Explica a diferença entre os cenários 1 e 2 com as mesmas parcelas do valor dos cartões.
+ // Uma linha por cenário, só com a conta do valor do cartão ou com o motivo de não haver prémio. Sem comparações por palavras.
  function jubileeWhy(model){
-   const [a,b]=model.rows,paid=resgOn(S)&&!S.baseResgatada?Number(S.premioResgatado)||0:0,redeemed=resgOn(S)&&S.baseResgatada;
-   const years=(from,to)=>S.premioExtra.slice(from,to).map((item,i)=>(from+i+1)+'.º ano (+'+item.m+')').join(', ').replace(/, ([^,]*)$/,' e $1');
-   const sum=x=>{
-     if(!x.eligible)return 'sem prémio, '+eur(0,2);
-     const months=redeemed?x.extra:x.baseMonths+x.extra,gross=months*x.rb;
-     return (redeemed?mm(x.extra)+' meses de acréscimos':mm(x.baseMonths)+' meses de partida + '+mm(x.extra)+' de acréscimos = '+mm(months)+' meses')+' × '+eur(x.rb,2)+
-       (paid?' − '+eur(paid,2)+' já recebidos':'')+(paid>gross?', que cobrem tudo':'')+' = '+eur(x.amount,2);
+   const redeemed=resgOn(S)&&S.baseResgatada,paid=resgOn(S)&&!redeemed?Number(S.premioResgatado)||0:0;
+   const line=x=>{
+     if(!x.eligible)return 'sem prémio, porque '+[x.penalized?'a reforma teria penalização':'',x.fullOn?'a pensão completa só se forma em '+fd(x.fullOn):''].filter(Boolean).join(' e ')+'.';
+     const extra=mm(x.extra)+' meses de acréscimos ('+x.years+(x.years===1?' ano':' anos')+')',rb=' × '+eur(x.rb,2);
+     if(redeemed)return (x.extra?extra+rb+' = '+eur(x.amount,2)+'. ':'nada a receber nesta data, porque ainda não há acréscimos. ')+'Já recebeste os '+mm(x.baseMonths)+' meses de partida.';
+     const months=x.baseMonths+x.extra,gross=months*x.rb;
+     return (x.extra?mm(x.baseMonths)+' meses de partida + '+extra+' = '+mm(months)+' meses':mm(months)+' meses de partida, sem acréscimos,')+rb+' = '+eur(gross,2)+
+       (!paid?'.':paid<gross?'. Menos os '+eur(paid,2)+' que já recebeste = '+eur(x.amount,2)+'.':'. Já recebeste '+eur(paid,2)+', por isso não há mais nada a receber.');
    };
-   const both='Cenário 1: '+sum(a)+'. Cenário 2: '+sum(b)+'. ';
-   if(!a.eligible&&!b.eligible)return 'Nos dois primeiros cenários não há prémio nesta data. ';
-   if(!a.eligible)return 'Sem a compra não há prémio nesta data, porque '+(model.base.penalized?'a reforma teria penalização':'a pensão completa ainda não estava formada')+'. Com a compra aceite passas a ter direito a ele'+
-     (redeemed?'. Os meses de partida já os recebeste':'')+(b.years?'. Os acréscimos são do '+years(0,b.years):'')+'. '+both;
-   const delta=b.extra-a.extra,sameRB=cents(a.rb)===cents(b.rb);
-   if(!delta&&sameRB)return 'Os dois primeiros cenários têm o mesmo número de meses. ';
-   if(delta>0&&sameRB&&Math.abs(b.amount-a.amount-delta*a.rb)<.005)return 'Na hipótese de compra aceite, passas de '+mm(a.extra)+' para '+mm(b.extra)+' meses adicionais. O aumento resulta do '+years(a.years,b.years)+'. Cada mês vale '+eur(a.rb,2)+'. ';
-   return (delta>0?'Na hipótese de compra aceite há mais '+mm(delta)+' meses adicionais. ':delta<0?'Na hipótese de compra aceite há menos '+mm(-delta)+' meses adicionais. ':'')+
-     (sameRB?'':'A remuneração base não é a mesma, porque na pré-reforma depende da data de acesso à pensão. ')+both;
+   return '<ul>'+model.rows.map((x,i)=>'<li><b>Cenário '+(i+1)+':</b> '+line(x)+'</li>').join('')+'</ul>';
  }
  function renderJubileeChoices(){
    const box=$('jubileeChoices'),model=jubileeScenarios(S);
@@ -3273,8 +3266,7 @@ function renderTasks(){
    box.innerHTML='<h3>Quanto pode mudar o meu jubileu?</h3><div class="sum">'+
      (best>0?'<b>Até mais '+eur(best,2)+' brutos</b> face ao cenário sem aquisição, antes de impostos e de eventuais custos.':'Nenhum dos cenários aumenta o jubileu bruto face à situação sem aquisição.')+
      ' São estimativas para '+fd(S.R)+'. A comparação não altera os teus dados.</div><div class="cases">'+cards+'</div>'+
-     '<p class="caseText"><b>O que explica a diferença?</b> '+
-     jubileeWhy(model)+
+     '<div class="caseText"><b>Como se chega a cada valor</b>'+jubileeWhy(model)+'</div><p class="caseText">'+
      'O jubileu é pago uma vez. '+(equalPay?'O total mensal mantém-se igual nestas três simulações. ':'A pensão pública e o complemento são calculados separadamente. Se a compra antecipar a idade pessoal de reforma, pode haver mais anos de trabalho a contar para o complemento normal. ')+
      explanation+'Se a TAP também recusar reconhecer o tempo teórico, aplica-se o cenário 1. '+(S.cga?'O total mensal inclui ainda a pensão de serviço público. ':'')+'</p>'+
      fromFullNote+
@@ -3368,14 +3360,23 @@ function purchaseText(r){
   if(S.ippvManual&&S.ippvConfirmed)return '';
   const gap=accessGap(S,r.R),plain=x=>x===1?'1 ano':x+' anos';
   if(!gap&&!(S.extraBonus>0))return '';
-  const c=compute(gap?{...S,ippvManual:''}:withPurchase(S,0,r.R),r.Rstr),diff=[];
-  if(cents(c.total)!==cents(r.total))diff.push('o total seria '+eur(c.total,2)+' por mês em vez de '+eur(r.total,2));
-  if(cents(c.premio)!==cents(r.premio))diff.push('o prémio de jubilação '+eur(c.premio,2)+' em vez de '+eur(r.premio,2));
-  const without=diff.length?', '+diff.join(' e ')+' (valores brutos).':', os valores desta data seriam os mesmos.';
-  if(!gap)return 'Estes resultados contam com '+plain(r.ssDetail.art6)+' de tempo de piloto comprado (DL 156/2009, art. 6.º). Sem a compra'+without;
-  return 'A data de acesso de '+fd(S.ippvManual)+' não está confirmada pelo CNP e é anterior à que resulta da tua carreira ('+fd(gap.estimate)+'). '+
-    (gap.years?'Para lá chegares faltam '+plain(gap.years)+', que podes comprar pelo art. 6.º do DL 156/2009. Se os vais comprar, indica '+mapNumber(gap.extraBonus,'num')+' % em Benefícios TAP. Sem a compra':
-      'Nem a compra máxima pelo art. 6.º do DL 156/2009 lá chega. Confirma a data com o CNP. Com a data estimada')+without;
+  if(!gap){
+    const c=compute(withPurchase(S,0,r.R),r.Rstr),diff=[];
+    if(cents(c.total)!==cents(r.total))diff.push('o total seria '+eur(c.total,2)+' por mês em vez de '+eur(r.total,2));
+    if(cents(c.premio)!==cents(r.premio))diff.push('o prémio de jubilação '+(diff.length?'':'seria ')+eur(c.premio,2)+' em vez de '+eur(r.premio,2));
+    return 'Estes resultados contam com '+plain(r.ssDetail.art6)+' de tempo de piloto comprado (DL 156/2009, art. 6.º). Sem a compra'+(diff.length?', '+diff.join(' e ')+' (valores brutos).':', os valores desta data seriam os mesmos.');
+  }
+  // A data escrita no perfil já vale em todas as contas: diz-se o que muda em cada escolha, com o próprio cálculo.
+  const change=patch=>{
+    const c=compute({...S,...patch},r.Rstr),diff=[];
+    if(cents(c.total)!==cents(r.total))diff.push('o total passa a '+eur(c.total,2)+' por mês');
+    if(cents(c.premio)!==cents(r.premio))diff.push('o prémio de jubilação '+(diff.length?'':'passa ')+'a '+eur(c.premio,2));
+    return diff.length?diff.join(' e ')+' (valores brutos)':'o total e o prémio não mudam';
+  };
+  const more=S.extraBonus>0?'mais ':'',where='em Reforma, «Datas indicadas pelo CNP ou pela TAP»';
+  return 'Estes valores já usam a data de acesso de '+fd(S.ippvManual)+', que está no teu perfil e o CNP ainda não confirmou. '+
+    (gap.years?'Só lá chegas se comprares '+more+plain(gap.years)+' de tempo de piloto (DL 156/2009, art. 6.º). Com a carreira que tens, a data é '+fd(gap.estimate)+'. Se vais comprar, indica '+mapNumber(gap.extraBonus,'num')+' % em Benefícios TAP: '+change({extraBonus:gap.extraBonus})+'. Se não vais comprar, apaga essa data '+where+': '+change({ippvManual:''})+'.':
+      'Nem a compra máxima de tempo de piloto (DL 156/2009, art. 6.º) lá chega: com a carreira que tens, a data é '+fd(gap.estimate)+'. Confirma-a com o CNP. Se a apagares '+where+', '+change({ippvManual:''})+'.');
 }
 function flagsFor(r){
   const flags=validateSetup(S).warns.map(x=>x.msg);
