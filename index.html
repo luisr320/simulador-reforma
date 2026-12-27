@@ -849,7 +849,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p class="note">Estimativa para planeamento. Confirma a pensão com a Segurança Social e os benefícios com a companhia.</p>
   <button id="pendingTasks"></button>
   <details id="alertsBox"><summary id="alertCount">Pontos a confirmar</summary><div id="flags"></div></details>
-  <p class="flag warn" id="purchaseNote" hidden></p>
+  <div class="flag warn" id="purchaseNote" hidden></div>
   <p class="note" id="rrNote"></p>
   <div class="grid g4" id="tiles"></div>
 
@@ -1193,7 +1193,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.48.8</footer>
+<footer id="appVersion">Ver. 0.49.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1231,7 +1231,7 @@ const DEFAULT_STATE = {
   VB:null,VE:null,VS:null,gRB:0,salaryRates:[],partialMonth:'',partialAmount:0,rem:{},days:{},reportedDays:{},pilotDays:{},continuous:false,gRem:0,
   rrMode:'career',futureI:2.2,futureII:2.2,mapDate:'',mapRem:0,rrPts:[],rrScale:1,rrRevalue:0,nMax:40,IAS:537.13,
   fsApply:false,FS:[{y:2026,f:0.8237},{y:2027,f:0.8196}],fsDefault:1,penMonthly:0.5,
-  cga:0,other:0,calDate:'',calValue:0,quociente:false,dedEsp:4587.09,
+  cga:0,other:0,calDate:'',calValue:0,calBought:'unknown',calBonus:null,simBought:'unknown',simBonus:null,quociente:false,dedEsp:4587.09,
   adiantRecebido:false,baseResgatada:false,premioResgatado:0,resgateDate:'',hrConfirmDate:'',
   resgateMonth:'',resgateConfirmed:false,
   invDate:'',invType:'rel',   // cenário «E se perder a licença?»
@@ -1595,8 +1595,10 @@ function ssSimCompare(S){
   const rem={...S.rem};
   for(const [y,v] of Object.entries(sim.years))if(+y>=sim.estFrom&&+y<R.getUTCFullYear())rem[y]=v;
   const rate=sim.inflation??S.futureI;
+  // O tempo comprado é o que a simulação já incluía. Sem resposta, usa-se o do perfil.
+  const included=simulatedPurchase(S,S.simBought,S.simBonus);
   // A simulação da SS mostra o tempo militar como anos seus: aqui entram todos na taxa.
-  const S2={...S,smoYears:faY(S),rem,R:sim.access,iasGrowth:0,futureI:rate,futureII:sim.growth??rate,art5Age:false,fixedAccess:false,ippvManual:'',calValue:0,rrMode:'career'};
+  const S2={...S,smoYears:faY(S),rem,R:sim.access,iasGrowth:0,futureI:rate,futureII:sim.growth??rate,art5Age:false,fixedAccess:false,ippvManual:'',calValue:0,rrMode:'career',extraBonus:included??S.extraBonus};
   const sc=ssSpac(S2,R),months=art9Months(S2,R),parts=careerParts(S2,R);
   // Sem os dados do Perfil (por exemplo, a data de nascimento) as contas não dão números: não há conferência possível.
   // Pressuposto do simulador: a simulação oficial mostra a pensão estatutária e o total sem o teto de 92 %.
@@ -1618,11 +1620,12 @@ function ssSimCompare(S){
   }
   const bad=rows.filter(r=>r.kind==='eur'?Math.abs(r.pct)>0.005:r.diff!==0);
   const hints=[];
+  if(included===null&&(S.extraBonus>0||S.simBought==='yes'))hints.push('Responde se a simulação já incluía tempo comprado. Até lá, a conferência usa a percentagem indicada em Benefícios TAP.');
   if(salaries.length)hints.push('Há anos com salários diferentes entre o extrato e a simulação. Confere o extrato importado.');
   if(rows[4].diff<0&&S.milService!==false&&!(Number(S.faYears)>0))hints.push('A Segurança Social conta mais anos de carreira do que o simulador. Se tiveste serviço militar ou outro regime, indica-o em Perfil: os anos extra ainda estão a 0.');
   if(rows[2].diff!==0||rows[4].diff!==0)hints.push('Os meses de bonificação ou os anos de carreira diferem: a data de acesso ou a carreira contada não coincidem.');
   if(rows.some(r=>r.kind==='eur'&&Math.abs(r.pct)>0.005)&&!salaries.length&&rows[2].diff===0&&rows[4].diff===0)hints.push('Os valores diferem sem diferenças nos salários declarados. Verifica os salários estimados e a atualização usada na simulação.');
-  return {rows,salaries,bad,hints,ok:!bad.length&&!salaries.length,access:sim.access,made:sim.made,note:'Conferência feita na data de acesso da simulação, com os mesmos pressupostos e sem a bonificação do art. 5.º.'};
+  return {rows,salaries,bad,hints,ok:!bad.length&&!salaries.length,access:sim.access,made:sim.made,note:'Conferência feita na data de acesso da simulação, com os mesmos pressupostos, sem a bonificação do art. 5.º e '+(S2.extraBonus>0?'com '+String(S2.extraBonus).replace('.',',')+' % de tempo comprado.':'sem tempo comprado.')};
 }
 function dateIssue(S,d){
   if(!isDate(d)) return 'Data inválida.';
@@ -1806,6 +1809,9 @@ function validateSetup(S){
       else if(+d.slice(0,4)<ry&&!(S.rem[+d.slice(0,4)]>0)) err('rem','Indica a remuneração anual para '+d.slice(0,4)+'.');
     }
   }
+  const missing=(bought,where)=>bought==='yes'?'Em '+where+', indica que percentagem de tempo comprado a simulação oficial incluía (até '+(40-pilotBonus(S).rate)+' %).':'Em '+where+', falta dizer se a simulação oficial já incluía tempo de piloto comprado.';
+  if(S.calValue>0&&calPurchase(S)===null) warn('calBought',missing(S.calBought,'Avançado')+' Até lá, a comparação da compra pode esconder parte do efeito na pensão.');
+  if(S.ssSim&&(S.extraBonus>0||S.simBought==='yes')&&simulatedPurchase(S,S.simBought,S.simBonus)===null) warn('simBought',missing(S.simBought,'«Confirmar dados»'));
   if(S.rrMode==='career'){
     if(S.calValue>0) warn('calValue','Em Avançado, indicaste uma pensão oficial. Esse valor está a ajustar a pensão de velhice da Segurança Social em todas as datas.');
     if(okS&&+S.ssStart.slice(0,4)<1952) err('ssStart','Não há coeficientes para o início indicado.');
@@ -1857,7 +1863,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.48.8';   // atualizada por tools/version.cjs
+const APP_VERSION='0.49.0';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -2343,11 +2349,21 @@ function ssSpac(S,R){
   return {...P,RR1,RR2,N,P1,P2,mixed,minimum,minimumYear,base,statBase,statRule,coef,bonified,central,low,high,capRR,both,capFrom,branch,keptAverage,
     ias,iasYear:iasYearAt(S,R.getUTCFullYear()),cap12,limited,rule,P2parts:N>20?accrualParts(RR2,ias):null,weights:{C3:P.W3,C4:P.W4,C:P.forRate}};
 }
+// Percentagem comprada (art. 6.º) que uma simulação oficial já incluía: 0 se nenhuma, null enquanto não houver resposta válida.
+function simulatedPurchase(S,bought,bonus){
+  if(bought==='no')return 0;
+  const v=num(bonus);
+  return bought==='yes'&&v>0&&v<=40-pilotBonus(S).rate?v:null;
+}
+const calPurchase=S=>simulatedPurchase(S,S.calBought,S.calBonus);
 function calFactor(S){
   const val=Number(S.calValue)||0; if(val<=0) return 1;
   // A simulação oficial usa o IAS em vigor: a base do ajuste não leva a subida do IAS, que se aplica depois, por cima.
   // Nem a paragem dos descontos de quem saiu: a simulação oficial foi feita com a carreira normal.
-  const S0={...S,iasGrowth:0,contribEnd:''};
+  // Com a compra incluída na simulação já respondida, o ajuste é um só para todas as hipóteses: usa essa compra, e não a de cada hipótese,
+  // nem uma data de acesso que o CNP ainda não confirmou. Sem resposta, refaz-se em cada hipótese.
+  const included=calPurchase(S);
+  const S0={...S,iasGrowth:0,contribEnd:'',...(included===null?{}:{extraBonus:included,tapOnly:S.calTapOnly??S.tapOnly,ippvManual:S.ippvConfirmed?S.ippvManual:''})};
   const d=D(S.calDate), c=ssSpac(S0,d).central*(earlyMonths(S0,d)&&S.fsApply?fsFor(S,d.getUTCFullYear()):1);
   return c>0? val/c : 1;
 }
@@ -2379,7 +2395,7 @@ function actualFullDate(S){
 }
 function tapScenario(s){
   const gap=pilotBonus(s).rate===10&&s.fiveStatus==='paid'?5:0;
-  return {...s,extraBonus:25+gap,tapOnly:true};
+  return {...s,extraBonus:25+gap,tapOnly:true,calTapOnly:s.calTapOnly??s.tapOnly};
 }
 function fullRule(s){
   const actual=actualFullDate(s), covered=tapCovered(s);
@@ -2620,7 +2636,7 @@ function computeDisability(S,date,type){
  // altera apenas os benefícios da empresa, nunca a prestação pública.
  function jubileeScenarios(s){
    if(!tapCovered(s))return null;
-   const without={...withPurchase(s,0,D(s.R)),tapOnly:true};
+   const without={...withPurchase(s,0,D(s.R)),tapOnly:true,calTapOnly:s.calTapOnly??s.tapOnly};
    const base=compute(without,s.R);
    const finance=funding(without,base.rule);
    if(base.rule.assumed||!pilotBonus(s).rate)return {base,finance,rows:[]};
@@ -3250,29 +3266,21 @@ function renderTasks(){
      line('Início dos acréscimos',x.eligible?fd(x.start):'—')+line('Anos contados (máx. 5)',x.years)+line('Meses de base adicionais',x.extra)+
      line('Segurança Social por mês',eur(x.pension,2))+line('Complemento TAP por mês',eur(x.complement,2))+
      line('Total mensal bruto',eur(x.monthly,2))+line('Compra a teu cargo',x.cost==null?'Por confirmar':eur(x.cost,2))+'</dl></article>').join('');
-   const equalPay=rows.every(x=>cents(x.monthly)===cents(rows[0].monthly));
-    const sc=model.base.ssDetail;
-    const capped=sc.bonified>sc.central&&cents(sc.central)===cents(.92*sc.capRR);
-    const maxGuarantee=model.base.gPct===S.gMax/100;
-    const samePension=rows.every(x=>cents(x.pension)===cents(rows[0].pension));
     // Limite superior: acréscimos contados desde a pensão completa. Depende de confirmação escrita da TAP.
     const fromFull=!S.jubileeManual&&!model.base.rule.special&&model.base.earned&&+model.base.Dfull<+rows[0].start?
       jubileeAward(S,model.base.Dfull,model.base.workedTo,model.base.earned,model.base.RB):null;
     const fromFullNote=fromFull&&fromFull.extra>rows[0].extra?
       '<p class="note"><b>Hipótese a confirmar com a TAP:</b> se os acréscimos contarem desde a pensão completa ('+fd(model.base.Dfull)+'), os meses adicionais passam de '+rows[0].extra+' para '+fromFull.extra+' e o jubileu bruto para '+eur(fromFull.amount,2)+' ('+(fromFull.amount>=rows[0].amount?'+':'')+eur(fromFull.amount-rows[0].amount,2)+' face ao cenário 1). Não altera a pensão nem o complemento mensal.</p>':'';
-    const explanation=equalPay&&samePension?
-      (capped?'Sem a compra, a pensão da Segurança Social já atinge o limite usado na simulação de 92% da remuneração de referência que serviu de base. ':'')+
-      (maxGuarantee?'A garantia mensal da TAP também já atingiu o máximo de '+pct(model.base.gPct,0)+' da remuneração base. ':''):'';
    box.innerHTML='<h3>Quanto pode mudar o meu jubileu?</h3><div class="sum">'+
      (best>0?'<b>Até mais '+eur(best,2)+' brutos</b> face ao cenário sem aquisição, antes de impostos e de eventuais custos.':'Nenhum dos cenários aumenta o jubileu bruto face à situação sem aquisição.')+
      ' São estimativas para '+fd(S.R)+'. A comparação não altera os teus dados.</div><div class="cases">'+cards+'</div>'+
      '<div class="caseText"><b>Como se chega a cada valor</b>'+jubileeWhy(model)+'</div><p class="caseText">'+
-     'O jubileu é pago uma vez. '+(S.calValue>0?CAL_COMPARE+' ':equalPay?'O total mensal mantém-se igual nestas três simulações. ':'A pensão pública e o complemento são calculados separadamente. Se a compra antecipar a idade pessoal de reforma, pode haver mais anos de trabalho a contar para o complemento normal. ')+
-     (S.calValue>0?'':explanation)+'Se a TAP também recusar reconhecer o tempo teórico, aplica-se o cenário 1. '+(S.cga?'O total mensal inclui ainda a pensão de serviço público. ':'')+'</p>'+
+     'O jubileu é pago uma vez. A pensão pública e o complemento são calculados separadamente, em cada cenário.'+calNote(S)+
+     ' Se a TAP também recusar reconhecer o tempo teórico, aplica-se o cenário 1. '+(S.cga?'O total mensal inclui ainda a pensão de serviço público. ':'')+'</p>'+
      fromFullNote+
      '<p class="note">'+esc(finance.status)+'. A comparação considera '+model.rate+'% adicionais apenas pelo serviço na TAP. '+(finance.pilotCost==null?'O custo pessoal da compra ainda não está confirmado. ':'')+
      (model.rate===30?' Inclui os 5% indicados como pagos pelo piloto.':'')+
-     (S.ippvManual||S.fullManual||S.jubileeManual?' As datas indicadas no perfil têm prioridade. '+(model.estimated?'A data de acesso de '+fd(S.ippvManual)+' só se atinge com tempo comprado: os cenários sem compra usam a estimativa.':'Confirma se se aplicam a cada hipótese.'):'')+
+     (S.ippvManual||S.fullManual||S.jubileeManual?' As datas indicadas no perfil têm prioridade. '+(model.estimated?'A data de acesso de '+fd(S.ippvManual)+' é anterior à estimativa sem compra: os cenários 1 e 3 usam a estimativa, '+fd(model.base.ippv)+'.':'Confirma se se aplicam a cada hipótese.'):'')+
      (S.extraBonus?' O resumo principal mantém a aquisição que registaste. A diferença acima usa como referência o cenário sem aquisição.':'')+
      ' <a href="https://diariodarepublica.pt/dr/detalhe/decreto-lei/156-2009-492405" target="_blank" rel="noopener">Artigo 6.º</a> · <a href="https://files.diariodarepublica.pt/bases_especiais/regtrab/2023/08/08/220186744.pdf#page=64" target="_blank" rel="noopener">Anexo 2 do acordo</a></p>';
  }
@@ -3325,8 +3333,8 @@ function renderTasks(){
   tile('Primeiro dia sem redução por antecipação',fd(r.ippv),accessSource(r)+(r.covered?' · Pensão completa para a parte inicial do prémio em '+fd(r.Dfull):''),fixed());
   if(r.cga) tile('CGA',eur(r.cga),'Prestação indicada no perfil',fixed());
   $('tiles').innerHTML=t.join('');
-  $('purchaseNote').textContent=purchaseText(r);
-  $('purchaseNote').hidden=!$('purchaseNote').textContent;
+  $('purchaseNote').innerHTML=purchaseHTML(r);
+  $('purchaseNote').hidden=!$('purchaseNote').innerHTML;
   const used=r.byRR&&r.byRR.find(x=>x.inUse);
   $('rrNote').textContent=r.byRR?'Cada caixa mostra também o valor com o teto de 92 % sobre a RR2 e sobre a RR1. '+
     (!used?'O valor em destaque aplica o teto à remuneração de referência que serviu de base.':used.rr==='RR2'?'Em uso está a RR2, a prática atual do CNP segundo o SPAC, que a contesta em tribunal.':
@@ -3351,32 +3359,39 @@ function accessSource(r){
   if(S.ippvManual){
     if(S.ippvConfirmed)return 'Data confirmada pelo CNP';
     const gap=accessGap(S,r.R);
-    return 'Data indicada no perfil, por confirmar com o CNP'+(gap?gap.years?'. Só se atinge comprando '+years(gap.years)+' de tempo de piloto (art. 6.º)':'. A carreira do perfil não chega a esta data':'');
+    return 'Data indicada no perfil, por confirmar com o CNP'+(gap?'. Estimativa do simulador: '+fd(gap.estimate):'');
   }
   return (S.fixedAccess?'Estimativa pela primeira data sem penalização':'Estimativa pela carreira à data da reforma')+(r.ssDetail.art6?', com '+years(r.ssDetail.art6)+' de tempo comprado':'');
 }
-// Com uma simulação oficial, a pensão fica ajustada a esse valor em todos os cenários: a comparação não mostra o efeito da compra.
-const CAL_COMPARE='A pensão da Segurança Social está ajustada à simulação oficial que indicaste em Avançado, por isso esta comparação não mostra o efeito da compra na pensão.';
-// Quanto dos valores depende de tempo comprado pelo art. 6.º, ou de uma data que a carreira ainda não permite.
-// Só factos: a data em uso, a que a carreira dá e os valores completos sem ela, com a penalização. Sem dizer que algo «não muda».
+// Junto de valores comparados: enquanto não se sabe se a simulação oficial incluía a compra, o ajuste refaz-se em cada cenário.
+const CAL_COMPARE='A pensão da Segurança Social é ajustada, em cada cenário, à simulação oficial que indicaste em Avançado. Esse ajuste pode esconder parte do efeito da compra. Para o evitar, responde em Avançado se essa simulação já incluía tempo comprado.';
+const calNote=s=>s.calValue>0&&calPurchase(s)===null?' '+CAL_COMPARE:'';
+// O que os valores em uso incluem: uma data por confirmar que os dados do perfil não dão, ou tempo comprado pelo art. 6.º.
 function purchaseText(r){
   if(S.ippvManual&&S.ippvConfirmed)return '';
-  const gap=accessGap(S,r.R),plain=x=>x===1?'1 ano':x+' anos';
-  if(!gap&&!(S.extraBonus>0))return '';
-  const values=(label,patch)=>{
-    if(S.calValue>0)return ' '+CAL_COMPARE;
-    const c=compute(patch,r.Rstr);
-    return ' '+label+': total de '+eur(c.total,2)+' por mês (em uso: '+eur(r.total,2)+')'+(r.covered?' e prémio de jubilação de '+eur(c.premio,2)+' (em uso: '+eur(r.premio,2)+')':'')+', valores brutos.'+
-      (c.penalized?' A reforma nesta data teria penalização por antecipação'+(c.earlyAccess&&!c.earlyAccess.ok?' e pode não ser aceite, porque a carreira contada aos 60 anos é de '+plain(c.earlyAccess.years)+' e a lei pede 40':'')+'.':'');
-  };
-  if(!gap)return 'Estes resultados contam com '+plain(r.ssDetail.art6)+' de tempo de piloto comprado (DL 156/2009, art. 6.º).'+values('Sem a compra',withPurchase(S,0,r.R));
-  const free=S.art5Age===false&&!accessGap({...S,art5Age:true},r.R),kept=S.extraBonus>0;
-  return 'Estes valores usam a data de acesso de '+fd(S.ippvManual)+', que está no teu perfil e o CNP ainda não confirmou. Com a carreira que tens'+(kept?' e a compra que já indicaste':'')+', a data é '+fd(gap.estimate)+'.'+
-    (free?' A do perfil atinge-se sem compra se a bonificação do art. 5.º contar para a idade pessoal, opção que tens em «Não».':
-      gap.years?' A do perfil atinge-se com a compra de '+(kept?'mais ':'')+plain(gap.years)+' de tempo de piloto (DL 156/2009, art. 6.º): se for o teu caso, indica '+mapNumber(gap.extraBonus,'num')+' % em Benefícios TAP.':
-      ' Nem a compra máxima de tempo de piloto (DL 156/2009, art. 6.º) chega à do perfil. Confirma-a com o CNP.')+
-    ' Para veres os valores sem a data do perfil, apaga-a em Reforma, «Datas indicadas pelo CNP ou pela TAP».'+
-    values(kept?'Sem ela e com a compra que já indicaste':'Sem ela',{...S,ippvManual:''});
+  const gap=accessGap(S,r.R),years=r.ssDetail.art6;
+  if(gap)return 'Estes valores usam a data de acesso de '+fd(S.ippvManual)+', que está no teu perfil e o CNP ainda não confirmou. A estimativa do simulador é '+fd(gap.estimate)+'.';
+  return S.extraBonus>0?'Estes valores contam com '+years+(years===1?' ano':' anos')+' de tempo de piloto comprado (DL 156/2009, art. 6.º).':'';
+}
+// As hipóteses a comparar com o perfil. Cada uma é um perfil completo, calculado como os outros: aqui não se tiram conclusões.
+function purchaseCases(r){
+  if(!purchaseText(r))return [];
+  const gap=accessGap(S,r.R),cases=[['Em uso',S]];
+  if(gap)cases.push(['Sem a data do perfil',{...S,ippvManual:''}]);
+  if(gap&&gap.years)cases.push(['Com '+mapNumber(gap.extraBonus,'num')+' % em Benefícios TAP',{...S,extraBonus:gap.extraBonus}]);
+  if(S.extraBonus>0){
+    const none={...S,extraBonus:0},drop=!!accessGap(none,r.R);
+    cases.push([drop?'Sem compra e sem a data do perfil':'Sem compra',drop?{...none,ippvManual:''}:none]);
+  }
+  return cases.map(([label,state])=>({label,state,result:compute(state,r.Rstr)}));
+}
+function purchaseHTML(r){
+  const cases=purchaseCases(r);
+  if(!cases.length)return '';
+  const early=x=>!x.penalized?'—':x.monthsEarly+(x.monthsEarly===1?' mês':' meses')+(x.earlyAccess&&!x.earlyAccess.ok?'. Pode não ser aceite: a lei pede 40 anos de carreira aos 60 anos e contam-se '+x.earlyAccess.years:'');
+  return esc(purchaseText(r))+'<div class="tbl"><table><thead><tr><th>Hipótese</th><th>Primeiro dia sem redução</th><th>Antecipação</th><th>Segurança Social</th><th>Total mensal</th>'+(r.covered?'<th>Prémio a receber</th>':'')+'</tr></thead><tbody>'+
+    cases.map(({label,result:x})=>'<tr><th>'+esc(label)+'</th><td>'+fd(x.ippv)+'</td><td>'+early(x)+'</td><td>'+eur(x.ssPaid,2)+'</td><td>'+eur(x.total,2)+'</td>'+(r.covered?'<td>'+eur(x.premio,2)+'</td>':'')+'</tr>').join('')+
+    '</tbody></table></div><p class="note">Valores brutos. Cada linha muda só o que o nome indica e não altera o teu perfil.'+calNote(S)+'</p>';
 }
 function flagsFor(r){
   const flags=validateSetup(S).warns.map(x=>x.msg);
@@ -3877,7 +3892,7 @@ function sensTable(){
     const r=compute(s,s.R);
     return `<tr><td>${label}</td><td>${fd(r.ippv)}</td><td>${eur(r.ssPaid)}</td><td>${eur(r.total)}</td><td>${eur(r.premio)}</td></tr>`;
   }).join('')+'</tbody>';
-  $('sensNote').textContent='As datas manuais e a calibração indicadas mantêm-se nas hipóteses comparadas.';
+  $('sensNote').textContent='As outras opções do perfil mantêm-se. Sem a compra, uma data de acesso por confirmar que seja anterior à estimativa dá lugar a essa estimativa.'+calNote(S);
 }
 function buildEvents(r){
   const ev=[]; const add=(d,t,x,k,s)=>ev.push({d:(typeof d==='string'?D(d):d),t,x:x||'',k:k||'',s:s||''});
@@ -4039,7 +4054,11 @@ const SETUP=[
   {k:'fsApply',l:'Aplicar o fator de sustentabilidade',t:'bool',h:'Em regra, «Não». O fator só se aplica a quem se reforma antes da idade pessoal pelo regime antigo, sem ter 40 anos de descontos aos 60; nesse caso a simulação avisa e diz quanto seria. No regime atual não se aplica (DL 187/2007, art. 35.º, n.º 5).'},
   {k:'fsDefault',l:'Fator a usar nos anos que faltam na tabela',t:'number',step:0.0001,h:'Só se aplica se ativares a opção de sustentabilidade. O valor 1 mantém a pensão. O valor 0,90 reduz a pensão em 10%.'},
   {k:'calDate',l:'Para que data de reforma foi feita a simulação oficial?',t:'date',h:'Preenche apenas se vais indicar também o valor da pensão abaixo. Usa a data de início da pensão, não a data em que recebeste a simulação.'},
-  {k:'calValue',l:'Quanto indica a simulação oficial da Segurança Social por mês?',t:'number',step:1,u:'€',h:'Indica o valor bruto mensal, sem o complemento da TAP. O simulador ajusta na mesma proporção todas as estimativas da reforma por velhice. Não mexe na perda de licença. Deixa 0 para não fazer este ajuste.',src:'Simulação oficial da SS (Segurança Social Direta).'}],
+  {k:'calValue',l:'Quanto indica a simulação oficial da Segurança Social por mês?',t:'number',step:1,u:'€',h:'Indica o valor bruto mensal, sem o complemento da TAP. O simulador ajusta na mesma proporção todas as estimativas da reforma por velhice. Não mexe na perda de licença. Deixa 0 para não fazer este ajuste.',src:'Simulação oficial da SS (Segurança Social Direta).'},
+  {k:'calBought',l:'Essa simulação já incluía tempo de piloto comprado (art. 6.º)?',t:'select',opts:yesNoUnknown,h:'É a percentagem extra paga por ti ou pela TAP. A bonificação automática não conta como compra. A resposta mantém o mesmo ajuste em todas as hipóteses, com e sem compra.'},
+  {k:'calBonus',l:'Que percentagem comprada estava incluída nessa simulação?',t:'number',step:0.1,u:'%',h:'Indica só a parte comprada, sem a bonificação automática.'},
+  {k:'simBought',l:'Essa simulação já incluía tempo de piloto comprado (art. 6.º)?',t:'select',opts:yesNoUnknown,h:'É a percentagem extra paga por ti ou pela TAP. A bonificação automática não conta como compra. A conferência passa a usar a mesma compra que a simulação.'},
+  {k:'simBonus',l:'Que percentagem comprada estava incluída nessa simulação?',t:'number',step:0.1,u:'%',h:'Indica só a parte comprada, sem a bonificação automática.'}],
   tables:['rrPts','FS'],after:'<p class="note" id="calnote2"></p>'},
  {id:'tap',title:'7 · Acordo TAP/SPAC e prémio de jubilação',note:'Anexo 2 do RRRGS de 2023. Confirma o enquadramento do teu caso junto da TAP. Os valores fixos do acordo são apresentados abaixo.',fields:[
   {k:'requestDate',l:'Quando apresentas o pedido de pensão?',t:'date',h:'Para a data principal. O complemento usa a remuneração nessa data. Se não souberes, usamos a data da reforma.'},
@@ -4240,7 +4259,7 @@ function showTapReview(s,r){
     const sample=tapScenario(s), funded=compute(sample,s.R);
     const tr=(label,x)=>'<tr><th>'+label+'</th><td>'+fd(x.Dfull)+'</td><td>'+fd(x.jubileeStart)+'</td><td>'+eur(x.ssPaid,2)+'</td><td>'+eur(x.complemento,2)+'</td><td>'+eur(x.total,2)+'</td><td>'+eur(x.premio,2)+'</td></tr>';
     table='<div class="tbl"><table><thead><tr><th>Cenário</th><th>Pensão completa</th><th>Início dos acréscimos</th><th>SS</th><th>Complemento</th><th>Total mensal</th><th>Prémio a receber</th></tr></thead><tbody>'+tr('Perfil atual',r)+tr('Hipótese · '+sample.extraBonus+'% adicionais só na TAP',funded)+'</tbody></table></div>'+
-      '<p class="note">A comparação substitui a taxa adicional de Benefícios, sem a somar duas vezes. Para aplicar a hipótese ao perfil, indica essa percentagem em Benefícios e limita-a à TAP se houver tempo anterior. Valores brutos, antes de custos ou compensações. A estimativa usa dias anuais e pressupõe serviço TAP desde a admissão.'+(s.calValue>0?' '+CAL_COMPARE:'')+'</p>';
+      '<p class="note">A comparação substitui a taxa adicional de Benefícios, sem a somar duas vezes. Para aplicar a hipótese ao perfil, indica essa percentagem em Benefícios e limita-a à TAP se houver tempo anterior. Valores brutos, antes de custos ou compensações. A estimativa usa dias anuais e pressupõe serviço TAP desde a admissão.'+calNote(s)+'</p>';
   }
   $('tapOutcome').innerHTML='<p>'+esc(lines.join(' '))+'</p>'+table+specialRegimeHTML(r);
 }
@@ -4449,10 +4468,11 @@ function buildSetup(){
     '<p class="guide" id="autoYearDocs" role="status" hidden></p>'+
      card('Ano de partida da simulação',status('projectionDates')+fields('refYear')),
      card('Que salários entram no cálculo da pensão?','<p class="guide">O simulador calcula os salários de referência a partir do extrato. A RR1 e a RR2 são valores usados nas fórmulas. Não tens de escolher uma delas nem de as calcular à mão.</p>'+fields('rrMode','futureI','futureII','mapDate','mapRem','rrRevalue','rrScale')+table('rrPts'))+
-    fold('Ajustar o cálculo com uma simulação oficial da Segurança Social',fields('IAS','nMax','penMonthly','fsApply','fsDefault','calDate','calValue')+table('FS')+status('calnote2'))+
+    fold('Ajustar o cálculo com uma simulação oficial da Segurança Social',fields('IAS','nMax','penMonthly','fsApply','fsDefault','calDate','calValue','calBought','calBonus')+table('FS')+status('calnote2'))+
     fold('Marcos e contactos',fields('spacContact')+table('events')),
      card('Dados usados no cálculo',status('reviewData'))+
      '<div id="docSim" class="documentPair">'+upload('sim')+'</div>'+
+     '<div id="simPurchase" hidden>'+card('A simulação que importaste',fields('simBought','simBonus'))+'</div>'+
      card('O que falta esclarecer?',status('reviewPending')+'<button data-step="9">Diligências e confirmações</button>'),
      card('Dados a confirmar','<div class="duo">'+status('taskOverview')+'<button id="toggleDocs" aria-controls="docSections">Expande todas</button></div><p class="guide">Quando receberes uma resposta, regista-a na consulta e atualiza os campos correspondentes. Só os valores introduzidos entram no cálculo.</p><div id="docSections">'+status('docList')+
      '<details class="docrow"><summary>Onde obter as confirmações?</summary><p id="confirmationHelp"></p></details></div>')+
@@ -4784,6 +4804,9 @@ function onSetupChange(e,typing=false){
     if(d.k==='gRB')S.legacyRaise=false;
     if(['includeSteps','gRem'].includes(d.k))S.grossAdjusted=false;
     if(['fixedAccess','art5Age','ippvManual'].includes(d.k))S.accessChanged=false;
+    // Outro valor é outra simulação: volta a perguntar se incluía a compra.
+    if(d.k==='calValue')askPurchase('cal');
+    if(['simBought','simBonus'].includes(d.k))renderSim();
     // Outra data pede nova confirmação.
     if(d.k==='ippvManual'){S.ippvConfirmed=false;const sure=document.querySelector('[data-k="ippvConfirmed"]');if(sure)sure.value='false';}
      if(['VB','VE','VS','copRelease','cmdRelease','refYear'].includes(d.k)){
@@ -4901,6 +4924,9 @@ function refreshStatus(){
     const key=el.dataset.k;
     if(key==='jubileeManual') el.closest('.withInfo').hidden=!tapCovered(S)&&!S.jubileeManual;
     if(key==='preBase')el.closest('label').hidden=!S.preDeal;
+    if(key==='calBought')el.closest('label').hidden=!(S.calValue>0);
+    if(key==='calBonus')el.closest('label').hidden=!(S.calValue>0)||S.calBought!=='yes';
+    if(key==='simBonus')el.closest('label').hidden=S.simBought!=='yes';
     if(key==='contribUntil')el.closest('label').hidden=!S.serviceEnd||S.preDeal;
      if(key==='fullManual') el.closest('label').hidden=!tapCovered(S)&&!S.fullManual;
     if(key==='fiveStatus') el.closest('label').hidden=S.bonus!==10;
@@ -4917,6 +4943,7 @@ function refreshStatus(){
     if(['futureI','futureII'].includes(key)) el.closest('label').hidden=S.rrMode!=='career';
   });
   document.querySelectorAll('[data-tk="rrPts"]').forEach(el=>{el.hidden=S.rrMode==='career';});
+  $('simPurchase').hidden=!S.ssSim;
   const v=validateSetup(S), bad=new Set(v.errors.map(e=>e.k)), list=(a,c)=>a.map(e=>`<div class="flag ${c}">${esc(e.msg)}</div>`).join('');
   const active=[];
   if(S.ippvManual) active.push(S.ippvConfirmed?'data do CNP':'data de acesso por confirmar');
@@ -5434,6 +5461,12 @@ function renderSim(){
     cmp.hints.map(h=>'<p class="note">'+esc(h)+'</p>').join('')+
     '<p class="note">'+esc(cmp.note)+' Simulação feita em '+(cmp.made?fd(cmp.made):'data desconhecida')+'.</p>';
 }
+// Uma simulação nova deixa por responder se já incluía tempo comprado.
+function askPurchase(prefix){
+  for(const [k,v] of [[prefix+'Bought','unknown'],[prefix+'Bonus',null]]){
+    S[k]=v;const el=document.querySelector('[data-k="'+k+'"]');if(el)el.value=v??'';
+  }
+}
 function simSummary(){
   if(!S.ssSim)return {text:'Por conferir',kind:'est'};
   let cmp=null;
@@ -5446,12 +5479,12 @@ $('simFile').addEventListener('change',async e=>{
   if(!file)return;
   $('simStatus').textContent='A ler a simulação neste dispositivo…';
   try{
-    S.ssSim=cleanSsSim(await readStatement(file,parseSsSimulation));
+    S.ssSim=cleanSsSim(await readStatement(file,parseSsSimulation));askPurchase('sim');
     $('simStatus').textContent='';
     save();refreshStatus();renderSim();
   }catch(err){$('simStatus').textContent=err.message;}
 });
-$('simRemove').addEventListener('click',()=>{S.ssSim=null;$('simStatus').textContent='';save();refreshStatus();renderSim();});
+$('simRemove').addEventListener('click',()=>{S.ssSim=null;askPurchase('sim');$('simStatus').textContent='';save();refreshStatus();renderSim();});
 // Faltas ao serviço: texto do estado atual (para o cartão e para o resultado da importação).
 function absenceSummary(){
   let bonus=null,auto=null,from=null,early=null;
