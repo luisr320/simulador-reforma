@@ -1151,7 +1151,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   </table>
   <p>Por isso, uma data mais cedo pode dar mais meses.</p>
   <p><strong>O que escrever.</strong> Nada, a menos que a TAP (RH) te tenha indicado essa data.</p>
-  <p><strong>Se ficar em branco,</strong> o simulador usa como estimativa a mais tardia destas duas: a data em que ficas com a pensão completa ou a tua primeira data de reforma sem penalização. No regime especial (n.º 9 do Anexo 2), usa a data da pensão completa.</p>
+  <p><strong>Se ficar em branco,</strong> o simulador usa como estimativa a mais tardia destas duas: a data em que ficas com a pensão completa ou a tua primeira data de reforma sem penalização. No regime especial (n.º 9 do Anexo 2), usa sempre a data da pensão completa, que o acordo presume cerca dos 57 anos e 7 meses.</p>
   <p><strong>Em qualquer caso,</strong> o simulador só conta o prémio se te reformares sem penalização e com a pensão já completa.</p>
   <p><strong>Onde ver a data usada.</strong> Na «Simulação», em «Jubileu bruto estimado»: «acréscimos desde».</p>
   <p class="note"><b>De onde vem.</b> Acordo de Empresa TAP/SPAC, Regulamento de Remunerações, Anexo 2: n.º 5.2 (meses e acréscimos) e n.º 9.3 (regime especial). O acordo pode ser lido de mais de uma forma quanto à data de início, por isso confirma-a com os RH.</p>
@@ -1193,7 +1193,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.48.0</footer>
+<footer id="appVersion">Ver. 0.48.2</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1857,7 +1857,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.48.0';   // atualizada por tools/version.cjs
+const APP_VERSION='0.48.2';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -1953,8 +1953,13 @@ function importProfile(text){
   return s;
 }
 // ordenação e etiquetas das datas de reforma a comparar (as do Setup + a data dos 65 anos)
+// A data aparece sempre, com a etiqueta entre parênteses. Uma etiqueta que já traga a data fica como está.
+function presetLabel(p){
+  const date=fd2(p.d),text=String(p.l||'').trim();
+  return !text?date:text.replace(/[\/.]/g,'-').includes(date)?text:date+' ('+text+')';
+}
 function presetDates(S){
-  const out=S.presets.filter((p,i,a)=>isDate(p.d)&&a.findIndex(q=>q.d===p.d)===i).map(p=>({d:p.d,l:p.l||fd2(p.d)}));
+  const out=S.presets.filter((p,i,a)=>isDate(p.d)&&a.findIndex(q=>q.d===p.d)===i).map(p=>({d:p.d,l:presetLabel(p)}));
   const b65=iso(addMonths(D(S.birth),Math.round(S.ipp*12)));
   if((+b65.slice(0,4)>=S.refYear||S.rem[+b65.slice(0,4)]>0)&&!dateIssue(S,b65)&&!out.some(x=>x.d===b65)) out.push({d:b65,l:fd2(b65)+' ('+S.ipp+' anos)'});
   return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
@@ -2390,11 +2395,12 @@ function fullRule(s){
   const assumed=c||advances===false;
   const presumed=addYears(addMonths(D(s.birth),336),40/1.35);
   const hr=covered&&isDate(s.fullManual);
-  const date=hr?D(s.fullManual):assumed?presumed:actual;
   // BTE 32/2026, ponto iii. A fórmula de n′ abrange as três alíneas do n.º 9.1.
    const special=a||b||c;
+  // N.os 9.2 e 9.3: nas três alíneas a pensão completa forma-se na data presumida. «assumed» só diz se a compra pelo n.º 4 fica excluída.
+  const date=hr?D(s.fullManual):special?presumed:actual;
    const reasons=[a?'9.1 a) outra pensão':'',b?'9.1 b) início aos 30 anos ou depois':'',c?'9.1 c) regime unificado':''].filter(Boolean);
-  const label=hr?'Data dos RH':assumed?'Presunção do n.º 9.2':'Tempo de serviço calculado a partir dos teus dados';
+  const label=hr?'Data dos RH':special?'Presunção do n.º 9.2':'Tempo de serviço calculado a partir dos teus dados';
   const provisional=covered&&(s.otherPension==='unknown'||s.unified==='unknown');
   return {date,special,actual,assumed,advances,hr,label,provisional,reasons};
 }
@@ -2477,10 +2483,10 @@ function funding(s,rule){
    const earned=covered&&!penalized&&R>=Dfull;
    // Segunda hipótese, só para informar: a deliberação TAP/SPAC de 29-07-2026 admite a pensão completa formada na idade pessoal. Não entra em nenhum total.
    const confirmed=covered&&isDate(S.jubileeManual);
-   const alt=covered&&!penalized&&R<Dfull&&!rule.hr&&!rule.assumed&&!(confirmed&&S.jubileeManual>Rstr)?jubileeAward(S,confirmed?D(S.jubileeManual):ippv,workedTo,true,RB):null;
+   const alt=covered&&!penalized&&R<Dfull&&!rule.hr&&!rule.special&&!(confirmed&&S.jubileeManual>Rstr)?jubileeAward(S,confirmed?D(S.jubileeManual):ippv,workedTo,true,RB):null;
    const premioAlt=alt?alt.amount:0,premioAltMonths=alt?alt.months:0;
-   const jubileeStart=confirmed?D(S.jubileeManual):rule.assumed?Dfull:new Date(Math.max(+Dfull,+ippv));
-   const jubileeReason=confirmed?'Data indicada pela TAP':rule.assumed?'Equiparação do n.º 9.3':
+   const jubileeStart=confirmed?D(S.jubileeManual):rule.special?Dfull:new Date(Math.max(+Dfull,+ippv));
+   const jubileeReason=confirmed?'Data indicada pela TAP':rule.special?'Equiparação do n.º 9.3':
      Dfull>ippv?'Pensão completa posterior ao acesso sem redução':'Primeiro acesso sem redução';
    const award=jubileeAward(S,jubileeStart,workedTo,earned,RB);
    const {extras,months:premioMonths,total:premioTotal,remaining:premio36,amount:premio}=award;
@@ -3237,7 +3243,7 @@ function renderTasks(){
     const maxGuarantee=model.base.gPct===S.gMax/100;
     const samePension=rows.every(x=>cents(x.pension)===cents(rows[0].pension));
     // Limite superior: acréscimos contados desde a pensão completa. Depende de confirmação escrita da TAP.
-    const fromFull=!S.jubileeManual&&!model.base.rule.assumed&&model.base.earned&&+model.base.Dfull<+rows[0].start?
+    const fromFull=!S.jubileeManual&&!model.base.rule.special&&model.base.earned&&+model.base.Dfull<+rows[0].start?
       jubileeAward(S,model.base.Dfull,model.base.workedTo,model.base.earned,model.base.RB):null;
     const fromFullNote=fromFull&&fromFull.extra>rows[0].extra?
       '<p class="note"><b>Hipótese a confirmar com a TAP:</b> se os acréscimos contarem desde a pensão completa ('+fd(model.base.Dfull)+'), os meses adicionais passam de '+rows[0].extra+' para '+fromFull.extra+' e o jubileu bruto para '+eur(fromFull.amount,2)+' ('+(fromFull.amount>=rows[0].amount?'+':'')+eur(fromFull.amount-rows[0].amount,2)+' face ao cenário 1). Não altera a pensão nem o complemento mensal.</p>':'';
@@ -3272,7 +3278,7 @@ function renderTasks(){
      if(rate)rates.push(y+' · '+pct(rate/100,2));
    }
    const scenarios=[[r.jubileeReason,r.jubileeStart]];
-   if(!S.jubileeManual&&!r.rule.assumed){
+   if(!S.jubileeManual&&!r.rule.special){
      if(+r.adjustmentDate>=+r.Dfull)scenarios.push(['Referência do mapa',r.adjustmentDate]);
      scenarios.push(['Desde a pensão completa (cálculo anterior)',r.Dfull]);
    }
@@ -3282,7 +3288,7 @@ function renderTasks(){
      return '<tr><th>'+(i?'':'Em uso · ')+label+'</th><td>'+fd(date)+'</td><td>'+w.extras.filter(x=>x.ok).length+'</td><td>'+w.extra+'</td><td>'+eur(w.amount,2)+'</td>'+(rates.length?'<td>'+eur(frozen.amount,2)+'</td>':'')+'</tr>';
    });
    box.innerHTML='<details><summary>Como foi calculado o valor do resumo? Comparar datas de início</summary><p class="note">'+
-     (S.jubileeManual?'Usámos a data que indicaste para o jubileu.':r.rule.assumed?'O cenário aplica a equiparação especial do Anexo 2. Confirma o enquadramento com a TAP.':'A TAP ainda não confirmou o início dos acréscimos. O valor em destaque é uma hipótese. A data da pensão completa, por si só, não confirma cinco anos de serviço bonificado.')+
+     (S.jubileeManual?'Usámos a data que indicaste para o jubileu.':r.rule.special?'O cenário aplica a equiparação especial do Anexo 2: os acréscimos contam desde a pensão completa. Confirma o enquadramento com a TAP.':'A TAP ainda não confirmou o início dos acréscimos. O valor em destaque é uma hipótese. A data da pensão completa, por si só, não confirma cinco anos de serviço bonificado.')+
      ' Contamos até cinco anos completos, com acréscimos sucessivos de 6, 5, 4, 3 e 2 remunerações base. '+
      (resgOn(S)&&S.baseResgatada?'O cálculo exclui os 16 meses iniciais.':resgOn(S)?'Descontámos o adiantamento registado.':'O valor inclui o prémio inicial quando devido.')+
      (resgOn(S)&&!S.resgateConfirmed?' Estimativa até confirmares com a seguradora o que recebeste.':'')+
@@ -4064,7 +4070,7 @@ const SETUP=[
   tables:['events']}
 ];
 const TABLES={
- presets:{title:'Datas de reforma a comparar',note:'Aparecem nos gráficos e na tabela em Simulação → Comparar datas. A data em que fazes a idade de acesso entra sempre. A etiqueta é opcional (vazia, mostra a data).',cols:[{f:'d',l:'Data',t:'date'},{f:'l',l:'Etiqueta (opcional)',t:'text'}],blank:{d:'',l:''}},
+ presets:{title:'Datas de reforma a comparar',note:'Aparecem nos gráficos e na tabela em Simulação → Comparar datas. A data em que fazes a idade de acesso entra sempre. São também os botões «Datas rápidas» da Simulação. A etiqueta é opcional e aparece ao lado da data.',cols:[{f:'d',l:'Data',t:'date'},{f:'l',l:'Etiqueta (opcional)',t:'text'}],blank:{d:'',l:''}},
  salaryRates:{title:'Variações salariais por ano',note:'Cada linha substitui as taxas gerais apenas nesse ano. A taxa da tabela aplica-se à remuneração base ou, após a reforma, ao complemento TAP. O bruto anual inclui a parte variável. Indica 0 para manter o valor anterior ou deixa uma taxa vazia para usar a taxa geral.',cols:[{f:'y',l:'Ano',t:'number',step:1},{f:'base',l:'Tabela salarial (%)',t:'number',step:0.1},{f:'gross',l:'Bruto anual (%)',t:'number',step:0.1}],blank:{y:null,base:null,gross:null}},
  rbHist:{title:'Histórico das folhas de vencimento',note:'Serve para comparar o crescimento real da RB com o pressuposto. Para datas de reforma ou de perda de licença já passadas, o complemento e o prémio usam a folha desse mês. Uma linha por folha relevante (mês, VB, VE, VS).',cols:[{f:'m',l:'Mês',t:'month'},{f:'vb',l:'VB (€)',t:'number',step:0.01},{f:'ve',l:'VE (€)',t:'number',step:0.01},{f:'vs',l:'VS (€)',t:'number',step:0.01},{f:'sen',l:'Senioridades',t:'number',step:1}],blank:{m:'',vb:null,ve:null,vs:null,sen:null}},
  rrPts:{title:'Mapa externo · RR1 e RR2 por data de reforma',note:'Para inscrições desde 2002 basta RR2. RR1 = remuneração de referência da fórmula P1 (10 melhores anos dos últimos 15); RR2 = a da carreira completa (P2). Copia-as do mapa/simulação da pensão (linhas «RR1» e «RR2», uma coluna por data de reforma simulada). O simulador interpola entre datas e, depois da última, mantém o valor.',cols:[{f:'d',l:'Data de reforma da coluna',t:'date'},{f:'rr1',l:'RR1 (€/mês)',t:'number',step:0.01},{f:'rr2',l:'RR2 (€/mês)',t:'number',step:0.01}],blank:{d:'',rr1:null,rr2:null}},
@@ -4162,9 +4168,9 @@ function specialRegimeHTML(r){
   const ageM=monthsBetween(D(S.birth),r.R), since=(ageM-336)/12, major=since*1.35;
   const ageText=Math.floor(ageM/12)+' anos'+(ageM%12?' e '+(ageM%12)+(ageM%12===1?' mês':' meses'):'');
   const considered=[
-    'Data da pensão completa: <strong>'+fd(r.Dfull)+'</strong> · '+(rule.hr?'data indicada pelos RH':rule.assumed?'presunção do n.º 9.2 (início aos 28 anos e majoração de 35 %)':'calculada com os dados do perfil')+'.',
+    'Data da pensão completa: <strong>'+fd(r.Dfull)+'</strong> · '+(rule.hr?'data indicada pelos RH':rule.special?'presunção do n.º 9.2 (início aos 28 anos e majoração de 35 %)':'calculada com os dados do perfil')+'.',
     rule.assumed?'Aquisição de tempo pelo n.º 4: não considerada, porque '+(letters.includes('9.1 c')?'a alínea c) a exclui':'não antecipa a pensão completa')+'.':
-      (rule.advances?'A aquisição de tempo antecipa a pensão completa, por isso usou-se a data calculada e não a presunção.':''),
+      (rule.advances?'Aquisição de tempo pelo n.º 4: pela tua carreira, a compra antecipava a pensão completa, por isso o simulador não a exclui. Comprar não muda a data da pensão completa nem o início dos acréscimos. Mas, se te tirar a penalização na data escolhida, passas a ter direito ao prémio.':''),
     'Convenção do acordo (n.º 9.2 e deliberação): carreira presumida desde os <strong>28 anos</strong>, com majoração global de <strong>35 %</strong> sobre o tempo desde essa idade (fator 1,35).',
     'n′ = (idade na reforma − 28) × 1,35 − 40. Aqui: idade na reforma '+ageText+' → '+num(since)+' anos desde os 28 × 1,35 = '+num(major)+' anos de carreira majorada − 40 = '+num(major-40)+' anos = <strong>'+r.nPrimeMonths+' meses</strong> (meses completos) → <strong>'+r.nPrime+' anos</strong> (mais de 6 meses sobe para o ano seguinte).',
     r.eligible?'Garantia de <strong>'+pct(r.gPct,1)+'</strong> = '+pct(S.gPctPerYear/100,1)+' × (n '+r.nSen+' + n′ '+r.nPrime+'), com limites de '+S.gMin+' % e '+S.gMax+' %, sobre a base de '+eur(r.benefitBase,2)+' = '+eur(r.garantida,2)+'. Menos a pensão da Segurança Social ('+eur(r.ssPaid,2)+')'+(r.cga?' e da CGA ('+eur(r.cga,2)+')':'')+': complemento de <strong>'+eur(r.complemento,2)+'</strong>.':
@@ -4173,7 +4179,7 @@ function specialRegimeHTML(r){
   ].filter(Boolean);
   const confirm=[
     'Com os RH da TAP: que o n.º 9.1 se aplica ao teu caso ('+esc(rule.reasons.join(' e '))+').',
-    'Com a TAP: se a data da pensão completa é a presumida no n.º 9.2 ou a calculada com a tua carreira, e como interpreta «não resulte nenhuma antecipação». A majoração de 35 % e o início aos 28 anos são convenções do acordo e não a tua carreira real.',
+    'Com a TAP: que usa a data presumida no n.º 9.2 para a pensão completa, e se financia a compra de tempo no teu caso. A majoração de 35 % e o início aos 28 anos são convenções do acordo e não a tua carreira real.',
     'Com a TAP: a fórmula do n′, o arredondamento e o início dos acréscimos do prémio (n.º 9.3).',
     letters.includes('9.1 a')?'Com a CGA ou a outra entidade: que a pensão foi atribuída e o seu valor. Indica-o em «Pensão bruta mensal paga pela CGA», nas opções avançadas.':'',
     letters.includes('9.1 c')?'Para a alínea c): o n.º 9.3 só refere as alíneas a) e b) para o complemento, mas a deliberação de agosto de 2026 aplica a fórmula do n′ a todos os pilotos do n.º 9.1 e o n.º 9.4 dá-lhes o complemento do n.º 3.7.1 a partir dos 60 anos. Na invalidez, a alínea c) não tem o n.º 3.7.2: valem as regras do n.º 9.4, calculadas na «Simulação», em «Perda de licença».':'',
@@ -4189,9 +4195,9 @@ function showTapReview(s,r){
   const rule=r.rule, f=funding(s,rule);
   const info=[rule.label+' · '+fd(rule.date)+(rule.provisional?' (provisório)':'')];
   if(rule.reasons.length) info.push(rule.reasons.join(' e '));
-  if(rule.advances!==null) info.push('A aquisição na TAP '+(rule.advances?'antecipa':'não antecipa')+' a formação na estimativa');
+  if(rule.advances!==null) info.push('Pela carreira real, a aquisição na TAP '+(rule.advances?'antecipava':'não antecipava')+' a pensão completa');
   if(rule.assumed&&s.extraBonus>0) info.push('A taxa adicional de Benefícios foi mantida na carreira declarada. Confirma a sua origem, pois nesta hipótese não há aquisição pela TAP');
-  if(rule.assumed) info.push('O n.º 9.2 presume início aos 28 anos e majoração de 35%');
+  if(rule.special&&!rule.hr) info.push('O n.º 9.2 presume início aos 28 anos e majoração de 35%');
   info.push(rule.special?'Complemento especial · (idade na reforma menos 28) × 1,35 menos 40.':'Para o complemento contam os anos trabalhados depois da idade pessoal de reforma, sem voltar a somar o tempo adquirido.');
    $('tapRule').textContent=info.join('. ')+'.';
   const lines=[f.status+'.'];
@@ -5672,7 +5678,7 @@ const GLOSSARY=[
     {n:'adiantamento',s:0,h:'Adiantamento do prémio (resgate)',d:'Parte do prémio de jubilação recebida antes da reforma, paga pela seguradora.',u:'O que já recebeste desconta-se no prémio. Depois do resgate não há indemnização por perda de licença.',f:'Anexo 2, n.º 5.3',m:'adiantamento|resgate'},
     {n:'indemnizacao',s:0,h:'Indemnização por perda de licença',d:'Valor pago de uma vez a quem perde a licença ao serviço de voo.',u:'Vai de 1 a 60 meses de remuneração base, conforme a idade e os anos de serviço.',f:'RRRGS, Anexo 2-A e cláusula 20.ª'},
     {n:'prereforma',s:0,h:'Pré-reforma',d:'Acordo com a companhia para deixar de trabalhar antes da reforma.',u:'Muda a remuneração base que se usa no complemento e tira a indemnização por perda de licença.',f:'BTE 3/2026',m:'pré-reforma'},
-    {n:'especial',s:0,h:'Regime especial 9.1',d:'Regras próprias para três casos: pensão de outro regime, início como piloto depois dos 29 anos, ou pensão do regime unificado.',u:'Muda os anos adicionais e, nalguns casos, a data da pensão completa. Não muda a pensão da Segurança Social.',f:'Anexo 2, n.º 9',m:'regime (?:especial )?(?:do n\\.º )?9\\.1'}
+    {n:'especial',s:0,h:'Regime especial 9.1',d:'Regras próprias para três casos: pensão de outro regime, início como piloto depois dos 29 anos, ou pensão do regime unificado.',u:'Muda os anos adicionais e a data da pensão completa, e com ela o prémio. Não muda a pensão da Segurança Social.',f:'Anexo 2, n.º 9',m:'regime (?:especial )?(?:do n\\.º )?9\\.1'}
   ]],
   ['Documentos e dados',[
     {n:'recibo',s:0,h:'Recibo de vencimento',d:'Documento mensal da TAP com as três parcelas da remuneração base e os descontos.',u:'Dá a remuneração base e completa o ano em curso.'},
