@@ -672,7 +672,7 @@ html:root[data-theme=dark]{
 .titleRow{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:10px}
 .titleRow h2{margin:0;min-width:0}
 .titleKeys{flex:none;display:flex;gap:10px}
-:is(#showCalc,#showIntro){font-size:13px;line-height:normal;text-align:center;text-decoration:none;color:var(--ink)}
+:is(#showCalc,#showIntro,#pickDates){flex:none;font-size:13px;line-height:normal;text-align:center;text-decoration:none;color:var(--ink)}
 @media(max-width:620px){.titleKeys{flex-direction:column}}
 #rrNote{margin:14px 0}
 .byRR{display:grid;gap:4px;margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:13px}
@@ -858,7 +858,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
 </section>
 <section id="jubileu"><h2>Prémio de jubilação</h2><div id="jubileeChoices"></div><div id="jubileeDetails"></div></section>
 <section id="comparacao">
-  <h2>Pensão mensal por data</h2>
+  <div class="titleRow"><h2>Pensão mensal por data</h2><button id="pickDates" type="button">Escolher as datas</button></div>
   <p class="note">Valor antes de impostos, pago 14 vezes por ano. Cada cor mostra quem paga essa parte. A TAP só entra nos perfis elegíveis. Uma penalização pode reduzir o total abaixo da garantia.</p>
   <div class="legend" id="legend1"></div>
   <div id="chart1"></div><div class="mobileBars" id="monthlyBars"></div>
@@ -1193,7 +1193,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.46.0</footer>
+<footer id="appVersion">Ver. 0.47.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1851,7 +1851,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.46.0';   // atualizada por tools/version.cjs
+const APP_VERSION='0.47.0';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -4975,6 +4975,8 @@ $('resultsIndex').addEventListener('click',e=>{
   if(item)selectResult(+item.dataset.result);
 });
 $('mobileResults').addEventListener('change',e=>selectResult(+e.target.value));
+// Abre em Configuração a caixa onde se acrescentam as datas a comparar.
+$('pickDates').addEventListener('click',()=>{showView('setup');jump('presets');refreshStatus();document.querySelector('[data-add="presets"]')?.focus({preventScroll:true});});
 $('showCalc').addEventListener('click',()=>{$('calcBody').innerHTML=calcHTML(compute(S,S.R));$('calcHelp').showModal();$('calcHelp').scrollTop=0;});
 $('invInfo').addEventListener('click',()=>$('invHelp').showModal());
 $('invDate').addEventListener('change',e=>{S.invDate=e.target.value;save();renderDisability();});
