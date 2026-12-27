@@ -10,6 +10,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1626);--ink:light-dark(#0c2238,#eaf2fb);--soft:light-dark(#4a6076,#a9bed3);--sky:light-dark(#1668c7,#0f3f7a);--sky2:light-dark(#6db3f2,#1f66ad);--pale:light-dark(#e3f1ff,#12263f);--line:light-dark(#bcd3ea,#2b4666);--hot:#f4502a;--hotink:light-dark(#c2330f,#ff8b6b);--blue:light-dark(#1668c7,#6db3f2)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:12px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 B612,Verdana,sans-serif;overflow-x:clip;padding-bottom:120px}
 h1,h2{line-height:1.08;margin:0;text-wrap:balance}
@@ -57,7 +58,7 @@ button:disabled{opacity:.4;cursor:default}
 .cmp dl{margin:0;border-top:4px solid var(--ink)}.cmp .use{border-color:var(--hot)}
 .cmp dl>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.cmp dd{margin:0;white-space:nowrap}
 .cmp h3{padding-top:12px}.cmp dl>.tot{font-weight:700;font-size:20px;border:0}
-.steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:26px}
+.steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:26px}
 .steps li{border-top:4px solid var(--blue);padding-top:12px;font-size:15px}.steps h3{color:var(--blue)}
 .ask{padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:4px 50px}
 .ask li{padding:14px 0;border-bottom:1px solid var(--line)}.ask b{display:block}
@@ -77,12 +78,15 @@ button:disabled{opacity:.4;cursor:default}
 </section>
 <section class="pale" style="padding-top:18px">
   <p class="sub">Exemplo com valores redondos, não é o caso de ninguém: reforma aos 65 anos, 40 anos de descontos e 20 ou mais na TAP. Tudo em valores brutos por mês, pagos 14 vezes por ano.</p>
+  <p><b>Para quem é.</b> Pilotos que entraram na TAP até 2007 e já eram pilotos em 31-05-2007. Quem entrou depois não tem este complemento nem este prémio. As regras e os valores são os de dezembro de 2026 e podem mudar até à tua reforma.</p>
+  <p><b>Põe aqui os teus valores.</b> A RR1 e a RR2 não se escolhem: vêm dos salários da tua carreira. Encontras as duas no <a href="https://luisr320.github.io/simulador-reforma/">simulador</a>, em Mapa de pensão.</p>
   <form onsubmit="return false">
     <label>Remuneração base na TAP <b id="oRB"></b><input type="range" id="fRB" min="12000" max="24000" step="100" value="20000"></label>
-    <label>RR1, os melhores anos recentes <b id="oR1"></b><input type="range" id="fR1" min="12000" max="32000" step="100" value="25500"></label>
+    <label id="lR1" hidden>RR1, os melhores anos recentes <b id="oR1"></b><input type="range" id="fR1" min="12000" max="32000" step="100" value="25500"></label>
     <label>RR2, a carreira toda <b id="oR2"></b><input type="range" id="fR2" min="9000" max="22000" step="100" value="15500"></label>
     <label>Anos contados, sem compra <b id="oY"></b><input type="range" id="fY" min="46" max="56" step="1" value="52"></label>
   </form>
+  <p class="sub">Aqui os valores são independentes: mexer na remuneração base só muda o complemento e o prémio. Na realidade, se ela subir, a RR1 e a RR2 também sobem um pouco. O simulador faz essa conta ano a ano.</p>
 </section>
 
 <section id="idade">
@@ -90,7 +94,7 @@ button:disabled{opacity:.4;cursor:default}
   <div class="two">
     <div>
       <p>A idade dos pilotos é 65 anos. Cada ano contado acima de 40 tira 4 meses, até ao mínimo de 60.</p>
-      <p>Contam os descontos, o serviço militar ou a CGA e o tempo extra de piloto: 15 % automáticos (art. 5.º) e o que se comprar (art. 6.º).</p>
+      <p>Contam os descontos, o serviço militar ou a CGA e o tempo extra de piloto: a parte automática (art. 5.º) e a que se comprar (art. 6.º). A automática é de 15 % para quem tinha 15 anos de carreira até 2001, e de 10 % para os restantes.</p>
       <p class="sub">Trabalhar depois dessa idade é o que dá bonificação na Segurança Social, anos no complemento e meses no prémio.</p>
     </div>
     <div>
@@ -104,9 +108,10 @@ button:disabled{opacity:.4;cursor:default}
   <h2>Há duas médias de salários, e a diferença é grande</h2>
   <div class="two">
     <div>
-      <p><b>RR1:</b> os 10 melhores dos últimos 15 anos, a dividir por 140.</p>
+      <p><b>RR1:</b> os 10 melhores dos últimos 15 anos, a dividir por 140. Só existe para quem começou a descontar antes de 2002.</p>
       <p><b>RR2:</b> os 40 melhores anos, a dividir por 560.</p>
       <p>Os salários antigos são atualizados antes da conta. Mesmo assim, a RR2 apanha os anos de início de carreira e fica mais baixa.</p>
+      <p><b>Não são a remuneração base.</b> A remuneração base é só categoria, anuidades e senioridade, e serve para o complemento e o prémio da TAP. As RR contam tudo o que descontou para a Segurança Social: a base, a parte variável e os subsídios sujeitos a descontos.</p>
       <div class="pick" role="radiogroup" aria-label="Anos a destacar"><label><input type="radio" name="car" id="car1" checked><span>Anos da RR1</span></label><label><input type="radio" name="car" id="car2"><span>Anos da RR2</span></label></div>
     </div>
     <div><div class="car" id="car" role="img" aria-label="Quarenta anos de salários de exemplo, com os anos usados em destaque"></div><p class="sub">Uma carreira de exemplo, do primeiro ao 40.º ano.</p></div>
@@ -118,7 +123,7 @@ button:disabled{opacity:.4;cursor:default}
   <div class="two">
     <div>
       <p>Cada fatia da RR2 tem uma taxa por ano, multiplicada por 40 anos. As fatias medem-se em IAS (537,13 € em 2026). É a chamada <b>P2</b>.</p>
-      <p>A P1, que usa a RR1, daria mais. Mas quando as duas passam 12 IAS (6 445,56 €) e a P1 é a maior, a lei manda usar só a P2 (DL 187/2007, art. 101.º, n.º 3).</p>
+      <p>A P1, que usa a RR1, daria mais. Mas quando as duas passam 12 IAS (6&nbsp;445,56&nbsp;€) e a P1 é a maior, a lei manda usar só a P2 (DL 187/2007, art. 101.º, n.º 3).</p>
       <p class="sub">P2</p><p class="big" id="oP2"></p>
     </div>
     <div id="slices"></div>
@@ -144,7 +149,7 @@ button:disabled{opacity:.4;cursor:default}
   <h2>O teto pode cortar a bonificação</h2>
   <p>Por cada mês completo de trabalho, a contar do mês seguinte ao da idade de acesso, a pensão sobe 1 %. Cinco anos dão 59 meses. Depois fica limitada a 92 % de uma remuneração de referência. A dúvida é qual.</p>
   <div class="cmp" id="caps"></div>
-  <p class="sub">Segundo o SPAC, o CNP aplica hoje o teto sobre a RR2. O SPAC defende a RR1 e contesta em tribunal. Quando a pensão já passa a garantia, o complemento é zero.</p>
+  <p class="sub">Segundo o SPAC, em 2026 o CNP aplicava o teto sobre a RR2. O SPAC defende a RR1 e contesta em tribunal. Quando a pensão já passa a garantia, o complemento é zero.</p>
 </section>
 
 <section class="pale" id="premio">
@@ -185,6 +190,7 @@ button:disabled{opacity:.4;cursor:default}
 
 <section id="falta">
   <h2>O que falta confirmar, e com quem</h2>
+  <p>Eram estas as dúvidas em dezembro de 2026. Se te reformas mais tarde, confirma primeiro se já têm resposta.</p>
   <ul class="ask">
     <li><b>CNP: a idade de acesso</b>Conta os 15 % automáticos e os anos comprados? O SPAC diz que sim.</li>
     <li><b>CNP: o teto</b>92 % da RR2 ou da RR1.</li>
@@ -198,8 +204,9 @@ button:disabled{opacity:.4;cursor:default}
 <section class="pale" id="passos">
   <h2>A ordem dos passos</h2>
   <ol class="steps">
-    <li><h3>Agora</h3>Perguntar ao CNP a idade de acesso, a taxa e o custo. Pedir à TAP a confirmação do pagamento.</li>
-    <li><h3>Cerca de 3 meses antes</h3>Pedir a pensão ao CNP. A compra do art. 6.º pede-se ao mesmo tempo: a lei só a aceita nesse momento.</li>
+    <li><h3>Ao longo da carreira</h3>Guardar os recibos e conferir todos os anos o extrato da Segurança Social. Um erro corrige-se melhor cedo.</li>
+    <li><h3>Ao planear a reforma</h3>Perguntar ao CNP a idade de acesso, a taxa e o custo da compra. Pedir à TAP a confirmação do pagamento.</li>
+    <li><h3>3 meses antes</h3>Pedir a pensão ao CNP. A compra do art. 6.º pede-se ao mesmo tempo: a lei só a aceita nesse momento.</li>
     <li><h3>Data da reforma</h3>Começam a pensão da Segurança Social e o complemento da TAP.</li>
     <li><h3>Mês seguinte</h3>A TAP paga o prémio de jubilação.</li>
   </ol>
@@ -276,6 +283,7 @@ function drawCareer(){const all=$('car2').checked,m=Math.max(...SAL);$('car').in
 function render(){
   const s=read(),c=calc(s);
   $('oRB').textContent=eur(s.rb);$('oR1').textContent=eur(s.r1);$('oR2').textContent=eur(s.r2);$('oY').textContent=s.y;$('oB').textContent=plural(s.buy,'ano','anos');$('oM').textContent=eur(s.m);$('oL').textContent=eur(s.l);
+  $('lR1').hidden=s.cap!==1;   // a RR1 só muda o total com o teto sobre a RR1
   $('oT').textContent=eur(c.total)+' por mês';
   animate(c,s);
   const over=c.years-40;
