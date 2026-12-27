@@ -1193,7 +1193,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.48.7</footer>
+<footer id="appVersion">Ver. 0.48.8</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1857,7 +1857,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.48.7';   // atualizada por tools/version.cjs
+const APP_VERSION='0.48.8';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -3267,8 +3267,8 @@ function renderTasks(){
      (best>0?'<b>Até mais '+eur(best,2)+' brutos</b> face ao cenário sem aquisição, antes de impostos e de eventuais custos.':'Nenhum dos cenários aumenta o jubileu bruto face à situação sem aquisição.')+
      ' São estimativas para '+fd(S.R)+'. A comparação não altera os teus dados.</div><div class="cases">'+cards+'</div>'+
      '<div class="caseText"><b>Como se chega a cada valor</b>'+jubileeWhy(model)+'</div><p class="caseText">'+
-     'O jubileu é pago uma vez. '+(equalPay?'O total mensal mantém-se igual nestas três simulações. ':'A pensão pública e o complemento são calculados separadamente. Se a compra antecipar a idade pessoal de reforma, pode haver mais anos de trabalho a contar para o complemento normal. ')+
-     explanation+'Se a TAP também recusar reconhecer o tempo teórico, aplica-se o cenário 1. '+(S.cga?'O total mensal inclui ainda a pensão de serviço público. ':'')+'</p>'+
+     'O jubileu é pago uma vez. '+(S.calValue>0?CAL_COMPARE+' ':equalPay?'O total mensal mantém-se igual nestas três simulações. ':'A pensão pública e o complemento são calculados separadamente. Se a compra antecipar a idade pessoal de reforma, pode haver mais anos de trabalho a contar para o complemento normal. ')+
+     (S.calValue>0?'':explanation)+'Se a TAP também recusar reconhecer o tempo teórico, aplica-se o cenário 1. '+(S.cga?'O total mensal inclui ainda a pensão de serviço público. ':'')+'</p>'+
      fromFullNote+
      '<p class="note">'+esc(finance.status)+'. A comparação considera '+model.rate+'% adicionais apenas pelo serviço na TAP. '+(finance.pilotCost==null?'O custo pessoal da compra ainda não está confirmado. ':'')+
      (model.rate===30?' Inclui os 5% indicados como pagos pelo piloto.':'')+
@@ -3355,28 +3355,28 @@ function accessSource(r){
   }
   return (S.fixedAccess?'Estimativa pela primeira data sem penalização':'Estimativa pela carreira à data da reforma')+(r.ssDetail.art6?', com '+years(r.ssDetail.art6)+' de tempo comprado':'');
 }
+// Com uma simulação oficial, a pensão fica ajustada a esse valor em todos os cenários: a comparação não mostra o efeito da compra.
+const CAL_COMPARE='A pensão da Segurança Social está ajustada à simulação oficial que indicaste em Avançado, por isso esta comparação não mostra o efeito da compra na pensão.';
 // Quanto dos valores depende de tempo comprado pelo art. 6.º, ou de uma data que a carreira ainda não permite.
+// Só factos: a data em uso, a que a carreira dá e os valores completos sem ela, com a penalização. Sem dizer que algo «não muda».
 function purchaseText(r){
   if(S.ippvManual&&S.ippvConfirmed)return '';
   const gap=accessGap(S,r.R),plain=x=>x===1?'1 ano':x+' anos';
   if(!gap&&!(S.extraBonus>0))return '';
-  if(!gap){
-    const c=compute(withPurchase(S,0,r.R),r.Rstr),diff=[];
-    if(cents(c.total)!==cents(r.total))diff.push('o total seria '+eur(c.total,2)+' por mês em vez de '+eur(r.total,2));
-    if(cents(c.premio)!==cents(r.premio))diff.push('o prémio de jubilação '+(diff.length?'':'seria ')+eur(c.premio,2)+' em vez de '+eur(r.premio,2));
-    return 'Estes resultados contam com '+plain(r.ssDetail.art6)+' de tempo de piloto comprado (DL 156/2009, art. 6.º). Sem a compra'+(diff.length?', '+diff.join(' e ')+' (valores brutos).':', os valores desta data seriam os mesmos.');
-  }
-  // A data escrita no perfil já vale em todas as contas: diz-se o que muda em cada escolha, com o próprio cálculo.
-  const change=patch=>{
-    const c=compute({...S,...patch},r.Rstr),diff=[];
-    if(cents(c.total)!==cents(r.total))diff.push('o total passa a '+eur(c.total,2)+' por mês');
-    if(cents(c.premio)!==cents(r.premio))diff.push('o prémio de jubilação '+(diff.length?'':'passa ')+'a '+eur(c.premio,2));
-    return diff.length?diff.join(' e ')+' (valores brutos)':'o total e o prémio não mudam';
+  const values=(label,patch)=>{
+    if(S.calValue>0)return ' '+CAL_COMPARE;
+    const c=compute(patch,r.Rstr);
+    return ' '+label+': total de '+eur(c.total,2)+' por mês (em uso: '+eur(r.total,2)+')'+(r.covered?' e prémio de jubilação de '+eur(c.premio,2)+' (em uso: '+eur(r.premio,2)+')':'')+', valores brutos.'+
+      (c.penalized?' A reforma nesta data teria penalização por antecipação'+(c.earlyAccess&&!c.earlyAccess.ok?' e pode não ser aceite, porque a carreira contada aos 60 anos é de '+plain(c.earlyAccess.years)+' e a lei pede 40':'')+'.':'');
   };
-  const more=S.extraBonus>0?'mais ':'',where='em Reforma, «Datas indicadas pelo CNP ou pela TAP»';
-  return 'Estes valores já usam a data de acesso de '+fd(S.ippvManual)+', que está no teu perfil e o CNP ainda não confirmou. '+
-    (gap.years?'Só lá chegas se comprares '+more+plain(gap.years)+' de tempo de piloto (DL 156/2009, art. 6.º). Com a carreira que tens, a data é '+fd(gap.estimate)+'. Se vais comprar, indica '+mapNumber(gap.extraBonus,'num')+' % em Benefícios TAP: '+change({extraBonus:gap.extraBonus})+'. Se não vais comprar, apaga essa data '+where+': '+change({ippvManual:''})+'.':
-      'Nem a compra máxima de tempo de piloto (DL 156/2009, art. 6.º) lá chega: com a carreira que tens, a data é '+fd(gap.estimate)+'. Confirma-a com o CNP. Se a apagares '+where+', '+change({ippvManual:''})+'.');
+  if(!gap)return 'Estes resultados contam com '+plain(r.ssDetail.art6)+' de tempo de piloto comprado (DL 156/2009, art. 6.º).'+values('Sem a compra',withPurchase(S,0,r.R));
+  const free=S.art5Age===false&&!accessGap({...S,art5Age:true},r.R),kept=S.extraBonus>0;
+  return 'Estes valores usam a data de acesso de '+fd(S.ippvManual)+', que está no teu perfil e o CNP ainda não confirmou. Com a carreira que tens'+(kept?' e a compra que já indicaste':'')+', a data é '+fd(gap.estimate)+'.'+
+    (free?' A do perfil atinge-se sem compra se a bonificação do art. 5.º contar para a idade pessoal, opção que tens em «Não».':
+      gap.years?' A do perfil atinge-se com a compra de '+(kept?'mais ':'')+plain(gap.years)+' de tempo de piloto (DL 156/2009, art. 6.º): se for o teu caso, indica '+mapNumber(gap.extraBonus,'num')+' % em Benefícios TAP.':
+      ' Nem a compra máxima de tempo de piloto (DL 156/2009, art. 6.º) chega à do perfil. Confirma-a com o CNP.')+
+    ' Para veres os valores sem a data do perfil, apaga-a em Reforma, «Datas indicadas pelo CNP ou pela TAP».'+
+    values(kept?'Sem ela e com a compra que já indicaste':'Sem ela',{...S,ippvManual:''});
 }
 function flagsFor(r){
   const flags=validateSetup(S).warns.map(x=>x.msg);
@@ -4240,7 +4240,7 @@ function showTapReview(s,r){
     const sample=tapScenario(s), funded=compute(sample,s.R);
     const tr=(label,x)=>'<tr><th>'+label+'</th><td>'+fd(x.Dfull)+'</td><td>'+fd(x.jubileeStart)+'</td><td>'+eur(x.ssPaid,2)+'</td><td>'+eur(x.complemento,2)+'</td><td>'+eur(x.total,2)+'</td><td>'+eur(x.premio,2)+'</td></tr>';
     table='<div class="tbl"><table><thead><tr><th>Cenário</th><th>Pensão completa</th><th>Início dos acréscimos</th><th>SS</th><th>Complemento</th><th>Total mensal</th><th>Prémio a receber</th></tr></thead><tbody>'+tr('Perfil atual',r)+tr('Hipótese · '+sample.extraBonus+'% adicionais só na TAP',funded)+'</tbody></table></div>'+
-      '<p class="note">A comparação substitui a taxa adicional de Benefícios, sem a somar duas vezes. Para aplicar a hipótese ao perfil, indica essa percentagem em Benefícios e limita-a à TAP se houver tempo anterior. Valores brutos, antes de custos ou compensações. A estimativa usa dias anuais e pressupõe serviço TAP desde a admissão.</p>';
+      '<p class="note">A comparação substitui a taxa adicional de Benefícios, sem a somar duas vezes. Para aplicar a hipótese ao perfil, indica essa percentagem em Benefícios e limita-a à TAP se houver tempo anterior. Valores brutos, antes de custos ou compensações. A estimativa usa dias anuais e pressupõe serviço TAP desde a admissão.'+(s.calValue>0?' '+CAL_COMPARE:'')+'</p>';
   }
   $('tapOutcome').innerHTML='<p>'+esc(lines.join(' '))+'</p>'+table+specialRegimeHTML(r);
 }
