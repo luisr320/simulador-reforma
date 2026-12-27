@@ -1193,7 +1193,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.50.0</footer>
+<footer id="appVersion">Ver. 0.50.1</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1813,9 +1813,9 @@ function validateSetup(S){
   const purchaseGaps=prefix=>S[prefix+'Bought']==='unknown'?['se já incluía tempo de piloto comprado']:simulatedPurchase(S,prefix)?[]:
     [...(num(S[prefix+'Bonus'])>0&&S[prefix+'Bonus']<=40-pilotBonus(S).rate?[]:['a percentagem comprada que incluía (até '+(40-pilotBonus(S).rate)+' %)']),
       ...(S.pilotStart<S.tapStart&&!['tap','all'].includes(S[prefix+'Scope'])?['a que anos se aplicava essa compra']:[])];
-  if(S.calValue>0&&!calBasis(S)){
-    const m=num(S.calMonths),gaps=[...purchaseGaps('cal'),...(Number.isInteger(m)&&Math.abs(m)<=240?[]:['quantos meses de bonificação mostra, em número inteiro'])];
-    warn('calBought','Em Avançado, falta dizer sobre a simulação oficial: '+gaps.join('; ')+'. Até lá, a comparação da compra pode esconder parte do efeito na pensão.');
+  if(S.calValue>0&&okB&&isDate(S.calDate)&&!calBasis(S)){
+    const {min,max}=officialMonthsRange(S),gaps=[...purchaseGaps('cal'),...(officialMonths(S)!==null?[]:['quantos meses de bonificação mostra (número inteiro entre '+min+' e '+max+')'])];
+    warn('calBought','Em Avançado, falta dizer sobre a simulação oficial: '+gaps.join('; ')+'. Até lá, a comparação da compra pode esconder parte do efeito na pensão.'+(S.calBought!=='unknown'&&S.calMonths==null?' Se respondeste sobre a compra na versão 0.49.0, os valores podem ser diferentes dos que viste: essa versão não perguntava os meses.':''));
   }
   if(S.ssSim&&(S.extraBonus>0||S.simBought==='yes')&&!simulatedPurchase(S,'sim')) warn('simBought','Em «Confirmar dados», falta dizer sobre a simulação importada: '+purchaseGaps('sim').join('; ')+'.');
   if(S.rrMode==='career'){
@@ -1869,7 +1869,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.50.0';   // atualizada por tools/version.cjs
+const APP_VERSION='0.50.1';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -2366,10 +2366,19 @@ function simulatedPurchase(S,prefix){
   const before=S.pilotStart<S.tapStart;
   return before&&!['tap','all'].includes(scope)?null:{extraBonus:v,tapOnly:before&&scope==='tap'};
 }
+// Meses que uma simulação oficial pode mostrar na data dela: antecipação até à idade mínima, bonificação desde que essa idade se atinge.
+function officialMonthsRange(S){
+  const youngest=addMonths(D(S.birth),Math.round(S.ippvMinAge*12)),R=D(S.calDate);
+  return {min:-Math.round((S.ipp-S.ippvMinAge)*12),max:R>youngest?monthsBetween(youngest,R):0};
+}
+function officialMonths(S){
+  const m=num(S.calMonths),{min,max}=officialMonthsRange(S);
+  return Number.isInteger(m)&&m>=min&&m<=max?m:null;
+}
 // As condições da simulação oficial de Avançado: a compra e os meses de bonificação (ou de antecipação, com sinal menos) que ela mostra.
 function calBasis(S){
-  const bought=simulatedPurchase(S,'cal'),m=num(S.calMonths);
-  return bought&&Number.isInteger(m)&&Math.abs(m)<=240?{...bought,officialMonths:m}:null;
+  const bought=simulatedPurchase(S,'cal'),m=officialMonths(S);
+  return bought&&m!==null?{...bought,officialMonths:m}:null;
 }
 function calFactor(S){
   const val=Number(S.calValue)||0; if(val<=0) return 1;
@@ -4788,7 +4797,7 @@ function syncInputs(){
 function readField(k,el){ const f=FIELD[k]||{}, v=el.value;
   if(k==='techLimit')return Number(v);
    if(f.t==='bool') return v==='true';
-  if(f.t==='number'){ if(v==='') return f.req||k==='preBase'||k.endsWith('Quote')||['payCop','payCmd','paySen'].includes(k)?null:0; return Number(v); }
+  if(f.t==='number'){ if(v==='') return f.req||k==='preBase'||k==='calMonths'||k.endsWith('Quote')||['payCop','payCmd','paySen'].includes(k)?null:0; return Number(v); }
   return v;
 }
 function readCell(el){ if(el.type==='checkbox') return !!el.checked; if(el.type==='number') return el.value===''?null:Number(el.value); return el.value; }
@@ -4821,8 +4830,8 @@ function onSetupChange(e,typing=false){
     if(d.k==='gRB')S.legacyRaise=false;
     if(['includeSteps','gRem'].includes(d.k))S.grossAdjusted=false;
     if(['fixedAccess','art5Age','ippvManual'].includes(d.k))S.accessChanged=false;
-    // Outro valor é outra simulação: volta a perguntar em que condições foi feita.
-    if(d.k==='calValue')askPurchase('cal');
+    // Outro valor ou outra data é outra simulação: volta a perguntar em que condições foi feita.
+    if(['calValue','calDate'].includes(d.k))askPurchase('cal');
     if(['simBought','simBonus','simScope'].includes(d.k))renderSim();
     // Outra data pede nova confirmação.
     if(d.k==='ippvManual'){S.ippvConfirmed=false;const sure=document.querySelector('[data-k="ippvConfirmed"]');if(sure)sure.value='false';}
@@ -5016,7 +5025,10 @@ function applyIdentity(){
   document.title='Simulador de Reforma'+(nm?' — '+nm:'');
 }
 function setMsg(t,cls){ $('setupMsg').innerHTML=t?`<span class="flag ${cls||'info'}" style="display:inline-block">${esc(t)}</span>`:''; }
+// Sobe sempre que se abre ou se cria outro perfil.
+let openedProfile=0;
 function resetProfile(){
+  openedProfile++;
   step=6;seen.clear();(S.stepsSeen||[]).forEach(i=>seen.add(i));clearTimeout(previewTimer);
   closeStatement();closePay();
   $('simStatus').textContent='';$('daysStatus').textContent='';
@@ -5501,10 +5513,11 @@ function simSummary(){
   return cmp.ok?{text:'Coincide · diferença máxima '+pct(maxPct,2),kind:'ok',cmp}:{text:'Diverge · '+cmp.bad.map(r=>r.label.toLowerCase()).join(', '),kind:'warn',cmp};
 }
 // Uma leitura só grava no perfil que estava aberto quando começou, e só se entretanto não se escolheu outro ficheiro.
+// Aplicar um extrato cria outro objeto S para o mesmo perfil: por isso compara-se o número do perfil aberto.
 const reads={};
 function latestRead(key){
-  const profile=S,job=reads[key]={};
-  return ()=>S===profile&&reads[key]===job;
+  const profile=openedProfile,job=reads[key]={};
+  return ()=>openedProfile===profile&&reads[key]===job;
 }
 $('simFile').addEventListener('change',async e=>{
   const file=e.target.files[0];e.target.value='';
