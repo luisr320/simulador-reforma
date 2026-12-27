@@ -1193,7 +1193,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.48.2</footer>
+<footer id="appVersion">Ver. 0.48.5</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1857,7 +1857,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.48.2';   // atualizada por tools/version.cjs
+const APP_VERSION='0.48.5';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -2633,7 +2633,7 @@ function computeDisability(S,date,type){
      const amount=eligible?tap.premio:0;
      return {start:tap.jubileeStart,eligible,years:eligible?tap.extras.filter(x=>x.ok).length:0,
        extra:eligible?tap.extras.reduce((a,x)=>a+(x.ok?x.months:0),0):0,
-       amount,difference:(cents(amount)-cents(base.premio))/100,
+       amount,rb:tap.RB,baseMonths:eligible?tap.premioBaseMonths:0,difference:(cents(amount)-cents(base.premio))/100,
        pension:pension.ssPaid,complement,monthly:pension.ssPaid+complement+pension.cga,cost};
    }
    const rows=[row(base,base,base.complemento,base.earned,0),
@@ -3214,6 +3214,26 @@ function renderTasks(){
        (done?'':'<button data-new-task="'+t.key+'">Registar pedido</button>')+taskLinks(t.fields)+'</div></article>';
   }).join('')+esc(S.spacContact);
 }
+ // Explica a diferença entre os cenários 1 e 2 com as mesmas parcelas do valor dos cartões.
+ function jubileeWhy(model){
+   const [a,b]=model.rows,paid=resgOn(S)&&!S.baseResgatada?Number(S.premioResgatado)||0:0,redeemed=resgOn(S)&&S.baseResgatada;
+   const years=(from,to)=>S.premioExtra.slice(from,to).map((item,i)=>(from+i+1)+'.º ano (+'+item.m+')').join(', ').replace(/, ([^,]*)$/,' e $1');
+   const sum=x=>{
+     if(!x.eligible)return 'sem prémio, '+eur(0,2);
+     const months=redeemed?x.extra:x.baseMonths+x.extra,gross=months*x.rb;
+     return (redeemed?mm(x.extra)+' meses de acréscimos':mm(x.baseMonths)+' meses de partida + '+mm(x.extra)+' de acréscimos = '+mm(months)+' meses')+' × '+eur(x.rb,2)+
+       (paid?' − '+eur(paid,2)+' já recebidos':'')+(paid>gross?', que cobrem tudo':'')+' = '+eur(x.amount,2);
+   };
+   const both='Cenário 1: '+sum(a)+'. Cenário 2: '+sum(b)+'. ';
+   if(!a.eligible&&!b.eligible)return 'Nos dois primeiros cenários não há prémio nesta data. ';
+   if(!a.eligible)return 'Sem a compra não há prémio nesta data, porque '+(model.base.penalized?'a reforma teria penalização':'a pensão completa ainda não estava formada')+'. Com a compra aceite passas a ter direito a ele'+
+     (redeemed?'. Os meses de partida já os recebeste':'')+(b.years?'. Os acréscimos são do '+years(0,b.years):'')+'. '+both;
+   const delta=b.extra-a.extra,sameRB=cents(a.rb)===cents(b.rb);
+   if(!delta&&sameRB)return 'Os dois primeiros cenários têm o mesmo número de meses. ';
+   if(delta>0&&sameRB&&Math.abs(b.amount-a.amount-delta*a.rb)<.005)return 'Na hipótese de compra aceite, passas de '+mm(a.extra)+' para '+mm(b.extra)+' meses adicionais. O aumento resulta do '+years(a.years,b.years)+'. Cada mês vale '+eur(a.rb,2)+'. ';
+   return (delta>0?'Na hipótese de compra aceite há mais '+mm(delta)+' meses adicionais. ':delta<0?'Na hipótese de compra aceite há menos '+mm(-delta)+' meses adicionais. ':'')+
+     (sameRB?'':'A remuneração base não é a mesma, porque na pré-reforma depende da data de acesso à pensão. ')+both;
+ }
  function renderJubileeChoices(){
    const box=$('jubileeChoices'),model=jubileeScenarios(S);
    box.innerHTML='';
@@ -3250,13 +3270,11 @@ function renderTasks(){
     const explanation=equalPay&&samePension?
       (capped?'Sem a compra, a pensão da Segurança Social já atinge o limite usado na simulação de 92% da remuneração de referência que serviu de base. ':'')+
       (maxGuarantee?'A garantia mensal da TAP também já atingiu o máximo de '+pct(model.base.gPct,0)+' da remuneração base. ':''):'';
-    const added=S.premioExtra.slice(rows[0].years,rows[1].years).map((item,i)=>(rows[0].years+i+1)+'.º ano (+'+item.m+')').join(' e ');
-   const delta=rows[1].extra-rows[0].extra;
    box.innerHTML='<h3>Quanto pode mudar o meu jubileu?</h3><div class="sum">'+
      (best>0?'<b>Até mais '+eur(best,2)+' brutos</b> face ao cenário sem aquisição, antes de impostos e de eventuais custos.':'Nenhum dos cenários aumenta o jubileu bruto face à situação sem aquisição.')+
      ' São estimativas para '+fd(S.R)+'. A comparação não altera os teus dados.</div><div class="cases">'+cards+'</div>'+
      '<p class="caseText"><b>O que explica a diferença?</b> '+
-     (delta>0?'Na hipótese de compra aceite, passas de '+rows[0].extra+' para '+rows[1].extra+' meses adicionais. O aumento resulta do '+added+'. Cada mês vale '+eur(model.base.RB,2)+'. ':delta===0?'Os dois primeiros cenários têm o mesmo número de meses adicionais. ':'O número de meses varia com a data de início dos acréscimos. ')+
+     jubileeWhy(model)+
      'O jubileu é pago uma vez. '+(equalPay?'O total mensal mantém-se igual nestas três simulações. ':'A pensão pública e o complemento são calculados separadamente. Se a compra antecipar a idade pessoal de reforma, pode haver mais anos de trabalho a contar para o complemento normal. ')+
      explanation+'Se a TAP também recusar reconhecer o tempo teórico, aplica-se o cenário 1. '+(S.cga?'O total mensal inclui ainda a pensão de serviço público. ':'')+'</p>'+
      fromFullNote+
@@ -4170,7 +4188,7 @@ function specialRegimeHTML(r){
   const considered=[
     'Data da pensão completa: <strong>'+fd(r.Dfull)+'</strong> · '+(rule.hr?'data indicada pelos RH':rule.special?'presunção do n.º 9.2 (início aos 28 anos e majoração de 35 %)':'calculada com os dados do perfil')+'.',
     rule.assumed?'Aquisição de tempo pelo n.º 4: não considerada, porque '+(letters.includes('9.1 c')?'a alínea c) a exclui':'não antecipa a pensão completa')+'.':
-      (rule.advances?'Aquisição de tempo pelo n.º 4: pela tua carreira, a compra antecipava a pensão completa, por isso o simulador não a exclui. Comprar não muda a data da pensão completa nem o início dos acréscimos. Mas, se te tirar a penalização na data escolhida, passas a ter direito ao prémio.':''),
+      (rule.advances?'Aquisição de tempo pelo n.º 4: pela tua carreira, a compra antecipava a pensão completa, por isso o simulador não a exclui. Comprar não muda a data da pensão completa nem o início dos acréscimos. O efeito da compra na pensão e no prémio está em «Quanto pode mudar o meu jubileu?», na Simulação, em Jubileu.':''),
     'Convenção do acordo (n.º 9.2 e deliberação): carreira presumida desde os <strong>28 anos</strong>, com majoração global de <strong>35 %</strong> sobre o tempo desde essa idade (fator 1,35).',
     'n′ = (idade na reforma − 28) × 1,35 − 40. Aqui: idade na reforma '+ageText+' → '+num(since)+' anos desde os 28 × 1,35 = '+num(major)+' anos de carreira majorada − 40 = '+num(major-40)+' anos = <strong>'+r.nPrimeMonths+' meses</strong> (meses completos) → <strong>'+r.nPrime+' anos</strong> (mais de 6 meses sobe para o ano seguinte).',
     r.eligible?'Garantia de <strong>'+pct(r.gPct,1)+'</strong> = '+pct(S.gPctPerYear/100,1)+' × (n '+r.nSen+' + n′ '+r.nPrime+'), com limites de '+S.gMin+' % e '+S.gMax+' %, sobre a base de '+eur(r.benefitBase,2)+' = '+eur(r.garantida,2)+'. Menos a pensão da Segurança Social ('+eur(r.ssPaid,2)+')'+(r.cga?' e da CGA ('+eur(r.cga,2)+')':'')+': complemento de <strong>'+eur(r.complemento,2)+'</strong>.':
