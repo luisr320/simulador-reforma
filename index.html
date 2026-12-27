@@ -1195,7 +1195,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.51.0</footer>
+<footer id="appVersion">Ver. 0.52.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1233,7 +1233,7 @@ const DEFAULT_STATE = {
   VB:null,VE:null,VS:null,gRB:0,salaryRates:[],partialMonth:'',partialAmount:0,rem:{},days:{},reportedDays:{},pilotDays:{},continuous:false,gRem:0,
   rrMode:'career',futureI:2.2,futureII:2.2,mapDate:'',mapRem:0,rrPts:[],rrScale:1,rrRevalue:0,nMax:40,IAS:537.13,
   fsApply:false,FS:[{y:2026,f:0.8237},{y:2027,f:0.8196}],fsDefault:1,penMonthly:0.5,
-  cga:0,other:0,calDate:'',calValue:0,calBought:'unknown',calBonus:null,calScope:'unknown',calMonths:null,simBought:'unknown',simBonus:null,simScope:'unknown',quociente:false,spouseWork:null,spousePension:null,holdTable:'unknown',holdDeps:0,holdCga:'unknown',dedEsp:4587.09,
+  cga:0,other:0,calDate:'',calValue:0,calBought:'unknown',calBonus:null,calScope:'unknown',calMonths:null,simBought:'unknown',simBonus:null,simScope:'unknown',quociente:false,spouseWork:null,spousePension:null,taxCredits:null,muniRate:null,holdTable:'unknown',holdDeps:0,holdCga:'unknown',dedEsp:4587.09,
   adiantRecebido:false,baseResgatada:false,premioResgatado:0,resgateDate:'',hrConfirmDate:'',
   resgateMonth:'',resgateConfirmed:false,
   invDate:'',invType:'rel',   // cenário «E se perder a licença?»
@@ -1783,7 +1783,7 @@ function validateSetup(S){
     if(open&&S.days[open]>shown) warn('rem','O extrato de '+open+' vai até '+S.partialMonth.slice(5)+'/'+open+'. Dos '+S.days[open]+' dias que escreveste em «Dias corrigidos» contam '+shown+': os meses seguintes já se somam.');
     if(!open&&annualDays(S,ry)===0&&S.rem[ry]>0) warn('rem','Verifica os dias de '+ry+'. Há remuneração com zero dias, por isso o ano não conta para a carreira.');
   }
-  for(const k of ['VB','VE','VS','cga','other','spouseWork','spousePension','holdDeps','dedEsp','premioResgatado','calValue','art9Rate','penMonthly','extraBonus','gMin']) if(S[k]<0||S[k]>1e10) err(k,'Valor fora dos limites em '+k+'.');
+  for(const k of ['VB','VE','VS','cga','other','spouseWork','spousePension','taxCredits','holdDeps','dedEsp','premioResgatado','calValue','art9Rate','penMonthly','extraBonus','gMin']) if(S[k]<0||S[k]>1e10) err(k,'Valor fora dos limites em '+k+'.');
   const years=new Set();
   for(const {y,base,gross} of S.salaryRates){
     if(!Number.isInteger(y)||y<1900||y>2200||years.has(y)) err('salaryRates','Indica um ano válido e único por linha.');
@@ -1855,6 +1855,7 @@ function validateSetup(S){
   if(isNaN(num(S.premioBase))||num(S.premioBase)<0) err('premioBase','Prémio: meses de base inválidos.');
   const irs=S.irs||[]; let prev=0, irsOk=irs.length>0;
   irs.forEach((r,i)=>{ const last=i===irs.length-1; if(num(r.rate)<0||isNaN(num(r.rate))) irsOk=false; if(!last){ const l=num(r.lim); if(!(l>prev)) irsOk=false; else prev=l; } });
+  if(S.muniRate!=null&&!(S.muniRate>=0&&S.muniRate<=5)) err('muniRate','O benefício municipal vai de 0 a 5 %.');
   if(!Number.isInteger(num(S.holdDeps))||S.holdDeps>20) err('holdDeps','Indica o número de dependentes, sem casas decimais.');
   if(S.quociente&&S.spouseWork==null&&S.spousePension==null) warn('spouseWork','Indicaste IRS em conjunto. Falta o salário ou a pensão do teu cônjuge: até lá, o líquido supõe que não tem. Se não tiver, escreve 0.'+(S.other>0?' Se já o incluíste em «Outros rendimentos», passa-o para o campo próprio, para contar a dedução do cônjuge.':''));
   if(!irsOk) err('irs','Escalões de IRS: os limites têm de ser crescentes e todas as taxas preenchidas.');
@@ -1873,7 +1874,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.51.0';   // atualizada por tools/version.cjs
+const APP_VERSION='0.52.0';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -1995,7 +1996,9 @@ const spouseTaxable=S=>S.quociente?afterDeduction(S,S.spouseWork,.11*(Number(S.s
 // Imposto do ano sobre a pensão e o trabalho do piloto, os outros rendimentos e, em conjunto, os do cônjuge.
 function irsTax(S,{pension=0,work=0,contrib=0}={}){
   const taxable=afterDeduction(S,pension)+afterDeduction(S,work,contrib)+(Number(S.other)||0)+spouseTaxable(S);
-  return S.quociente ? 2*irsBase(taxable/2,S) : irsBase(taxable,S);
+  const due=S.quociente ? 2*irsBase(taxable/2,S) : irsBase(taxable,S);
+  // Deduções à coleta (CIRS, art. 78.º) e, sobre o que sobra, a parte que o município devolve (Lei n.º 73/2013, art. 26.º).
+  return Math.max(0,due-(Number(S.taxCredits)||0))*(1-(Number(S.muniRate)||0)/100);
 }
 // A parte do imposto do ano que se deve à pensão.
 const pensionTax=(S,annual)=>irsTax(S,{pension:annual})-irsTax(S);
@@ -3422,8 +3425,9 @@ function holdHTML(r){
   if(h.missing==='none')return title+'<p>O simulador não tem as tabelas de desconto para a tua situação. Pede o valor a quem te paga a pensão.</p>';
   if(h.missing==='year')return title+'<p>O simulador só tem as tabelas de desconto de '+HOLD_YEAR+', e o teu ano de partida é '+esc(S.refYear)+'.</p>';
   const list=h.parts.map(p=>p.label+' '+eur(p.kept,2)).join(' · ');
+  const left=[S.taxCredits==null?'das deduções à coleta (saúde, dependentes e outras)':'',S.muniRate==null?'do benefício municipal':''].filter(Boolean).join(' e ');
   const settle=h.settle===null?{conflict:'',others:'O acerto na declaração anual depende também do que foi descontado aos outros rendimentos, por isso não se mostra.',spouse:'Para o acerto na declaração anual falta indicar, em Fiscalidade, o salário ou a pensão do teu cônjuge (0 se não tiver).'}[h.noSettle]:
-    'Acerto na declaração anual, num ano completo de reforma: <b>'+(cents(h.settle)===0?'0,00 €':(h.settle>0?'pagas ':'recebes ')+eur(Math.abs(h.settle),2))+'</b>, antes das deduções por saúde, dependentes e outras.';
+    'Acerto na declaração anual, num ano completo de reforma: <b>'+(cents(h.settle)===0?'0,00 €':(h.settle>0?'pagas ':'recebes ')+eur(Math.abs(h.settle),2))+'</b>, '+(left?'antes '+left:'já com as deduções à coleta e o benefício municipal que indicaste')+'.';
   return title+'<div class="amount">'+eur(h.net,2)+'</div><p>De '+eur(r.total,2)+' brutos, em cada um dos 14 pagamentos. Desconto de IRS: '+list+(h.parts.length>1?' · total '+eur(h.kept,2)+'. Cada entidade desconta só sobre o que paga.':'.')+'</p>'+(settle?'<p>'+settle+'</p>':'')+
     (h.conflict?'<p class="flag warn">'+{single:'Indicaste IRS em conjunto e «Não casado». Confere a situação familiar em Fiscalidade.',two:'Indicaste que os dois têm rendimentos, mas um de vós tem 95 % ou mais do total. Confere a situação familiar em Fiscalidade.',sole:'Com os rendimentos que indicaste, nenhum de vós chega a 95 % do total. Confere a situação familiar em Fiscalidade.'}[h.conflict]+'</p>':'')+
     (r.byRR?'<dl class="byRR">'+r.byRR.map(x=>'<div><dt>Com a '+x.rr+(x.inUse?' (em uso)':'')+'</dt><dd>'+eur(x.hold.net,2)+'</dd></div>').join('')+'</dl>':'')+
@@ -4032,7 +4036,7 @@ function renderStatic(r){
     'Art. 33.º, n.º 5 · Quando há média ponderada, aplica-se P2 se superar a média e o mínimo do regime geral. Para anos posteriores a 2026 usam-se os mínimos de 2026. Confirma mínimos especiais ou proporcionais com o CNP.',
     'Os pesos até 2001 e desde 2002 usam os anos que contam para a taxa da pensão: descontos, tempo extra de piloto e serviço militar que nenhum outro regime contou. O tempo extra reparte-se pelos dois períodos, como numa pensão calculada pelo CNP em 2026. Os anos da CGA contam só para a idade de acesso.',
     S.rrMode==='career'?'No ano da reforma, o salário conta na proporção dos dias até essa data. As remunerações da CGA não entram nas RR do regime geral. As bonificações de tempo não criam salários fictícios.':'RR interpoladas entre pontos e constantes fora do intervalo antes do ajuste opcional. O teto da bonificação usa a melhor remuneração de referência que serviu de base: na média ponderada, a maior entre a RR1 e a RR2; quando a pensão é só a P2, a RR2. A tabela mostra os dois tetos.',
-    'A estimativa do IRS usa uma tabela fixa e tributação marginal, com uma dedução específica por pessoa e por tipo de rendimento (salário e pensão). O desconto mensal usa as tabelas de retenção de pensões de 2026. O prémio é tratado como rendimento do trabalho no mês seguinte à data da reforma. O ano da reforma usa salário proporcional e contribuição de 11%. Não inclui benefícios fiscais ou a situação completa do agregado.',
+    'A estimativa do IRS usa uma tabela fixa e tributação marginal, com uma dedução específica por pessoa e por tipo de rendimento (salário e pensão). O desconto mensal usa as tabelas de retenção de pensões de 2026. O prémio é tratado como rendimento do trabalho no mês seguinte à data da reforma. O ano da reforma usa salário proporcional e contribuição de 11%. As deduções à coleta e o benefício municipal só contam se os indicares. Não inclui outros benefícios fiscais ou a situação completa do agregado.',
     'Os valores de IAS e IRS iniciais são de 2026. A projeção aplica taxas constantes e deve ser revista com a legislação de cada ano.'
   ].map(t=>'<li>'+t+'</li>').join('');
 }
@@ -4184,6 +4188,8 @@ const SETUP=[
   {k:'quociente',l:'Vais entregar o IRS em conjunto com o teu cônjuge?',t:'bool',h:'Se escolheres «Sim», indica também o salário e a pensão do teu cônjuge. Se não tiver, escreve 0.'},
   {k:'spouseWork',l:'Salário bruto anual do teu cônjuge',t:'number',step:100,u:'€/ano',h:'Antes de descontos. O simulador tira a dedução dele: 4587,09 € ou os 11 % para a Segurança Social, se forem mais.'},
   {k:'spousePension',l:'Pensão bruta anual do teu cônjuge',t:'number',step:100,u:'€/ano',h:'Antes de descontos. O simulador tira a dedução dele, de 4587,09 €.'},
+  {k:'taxCredits',l:'Deduções à coleta',t:'number',step:10,u:'€/ano',h:'Saúde, despesas gerais, educação, dependentes e outras. Na demonstração de 2025 é a linha 19. Com IRS em conjunto, é o total do casal. Se não souberes, deixa vazio.'},
+  {k:'muniRate',l:'Benefício municipal',t:'number',step:0.01,u:'%',h:'A parte do IRS que o teu município devolve, de 0 a 5 %. Na demonstração de 2025 é a percentagem entre parênteses na linha 20. Se só souberes a taxa de participação do município, é 5 menos essa taxa. Se não souberes, deixa vazio.'},
   {k:'holdTable',l:'Que situação familiar indicas a quem te paga a pensão?',t:'select',opts:[['unknown','Por confirmar'],['single','Não casado'],['two','Casado, dois titulares'],['sole','Casado, único titular'],['none','Outra (ver abaixo)']],h:'«Dois titulares»: os dois têm rendimentos. «Único titular»: um dos dois tem 95 % ou mais do total. A união de facto conta como casado. Escolhe «Outra» se tens incapacidade de 60 % ou mais ou vives fora do continente: as tabelas são outras e o simulador não as tem.'},
   {k:'holdCga',l:'Quem te paga a parte da CGA?',t:'select',opts:[['unknown','Por confirmar'],['cnp','A Segurança Social, junto com a pensão dela'],['cga','A CGA, em separado']],h:'Numa pensão unificada paga a Segurança Social. O desconto de IRS faz-se sobre o que cada entidade paga.'},
   {k:'holdDeps',l:'Quantos dependentes tens a cargo?',t:'number',step:1,h:'Baixa um pouco o desconto mensal. Deixa 0 se não tens.'},
@@ -4555,7 +4561,7 @@ function buildSetup(){
     fold('Comparar outras datas',table('presets'))+
     fold('Depois da reforma','<p class="guide">O que são estes campos e quando se aplicam <button id="afterInfo" type="button" aria-label="O que são os campos de depois da reforma e quando se aplicam" aria-haspopup="dialog" aria-controls="afterHelp">i</button></p>'+fields(...group('after').fields.map(f=>f.k))),
     card('Compra de tempo de piloto','<p class="guide">A Segurança Social pode contar tempo extra de piloto sem te cobrar. Essa parte é automática. Se não compraste nem vais comprar tempo, deixa o campo abaixo a zero.</p>'+fields('extraBonus'))+card('Complemento mensal e prémio de jubilação da TAP',tapSetup(group('tap')),'sg_tap'),
-    card('Como entregas o IRS?',fields('quociente','spouseWork','spousePension'))+card('Desconto mensal de IRS','<p class="guide">Quem paga a pensão desconta IRS todos os meses, por tabelas próprias para reformados. A declaração anual acerta a diferença.</p>'+fields('holdTable','holdDeps','holdCga'))+fold('Pensão da CGA ou outros rendimentos',fields('other','cga'),'id="otherIncome"')+
+    card('Como entregas o IRS?',fields('quociente','spouseWork','spousePension'))+card('Deduções e benefício municipal','<p class="guide">Opcional. Os dois números estão na demonstração de liquidação de IRS, no Portal das Finanças. Só mudam os valores líquidos.</p>'+fields('taxCredits','muniRate'))+card('Desconto mensal de IRS','<p class="guide">Quem paga a pensão desconta IRS todos os meses, por tabelas próprias para reformados. A declaração anual acerta a diferença.</p>'+fields('holdTable','holdDeps','holdCga'))+fold('Pensão da CGA ou outros rendimentos',fields('other','cga'),'id="otherIncome"')+
     fold('Dedução e tabelas de IRS',fields('dedEsp')+table('irs')+table('irsSol')),
     '<div id="docInputs" class="documentPair">'+upload('pay')+upload('ss')+'</div>'+
     '<p class="guide" id="autoYearDocs" role="status" hidden></p>'+
@@ -4864,7 +4870,7 @@ function syncInputs(){
 function readField(k,el){ const f=FIELD[k]||{}, v=el.value;
   if(k==='techLimit')return Number(v);
    if(f.t==='bool') return v==='true';
-  if(f.t==='number'){ if(v==='') return f.req||k==='preBase'||['calMonths','spouseWork','spousePension'].includes(k)||k.endsWith('Quote')||['payCop','payCmd','paySen'].includes(k)?null:0; return Number(v); }
+  if(f.t==='number'){ if(v==='') return f.req||k==='preBase'||['calMonths','spouseWork','spousePension','taxCredits','muniRate'].includes(k)||k.endsWith('Quote')||['payCop','payCmd','paySen'].includes(k)?null:0; return Number(v); }
   return v;
 }
 function readCell(el){ if(el.type==='checkbox') return !!el.checked; if(el.type==='number') return el.value===''?null:Number(el.value); return el.value; }
@@ -5862,6 +5868,8 @@ const GLOSSARY=[
     {n:'diligencias',s:0,h:'Diligências',d:'Pedidos a fazer às entidades, com as datas e as respostas.'},
     {n:'PA 12',d:'Declaração de autorização a terceiros. Permite autorizar outra pessoa a consultar dados ou levantar documentos.'},
     {n:'IRS',d:'Imposto sobre o Rendimento das Pessoas Singulares. Entra na estimativa do rendimento líquido.'},
+    {n:'deducoes',s:0,h:'Deduções à coleta',d:'Valores que se tiram ao imposto já calculado: saúde, despesas gerais, educação, dependentes e outros.',u:'Em Fiscalidade, para acertar os valores líquidos.',f:'CIRS, art. 78.º',m:'deduções à coleta'},
+    {n:'municipal',s:0,h:'Benefício municipal',d:'Parte do IRS que o município pode devolver aos residentes, até 5 %.',u:'Aplica-se ao imposto depois das deduções à coleta.',f:'Lei n.º 73/2013, art. 26.º',m:'benefício municipal'},
     {n:'retencao',s:0,h:'Retenção na fonte',d:'Desconto de IRS que quem paga a pensão faz todos os meses.',u:'É um adiantamento: a declaração anual acerta a diferença. Os reformados têm tabelas próprias.',f:'CIRS, art. 99.º-D',m:'retenção na fonte|desconto mensal de IRS'}
   ]],
   ['Entidades e textos legais',[
