@@ -1193,7 +1193,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.50.1</footer>
+<footer id="appVersion">Ver. 0.50.2</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1869,7 +1869,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.50.1';   // atualizada por tools/version.cjs
+const APP_VERSION='0.50.2';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -2366,10 +2366,11 @@ function simulatedPurchase(S,prefix){
   const before=S.pilotStart<S.tapStart;
   return before&&!['tap','all'].includes(scope)?null:{extraBonus:v,tapOnly:before&&scope==='tap'};
 }
-// Meses que uma simulação oficial pode mostrar na data dela: antecipação até à idade mínima, bonificação desde que essa idade se atinge.
+// Meses que uma simulação oficial pode mostrar na data dela: antecipação só até aos 65 anos (mês começado conta), bonificação só desde os 60.
 function officialMonthsRange(S){
-  const youngest=addMonths(D(S.birth),Math.round(S.ippvMinAge*12)),R=D(S.calDate);
-  return {min:-Math.round((S.ipp-S.ippvMinAge)*12),max:R>youngest?monthsBetween(youngest,R):0};
+  const youngest=addMonths(D(S.birth),Math.round(S.ippvMinAge*12)),R=D(S.calDate),oldest=accessDate(S);
+  const whole=R<oldest?monthsBetween(R,oldest):0,early=R<oldest?whole+(addMonths(R,whole)<oldest?1:0):0;
+  return {min:early?-early:0,max:R>youngest?monthsBetween(youngest,R):0};
 }
 function officialMonths(S){
   const m=num(S.calMonths),{min,max}=officialMonthsRange(S);
