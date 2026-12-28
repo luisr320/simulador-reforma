@@ -497,7 +497,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 #viewSetup .taskMessage .sentText{white-space:pre-wrap;color:var(--ink);font-size:14px}
 .taskHeading,.taskCounts{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .taskHeading b{flex:1 1 270px}
-.taskHeading span,.taskCounts span{font-size:12px;border-radius:20px;padding:5px 10px;background:var(--page);color:var(--ink2);font-weight:650}
+.taskHeading>span,.taskCounts>span{font-size:12px;border-radius:20px;padding:5px 10px;background:var(--page);color:var(--ink2);font-weight:650}
 .taskCounts{justify-content:flex-start;margin:12px 0 16px}
 #step9 .waiting{background:var(--warnbg);color:var(--warn)}
 #step9 .complete{background:var(--soft);color:var(--mint)}
@@ -702,8 +702,15 @@ html:root[data-theme=dark]{
 #replyAsked:empty{display:none}
 #requestBody{min-height:300px}
 #requestSubjectBox button{margin-top:8px}
-#requestList .row{margin-top:8px}
+.askLink{display:inline-block;font-size:12px;line-height:1.3;padding:4px 9px;margin:3px 0 4px 4px;white-space:nowrap;vertical-align:middle}
+#requestList .row,#checklist .row{margin-top:8px}
+#checklist :is(.note,details){margin-top:16px}
+#checklist h4{margin:20px 0 0}
+#checklist ul{margin:8px 0;padding-left:22px}
 #request .flag{margin:12px 0}
+#requestPicks{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:12px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 14px}
+#requestPicks label{display:block;margin:0;font-size:14px}
+#requestPicks small{color:var(--ink2);display:inline-block}
 #requestMissing:empty{display:none}
 #request #requestCount.over{color:var(--bad,#b3261e);font-weight:700}
 @media(max-width:540px){:is(#reply,#request){padding:14px}:is(#reply,#request) :is(input,textarea,select){font-size:16px}:is(#reply,#request) button{margin:5px 0}.replyKeys button{width:100%}.replyTable{font-size:13px}.replyTable :is(th,td){padding:6px 4px}}
@@ -1193,7 +1200,8 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
 <dialog id="request" aria-labelledby="requestTitle">
   <div class="row"><h2 id="requestTitle" tabindex="-1"></h2><button id="requestClose" type="button">Fechar</button></div>
   <div id="requestWaiting" class="flag info" hidden></div>
-  <p class="note">Revê o texto e muda o que quiseres. Se já sabes a resposta a uma pergunta, apaga-a.</p>
+  <p class="note">O texto já leva as perguntas dos teus pontos por confirmar. Desmarca as que não queres. Podes mudar o texto.</p>
+  <fieldset id="requestPicks"></fieldset>
   <div class="ask" id="requestSubjectBox"><label for="requestSubject">Assunto</label><input id="requestSubject"><button type="button" id="requestCopySubject">Copiar assunto</button></div>
   <div class="ask"><label for="requestBody">Texto do pedido</label><textarea id="requestBody" rows="16" aria-describedby="requestCount requestMissing"></textarea>
     <small id="requestCount"></small><small id="requestMissing"></small></div>
@@ -1299,7 +1307,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.56.0</footer>
+<footer id="appVersion">Ver. 0.57.2</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1787,8 +1795,10 @@ function pilotBonus(S){
     rate+'%'+(uncertain?' (estimativa)':'')+' · '+rg+' anos SS'+(other?' + '+other+' FA/CGA':'');
   return {rate,rg,other,uncertain,label};
 }
+// Anos em que o extrato tem mais dias do que o período disponível, sem correção à mão.
+const cappedYears=S=>Object.entries(S.reportedDays).filter(([y,v])=>Number.isSafeInteger(v)&&v>yearDays(y,S.ssStart)&&S.days[y]==null).map(([y])=>y);
 function validateSetup(S){
-  const errors=[], warns=[]; const err=(k,msg)=>errors.push({k,msg}), warn=(k,msg)=>warns.push({k,msg});
+  const errors=[], warns=[]; const err=(k,msg)=>errors.push({k,msg}), warn=(k,msg,who)=>warns.push({k,msg,...(who?{who}:{})});   // «who»: a quem se pergunta (cnp, rh ou cga)
   const empty=o=>Object.keys(o).every(f=>o[f]===''||o[f]===null||o[f]===undefined||o[f]===false);
   const date=(k,l,req)=>{ if(!S[k]){ if(req) err(k,'Preenche o campo «'+l+'».'); return false; } if(!isDate(S[k])){ err(k,'Verifica a data em «'+l+'».'); return false; } return true; };
   const okB=date('birth','Data de nascimento',true), okS=date('ssStart','Quando começaste a descontar para a Segurança Social?',true), okT=date('tapStart','Data de admissão na companhia',true), okR=date('R','Em que dia queres começar a receber a pensão?',true);
@@ -1807,7 +1817,7 @@ function validateSetup(S){
   if(okC&&okD&&D(S.milDisp)<=D(S.cgaStart)) err('milDisp','A passagem à disponibilidade tem de ser depois do início dos descontos para a CGA.');
   const twice=okD&&okS?militaryOverlap(S):[];
   if(twice.length) warn('milDisp','Tens descontos para a Segurança Social durante o serviço militar ('+twice.join(', ')+'): o mesmo período não pode contar nos dois regimes. Confirma as datas do serviço e, em Carreira, os dias '+(twice.length>1?'desses anos.':'desse ano.'));
-  if(!S.annex&&okT&&D(S.tapStart)>D('2007-12-31')) warn('tapStart','O regime transitório do Anexo 2 do RRRGS abrange os admitidos até 31-12-2007 (n.º 1): confirma que se aplica ao teu caso.');
+  if(!S.annex&&okT&&D(S.tapStart)>D('2007-12-31')) warn('tapStart','O regime transitório do Anexo 2 do RRRGS abrange os admitidos até 31-12-2007 (n.º 1): confirma que se aplica ao teu caso.','rh');
   for(const k of ['copRelease','cmdRelease'])if(S[k]&&(!isDate(S[k])||S[k]<=S.birth||S[k]>S.R))err(k,'Confirma a data de largada entre o nascimento e a reforma.');
   if(S.copRelease&&S.cmdRelease&&S.cmdRelease<S.copRelease)err('cmdRelease','Confirma a ordem das duas largadas.');
   if(S.payMode==='off'&&S.VB>0)warn('copRelease','Indica as datas de largada no Perfil. Até lá, a projeção inclui apenas os aumentos gerais.');
@@ -1836,7 +1846,7 @@ function validateSetup(S){
   if(okB&&S.birth<'1900-01-01') err('birth','Verifica o ano de nascimento.');
   const maxExtra=bonus?40-bonus:0;
   if(S.extraBonus<0||S.extraBonus>maxExtra) err('extraBonus','Indica apenas o tempo comprado ou a comprar, entre 0% e '+maxExtra+'%.');
-  if(auto.uncertain) warn('faYears','Pede ao Centro Nacional de Pensões que confirme quantos anos de descontos tinhas até 31 de dezembro de 2001, incluindo o serviço militar e a CGA. Cada período só pode contar uma vez. Até lá, a percentagem de tempo extra de piloto é uma estimativa.');
+  if(auto.uncertain) warn('faYears','Pede ao Centro Nacional de Pensões que confirme quantos anos de descontos tinhas até 31 de dezembro de 2001, incluindo o serviço militar e a CGA. Cada período só pode contar uma vez. Até lá, a percentagem de tempo extra de piloto é uma estimativa.','cnp');
   if(!Number.isInteger(S.ippvMinAge)||!Number.isInteger(S.ippvRedMonths)||S.ipp>100||S.ippvMinAge<1||S.ippvMinAge>S.ipp||S.ippvRedMonths<0) err('ipp','Confirma a idade mínima, a idade de acesso e a redução.');
   if(S.ippvManual&&okB&&isDate(S.ippvManual)&&(D(S.ippvManual)<addMonths(D(S.birth),S.ippvMinAge*12)||D(S.ippvManual)>addMonths(D(S.birth),S.ipp*12))) err('ippvManual','A data de acesso tem de ficar entre os teus 60 e 65 anos para este simulador.');
   if(S.fullManual&&okB&&S.fullManual<=S.birth) err('fullManual','A pensão completa tem de ser posterior ao nascimento.');
@@ -1867,7 +1877,7 @@ function validateSetup(S){
     if(S.previousPresumption&&(S.otherPension==='unknown'||S.unified==='unknown')) warn('annex','O perfil anterior usava a presunção do n.º 9.2. Confirma os dados do Perfil para verificar o novo cálculo.');
     for(const k of ['tapQuote','priorQuote','fiveQuote']) if(S[k]!=null&&S[k]<0) err(k,'Os custos de aquisição devem ser positivos ou zero.');
   }
-  if(!S.annex) warn('annex','Sem confirmação do Anexo 2, excluem-se o complemento TAP e o prémio.');
+  if(!S.annex) warn('annex','Sem confirmação do Anexo 2, excluem-se o complemento TAP e o prémio.','rh');
   if(S.partialMonth||S.partialAmount){
     const y=S.partialMonth.slice(0,4);
     if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(S.partialMonth)||+y>ry||okS&&S.partialMonth<S.ssStart.slice(0,7))
@@ -1894,12 +1904,9 @@ function validateSetup(S){
     let missing=0;
     for(let y=+S.ssStart.slice(0,4);y<ry;y++) if(!S.continuous&&annualDays(S,y)==null&&S.rem[y]!==0) missing++;
     if(missing) err('rem','Faltam dias de descontos em '+missing+' ano(s). Preenche a etapa Carreira ou confirma a carreira contínua.');
-    const capped=[];
-    for(const [y,v] of Object.entries(S.reportedDays)){
-      if(!Number.isSafeInteger(v)||v<0) err('rem','Verifica os dias do extrato em '+y+'.');
-      else if(v>yearDays(y,S.ssStart)&&S.days[y]==null) capped.push(y);
-    }
-    if(capped.length) warn('rem','Dias do extrato acima do período disponível em '+capped.join(', ')+'. O cálculo usa até 360 dias por ano. Confirma os períodos coincidentes com a SS.');
+    for(const [y,v] of Object.entries(S.reportedDays))if(!Number.isSafeInteger(v)||v<0) err('rem','Verifica os dias do extrato em '+y+'.');
+    const capped=cappedYears(S);
+    if(capped.length) warn('rem','Dias do extrato acima do período disponível em '+capped.join(', ')+'. O cálculo usa até 360 dias por ano. Confirma os períodos coincidentes com a SS.','cnp');
     for(const [y,v] of Object.entries(S.days)){
       if(!Number.isInteger(v)||v<0||v>yearDays(y,S.ssStart)||v>0&&S.rem[y]===0) err('rem','Dias de descontos incoerentes em '+y+'.');
     }
@@ -1920,7 +1927,7 @@ function validateSetup(S){
   for(const k of ['infl','gTab','iasGrowth','ssUpdate','gRB','gRem','rrRevalue']) if(S[k]<=-100||S[k]>100) err(k,'A taxa anual deve ser superior a −100% e até 100%.');
   if(!(S.rrScale>0&&S.rrScale<=100)||!(S.nMax>0&&S.nMax<=40)) err('rrScale','Confirma o fator das RR e o limite de anos (1 a 40).');
   if(S.penMonthly>1||S.art9Rate>10) err('penMonthly','Verifica as taxas mensais.');
-  if(S.fsApply===true) warn('fsApply','Tens o fator de sustentabilidade ligado. Só se aplica no regime antigo de reforma antecipada. Confirma com o CNP.');
+  if(S.fsApply===true) warn('fsApply','Tens o fator de sustentabilidade ligado. Só se aplica no regime antigo de reforma antecipada. Confirma com o CNP.','cnp');
   if(new Set(S.FS.map(x=>x.y)).size!==S.FS.length) err('FS','Fatores de sustentabilidade com ano repetido.');
   if(S.FS.some(x=>!Number.isInteger(x.y)||!(x.f>0&&x.f<=1))||!(S.fsDefault>0&&S.fsDefault<=1)) err('FS','Indica um ano e um fator superior a zero e até 1.');
   if(S.premioExtra.some(x=>!(num(x.m)>=0))) err('premioExtra','Preenche os meses de cada acréscimo.');
@@ -1967,7 +1974,7 @@ function validateSetup(S){
     }
     if(okR&&S.R>'2026-12-31') warn('futureI','Para 2027 e anos seguintes, o simulador estima a atualização dos salários antigos. Podes rever as percentagens em Avançado.');
     if(faY(S)>0) warn('milService',smoY(S)<faY(S)?'Os anos da CGA contam para a idade de acesso, mas não para a percentagem da pensão da Segurança Social: a CGA paga a parte dela.'+(Number(S.cga)>0?'':' Quando souberes esse valor, indica-o em «Pensão bruta mensal paga pela CGA»; até lá, não aparece na simulação.'):
-      'Os anos de serviço militar obrigatório contam para a idade de acesso e para a percentagem da pensão, desde que nenhum outro regime os tenha contado. Se descontaste para a CGA, indica a data em Perfil: esses anos contam de outra forma. Os salários de referência usam só o que está registado na Segurança Social.');
+      'Os anos de serviço militar obrigatório contam para a idade de acesso e para a percentagem da pensão, desde que nenhum outro regime os tenha contado. Se descontaste para a CGA, indica a data em Perfil: esses anos contam de outra forma. Os salários de referência usam só o que está registado na Segurança Social.',smoY(S)<faY(S)&&!(Number(S.cga)>0)&&'cga');
   }else{
   // pontos RR1/RR2
   const pts=S.rrPts, good=rrRows(S); if(new Set(good.map(x=>x.d)).size!==good.length) err('rrPts','Há datas de referência repetidas.');
@@ -2122,10 +2129,18 @@ function undoReply(S,applied){
 // Pedidos prontos a copiar: o texto para o CNP, os RH da TAP e a CGA, só com dados do perfil e com o que falta saber.
 // Devolve null quando o pedido não faz sentido para o perfil. Não calcula valores. O que o perfil não tem fica entre parênteses retos.
 // «keys» são as diligências que o pedido cobre; a primeira é a principal.
-function requestText(S,who){
-  const has=k=>isDate(S[k]),day=k=>has(k)?fd(S[k]):'[data]',asks=[],keys=[],ids=[],unified=S.unified==='yes';
+// Cada ponto por confirmar tem aqui a sua pergunta. Fica de fora a que já está num pedido sem resposta («sent»), salvo escolha em «pick».
+// «loss» é a data da simulação de perda de licença, quando o pedido parte dessa página.
+const REQUEST_MARKS={access:/idade pessoal/i,art5:/art(?:igo|\.) ?5\.º/i,art6:/art(?:igo|\.) ?6\.º/i,service:/militar/i,cap:/92 ?%/,value:/valor (?:mensal|estimado)/i,until2001:/2001/,days:/dias a mais/i,early:/reforma antecipada/i,after65:/depois dos 65/i,ias:/12 IAS/i,idle:/sem serviço/i,
+  loss:/perder a licença/i,annex:/Anexo 2 se aplica/i,regime:/n\.º 9\.1/,full:/pensão completa/i,early40:/deliberação/i,extra:/meses extra|acréscimos/i,fund:/financia a aquisição|paga a (?:compra|aquisição)/i,refuse:/recus|não fosse aceite/i,five:/5 %/,left:/deixado de trabalhar/i,refund:/devolver/i,base:/remuneração base|n′/i,cga:/\bCGA\b/,docs:/documentos/i,
+  number:/número de subscritor/i,time:/tempo contam/i,amount:/valor mensal/i,cut:/redução/i,payer:/Quem paga/i};
+function requestText(S,who,{sent=[],pick=null,loss=''}={}){
+  const has=k=>isDate(S[k]),day=k=>has(k)?fd(S[k]):'[data]',list=[],keys=[],ids=[],unified=S.unified==='yes';
+  const r=validateSetup(S).errors.length?null:compute(S,S.R);
+  // Nos pedidos já enviados, procura só nas perguntas numeradas; se não houver, em todo o texto.
+  const before=sent.map(q=>({date:q.sent,text:(String(q.body||'').match(/^\s*\d+[.)] .+$/gm)||[String(q.body||'')]).join('\n')}));
   const service=S.milService===true||has('cgaStart'),since=(...k)=>k.some(has);
-  const ask=(on,text,...covers)=>{if(on){asks.push(text);keys.push(...covers);}};
+  const ask=(on,id,label,text,...covers)=>{if(on)list.push({id,label,text,covers,asked:before.find(q=>REQUEST_MARKS[id].test(q.text))||null});};
   const military=(S.milService&&since('milStart','milDisp')?' '+(has('milStart')?'Comecei o serviço militar em '+day('milStart')+(has('milDisp')?' e passei à disponibilidade em '+day('milDisp'):''):'Passei à disponibilidade do serviço militar em '+day('milDisp'))+'.':'')+
     (has('cgaStart')?' Descontei para a CGA desde '+day('cgaStart')+'.':'');
   const scheme=has('ssStart')?' Desconto para o regime geral da Segurança Social desde '+day('ssStart')+'.':'';
@@ -2133,14 +2148,22 @@ function requestText(S,who){
   if(who==='cnp'){
     const open=!S.ippvConfirmed;
     to='Centro Nacional de Pensões (CNP) · e-Clic';subject='Data de acesso à pensão, bonificações de piloto e cálculo';
-    intro='Sou piloto de aviação comercial, no regime do Decreto-Lei n.º 156/2009.'+(has('birth')?' Nasci em '+day('birth')+'.':'')+scheme+(has('pilotStart')?' Desconto como piloto desde '+day('pilotStart')+'.':'')+military+' Prevejo reformar-me em '+day('R')+'.';
+    intro='Sou piloto de aviação comercial, no regime do Decreto-Lei (DL) n.º 156/2009.'+(has('birth')?' Nasci em '+day('birth')+'.':'')+scheme+(has('pilotStart')?' Desconto como piloto desde '+day('pilotStart')+'.':'')+military+' Prevejo reformar-me em '+day('R')+'.';
     if(tapCovered(S))keys.push('p100');
-    ask(open,'Qual é a minha idade pessoal de acesso à pensão de velhice (artigo 20.º, n.º 8, do Decreto-Lei n.º 187/2007) e qual é o primeiro dia em que posso reformar-me sem penalização, sem aquisição de tempo.','p1');
-    ask(true,'Que percentagem de bonificação do artigo 5.º do Decreto-Lei n.º 156/2009 me é aplicada, 15 % ou 10 %'+(open?', e se ela conta para os anos acima de 40 que baixam essa idade.':'.'),'p2');
-    ask(open||S.extraBonus>0,'Se eu adquirir tempo ao abrigo do artigo 6.º do Decreto-Lei n.º 156/2009, quantos anos posso adquirir, quanto custa e que efeito tem na data de acesso e no valor da pensão.');
-    ask(service,'Quantos anos de serviço militar e de CGA juntam à minha carreira, sem sobreposições, e que documentos tenho de entregar.');
-    ask(true,'Se o limite de 92 % (artigo 37.º, n.º 6, do Decreto-Lei n.º 187/2007) se aplica, no meu caso, à RR1 ou à RR2.');
-    ask(true,'Qual é o valor mensal previsto para uma pensão com início em '+day('R')+', com o cálculo discriminado: RR1, RR2, P1, P2 e meses de bonificação.');
+    const years=cappedYears(S);
+    ask(open,'access','Data de acesso','Qual é a minha idade pessoal de acesso (artigo 20.º, n.º 8, do DL 187/2007) e o primeiro dia para me reformar sem penalização, sem aquisição de tempo.','p1');
+    ask(true,'art5','Bonificação do art. 5.º','Se a minha bonificação do artigo 5.º do DL 156/2009 é de 15 % ou de 10 %'+(open?', e se conta para os anos acima de 40 que baixam essa idade.':'.'),'p2');
+    ask(open||S.extraBonus>0,'art6','Compra de tempo','Se eu adquirir tempo pelo artigo 6.º do DL 156/2009, quantos anos posso adquirir, quanto custa e que efeito tem na idade pessoal e na pensão.');
+    ask(service,'service','Serviço militar e CGA','Quantos anos de serviço militar e de CGA juntam à minha carreira, sem sobreposições, e que documentos tenho de entregar.');
+    ask(pilotBonus(S).uncertain,'until2001','Anos até 2001','Quantos anos de descontos me contam até 31-12-2001, com todos os regimes.');
+    ask(years.length>0,'days','Dias a mais no extrato','Quantos dias me contam em '+(years.length>8?years.length+' anos entre '+years[0]+' e '+years.at(-1):years.length>1?years.slice(0,-1).join(', ')+' e '+years.at(-1):years[0])+', em que o extrato tem dias a mais.');
+    ask(true,'cap','Limite de 92 %','Se o limite de 92 % (artigo 37.º, n.º 6, do DL 187/2007) se aplica, no meu caso, à RR1 ou à RR2.');
+    ask(S.fsApply===true||r?.penalized,'early','Reforma antecipada','Se posso pedir a reforma antecipada nessa data, em que regime e com que cortes.');
+    ask(r&&r.R>r.b65,'after65','Trabalho depois dos 65','Se o trabalho depois dos 65 anos dá bonificação, e em que atividades.');
+    ask(r&&(r.pre||S.unworkedMonths>0),'idle','Períodos sem serviço','Que remunerações e bonificação contam nos períodos sem serviço.');
+    ask(r&&r.ssPaid>12*iasAt(S,r.R.getUTCFullYear())&&!S.updateAbove,'ias','Atualização acima de 12 IAS','Se uma pensão acima de 12 IAS fica sem atualização anual, ou se me aplicam uma exceção do artigo 102.º do DL 187/2007.');
+    ask(loss,'loss','Perda de licença','Se eu perder a licença de voo e receber pensão de invalidez, com que idade passa a velhice e se o valor muda.');
+    ask(true,'value','Valor da pensão','Qual é o valor mensal previsto da pensão com início em '+day('R')+', com RR1, RR2, P1, P2 e meses de bonificação discriminados.');
     intro='Peço o encaminhamento para o Centro Nacional de Pensões.\n\nExmos. Senhores,\n\n'+intro;
     end='Peço apenas informação. Não estou a requerer a pensão nem a aquisição de tempo. Agradeço resposta por escrito, com a base legal.';
   }else if(who==='rh'){
@@ -2150,16 +2173,20 @@ function requestText(S,who){
     to='Recursos Humanos da TAP';subject='Anexo 2 do RRRGS: pensão completa, prémio de jubilação e complemento';
     intro='Exmos. Senhores,\n\nSou piloto e entrei na TAP em '+day('tapStart')+'. Estou a preparar a reforma por velhice para '+day('R')+' e preciso de confirmar como se aplica o Anexo 2 do RRRGS ao meu caso.'+military+
       (resgOn(S)?' Já fiz o resgate antecipado dos 16 meses de base do prémio de jubilação (n.º 5.3)'+(has('resgateDate')?', pago em '+day('resgateDate'):'')+'.':'');
-    ask(!S.annex,'Se o Anexo 2 se aplica ao meu caso.');
-    ask(special,'Em que regime me enquadram: o geral ou o especial do n.º 9.1.');
-    ask(!has('fullManual'),'Em que data completei, ou completo, o tempo para a pensão completa.','p3');
-    ask(!has('jubileeManual'),'Desde que data contam os meses extra do prémio de jubilação (n.º 5.2) e quantos desses meses recebo se me reformar em '+day('R')+'.','p3');
-    ask(S.tapFunding==='unknown'&&!unified,'Se a TAP financia a aquisição dos 25 % do tempo de serviço na TAP (n.º 4.1), quanto custa e o que tenho de entregar.','p102');
-    ask(S.tapFunding==='unknown'&&!unified,'Se a TAP conta na mesma esse tempo para o prémio, caso o CNP recuse a aquisição.','p103');
-    ask(S.fiveStatus==='unknown'&&pilotBonus(S).rate===10,'Se me dispensam da aquisição dos 5 % que faltam para a bonificação de 15 % (n.º 4.3), ou quanto me custa.');
-    ask(true,'Que anos usam no cálculo do complemento (n e n′ do n.º 3.7.1) e com que remuneração base.');
-    ask(service,'Se a parte da CGA, numa pensão unificada, se desconta no complemento.');
-    ask(true,'Que documentos e prazos pedem para a passagem à reforma, e quando são pagos o prémio e o complemento.','p4');
+    ask(!S.annex,'annex','Anexo 2','Se o Anexo 2 se aplica ao meu caso.');
+    ask(special||r?.rule.special,'regime','Regime geral ou especial','Em que regime me enquadram: o geral ou o especial do n.º 9.1.');
+    ask(!has('fullManual'),'full','Pensão completa','Em que data completei, ou completo, o tempo para a pensão completa.','p3');
+    ask(r&&r.covered&&r.R<r.Dfull,'early40','Prémio antes dos 40 anos de carreira','Se tenho direito ao prémio nessa data, por a pensão completa se formar na idade pessoal (deliberação TAP/SPAC de 29-07-2026).');
+    ask(!has('jubileeManual'),'extra','Meses extra do prémio','Desde que data contam os meses extra do prémio de jubilação (n.º 5.2) e quantos desses meses recebo se me reformar em '+day('R')+'.','p3');
+    ask(S.tapFunding==='unknown'&&!unified,'fund','Compra paga pela TAP','Se a TAP financia a aquisição dos 25 % do tempo de serviço na TAP (n.º 4.1), quanto custa e o que tenho de entregar.','p102');
+    ask(S.tapFunding==='unknown'&&!unified,'refuse','Compra recusada pelo CNP','Se a TAP conta na mesma esse tempo para o prémio, caso o CNP recuse a aquisição.','p103');
+    ask(S.fiveStatus==='unknown'&&pilotBonus(S).rate===10,'five','Os 5 % em falta','Se me dispensam da aquisição dos 5 % que faltam para a bonificação de 15 % (n.º 4.3), ou quanto me custa.');
+    ask(r&&has('serviceEnd')&&S.serviceEnd<S.R&&!S.preDeal,'left','Saída antes da reforma','Se mantenho o complemento e o prémio, tendo deixado de trabalhar na TAP em '+day('serviceEnd')+', sem pré-reforma.');
+    ask(r&&(S.otherAirline||r.penalized),'refund','Devolução do financiamento','Se tenho de devolver o que a TAP pagar pela aquisição de tempo (n.º 6), e quanto, por '+(r?.penalized?'me reformar com penalização':'ir voar noutra companhia')+'.');
+    ask(true,'base','Complemento','Que anos usam no cálculo do complemento (n e n′ do n.º 3.7.1) e com que remuneração base.');
+    ask(service,'cga','CGA no complemento','Se a parte da CGA, numa pensão unificada, se desconta no complemento.');
+    ask(loss,'loss','Perda de licença','Se eu perder a licença de voo em '+fd(loss)+(r?.pre?', já em pré-reforma':'')+', que complemento e que indemnização do Anexo 2-A recebo, se se somam'+(unified?', como se aplica o n.º 9.4':'')+(S.cga>0?' e se a parte da CGA se desconta antes de eu a receber':'')+'.');
+    ask(true,'docs','Documentos e prazos','Que documentos e prazos pedem para a passagem à reforma, e quando são pagos o prémio e o complemento.','p4');
     ids.push('N.º de piloto: [número]');
     end='Agradeço resposta por escrito, com o cálculo que dá origem a cada valor.';
   }else if(who==='cga'){
@@ -2168,24 +2195,116 @@ function requestText(S,who){
     const value=!(S.cga>0);
     to='Caixa Geral de Aposentações (CGA)';subject='Contagem de tempo e valor estimado da parte da CGA na pensão unificada';keys.push('p2');
     intro='Exmos. Senhores,\n\n'+(military+scheme).trim()+(military||scheme?' ':'')+'Prevejo requerer a pensão de velhice como pensão unificada (Decreto-Lei n.º 361/98), com início em '+day('R')+'.';
-    ask(!has('cgaStart'),'Se descontei para a CGA, com que número de subscritor e desde que data.');
-    ask(!S.faChecked,'Que tempo contam para a aposentação, com o serviço militar e os aumentos, e se há quotas em dívida.');
-    ask(value,'Qual é o valor mensal bruto estimado da parte da CGA, com início nessa data, e como o calcularam: remuneração, atualização e tempo contado.');
-    ask(value,'Se essa parte tem alguma redução por causa da idade.');
-    ask(S.holdCga==='unknown','Quem paga essa parte: a CGA, em separado, ou a Segurança Social, com a pensão dela.');
-    ask(true,'Que documentos tenho de entregar à CGA, ou se basta pedir a pensão unificada no requerimento da pensão de velhice.');
+    ask(!has('cgaStart'),'number','Número de subscritor','Se descontei para a CGA, com que número de subscritor e desde que data.');
+    ask(!S.faChecked,'time','Tempo contado','Que tempo contam para a aposentação, com o serviço militar e os aumentos, e se há quotas em dívida.');
+    ask(value,'amount','Valor da parte da CGA','Qual é o valor mensal bruto estimado da parte da CGA, com início nessa data, e como o calcularam: remuneração, atualização e tempo contado.');
+    ask(value,'cut','Redução pela idade','Se essa parte tem alguma redução por causa da idade.');
+    ask(S.holdCga==='unknown','payer','Quem paga','Quem paga essa parte: a CGA, em separado, ou a Segurança Social, com a pensão dela.');
+    ask(true,'docs','Documentos','Que documentos tenho de entregar à CGA, ou se basta pedir a pensão unificada no requerimento da pensão de velhice.');
     ids.push('NIF: [número]','N.º de subscritor da CGA: [número, se souberes]','Telefone: [número]');
     end='Peço apenas informação. Não estou a requerer a aposentação. Agradeço resposta por escrito.';
   }else return null;
+  let chosen=list.filter(q=>pick?pick.includes(q.id):!q.asked);
+  if(!chosen.length)chosen=list;
+  const asks=chosen.map(q=>q.text);
+  keys.push(...chosen.flatMap(q=>q.covers));if(!keys.length)keys.push({cnp:'p1',rh:'p4',cga:'p2'}[who]);
   const body=[intro,'Peço que me informem:',asks.map((x,i)=>(i+1)+'. '+x).join('\n'),end,['Com os melhores cumprimentos,',String(S.name||'').trim()||'[nome]',...ids].join('\n')].join('\n\n');
-  return {to,subject,body,asks:asks.length,keys:[...new Set(keys)]};
+  return {to,subject,body,asks:asks.length,keys:[...new Set(keys)],questions:list.map(q=>({id:q.id,label:q.label,asked:q.asked?q.asked.date||'sem data':'',on:chosen.includes(q)}))};
+}
+// «O que falta fazer»: as linhas saem do perfil, em três grupos. «today» é uma data ISO; «waits» diz a que entidades já se perguntou e quando.
+// «facts» compara duas reformas completas e só existe quando os valores mudam. As linhas não se somam.
+function todoList(S,today,waits={}){
+  const now=[],later=[],done=[],put=(list,id,title,why,x={})=>list.push({id,title,why,facts:[],...x});
+  const errors=validateSetup(S).errors.length,tap=tapCovered(S),known=isDate(S.R),past=known&&S.R<=today,left=isDate(S.serviceEnd)&&S.serviceEnd<=today;
+  const run=(s,R=s.R)=>{const x={...s,R};return validateSetup(x).errors.length?null:compute(x,R);};
+  const fact=(t,a,b)=>{
+    if(!a||!b)return [];
+    const month=round2(round2(b.total)-round2(a.total)),award=round2(round2(b.premio)-round2(a.premio));
+    return month||award?[{t,month,award}]:[];
+  };
+  const r=errors?null:run(S),bought=!!r&&(S.extraBonus>0||!!accessGap(S,D(S.R)));
+  if(errors)put(now,'fields',errors===1?'Preenche o campo em falta':'Preenche os '+errors+' campos em falta','Sem isso não há valores.',{step:8});
+  if(!S.ssSource)put(now,'statement','Importa o extrato anual da Segurança Social','É dele que vêm os anos e os salários da carreira.',{step:6});
+  if(!S.paySource&&!past&&!left)put(now,'slips','Importa os recibos de vencimento dos últimos 13 meses','Dão a remuneração base e completam os salários do ano em curso.',{step:6});
+  // Uma linha por entidade. Enquanto há um pedido sem resposta, só se espera por ela.
+  const entity=(who,name,title,why,facts=[])=>{
+    const w=waits[who];
+    if(!w)put(now,who,title,why,{facts,request:who});
+    else put(now,who,'Espera pela resposta '+name,why+(isDate(w.by)&&w.by<today?' Pediste resposta até '+fd(w.by)+' e o prazo já passou: podes insistir.':''),{facts,wait:w.index,...(w.missing?.length?{missing:w.missing}:{}),when:isDate(w.sent)?'Pedido de '+fd(w.sent):'Pedido sem data'});
+  };
+  if(!past&&!S.ippvConfirmed){
+    const facts=[];
+    if(r){
+      const free={...withPurchase(S,0,D(S.R)),ippvManual:''},on=S.art5Age!==false,a=run({...free,art5Age:on}),b=run({...free,art5Age:!on});
+      // Sem a compra ou sem a data escrita no perfil, a base já não é a simulação do ecrã: a linha tem de a mostrar.
+      const rebased=a&&(bought||round2(a.total)!==round2(r.total)||round2(a.premio)!==round2(r.premio));
+      if(a&&b)facts.push(...fact((rebased?'se':'Se')+' a bonificação do art. 5.º '+(on?'não contar':'contar')+' para a idade, o primeiro dia sem penalização passa de '+fd(a.ippv)+' para '+fd(b.ippv),a,b)
+        .map(f=>rebased?{...f,base:{t:bought?'Sem tempo comprado':'Com a data estimada pelo simulador',month:round2(a.total),award:round2(a.premio)}}:f));
+      const used=r.byRR?.find(x=>x.inUse),other=r.byRR?.find(x=>!x.inUse);
+      if(used&&other)facts.push(...fact('Se o limite de 92 % for sobre a '+other.rr+', em vez da '+used.rr,{total:used.total,premio:0},{total:other.total,premio:0}));
+    }
+    entity('cnp','do CNP','Pergunta ao CNP a tua data de acesso',r?'O simulador usa '+fd(r.ippv)+' como primeiro dia sem penalização. '+(isDate(S.ippvManual)?'É a data que escreveste no perfil e o CNP ainda não a confirmou.':'É uma estimativa.'):'O simulador só pode estimar o primeiro dia sem penalização.',facts);
+  }
+  if(!past&&tapCovered({...S,annex:true})){
+    const buy=S.tapFunding==='unknown'&&S.unified!=='yes'&&!r?.rule.assumed;
+    const open=[!isDate(S.fullManual)&&'a data da pensão completa',!isDate(S.jubileeManual)&&'o início dos meses extra do prémio',buy&&'se a TAP paga a compra de tempo'].filter(Boolean);
+    if(!S.annex)entity('rh','da TAP','Pergunta à TAP se o Anexo 2 se aplica ao teu caso','Sem essa confirmação, o simulador não conta o complemento nem o prémio.');
+    else if(open.length){
+      let facts=[];
+      if(r&&buy){
+        const without={...withPurchase(S,0,D(S.R)),tapOnly:true};
+        if(bought)facts=fact('Sem a compra de tempo do art. 6.º, com que o perfil conta',r,run(without));
+        else if(!isDate(S.ippvManual)&&pilotBonus(S).rate)facts=fact('Com a compra dos 25 % de tempo de piloto do art. 6.º',run(without),run(tapScenario(without)));
+      }
+      entity('rh','da TAP','Confirma com a TAP o prémio e o complemento','Falta confirmar '+(open.length>1?open.slice(0,-1).join(', ')+' e '+open.at(-1):open[0])+'.',facts);
+    }
+  }
+  if(!past&&!(S.cga>0)&&requestText(S,'cga'))entity('cga','da CGA','Pergunta à CGA o valor da parte dela','Até o indicares, essa parte não aparece na simulação.');
+  if(r&&!past&&!S.monthDays&&!S.absentDays&&iso(r.ippv)<today){
+    const facts=fact('Com 30 dias de falta',r,run({...S,absentDays:30}));
+    if(facts.length)put(now,'days','Junta o extrato mensal da Segurança Social','Mostra as faltas desde a tua idade pessoal, que podem tirar meses de bonificação.',{facts,field:'absentDays'});
+  }
+  if(S.quociente&&S.spouseWork==null&&S.spousePension==null)put(now,'spouse','Indica o salário ou a pensão do teu cônjuge','O IRS é em conjunto. Até lá, o líquido supõe que não tem rendimentos.',{field:'spouseWork'});
+  if(!errors&&!past&&!S.ssSim&&!(S.calValue>0))put(now,'sim','Compara com a simulação da Segurança Social','Opcional. O simulador lê o PDF e mostra as diferenças.',{step:8});
+  if(known&&!past){
+    // O extrato do ano em curso só fica completo no ano seguinte.
+    const year=S.ssComplete?S.refYear+1:S.refYear,from=(year+1)+'-01-01';
+    if(S.ssSource&&S.R>=from&&!left)put(from<=today?now:later,'year','Importa o extrato da Segurança Social com '+year+' completo','Substitui a estimativa dos meses em falta. Junta também os recibos novos: o de janeiro traz as anuidades e a tabela do ano.'+(S.R>=(year+2)+'-01-01'?' Repete todos os anos até à reforma.':''),{when:'Quando o extrato já mostrar dezembro de '+year,step:6});
+    if(r&&r.premio>0&&!S.serviceEnd&&!r.pre){
+      const DAY=86400000,near=x=>Math.abs(+D(S.R)-+x.date)<=92*DAY,last=r.extras.filter(x=>x.ok).at(-1),next=r.extras.find(x=>!x.ok),facts=[];
+      if(last&&near(last)){const day=iso(last.date);facts.push(...fact('Na véspera de '+fd(day)+' ou antes, em vez desse dia',run(S,day),run(S,iso(new Date(+last.date-DAY)))));}
+      if(next&&near(next)){const day=iso(next.date);facts.push(...fact('Em '+fd(day)+' ou depois',r,run(S,day)));}
+      if(facts.some(x=>x.award))put(later,'day','Escolhe o dia da reforma','Perto de '+fd(S.R)+' muda o número de meses do prémio.',{facts:facts.filter(x=>x.award),when:'Antes de pedires a pensão',field:'R'});
+    }
+    const first=iso(addMonths(D(S.R),-3)),asked=isDate(S.requestDate)&&S.requestDate<=today,b65=isDate(S.birth)?iso(addMonths(D(S.birth),780)):'';
+    const own=S.otherPension!=='yes'&&S.unified!=='yes'&&(S.milService===true||isDate(S.cgaStart));
+    if(asked)put(done,'pension','Pensão pedida ao CNP',fd(S.requestDate));
+    else put(S.done.p201?done:first<=today?now:later,'pension','Pede a pensão ao CNP',
+      'Se pedires depois de '+fd(S.R)+', a pensão só começa na data do pedido.'+(bought?' Pede a compra de tempo do art. 6.º no mesmo pedido.':pilotBonus(S).rate?' Se quiseres comprar tempo (art. 6.º), só o podes pedir no mesmo pedido.':'')+(own?' Indica o tempo militar e da CGA, para a pensão unificada.':'')+(tap&&b65&&S.R>b65?' Quando a licença é cancelada aos 65 anos, o acordo dá 60 dias para pedir a reforma.':''),
+      {when:'A partir de '+fd(first)+' e até '+fd(S.R),src:'DL 187/2007, arts. 51.º e 76.º, n.º 4'+(pilotBonus(S).rate?'; DL 156/2009, art. 6.º, n.º 2':'')+(tap&&b65&&S.R>b65?'; Anexo 2, n.º 3.1':''),key:'p201'});
+    if(tap){
+      put(S.done.p202?done:asked||S.done.p201?now:later,'notice','Dá conhecimento do pedido à TAP','Até o CNP decidir, a TAP adianta o valor estimado da pensão. Quando receberes os retroativos, devolves-lhe esse adiantamento.',{when:'Quando pedires a pensão',src:'Anexo 2, n.os 3.2 a 3.4',key:'p202'});
+      if(r&&r.premio>0)put(S.done.p203?done:later,'award','Confere o prémio de jubilação','',{when:'Pagamento em '+MONTH_NAMES[r.payment.getUTCMonth()]+' de '+r.payment.getUTCFullYear(),award:{months:r.premioMesesReceber,amount:r.premio},src:'Anexo 2, n.º 5.2',key:'p203'});
+    }
+  }
+  if(S.ssSource)put(done,'hasStatement','Extrato da Segurança Social',S.ssSource);
+  if(S.paySource)put(done,'hasSlips','Recibos de vencimento','Até '+S.paySource.slice(5,7)+'-'+S.paySource.slice(0,4));
+  if(S.ssSim)put(done,'hasSim','Simulação da Segurança Social','Importada para comparar');
+  if(S.ippvConfirmed&&isDate(S.ippvManual))put(done,'hasAccess','Data de acesso confirmada pelo CNP',fd(S.ippvManual));
+  if(tap&&S.tapFunding!=='unknown')put(done,'hasFunding','Compra de tempo pela TAP',S.tapFunding==='yes'?'A TAP paga':'A TAP não paga');
+  if(tap&&isDate(S.fullManual))put(done,'hasFull','Data da pensão completa',fd(S.fullManual));
+  if(tap&&isDate(S.jubileeManual))put(done,'hasExtra','Início dos meses extra do prémio',fd(S.jubileeManual));
+  if(tap&&resgOn(S))put(done,'hasAdvance','Resgate antecipado do prémio','16 meses recebidos');
+  if(S.cga>0)put(done,'hasCga','Valor da parte da CGA','Indicado no perfil');
+  now.sort((a,b)=>(a.wait!=null)-(b.wait!=null));
+  return {now,later,done,past};
 }
 // Os números de identificação não ficam no perfil: o texto guardado leva «[não guardado]» no lugar deles.
 const requestSafe=text=>text.replace(/^(\s*(?:NIF|NISS|Telefone|Telemóvel|N\.º de piloto|N\.º de subscritor da CGA)\s*:).*$/gim,'$1 [não guardado]');
 const REQUEST_TASK=/^p(?:[0-8]|10[0-6])$/;
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.56.0';   // atualizada por tools/version.cjs
+const APP_VERSION='0.57.2';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -3580,18 +3699,24 @@ function taskDefinitions(all=false){
 function queryKey(q){return q.jubilee?'p100':q.resgate?'resgate':q.task||'';}
 // Um pedido escrito pelo simulador pode cobrir várias diligências.
 const queryKeys=q=>[queryKey(q),...(q.covers||[])];
+// Os pedidos sem resposta de cada entidade: o mais recente é o que conta para «O que falta fazer».
+// As perguntas que ainda não estão em nenhum pedido sem resposta dessa entidade.
+const requestOptions=who=>({sent:requestWaits(who),loss:requestLoss});
+const notAsked=who=>(requestText(S,who,requestOptions(who))?.questions||[]).filter(q=>!q.asked).map(q=>q.label);
 function taskModel(){
-  const linked=new Set(S.queries.flatMap(queryKeys));
-  const manual=taskDefinitions().filter(t=>!linked.has(t.key)&&!(t.key==='p101'&&linked.has('p100')));
-  const waiting=S.queries.filter(q=>!q.answered).length;
-  const todo=manual.filter(t=>!S.done[t.key]).length;
-  return {manual,waiting,todo,complete:S.queries.length-waiting+manual.length-todo};
+  const waits={};
+  for(const who of ['cnp','rh','cga']){
+    const last=S.queries.map((q,index)=>({q,index})).filter(({q})=>!q.answered&&guessWho(q)===who).sort((a,b)=>a.q.sent.localeCompare(b.q.sent)).at(-1);
+    if(last)waits[who]={index:last.index,sent:last.q.sent,by:last.q.requestedBy,missing:notAsked(who)};
+  }
+  const list=todoList(S,iso(TODAY),waits),waiting=list.now.filter(x=>x.wait!=null).length,others=S.queries.filter(q=>!q.answered).length-waiting;
+  // As diligências marcadas à mão em versões anteriores continuam visíveis em «Já feito».
+  list.done.push(...taskDefinitions().filter(t=>S.done[t.key]).map(t=>({id:t.key,title:t.title,why:'',facts:[],key:t.key})));
+  return {list,waiting,others,todo:list.now.filter(x=>x.wait==null).length,complete:list.done.length};
 }
-function updateTaskNotice(){
-  const {todo,waiting,complete}=taskModel();
-  const button=$('pendingTasks');
-  button.textContent='Diligências · '+todo+' por executar · '+waiting+' a aguardar resposta →';
-  if(!todo&&!waiting)button.textContent='Diligências · '+complete+' concluídas →';
+function updateTaskNotice(model=taskModel()){
+  const {todo,waiting}=model;
+  $('pendingTasks').textContent=todo||waiting?'O que falta fazer · '+todo+' agora · '+waiting+' a aguardar resposta →':'O que falta fazer →';
 }
 function taskLinks(fields){
   const labels={rem:'Carreira',ssStart:'Início dos descontos',ippvManual:'Data de acesso',rrMode:'Remunerações de referência',milService:'Serviço militar',pilotStart:'Início como piloto',fullManual:'Pensão completa',adiantRecebido:'Resgate',annex:'Benefícios TAP',R:'Data da reforma',requestDate:'Requerimento',quociente:'Fiscalidade',VB:'Vencimento',extraBonus:'Tempo adquirido',tapFunding:'Financiamento',tapQuote:'Custo',jubileeManual:'Acréscimos do jubileu'};
@@ -3600,9 +3725,9 @@ function taskLinks(fields){
   return [...keys].map(k=>'<button class="taskLink" data-manual="'+k+'">'+labels[k]+' →</button>').join('');
 }
 function renderTasks(){
-  const {manual,todo,waiting,complete}=taskModel();
+  const model=taskModel(),{list,todo,waiting,others,complete}=model;
   const definitions=[...taskDefinitions(),...taskDefinitions(true)];
-  $('taskOverview').innerHTML='<div class="taskCounts"><span>'+todo+' por executar</span><span class="waiting">'+waiting+' a aguardar resposta</span><span class="complete">'+complete+' concluídas</span></div>';
+  $('taskOverview').innerHTML='<div class="taskCounts"><span>'+todo+' para fazer agora</span><span class="waiting">'+waiting+' a aguardar resposta</span><span class="complete">'+complete+(complete===1?' feita':' feitas')+'</span></div>';
   $('setupQueries').innerHTML=S.queries.length?S.queries.map((q,i)=>({q,i})).sort((a,b)=>a.q.answered-b.q.answered).map(({q,i})=>{
     const key=queryKey(q);
     const task=definitions.find(t=>t.key===key);
@@ -3616,15 +3741,22 @@ function renderTasks(){
       '<button class="removeQuery" data-remove-query="'+i+'">Eliminar</button></div></article>';
   }).join(''):'<p>Ainda não há pedidos registados.</p>';
   renderRequests();
-  $('checklist').innerHTML=manual.map(t=>{
-    const done=!!S.done[t.key];
-    return '<article class="taskMessage"><div class="taskHeading"><b>'+esc(t.title)+'</b>'+
-       (done?'<span class="complete">✓ Concluída</span>':'<span>Por executar</span>')+'</div>'+
-       (t.key==='p6'?'<p>Ao completar 65 anos, o acordo prevê um prazo máximo de 60 dias para requerer a reforma. Confirma o prazo em caso de cancelamento definitivo da licença.</p>':'')+
-       (t.key==='p104'?'<p>Um pedido de esclarecimento não substitui o requerimento de aquisição de tempo.</p>':'')+
-       '<div class="row"><button data-complete-task="'+t.key+'">'+(done?'Reabrir':'Marcar como concluída')+'</button>'+
-       (done?'':'<button data-new-task="'+t.key+'">Registar pedido</button>')+taskLinks(t.fields)+'</div></article>';
-  }).join('')+esc(S.spacContact);
+  const change=(x,unit)=>eur(Math.abs(x),2)+(x<0?' a menos ':' a mais ')+unit;
+  const factText=f=>(f.base?f.base.t+' ('+eur(f.base.month,2)+' por mês'+(f.base.award?' e '+eur(f.base.award,2)+' de prémio':'')+'), ':'')+f.t+': '+[f.month&&change(f.month,'por mês'),f.award&&change(f.award,'no prémio')].filter(Boolean).join(' e ')+'.';
+  const line=(x,finished)=>'<article class="taskMessage" data-todo="'+x.id+'"><div class="taskHeading"><b>'+esc(x.title)+'</b>'+
+      (finished?'<span class="complete">✓ Feito</span>':x.when?'<span'+(x.wait!=null?' class="waiting"':'')+'>'+esc(x.when)+'</span>':'')+'</div>'+
+    (x.why?'<p>'+esc(x.why)+'</p>':'')+(x.missing&&!finished?'<p>Ainda não perguntaste: '+esc(x.missing.join(' · '))+'.'+askButton(x.id)+'</p>':'')+(x.award?'<p>O simulador conta '+mm(x.award.months)+' meses, '+eur(x.award.amount,2)+' brutos.</p>':'')+
+    (finished||!x.facts.length?'':'<ul>'+x.facts.map(f=>'<li>'+esc(factText(f))+'</li>').join('')+'</ul>')+(finished||!x.src?'':'<small>'+esc(x.src)+'</small>')+
+    '<div class="row">'+(x.key?'<button data-complete-task="'+x.key+'">'+(finished?'Reabrir':'Marcar como feito')+'</button>':finished?'':
+      x.wait!=null?'<button data-reply-query="'+x.wait+'">Registar resposta</button>':x.request?'<button class="on" data-request="'+x.request+'" aria-haspopup="dialog">Escrever o pedido</button>':
+      x.field?'<button data-manual="'+x.field+'">Abrir o campo</button>':'<button data-step="'+x.step+'">'+(x.step===6?'Abrir Documentos':'Abrir Confirmar dados')+'</button>')+'</div></article>';
+  const group=(title,rows)=>rows.length?'<h4>'+title+'</h4>'+rows.map(x=>line(x)).join(''):'';
+  const opened=$('todoDone')?.open;
+  $('checklist').innerHTML=(list.past?'<p>A data de reforma do perfil já passou.</p>':'')+(list.now.length?group('Agora',list.now):'<h4>Agora</h4><p>Não há nada para fazer agora.</p>')+
+    (others?'<p class="note" id="todoOthers">Em «Consultas enviadas» '+(others===1?'está mais 1 pedido':'estão mais '+others+' pedidos')+' sem resposta registada.</p>':'')+group('Até à reforma',list.later)+
+    ([...list.now,...list.later].some(x=>x.facts.length)?'<p class="note">Valores brutos. Cada um é a diferença para a simulação do ecrã, salvo quando a linha indica outra base.</p>':'')+
+    (list.done.length?'<details id="todoDone"'+(opened?' open':'')+'><summary>Já feito ('+list.done.length+')</summary>'+list.done.map(x=>line(x,true)).join('')+'</details>':'')+(S.spacContact?'<p class="note">'+esc(S.spacContact)+'</p>':'');
+  updateTaskNotice(model);
 }
  // Uma linha por cenário, só com a conta do valor do cartão ou com o motivo de não haver prémio. Sem comparações por palavras.
  function jubileeWhy(model){
@@ -3665,7 +3797,7 @@ function renderTasks(){
     const fromFull=!S.jubileeManual&&!model.base.rule.special&&model.base.earned&&+model.base.Dfull<+rows[0].start?
       jubileeAward(S,model.base.Dfull,model.base.workedTo,model.base.earned,model.base.RB):null;
     const fromFullNote=fromFull&&fromFull.extra>rows[0].extra?
-      '<p class="note"><b>Hipótese a confirmar com a TAP:</b> se os acréscimos contarem desde a pensão completa ('+fd(model.base.Dfull)+'), os meses adicionais passam de '+rows[0].extra+' para '+fromFull.extra+' e o jubileu bruto para '+eur(fromFull.amount,2)+' ('+(fromFull.amount>=rows[0].amount?'+':'')+eur(fromFull.amount-rows[0].amount,2)+' face ao cenário 1). Não altera a pensão nem o complemento mensal.</p>':'';
+      '<p class="note"><b>Hipótese a confirmar com a TAP:</b> se os acréscimos contarem desde a pensão completa ('+fd(model.base.Dfull)+'), os meses adicionais passam de '+rows[0].extra+' para '+fromFull.extra+' e o jubileu bruto para '+eur(fromFull.amount,2)+' ('+(fromFull.amount>=rows[0].amount?'+':'')+eur(fromFull.amount-rows[0].amount,2)+' face ao cenário 1). Não altera a pensão nem o complemento mensal.'+askButton('rh')+'</p>':'';
    box.innerHTML='<h3>Quanto pode mudar o meu jubileu?</h3><div class="sum">'+
      (best>0?'<b>Até mais '+eur(best,2)+' brutos</b> face ao cenário sem aquisição, antes de impostos e de eventuais custos.':'Nenhum dos cenários aumenta o jubileu bruto face à situação sem aquisição.')+
      ' São estimativas para '+fd(S.R)+'. A comparação não altera os teus dados.</div><div class="cases">'+cards+'</div>'+
@@ -3673,7 +3805,7 @@ function renderTasks(){
      'O jubileu é pago uma vez. A pensão pública e o complemento são calculados separadamente, em cada cenário.'+calNote(S)+
      ' Se a TAP também recusar reconhecer o tempo teórico, aplica-se o cenário 1. '+(S.cga?'O total mensal inclui ainda a pensão de serviço público. ':'')+'</p>'+
      fromFullNote+
-     '<p class="note">'+esc(finance.status)+'. A comparação considera '+model.rate+'% adicionais apenas pelo serviço na TAP. '+(finance.pilotCost==null?'O custo pessoal da compra ainda não está confirmado. ':'')+
+     '<p class="note">'+esc(finance.status)+'.'+askButton(!fromFullNote&&/por confirmar$/.test(finance.status)&&'rh')+' A comparação considera '+model.rate+'% adicionais apenas pelo serviço na TAP. '+(finance.pilotCost==null?'O custo pessoal da compra ainda não está confirmado. ':'')+
      (model.rate===30?' Inclui os 5% indicados como pagos pelo piloto.':'')+
      (S.ippvManual||S.fullManual||S.jubileeManual?' As datas indicadas no perfil têm prioridade. '+(model.estimated?'A data de acesso de '+fd(S.ippvManual)+' é anterior à estimativa sem compra: os cenários 1 e 3 usam a estimativa, '+fd(model.base.ippv)+'.':'Confirma se se aplicam a cada hipótese.'):'')+
      (S.extraBonus?' O resumo principal mantém a aquisição que registaste. A diferença acima usa como referência o cenário sem aquisição.':'')+
@@ -3805,45 +3937,50 @@ function purchaseHTML(r){
     cases.map(({label,result:x})=>'<tr><th>'+esc(label)+'</th><td>'+fd(x.ippv)+'</td><td>'+early(x)+'</td><td>'+eur(x.ssPaid,2)+'</td><td>'+eur(x.total,2)+'</td>'+(r.covered?'<td>'+eur(x.premio,2)+'</td>':'')+'</tr>').join('')+
     '</tbody></table></div><p class="note">Valores brutos. Cada linha muda só o que o nome indica e não altera o teu perfil.'+calNote(S)+'</p>';
 }
+// O botão pequeno dos pontos por confirmar: leva aos pedidos dessa entidade, em Diligências.
+const askNames={cnp:'Pedidos ao CNP',rh:'Pedidos à TAP',cga:'Pedidos à CGA'};
+const askButton=(who,loss)=>who?' <button class="askLink" data-ask="'+who+'"'+(loss?' data-loss':'')+'>'+askNames[who]+' →</button>':'';
+const flagHTML=x=>'<div class="flag warn">'+esc(x.msg??x)+askButton(x.who,x.loss)+'</div>';
 function flagsFor(r){
-  const flags=validateSetup(S).warns.map(x=>x.msg);
-  if(r.covered) flags.push(r.rule.label+' · '+fd(r.Dfull)+'. '+funding(S,r.rule).status+'. Consulta Benefícios para os custos e a comparação. Os montantes são anteriores a eventuais compensações do n.º 4.4.');
+  // «ask» junta ao ponto o botão que leva aos pedidos dessa entidade.
+  const flags=[...validateSetup(S).warns],ask=(who,msg)=>flags.push({msg,who});
+  if(r.covered) ask(/por confirmar$/.test(funding(S,r.rule).status)&&'rh',r.rule.label+' · '+fd(r.Dfull)+'. '+funding(S,r.rule).status+'. Consulta Benefícios para os custos e a comparação. Os montantes são anteriores a eventuais compensações do n.º 4.4.');
   if(r.covered){
-     flags.push(r.rule.special?'Complemento especial · (idade na reforma − 28) × 1,35 − 40. O simulador estima a idade em meses completos.':'Complemento · '+r.nPrimeMonths+' meses de trabalho após o acesso pessoal à pensão. '+(S.ippvManual?(S.ippvConfirmed?'Usámos a data confirmada pelo CNP.':'Usámos a data do perfil, por confirmar com o CNP.'):'Data estimada até confirmação da Segurança Social.'));
-     if(r.rule.special)flags.push('Regime especial do n.º 9.1 aplicado ('+r.rule.reasons.join(' e ')+'). Abre «Regime especial do n.º 9.1» em Benefícios TAP ou no Prémio de jubilação para ver o que foi considerado e o que confirmar com a TAP.');
+     ask(!r.rule.special&&!(S.ippvManual&&S.ippvConfirmed)&&'cnp',r.rule.special?'Complemento especial · (idade na reforma − 28) × 1,35 − 40. O simulador estima a idade em meses completos.':'Complemento · '+r.nPrimeMonths+' meses de trabalho após o acesso pessoal à pensão. '+(S.ippvManual?(S.ippvConfirmed?'Usámos a data confirmada pelo CNP.':'Usámos a data do perfil, por confirmar com o CNP.'):'Data estimada até confirmação da Segurança Social.'));
+     if(r.rule.special)ask('rh','Regime especial do n.º 9.1 aplicado ('+r.rule.reasons.join(' e ')+'). Abre «Regime especial do n.º 9.1» em Benefícios TAP ou no Prémio de jubilação para ver o que foi considerado e o que confirmar com a TAP.');
      if(r.unknownBase)flags.push('Falta o recibo de '+iso(r.refDate).slice(0,7)+'. A base do complemento é provisória. Confirma o valor antes de usares este cenário.');
-     if(r.pre||+r.refDate!==+r.R)flags.push(r.fixedBase?'Base das prestações complementares indicada no acordo individual.':'Base do complemento referida a '+fd(r.refDate)+'. Confirma o valor com a TAP.');
-     if(isDate(S.serviceEnd)&&S.serviceEnd<r.Rstr&&!S.preDeal)flags.push('O perfil diz que deixaste de trabalhar na TAP em '+fd(S.serviceEnd)+', sem pré-reforma. A antiguidade e a remuneração de base contam até à reforma. Se saíste mesmo da empresa, o acordo não diz se manténs o complemento e o prémio: confirma com os RH.'+stoppedText(r));
-     if(S.otherAirline||r.penalized)flags.push('Verifica a restituição do financiamento da TAP. O n.º 6 prevê '+(r.penalized?'a totalidade por antecipação penalizada':'metade por exercício noutra companhia')+'. A simulação não desconta essa dívida.'+(Number(S.tapQuote)>0&&S.extraBonus>0&&!funding(S,r.rule).blocked?' Com o custo que indicaste para os 25 %'+(S.extraBonus<25?', na proporção dos '+mm(S.extraBonus)+' % adquiridos':'')+', seriam '+eur(tapShare(S)*(r.penalized?1:0.5),2)+'.':''));
+     if(r.pre||+r.refDate!==+r.R)ask(!r.fixedBase&&'rh',r.fixedBase?'Base das prestações complementares indicada no acordo individual.':'Base do complemento referida a '+fd(r.refDate)+'. Confirma o valor com a TAP.');
+     if(isDate(S.serviceEnd)&&S.serviceEnd<r.Rstr&&!S.preDeal)ask('rh','O perfil diz que deixaste de trabalhar na TAP em '+fd(S.serviceEnd)+', sem pré-reforma. A antiguidade e a remuneração de base contam até à reforma. Se saíste mesmo da empresa, o acordo não diz se manténs o complemento e o prémio: confirma com os RH.'+stoppedText(r));
+     if(S.otherAirline||r.penalized)ask('rh','Verifica a restituição do financiamento da TAP. O n.º 6 prevê '+(r.penalized?'a totalidade por antecipação penalizada':'metade por exercício noutra companhia')+'. A simulação não desconta essa dívida.'+(Number(S.tapQuote)>0&&S.extraBonus>0&&!funding(S,r.rule).blocked?' Com o custo que indicaste para os 25 %'+(S.extraBonus<25?', na proporção dos '+mm(S.extraBonus)+' % adquiridos':'')+', seriam '+eur(tapShare(S)*(r.penalized?1:0.5),2)+'.':''));
      if(r.R.getUTCFullYear()>2026)flags.push('As regras do acordo foram projetadas para além da vigência inicial de 2026. Confirma as condições em vigor ao pedir a reforma.');
    }
    for(const row of S.salaryRates){
     if(row.y>S.refYear&&row.y<=r.R.getUTCFullYear())
       flags.push(row.y+' · Tabela salarial '+pct((row.base??S.gRB)/100,1)+' · Bruto anual previsto '+pct((row.gross??S.gRem)/100,1)+'.');
   }
-  const ceiling=ceilingText(r);if(ceiling)flags.push(ceiling);
+  const ceiling=ceilingText(r);if(ceiling)ask('cnp',ceiling);
   if(S.ssSim){const sm=simSummary();if(sm.kind==='warn')flags.push('A simulação da Segurança Social difere do simulador ('+sm.text.replace(/^Diverge · /,'')+'). Abre «Confirmar dados» para ver a conferência e as causas prováveis.');}
-  if(!S.fixedAccess&&!S.ippvManual) flags.push('A idade pessoal usa a carreira apurada à data de cada cenário, até aos 65 anos (art. 20.º n.º 8 do DL 187/2007). Confirma com o CNP se a bonificação do art. 5.º conta para esse efeito. Segundo o SPAC, o CNP conta a do art. 5.º e a do art. 6.º, quando requerida.');
-  if(r.penalized) flags.push('Simulação condicionada à admissão da reforma antecipada pelo CNP. Admite penalização do artigo 36.º, sem prémio. O complemento parte da pensão antes dos cortes. Confirma eventual restituição do tempo adquirido.');
-  if(r.earlyAccess&&!r.earlyAccess.ok) flags.push('Com 60 anos, a carreira contada é de '+r.earlyAccess.years+' anos. A reforma antecipada do regime atual exige 40 (DL 187/2007, art. 21.º, n.º 2). Confirma com o CNP se podes antecipar e em que regime.'+(()=>{
+  if(!S.fixedAccess&&!S.ippvManual) ask('cnp','A idade pessoal usa a carreira apurada à data de cada cenário, até aos 65 anos (art. 20.º n.º 8 do DL 187/2007). Confirma com o CNP se a bonificação do art. 5.º conta para esse efeito. Segundo o SPAC, o CNP conta a do art. 5.º e a do art. 6.º, quando requerida.');
+  if(r.penalized) ask('cnp','Simulação condicionada à admissão da reforma antecipada pelo CNP. Admite penalização do artigo 36.º, sem prémio. O complemento parte da pensão antes dos cortes. Confirma eventual restituição do tempo adquirido.');
+  if(r.earlyAccess&&!r.earlyAccess.ok) ask('cnp','Com 60 anos, a carreira contada é de '+r.earlyAccess.years+' anos. A reforma antecipada do regime atual exige 40 (DL 187/2007, art. 21.º, n.º 2). Confirma com o CNP se podes antecipar e em que regime.'+(()=>{
     const y=r.R.getUTCFullYear(),f=fsFor(S,y);
     if(r.fs<1)return ' O fator de sustentabilidade de '+y+' ('+mapNumber(r.fs,'coef')+') já está aplicado.';
     return f<1?' No regime antigo, a pensão leva também o fator de sustentabilidade de '+y+' ('+mapNumber(f,'coef')+'): seriam '+eur(r.ssPaid*f,2)+' em vez de '+eur(r.ssPaid,2)+'. Para o aplicar, escolhe «Sim» em «Aplicar o fator de sustentabilidade», em Avançado.'
       :' No regime antigo, a pensão leva também o fator de sustentabilidade, que ainda não está na tabela para '+y+'.';
   })());
-  if(r.covered&&r.R<r.Dfull) flags.push(r.premioAlt>0
+  if(r.covered&&r.R<r.Dfull) ask('rh',r.premioAlt>0
     ?'O simulador estima que a tua pensão completa (40 anos de carreira, contados ao dia) se forma em '+fd(r.Dfull)+'. Antes disso o prémio aparece a zero. Se a TAP considerar a pensão completa formada na idade pessoal (deliberação TAP/SPAC de 29-07-2026), o prémio seria de '+eur(r.premioAlt,2)+' ('+mm(r.premioAlt/r.RB)+' meses'+(r.premioAlt<r.premioAltMonths*r.RB-.005?', já sem o que recebeste':'')+'). Confirma com os RH.'
     :'Ainda sem pensão completa nesta estimativa. Confirma o direito ao prémio com a companhia.');
-  if(r.R>r.b65) flags.push('Após a idade de acesso a bonificação fica limitada. Confirma os dias de descontos e a atividade permitida.');
-  if(r.ssPaid>12*iasAt(S,r.R.getUTCFullYear())&&!S.updateAbove) flags.push('Projeção com pensão SS congelada acima de 12 IAS. Confirma as exceções do artigo 102.º e a opção de Reforma.');
-  if(r.pre||S.unworkedMonths) flags.push('Os períodos sem serviço indicados em Benefícios só ajustam o complemento normal e a data de fim de serviço limita os acréscimos do jubileu. Confirma separadamente as remunerações e os meses de bonificação com a Segurança Social.');
+  if(r.R>r.b65) ask('cnp','Após a idade de acesso a bonificação fica limitada. Confirma os dias de descontos e a atividade permitida.');
+  if(r.ssPaid>12*iasAt(S,r.R.getUTCFullYear())&&!S.updateAbove) ask('cnp','Projeção com pensão SS congelada acima de 12 IAS. Confirma as exceções do artigo 102.º e a opção de Reforma.');
+  if(r.pre||S.unworkedMonths) ask('cnp','Os períodos sem serviço indicados em Benefícios só ajustam o complemento normal e a data de fim de serviço limita os acréscimos do jubileu. Confirma separadamente as remunerações e os meses de bonificação com a Segurança Social.');
   if(S.rrMode==='map'&&S.mapRem) flags.push('Remuneração anual considerada no mapa '+eur(S.mapRem)+'. Projeção salarial do perfil '+eur(r.salaryForgone)+'.');
   if(S.rrMode==='map'&&S.rrRevalue) flags.push('Confirma que o mapa ainda não inclui esta revalorização.');
   if(S.fsApply&&r.penalized&&r.fs===1) flags.push('Fator de sustentabilidade igual a 1. Verifica a tabela do ano.');
   $('alertsBox').hidden=!flags.length;
   if(r.penalized||r.unknownBase)$('alertsBox').open=true;
   $('alertCount').textContent=flags.length===1?'1 ponto a confirmar':flags.length+' pontos a confirmar';
-  $('flags').innerHTML=flags.map(x=>'<div class="flag warn">'+esc(x)+'</div>').join('');
+  $('flags').innerHTML=flags.map(flagHTML).join('');
 }
 function renderCompactBars(rs,award=false){
   const total=r=>award?r.premio:r.total;
@@ -4179,7 +4316,7 @@ function calcPDF(r){
     return page+foot(calcStamp(),left)+foot(count,right-width(count,8,false));
   },W,H);
 }
-function cnpPDF(s){
+function cnpPDF(s,options){
   let stream='',y=780;
   function line(text,bold=false){
     stream+='BT /'+(bold?'B 14':'R 11')+' Tf 0.06 0.16 0.22 rg 48 '+y+' Td <'+pdfHex(text)+'> Tj ET\n';
@@ -4187,7 +4324,7 @@ function cnpPDF(s){
   }
   line('Centro Nacional de Pensões',true);
   line('Pedido de esclarecimento sobre a data de acesso à pensão',true);
-  for(const para of requestText(s,'cnp').body.split('\n')){
+  for(const para of requestText(s,'cnp',options).body.split('\n')){
     if(!para){y-=10;continue;}
     let text='';
     for(const word of para.split(' ')){
@@ -4198,7 +4335,7 @@ function cnpPDF(s){
   }
   return pdfPages([stream],page=>page,595,842);
 }
-$('cnpPdf').addEventListener('click',()=>download('Pedido-esclarecimento-CNP.pdf',cnpPDF(S),'application/pdf'));
+$('cnpPdf').addEventListener('click',()=>download('Pedido-esclarecimento-CNP.pdf',cnpPDF(S,requestOptions('cnp')),'application/pdf'));
 $('btnMapPdf').addEventListener('click',()=>{
   try{
     const pdf=mapPDF(S,$('withOriginal').checked);
@@ -4593,9 +4730,9 @@ function renderDisability(){
     reading.push(Math.abs(diff)<0.005?'O total por mês é igual nas duas.':diff>0?'Por mês, a velhice dá mais '+money(diff)+' do que a invalidez.':'Por mês, a invalidez dá mais '+money(-diff)+' do que a velhice.');
   }
   // Pontos a confirmar deste cenário.
-  const flags=[];
+  const flags=[],ask=(who,msg)=>flags.push({msg,who,loss:true});
   const uninsured='O seguro por perda de licença só cobre quem está ao serviço de voo (RRRGS, cláusula 20.ª), por isso não há indemnização nesta data.';
-  if(r.left)flags.push('O perfil diz que deixaste de trabalhar na TAP em '+fd(S.serviceEnd)+', sem pré-reforma. O acordo não diz se quem perde a licença depois de sair mantém o complemento, nem com que remuneração de base. Por isso a página mostra só a pensão da Segurança Social, nas duas colunas. Pergunta aos RH.'+(r.stopped==null?(r.stopDate>=date?'':S.rrMode==='map'?' A pensão conta com descontos até à data em que perdes a licença; se pararem antes, será diferente.':' A pensão conta com salários e descontos até à data em que perdes a licença. '+(r.unclear?unclearText(S):ASK_UNTIL)):' A pensão conta com salários e descontos até à data em que perdes a licença. '+paidUntil(S)+', '+(r.stopped>0?'a de invalidez seria '+money(r.stopped)+' em vez de '+money(r.pension)+'.':'podes não ter os anos de registos necessários.')));
+  if(r.left)ask('rh','O perfil diz que deixaste de trabalhar na TAP em '+fd(S.serviceEnd)+', sem pré-reforma. O acordo não diz se quem perde a licença depois de sair mantém o complemento, nem com que remuneração de base. Por isso a página mostra só a pensão da Segurança Social, nas duas colunas. Pergunta aos RH.'+(r.stopped==null?(r.stopDate>=date?'':S.rrMode==='map'?' A pensão conta com descontos até à data em que perdes a licença; se pararem antes, será diferente.':' A pensão conta com salários e descontos até à data em que perdes a licença. '+(r.unclear?unclearText(S):ASK_UNTIL)):' A pensão conta com salários e descontos até à data em que perdes a licença. '+paidUntil(S)+', '+(r.stopped>0?'a de invalidez seria '+money(r.stopped)+' em vez de '+money(r.pension)+'.':'podes não ter os anos de registos necessários.')));
   if(r.insured&&S.serviceEnd===date)flags.push('Perdes a licença no mesmo dia em que deixas de trabalhar na TAP. O simulador conta-te como estando ao serviço, porque é a perda da licença que te faz parar. Se já tinhas saído antes, corrige a data em Benefícios TAP.');
   const points=S.rrMode==='map'?rrRows(S):[];
   const nearest=!points.length?'':date<points[0].d?points[0].d:date>points.at(-1).d?points.at(-1).d:'';
@@ -4607,22 +4744,22 @@ function renderDisability(){
     flags.push(r.branch==='u60'?'Regime unificado, a partir dos 60 anos: não há indemnização; tens o complemento do n.º 3.7.1 '+(r.redeemed?'e já recebeste os 16 meses do prémio':'e o prémio até 16 meses')+' (n.º 9.4 do Anexo 2).'
       :r.branch==='u50'?'Regime unificado, até aos 50 anos: sem complemento até fazeres 60 anos. A partir de '+fd(r.later.date)+' tens o do n.º 3.7.1.'+(none||' Tens a indemnização do Anexo 2-A, em valor bruto.')
       :'Regime unificado, dos 50 aos 59 anos: '+(none?'tens o complemento do n.º 3.7.1.'+none:'escolhes entre o complemento do n.º 3.7.1 e a indemnização do Anexo 2-A, em valor bruto. Com a indemnização, tens esse complemento só a partir de '+fd(r.later.date)+'.'));
-    flags.push('As regras e as idades de fronteira do n.º 9.4 estão por confirmar com os RH.'+(r.later&&r.options.some(o=>o.key==='indemnizacao')?' O complemento a partir dos 60 anos está em valores da data em que perdes a licença. O acordo não diz que idade conta no n′: o simulador usa a que tens quando perdes a licença'+(Math.abs(r.later.with60-r.later.complement)<.005?'':'; se contassem os 60 anos, o complemento seria '+money(r.later.with60))+'.'+(r.options.some(o=>o.indemnity>0)?' Também não diz expressamente que quem recebeu a indemnização tem este complemento: o simulador conta-o, e falta os RH confirmarem.':''):''));
+    ask('rh','As regras e as idades de fronteira do n.º 9.4 estão por confirmar com os RH.'+(r.later&&r.options.some(o=>o.key==='indemnizacao')?' O complemento a partir dos 60 anos está em valores da data em que perdes a licença. O acordo não diz que idade conta no n′: o simulador usa a que tens quando perdes a licença'+(Math.abs(r.later.with60-r.later.complement)<.005?'':'; se contassem os 60 anos, o complemento seria '+money(r.later.with60))+'.'+(r.options.some(o=>o.indemnity>0)?' Também não diz expressamente que quem recebeu a indemnização tem este complemento: o simulador conta-o, e falta os RH confirmarem.':''):''));
   }else{
-    flags.push(r.redeemed?'Na invalidez o prémio de jubilação não se vence. Como já fizeste o resgate, ficas com o que recebeste, sem devolver nada, e não há indemnização por perda de licença (deliberação TAP/SPAC de 29-07-2026).'
+    ask(!r.redeemed&&r.insured&&r.factor2a!==0&&'rh',r.redeemed?'Na invalidez o prémio de jubilação não se vence. Como já fizeste o resgate, ficas com o que recebeste, sem devolver nada, e não há indemnização por perda de licença (deliberação TAP/SPAC de 29-07-2026).'
       :!r.insured?'Na invalidez o prémio de jubilação não se vence. '+uninsured
       :r.factor2a===0?'Na invalidez o prémio de jubilação não se vence. A partir dos 60 anos também não há indemnização por perda de licença (Anexo 2-A).'
       :'Na invalidez o prémio de jubilação não se vence. Tens a indemnização por perda de licença (Anexo 2-A). Que se soma ao complemento está por confirmar com os RH e a seguradora. O valor é bruto: o IRS não é estimado.');
     if(S.unified==='unknown')flags.push('Confirma em Perfil se trabalhas enquanto recebes uma pensão do regime unificado: as regras mudam.');
   }
-  flags.push('Passa a pensão de velhice quando atingires a idade normal de acesso. Confirma com o CNP se são os 65 anos ou a idade geral, e se o valor é recalculado.');
+  ask('cnp','Passa a pensão de velhice quando atingires a idade normal de acesso. Confirma com o CNP se são os 65 anos ou a idade geral, e se o valor é recalculado.');
   if(r.belowMinimum)flags.push('A pensão fica abaixo do mínimo de '+money(r.minimum)+'. A Segurança Social paga a diferença como complemento social; o simulador não a soma.');
-  if(r.pre)flags.push('Estás em pré-reforma nesta data. '+(r.fixedBase?'A remuneração de base usada é a do acordo, como na velhice.':'O perfil não tem a remuneração de base do acordo: usa-se a de '+r.baseMonth.slice(5)+'-'+r.baseMonth.slice(0,4)+'.')+' Confirma com a TAP o que acontece se perderes a licença já em pré-reforma.');
+  if(r.pre)ask('rh','Estás em pré-reforma nesta data. '+(r.fixedBase?'A remuneração de base usada é a do acordo, como na velhice.':'O perfil não tem a remuneração de base do acordo: usa-se a de '+r.baseMonth.slice(5)+'-'+r.baseMonth.slice(0,4)+'.')+' Confirma com a TAP o que acontece se perderes a licença já em pré-reforma.');
   if(r.calibrated)flags.push('O ajuste que fizeste pela simulação oficial não conta nesta página, nem na velhice ao lado, para as duas colunas se poderem comparar. A simulação da reforma continua a usá-lo.');
   if(S.requestDate&&r.benefits)flags.push('A data do pedido que indicaste não conta nesta página: a remuneração de base é a da data em que perdes a licença.');
   if(S.otherAirline)flags.push('O perfil diz que vais voar noutra companhia depois da reforma. Aqui não conta: sem licença não podes voar.');
   if(r.unknownBase)flags.push('Falta o recibo de '+r.baseMonth+'. A remuneração de base desse mês é provisória.');
-  if(r.cga>0)flags.push('A pensão da CGA entra no total e é deduzida no complemento, mesmo que ainda não esteja a ser paga nessa data. Confirma.');
+  if(r.cga>0)ask('rh','A pensão da CGA entra no total e é deduzida no complemento, mesmo que ainda não esteja a ser paga nessa data. Confirma.');
   // A conta, passo a passo.
   const steps=pensionBaseSteps(r.ssDetail,D(date),nearest?'Vêm do ponto do mapa mais próximo, de '+fd(nearest)+'.':'Vêm do mapa indicado.',S.rrMode==='career'?rrCareer(S,D(date)):null,true);
   const step=(title,body)=>steps.push('<li><b>'+title+'.</b> '+body+'</li>');
@@ -4642,7 +4779,7 @@ function renderDisability(){
   $('invResult').innerHTML='<div class="tbl" tabindex="0" role="region" aria-label="Invalidez e velhice na mesma data"><table id="invTable"><thead><tr><th>'+fd(date)+' · '+r.age+' anos</th>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'+
     '<p id="invReading">'+esc(reading.join(' '))+'</p>'+
     '<details class="sum"><summary>Como se chega a estes valores</summary><ol>'+steps.join('')+'</ol></details>'+
-    flags.map(x=>'<div class="flag warn">'+esc(x)+'</div>').join('');
+    flags.map(flagHTML).join('');
 }
 function renderPensionMap(){
   renderRRDetail();
@@ -5240,11 +5377,11 @@ function buildSetup(){
      '<div id="docSim" class="documentPair">'+upload('sim')+'</div>'+
      '<div id="simPurchase" hidden>'+card('A simulação que importaste',fields('simBought','simBonus','simScope'))+'</div>'+
      card('O que falta esclarecer?',status('reviewPending')+'<button data-step="9">Diligências e confirmações</button>'),
-     card('Dados a confirmar','<div class="duo">'+status('taskOverview')+'<button id="toggleDocs" aria-controls="docSections">Expande todas</button></div><p class="guide">Quando receberes uma resposta do CNP, da TAP ou da CGA, regista-a aqui. O simulador mostra o que muda e só altera o perfil se confirmares.</p><button id="setupReply" class="on" aria-haspopup="dialog" aria-controls="reply">Recebi uma resposta</button><div id="docSections">'+status('docList')+
+     card('O que falta fazer',status('taskOverview')+status('checklist'))+
+     card('Dados a confirmar','<div class="duo"><span></span><button id="toggleDocs" aria-controls="docSections">Expande todas</button></div><p class="guide">Quando receberes uma resposta do CNP, da TAP ou da CGA, regista-a aqui. O simulador mostra o que muda e só altera o perfil se confirmares.</p><button id="setupReply" class="on" aria-haspopup="dialog" aria-controls="reply">Recebi uma resposta</button><div id="docSections">'+status('docList')+
      '<details class="docrow"><summary>Onde obter as confirmações?</summary><p id="confirmationHelp"></p></details></div>')+
-     card('Pedidos prontos a copiar','<p class="guide">O simulador escreve o texto com os dados do teu perfil e pergunta só o que falta. Tu revês, copias e envias: o simulador não envia nada.</p>'+status('requestList'))+
-     card('Consultas enviadas','<button id="setupNewQuery" class="on">+ Registar pedido enviado</button>'+status('setupQueries'))+
-     card('Próximos passos',status('checklist'))
+     card('Pedidos prontos a copiar','<p class="guide">O simulador escreve o texto com os dados do teu perfil e com as perguntas dos teus pontos por confirmar. Tu revês, copias e envias: o simulador não envia nada.</p>'+status('requestList'))+
+     card('Consultas enviadas','<button id="setupNewQuery" class="on">+ Registar pedido enviado</button>'+status('setupQueries'))
    ];
   const uploads=[$('ssImport'),$('payImport'),$('simImport'),$('daysImport')];
   $('setupBody').innerHTML=pages.map((body,i)=>'<div class="stack" id="step'+i+'" data-page="'+i+'" hidden>'+body+'</div>').join('');
@@ -5316,11 +5453,11 @@ function renderDocumentReview(r){
   function consultation({q,i}){
     return '<button class="taskLink docQuery" data-view-query="'+i+'">'+(q.answered?'Ver resposta':'Ver consulta enviada')+' · '+esc(q.to)+' →</button>';
   }
-  function row(id,title,key,status,kind,lines,linked,action){
+  function row(id,title,key,status,kind,lines,linked,action,who=''){
     return '<details class="docrow" id="docRow'+id+'"'+($('docRow'+id)?.open?' open':'')+'><summary><b>'+title+'</b>'+badge(status,kind)+'</summary>'+
       '<p>'+lines.filter(Boolean).map(esc).join('<br>')+'</p>'+
       linked.map(consultation).join('')+
-      '<button data-doc="'+id+'" data-manual="'+key+'">'+action+' →</button></details>';
+      '<button data-doc="'+id+'" data-manual="'+key+'">'+action+' →</button>'+askButton(who)+'</details>';
   }
   const service=queries.filter(({q,key})=>key==='p2'||(key==='p100'&&/militar|\bCGA\b/i.test(q.body)));
   const dates=[['Incorporação',S.milStart],['Início dos descontos para a CGA',S.cgaStart],['Disponibilidade',S.milDisp]]
@@ -5332,14 +5469,14 @@ function renderDocumentReview(r){
     S.milService&&S.faChecked?'ok':'calc',[
       S.faEvidence,...dates,S.milService?'Anos adicionais usados na simulação · '+faY(S)+(smoY(S)<faY(S)?' (na taxa da pensão · '+smoY(S)+')':''):'Sem tempo adicional na simulação.',
       S.milService?'A contagem definitiva para a pensão depende do Centro Nacional de Pensões.':''
-    ],service,hasService?'Consultar dados':'Preencher'));
+    ],service,hasService?'Consultar dados':'Preencher',S.milService&&!S.faChecked&&'cnp'));
   function dateRow(id,title,key,estimate,source,keys,sure=true){
     const entered=isDate(S[key]);
     const linked=queries.filter(x=>x.keys.some(k=>keys.includes(k)));
     const estimated=estimate&&Number.isFinite(+estimate);
     rows.push(row(id,title,key,entered?(sure?'Data indicada':'Por confirmar'):estimated?'Estimativa':'Por confirmar',entered&&sure?'ok':'est',[
       entered?(sure?source:'Indicada no perfil')+' · '+fd(S[key]):estimated?'Simulador · '+fd(estimate):'Sem data indicada por '+source+'.'
-    ],linked,entered?'Consultar dados':estimated||linked.length?'Indicar data confirmada':'Preencher'));
+    ],linked,entered?'Consultar dados':estimated||linked.length?'Indicar data confirmada':'Preencher',!(entered&&sure)&&(id===3?'cnp':'rh')));
   }
   dateRow(3,'Data de acesso do CNP','ippvManual',r?.ippv,'Centro Nacional de Pensões',['p1','p100','p101','p105'],S.ippvConfirmed);
   if(tap||S.fullManual)
@@ -5358,7 +5495,7 @@ function renderDocumentReview(r){
   if(tap)rows.push(row(7,'Financiamento da compra de tempo','tapFunding',
     S.tapFunding==='yes'?'Confirmado':S.tapFunding==='no'?'Recusado':'Por confirmar',S.tapFunding==='unknown'?'est':'calc',
     [S.tapQuote==null?'Custo da aquisição por confirmar.':'Custo indicado para os 25 % · '+eur(S.tapQuote,2)],
-    queries.filter(x=>x.keys.includes('p102')),'Rever financiamento e custo'));
+    queries.filter(x=>x.keys.includes('p102')),'Rever financiamento e custo',S.tapFunding==='unknown'&&'rh'));
   $('docList').innerHTML=rows.join('');
   syncDocToggle();
 }
@@ -5452,7 +5589,7 @@ function updateWizard(v,r){
    const errors=v.errors.map((e,i)=>'<button class="problem" data-problem="'+i+'">'+steps[issues[i]][0]+' · '+esc(e.msg)+'</button>');
   const open=$('issueList')?.open;
   $('setupStatus').innerHTML=(errors.length?'<details id="issueList" class="panel" '+(open?'open':'')+'><summary>'+errors.length+' pontos por resolver</summary>'+errors.join('')+'</details>':'')+
-    (v.warns.length?'<details class="panel" id="advice" '+($('advice')?.open?'open':'')+'><summary>A confirmar ('+v.warns.length+')</summary>'+v.warns.map(e=>'<p>'+esc(e.msg)+'</p>').join('')+'</details>':'');
+    (v.warns.length?'<details class="panel" id="advice" '+($('advice')?.open?'open':'')+'><summary>A confirmar ('+v.warns.length+')</summary>'+v.warns.map(e=>'<p>'+esc(e.msg)+askButton(e.who)+'</p>').join('')+'</details>':'');
   drawLive(v,r);
   const importedSS=S.ssSource, importedPay=S.paySource, salary=['VB','VE','VS'].every(k=>Number.isFinite(S[k]));
   const differentYear=importedPay&&Number(importedPay.slice(0,4))!==Number(S.refYear);
@@ -5473,7 +5610,7 @@ function updateWizard(v,r){
    $('profileTap').hidden=!S.annex;
    const waiting=S.queries.filter(q=>!q.answered).length;
    renderDocumentReview(r);
-   const review=(label,value,source,key,kind='')=>'<div class="reviewRow"><div><small>'+label+'</small><b>'+esc(value||'Por preencher')+'</b></div>'+badge(source,kind)+'<button data-manual="'+key+'" aria-label="Rever '+label+'">Rever →</button></div>';
+   const review=(label,value,source,key,kind='',who='')=>'<div class="reviewRow"><div><small>'+label+'</small><b>'+esc(value||'Por preencher')+'</b>'+askButton(who)+'</div>'+badge(source,kind)+'<button data-manual="'+key+'" aria-label="Rever '+label+'">Rever →</button></div>';
    const date=d=>isDate(d)?fd(d):'';
   $('reviewRetirementDate').textContent=isDate(S.R)?'Reforma em '+fd(S.R)+' · Alterar data':'Escolher data da reforma';
    const base=salary?eur(S.VB+S.VE+S.VS,2):'';
@@ -5493,15 +5630,15 @@ function updateWizard(v,r){
      review('Progressão',S.payMode==='off'?'Confirma as largadas':payProblem(S)||S.payCop+' de copiloto · '+S.payCmd+' de comandante · '+S.paySen+' senioridades','Estimativa',S.payMode==='off'?'copRelease':'payCop','calc'),
      review('Conferência com a simulação da Segurança Social',simSummary().text,S.ssSim?'Simulação de '+(S.ssSim.made?fd(S.ssSim.made):'data desconhecida'):'Opcional','simImport',S.ssSim?simSummary().kind:'opt'),
      review('Início da reforma',date(S.R),'Perfil','R'),
-     review('Primeiro acesso sem penalização',r?fd(r.ippv):date(S.ippvManual),!S.ippvManual?'Estimativa':S.ippvConfirmed?'Confirmado pelo CNP':'Por confirmar com o CNP','ippvManual',S.ippvManual&&S.ippvConfirmed?'official':'est'),
+     review('Primeiro acesso sem penalização',r?fd(r.ippv):date(S.ippvManual),!S.ippvManual?'Estimativa':S.ippvConfirmed?'Confirmado pelo CNP':'Por confirmar com o CNP','ippvManual',S.ippvManual&&S.ippvConfirmed?'official':'est',!(S.ippvManual&&S.ippvConfirmed)&&'cnp'),
      review('Complemento e jubileu TAP',tapCovered(S)?'Anexo 2 incluído':'Anexo 2 excluído','Perfil','annex'),
      ...(tapCovered(S)?[review('Anos adicionais no complemento',r?String(r.nPrime):'',r?.rule.special?'Regime especial':'Estimativa','otherPension','calc'),
-       review('Início dos acréscimos do jubileu',r?fd(r.jubileeStart):'',S.jubileeManual?'Indicado':'Estimativa','jubileeManual','est'),
+       review('Início dos acréscimos do jubileu',r?fd(r.jubileeStart):'',S.jubileeManual?'Indicado':'Estimativa','jubileeManual','est',!S.jubileeManual&&'rh'),
        review('Resgate antecipado do jubileu',S.adiantRecebido?'16 meses recebidos':'Sem resgate','Perfil','adiantRecebido')]:[]),
      review('Tributação',S.quociente?'Conjunta':'Individual','Perfil','quociente')
    ].join('');
    $('reviewPending').innerHTML='<p>'+(errors.length?errors.length+' campos impedem a simulação.':'Os dados permitem calcular uma estimativa.')+' '+waiting+' consulta(s) sem resposta.</p>'+errors.join('')+
-     v.warns.map(w=>'<p class="note">'+esc(w.msg)+'</p>').join('');
+     v.warns.map(w=>'<p class="note">'+esc(w.msg)+askButton(w.who)+'</p>').join('');
    const info=pilotBonus(S);
   $('careerStats').innerHTML='<div class="row">'+badge(...docs[0][1])+badge(Object.keys(S.reportedDays).length+' registos anuais','calc')+badge('Bonificação · '+info.label,info.uncertain?'est':'calc')+'</div>';
   $('payStats').innerHTML='<div class="row">'+badge(...docs[1][1])+(salary?badge('Base calculada · '+eur(S.VB+S.VE+S.VS,2),'calc'):'')+'</div>';
@@ -5639,7 +5776,7 @@ function onSetupClick(e){
   }
   const request=e.target.closest?.('[data-request]');
   if(request){openRequest(request.dataset.request);return;}
-  const action=e.target.closest?.('[data-edit-query],[data-new-task],[data-complete-task],[data-remove-query],#setupNewQuery');
+  const action=e.target.closest?.('[data-edit-query],[data-complete-task],[data-remove-query],#setupNewQuery');
   if(action){
     const d=action.dataset;
     if(d.completeTask){
@@ -5648,7 +5785,7 @@ function onSetupClick(e){
       $('checklist').querySelector('[data-complete-task="'+key+'"]')?.focus({preventScroll:true});
     }else if(d.removeQuery!=null){
       if(confirm('Eliminar esta consulta e as respetivas notas?')){S.queries.splice(+d.removeQuery,1);save();refreshStatus();queryBadge();}
-    }else editQuery(d.editQuery==null?-1:+d.editQuery,d.newTask);
+    }else editQuery(d.editQuery==null?-1:+d.editQuery);
     return;
   }
    const manual=e.target.closest?.('[data-manual]')?.dataset.manual;
@@ -5756,7 +5893,7 @@ function refreshStatus(){
   if(!dates) notes.push('As datas aparecem quando os dados obrigatórios estiverem completos.');
   else if(S.ippvManual&&setupResult){const text=purchaseText(setupResult);if(text)notes.push(text);}
   else if(!S.ippvManual) notes.push((S.fixedAccess?'Primeira data sem penalização':'Idade pessoal pela carreira à data da reforma')+' em '+fd(personalDate(S,D(S.R)))+'.');
-  $('ippvNote').textContent=notes.join(' ');
+  $('ippvNote').innerHTML=esc(notes.join(' '))+askButton((info.uncertain&&info.other||dates&&S.ippvManual&&!S.ippvConfirmed)&&'cnp');
   renderRbHist(); applyIdentity();
 }
 function applyIdentity(){
@@ -5773,7 +5910,7 @@ function resetProfile(){
   step=6;seen.clear();(S.stepsSeen||[]).forEach(i=>seen.add(i));clearTimeout(previewTimer);
   closeStatement();closePay();
   $('simStatus').textContent='';$('daysStatus').textContent='';
-  queryBadge();buildSetup();refreshStatus();syncInputs();setMsg('');
+  requestLoss='';queryBadge();buildSetup();refreshStatus();syncInputs();setMsg('');
   for(const id of ['rrDetail','pensionSteps','calcBody','spacBody','invResult','pensionMap','pdfStatus','mapSource','resumoTxt','flags','tiles','tilesNote','jubileeChoices','jubileeDetails','presets','chart1','chart2','monthlyBars','awardBars','cmpTable','projTable','projNote','events','ruler','sensTable','calnote']) $(id).replaceChildren();
 }
 function download(name,text,type='application/json'){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
@@ -5899,7 +6036,7 @@ function render(){
 $('Rdate').addEventListener('change',e=>{ if(e.target.value){ S.R=e.target.value; rebuildTable('rem'); save(); render(); syncInputs(); } });
 function queryBadge(){describeProfile();}
 let queryIndex=-1;
-function editQuery(index,key){
+function editQuery(index){
   queryIndex=index;
   const q=S.queries[index]||{};
   $('qEditor').reset();
@@ -5910,11 +6047,10 @@ function editQuery(index,key){
   if(oldTask&&!options.some(t=>t.key===previous))options.push(oldTask);
   $('queryTask').innerHTML='<option value="">Outra consulta</option><option value="resgate">Comprovativos do resgate do jubileu</option>'+
     options.map(t=>'<option value="'+t.key+'">'+esc(t.title)+'</option>').join('');
-  const selected=key||queryKey(q);
+  const selected=queryKey(q);
   $('queryTask').value=selected;
   const task=options.find(t=>t.key===selected);
   for(const field of ['To','Subject','Sent','Body','Reply'])$('q'+field).value=q[field.toLowerCase()]||'';
-  if(index<0&&task){$('qSubject').value=task.title;$('qTo').value=task.to;}
   $('qAnswered').checked=!!q.answered;
   $('qSentTime').value=q.sentTime||'';$('qRequestedBy').value=q.requestedBy||'';
   $('queries').showModal();$('queries').scrollTop=0;
@@ -6122,23 +6258,26 @@ const REQUESTS={
   cga:{how:()=>'<p>Envia pelos contactos que estão em <a href="https://www.cga.pt" target="_blank" rel="noopener noreferrer">www.cga.pt</a>. Junta a certidão militar ou a contagem de tempo, se tiveres.</p><p>A contagem de tempo tem também um serviço próprio: <a href="https://www.gov.pt/servicos/pedir-a-contagem-de-tempo-de-ex-subscritor-da-cga" target="_blank" rel="noopener noreferrer">Pedir a contagem de tempo de ex-subscritor da CGA</a>.</p>'}
 };
 document.querySelectorAll('.eclic').forEach(list=>list.innerHTML=ECLIC);
-let requestDraft=null;
+let requestDraft=null,requestLoss='';   // «requestLoss»: data da perda de licença, quando se vem dessa página
 const requestWaits=who=>S.queries.filter(q=>!q.answered&&guessWho(q)===who);
 const waitingText=list=>{const dates=list.map(q=>q.sent).filter(isDate).sort();return dates.length?'Já tens um pedido enviado em '+fd(dates.at(-1))+', a aguardar resposta.':'Já tens um pedido registado, a aguardar resposta.';};
 function renderRequests(){
   if(isDate(S.R)&&S.R<=iso(TODAY)){$('requestList').innerHTML='<p>A data de reforma do perfil já passou. Estes pedidos são para quem ainda se vai reformar.</p>';return;}
   $('requestList').innerHTML=Object.keys(REQUESTS).map(who=>{
-    const draft=requestText(S,who),waits=requestWaits(who);
+    const draft=requestText(S,who,requestOptions(who)),waits=requestWaits(who);
     if(!draft)return '';
+    const missing=notAsked(who);
     return '<article class="taskMessage"><div class="taskHeading"><b>'+esc(replyWho[who])+'</b>'+(waits.length?'<span class="waiting">A aguardar resposta</span>':'<span>'+draft.asks+(draft.asks===1?' pergunta':' perguntas')+'</span>')+'</div>'+
       '<div>'+esc(draft.subject)+'</div>'+(waits.length?'<small>'+waitingText(waits)+'</small>':'')+
-      '<div class="row"><button data-request="'+who+'"'+(waits.length?'':' class="on"')+' aria-haspopup="dialog">'+(waits.length?'Escrever outro pedido':'Escrever o pedido')+'</button></div></article>';
+      '<p>'+(waits.length?missing.length?'Ainda não perguntaste: ':'As perguntas do teu perfil já estão nos pedidos enviados':'Pergunta: ')+(waits.length?missing:draft.questions.map(q=>q.label)).map(esc).join(' · ')+'.</p>'+
+      '<div class="row"><button data-request="'+who+'"'+(waits.length&&!missing.length?'':' class="on"')+' aria-haspopup="dialog">'+(waits.length?'Escrever outro pedido':'Escrever o pedido')+'</button></div></article>';
   }).join('');
 }
 function openRequest(who){
-  const draft=requestText(S,who),waits=requestWaits(who);
+  const draft=requestText(S,who,requestOptions(who)),waits=requestWaits(who);
   if(!draft)return;
   requestDraft={who,...draft};
+  requestPicks();
   $('requestTitle').textContent='Pedido: '+replyWho[who];
   $('requestWaiting').hidden=!waits.length;$('requestWaiting').textContent=waits.length?waitingText(waits):'';
   $('requestSubjectBox').hidden=who==='cnp';   // o e-Clic não tem campo de assunto
@@ -6147,9 +6286,28 @@ function openRequest(who){
   $('requestDate').value=$('requestDate').max=iso(TODAY);$('requestCopied').textContent='';
   requestCheck();$('request').showModal();$('request').scrollTop=0;$('requestTitle').focus();
 }
+// As perguntas do pedido, uma a uma. As que já estão num pedido sem resposta vêm por marcar.
+function requestPicks(){
+  $('requestPicks').innerHTML='<legend>Perguntas no texto</legend>'+requestDraft.questions.map(q=>'<label><input type="checkbox" value="'+q.id+'"'+(q.on?' checked':'')+'> '+esc(q.label)+(q.asked?' <small>já perguntado'+(isDate(q.asked)?' em '+fd(q.asked):'')+'</small>':'')+'</label>').join('');
+}
+$('requestPicks').addEventListener('change',e=>{
+  const pick=[...$('requestPicks').querySelectorAll('input:checked')].map(x=>x.value);
+  if(!pick.length||requestEdited()&&!confirm('O texto volta a ser escrito e o que mudaste nele perde-se. Continuar?')){e.target.checked=!e.target.checked;return;}
+  requestDraft={who:requestDraft.who,...requestText(S,requestDraft.who,{...requestOptions(requestDraft.who),pick})};
+  $('requestBody').value=requestDraft.body;$('requestSubject').value=requestDraft.subject;$('requestCopied').textContent='';requestCheck();
+});
+// Vai ao pedido dessa entidade. Sem pedido pronto para o perfil, vai ao botão de registar uma consulta.
+function goToRequests(who,loss=''){
+  if(loss)requestLoss=loss;
+  if(VIEW==='setup')markSeen(step);else showView('setup');
+  showStep(9);refreshStatus();
+  const target=$('requestList').querySelector('[data-request="'+who+'"]')||$('setupNewQuery');
+  target.scrollIntoView({block:'center'});target.focus({preventScroll:true});
+}
+for(const id of ['viewSim','viewSetup'])$(id).addEventListener('click',e=>{const b=e.target.closest?.('[data-ask]');if(b)goToRequests(b.dataset.ask,b.dataset.loss!=null?$('invDate').value:'');});
 function requestCheck(){
   const text=$('requestBody').value,limit=REQUESTS[requestDraft.who].limit,size=text.replace(/\n/g,'\r\n').length;
-  $('requestCount').textContent=limit?size+' de '+limit+' caracteres'+(size>limit?'. O texto não cabe no e-Clic: apaga '+(size-limit)+'.':'.'):'';
+  $('requestCount').textContent=limit?size+' de '+limit+' caracteres'+(size>limit?'. O texto não cabe no e-Clic: apaga '+(size-limit)+' ou desmarca uma pergunta.':'.'):'';
   $('requestCount').classList.toggle('over',!!limit&&size>limit);
   $('requestMissing').textContent=/\[[^\]\n]+\]/.test(text)?'Falta preencher o que está entre parênteses retos. Preenche o NIF e os outros números depois de colares o texto: não ficam guardados no perfil.':'';
 }
@@ -6171,7 +6329,7 @@ $('requestForm').addEventListener('submit',e=>{
   if(!body){$('requestBody').focus();return;}
   S.queries.push({to:requestDraft.to,subject:$('requestSubject').value.trim()||requestDraft.subject,sent:$('requestDate').value,body:requestSafe(body),reply:'',answered:false,
     jubilee:main==='p100',...(main!=='p100'?{task:main}:{}),...(covers.length?{covers}:{})});
-  save();$('request').close();queryBadge();refreshStatus();
+  requestLoss='';save();$('request').close();queryBadge();refreshStatus();
   const row=$('sentQuery'+(S.queries.length-1));
   row.scrollIntoView({block:'center'});row.querySelector('summary').focus({preventScroll:true});
 });
