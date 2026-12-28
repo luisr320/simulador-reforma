@@ -1355,7 +1355,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.59.3</footer>
+<footer id="appVersion">Ver. 0.59.4</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2352,7 +2352,7 @@ const requestSafe=text=>text.replace(/^(\s*(?:NIF|NISS|Telefone|Telemóvel|N\.º
 const REQUEST_TASK=/^p(?:[0-8]|10[0-6])$/;
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.59.3';   // atualizada por tools/version.cjs
+const APP_VERSION='0.59.4';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -3387,11 +3387,21 @@ function cleanProblem(x){
   return p.shows?p:null;
 }
 // O que parece identificar a pessoa num texto: email, o nome do perfil ou um número com o tamanho do NIF ou do NISS.
+// Um número pode vir em grupos («234 567 890») e ter outro ao lado: procura-se em todos os grupos seguidos, depois de tirar as datas.
+function idNumber(text){
+  const plain=text.replace(/\b(?:0?[1-9]|[12]\d|3[01])([\/. -])(?:0?[1-9]|1[0-2])\1(?:19|20)\d\d\b|\b(?:19|20)\d\d([\/. -])(?:0[1-9]|1[0-2])\2(?:0[1-9]|[12]\d|3[01])\b/g,'|');
+  return (plain.match(/\d+(?:[ \u00a0\u202f.-]{1,2}\d+)*/g)||[]).some(run=>{
+    const parts=run.split(/\D+/);
+    return parts.some((_,i)=>{let n='';for(const p of parts.slice(i)){n+=p;if(/^(?:(?:(?:00)?351)?\d{9}|\d{11})$/.test(n))return true;if(n.length>14)return false;}return false;});
+  });
+}
+// Partículas dos nomes e a sigla da companhia: aparecem em qualquer frase e não identificam ninguém.
+const NAME_SKIP=['da','de','do','das','dos','tap'];
 function personalHints(text,name=''){
   const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),out=[],words=plain(text).split(/[^a-z0-9]+/);
-  if(plain(name).split(/[^a-z0-9]+/).some(w=>w.length>3&&words.includes(w)))out.push('o teu nome');
+  if(plain(name).split(/[^a-z0-9]+/).some(w=>w.length>1&&!NAME_SKIP.includes(w)&&words.includes(w)))out.push('o teu nome');
   if(/\S@\S+\.\S/.test(text))out.push('um email');
-  if((text.match(/\d(?:[ .]?\d){8,}/g)||[]).some(n=>/^(?:\d{9}|\d{11}|351\d{9})$/.test(n.replace(/\D/g,''))))out.push('um número que pode ser o NIF, o NISS ou o telefone');
+  if(idNumber(text))out.push('um número que pode ser o NIF, o NISS ou o telefone');
   return out;
 }
 // ==ENGINE-END==
