@@ -1246,7 +1246,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.53.1</footer>
+<footer id="appVersion">Ver. 0.53.2</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1654,9 +1654,11 @@ function ssSimCompare(S){
   const S2={...S,smoYears:faY(S),rem,R:sim.access,iasGrowth:0,futureI:rate,futureII:sim.growth??rate,art5Age:false,fixedAccess:false,ippvManual:'',calValue:0,rrMode:'career',...included};
   const sc=ssSpac(S2,R),months=art9Months(S2,R),parts=careerParts(S2,R);
   // Sem os dados do Perfil (por exemplo, a data de nascimento) as contas não dão números: não há conferência possível.
-  // Pressuposto do simulador: a simulação oficial mostra a pensão estatutária e o total sem o teto de 92 %.
-  // Só foi conferido com uma simulação real em que o teto não chegava a atuar.
-  const total=sc.statBase*sc.coef;
+  // A simulação oficial mostra a pensão estatutária sem o teto e o total já com o teto de 92 % da remuneração de referência (art. 37.º, n.º 6).
+  // Na média ponderada (art. 33.º) o teto usa a maior das RR com anos na média; nos outros casos, a RR2.
+  const averaged=sc.statRule==='art33'&&sc.weights.C3>0,capRR=averaged?(sc.weights.C4>0?Math.max(sc.RR1,sc.RR2):sc.RR1):sc.RR2;
+  const uncapped=sc.statBase*sc.coef,cappedAt=rr=>sc.coef>1?Math.max(sc.statBase,Math.min(uncapped,.92*rr)):uncapped;
+  const total=cappedAt(capRR),limited=total<uncapped;
   if(![sc.RR2,sc.statBase,total,months,parts.rg+parts.cga].every(Number.isFinite))throw new Error('Perfil incompleto.');
   const rows=[
     ['Remuneração de referência',sim.rr,sc.RR2,'eur'],
@@ -1677,8 +1679,12 @@ function ssSimCompare(S){
   if(salaries.length)hints.push('Há anos com salários diferentes entre o extrato e a simulação. Confere o extrato importado.');
   if(rows[4].diff<0&&S.milService!==false&&!(Number(S.faYears)>0))hints.push('A Segurança Social conta mais anos de carreira do que o simulador. Se tiveste serviço militar ou outro regime, indica-o em Perfil: os anos extra ainda estão a 0.');
   if(rows[2].diff!==0||rows[4].diff!==0)hints.push('Os meses de bonificação ou os anos de carreira diferem: a data de acesso ou a carreira contada não coincidem.');
-  if(rows.some(r=>r.kind==='eur'&&Math.abs(r.pct)>0.005)&&!salaries.length&&rows[2].diff===0&&rows[4].diff===0)hints.push('Os valores diferem sem diferenças nos salários declarados. Verifica os salários estimados e a atualização usada na simulação.');
-  return {rows,salaries,bad,hints,ok:!bad.length&&!salaries.length,access:sim.access,made:sim.made,note:'Conferência feita na data de acesso da simulação, com os mesmos pressupostos, sem a bonificação do art. 5.º e '+(S2.extraBonus>0?'com '+String(S2.extraBonus).replace('.',',')+' % de tempo comprado.':'sem tempo comprado.')};
+  // Só o total difere: ver se corresponde a outra forma de aplicar o teto.
+  const near=x=>Math.abs(x-sim.total)<=.005*sim.total,onlyTotal=bad.length===1&&bad[0]===rows[3]&&!salaries.length;
+  if(onlyTotal&&limited&&near(uncapped))hints.push('O total da simulação não tem o limite de 92 % da remuneração de referência. O simulador aplica-o.');
+  else if(onlyTotal&&capRR!==sc.RR2&&near(cappedAt(sc.RR2)))hints.push('O total da simulação corresponde ao limite de 92 % sobre a RR2. O simulador usa a RR1, a maior das duas que entram na média.');
+  else if(rows.some(r=>r.kind==='eur'&&Math.abs(r.pct)>0.005)&&!salaries.length&&rows[2].diff===0&&rows[4].diff===0)hints.push('Os valores diferem sem diferenças nos salários declarados. Verifica os salários estimados e a atualização usada na simulação.');
+  return {rows,salaries,bad,hints,ok:!bad.length&&!salaries.length,access:sim.access,made:sim.made,note:'Conferência feita na data de acesso da simulação, com os mesmos pressupostos, sem a bonificação do art. 5.º e '+(S2.extraBonus>0?'com '+String(S2.extraBonus).replace('.',',')+' % de tempo comprado.':'sem tempo comprado.')+(limited?' Com '+months+' meses de bonificação, a pensão passaria o limite de 92 % da remuneração de referência: o valor total fica nesse limite.':'')};
 }
 function dateIssue(S,d){
   if(!isDate(d)) return 'Data inválida.';
@@ -1941,7 +1947,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.53.1';   // atualizada por tools/version.cjs
+const APP_VERSION='0.53.2';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -2460,7 +2466,7 @@ function ssSpac(S,R){
   // para a garantia nunca baixar a pensão (leitura do simulador).
   const finalAvg=weighted?cappedOf(mixed,avgRR):0,finalP2=cappedOf(P2,RR2);
   const betterP2=weighted&&P2>minimum&&(finalP2>finalAvg||(finalP2===finalAvg&&P2>mixed));
-  // Pensão estatutária, sem bonificação nem teto: serve a invalidez e a conferência com a simulação oficial.
+  // Pensão estatutária, sem bonificação nem teto: serve a invalidez e é o ponto de partida da conferência com a simulação oficial.
   const statP2=weighted&&P2>mixed&&P2>minimum, statBase=weighted&&!statP2?mixed:P2;
   const keptAverage=statP2&&!betterP2;
   const base=weighted&&!betterP2?mixed:P2;
