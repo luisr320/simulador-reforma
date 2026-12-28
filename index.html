@@ -675,6 +675,29 @@ html:root[data-theme=dark]{
 .titleKeys{flex:none;display:flex;gap:10px}
 :is(#showCalc,#showSpac,#showIntro,#pickDates){flex:none;font-size:13px;line-height:normal;text-align:center;text-decoration:none;color:var(--ink)}
 @media(max-width:620px){.titleKeys{flex-direction:column}}
+#reply{box-sizing:border-box;width:min(720px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border-radius:16px;padding:22px}
+#reply::backdrop{background:rgba(0,0,0,.58)}
+#reply .row{justify-content:space-between}
+#reply :is(h2,h3){margin:0}
+#reply h2:focus{outline:none}
+#reply h3{font-size:16px;margin-top:20px}
+#reply button{font-size:14px}
+#reply .ask{margin:14px 0}
+#reply .ask label{display:block;font-weight:600;margin-bottom:5px}
+#reply .ask small{display:block;margin-top:5px;color:var(--ink2);font-size:13px;line-height:1.45}
+#reply .ask :is(select,input,textarea){display:block;width:100%;max-width:100%;box-sizing:border-box}
+#reply .askInput{display:flex;align-items:center;gap:8px}
+#reply .askInput span{color:var(--ink2);flex:none}
+#reply .askWait{display:block;margin:14px 0}
+#reply textarea{font:inherit;line-height:1.45;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+.replyTable{width:100%;font-variant-numeric:tabular-nums}
+.replyTable :is(th,td){white-space:normal;vertical-align:top}
+.replyTable :is(tbody th){font-weight:400;text-align:left}
+.replyTable .num{white-space:nowrap}
+.replyTable .moved td:last-child{font-weight:700}
+.replyKeys{flex-wrap:wrap;margin-top:16px}
+#replyAsked:empty{display:none}
+@media(max-width:540px){#reply{padding:14px}#reply :is(input,textarea,select){font-size:16px}#reply button{margin:5px 0}.replyKeys button{width:100%}.replyTable{font-size:13px}.replyTable :is(th,td){padding:6px 4px}}
 #rrNote{margin:14px 0}
 .byRR{display:grid;gap:4px;margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:13px}
 .byRR div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
@@ -1092,7 +1115,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
         <li>Em <strong>Configuração</strong>, abre <strong>Documentos</strong> e importa os recibos e o extrato. Os ficheiros são lidos só neste dispositivo.</li>
         <li>Confere <strong>Perfil</strong>, <strong>Carreira</strong>, <strong>Remuneração</strong> e <strong>Reforma</strong>. Os recibos completam o ano em curso automaticamente.</li>
         <li>Em <strong>Simulação</strong>, escolhe o <strong>Início da reforma</strong> e lê «Quanto podes receber?».</li>
-        <li>Lê os <strong>Pontos a confirmar</strong>. Em <strong>Diligências</strong> regista os pedidos enviados e as respostas.</li>
+        <li>Lê os <strong>Pontos a confirmar</strong>. Em <strong>Diligências</strong> regista os pedidos enviados. Quando chegar uma resposta, usa <strong>Recebi uma resposta</strong>: mostra o que muda antes de alterar o perfil.</li>
         <li>Em <strong>Perda de licença</strong> vês a invalidez.</li>
       </ol>
     </div>
@@ -1100,7 +1123,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
       <h3>Como ler os números</h3>
       <ul>
         <li>Um valor marcado como «estimativa» baseia-se nas regras e nos teus documentos.</li>
-        <li>Quando recebes uma confirmação (data de acesso do CNP, pensão completa ou saldo do jubileu), regista-a. Passa a substituir a estimativa.</li>
+        <li>Quando recebes uma confirmação (data de acesso do CNP, pensão completa ou saldo do jubileu), regista-a em Diligências, com «Recebi uma resposta». Passa a substituir a estimativa.</li>
       </ul>
     </div>
   </div>
@@ -1139,6 +1162,24 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
     <label><input id="qAnswered" type="checkbox"> Já recebi resposta</label>
     <div class="row"><button id="qCancel" type="button">Cancelar</button><button type="submit" class="on">Guardar consulta</button></div>
   </form>
+</dialog>
+<dialog id="reply" aria-labelledby="replyTitle">
+  <div class="row"><h2 id="replyTitle" tabindex="-1">Recebi uma resposta</h2><button id="replyClose" type="button">Fechar</button></div>
+  <form id="replyForm">
+    <p class="note">Tem a resposta à tua frente. O simulador não a lê: faz-te perguntas, mostra o que muda e só altera o perfil se confirmares.</p>
+    <div class="ask"><label for="replyQuery">A que pedido responde?</label><select id="replyQuery" required></select></div>
+    <div class="ask"><label for="replyWho">Quem respondeu?</label><select id="replyWho" required></select></div>
+    <div class="ask"><label for="replyDate">Em que dia respondeu?</label><input type="date" id="replyDate"></div>
+    <div id="replyAsk"></div>
+    <div class="ask"><label for="replyText">Texto da resposta ou notas (opcional)</label><textarea id="replyText" rows="4"></textarea></div>
+    <label class="askWait"><input type="checkbox" id="replyWait"> Falta esclarecer alguma coisa: deixa o pedido a aguardar resposta</label>
+    <div class="row"><button type="submit" class="on">Ver o que muda</button></div>
+  </form>
+  <div id="replyPreview" hidden>
+    <div id="replyChanges"></div>
+    <p class="note" id="replyAsked"></p>
+    <div class="row replyKeys"><button id="replyBack" type="button">Voltar às perguntas</button><button id="replyKeep" type="button">Guardar só a resposta</button><button id="replyApply" type="button" class="on">Alterar o perfil</button></div>
+  </div>
 </dialog>
 <dialog id="cnpHelp" aria-labelledby="cnpTitle">
   <div class="row"><h2 id="cnpTitle">Como obter a data de acesso</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
@@ -1246,7 +1287,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.53.2</footer>
+<footer id="appVersion">Ver. 0.54.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1945,9 +1986,145 @@ function validateSetup(S){
   (S.slips||[]).forEach((e,i)=>{ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(e.m||''))||!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(e.p||''))||!Number.isFinite(e.v)) err('slips','Recibos: a linha '+(i+1)+' é inválida.'); });
   return {errors,warns};
 }
+// «Recebi uma resposta»: os únicos campos do perfil que este registo pode alterar, com o que cada um aceita.
+const REPLY_FIELDS=(()=>{
+  const date=v=>v===''||isDate(v),bool=v=>typeof v==='boolean',amount=v=>Number.isFinite(v)&&v>=0,cost=v=>v===null||amount(v),one=(...list)=>v=>list.includes(v);
+  return {ippvManual:date,ippvConfirmed:bool,art5Age:bool,extraBonus:amount,milService:bool,cgaStart:date,faYears:amount,smoYears:amount,cga:amount,holdCga:one('unknown','cnp','cga'),
+    annex:bool,tapFunding:one('unknown','yes','no'),tapQuote:cost,fiveStatus:one('unknown','paid','waived','no'),fiveQuote:cost,fullManual:date,jubileeManual:date,
+    adiantRecebido:bool,resgateDate:date,premioResgatado:amount,resgateMonth:v=>v===''||isDate(v+'-01'),baseResgatada:bool,resgateConfirmed:bool};
+})();
+// As alterações guardadas numa consulta, para as poder desfazer. Uma lista com qualquer valor inválido não se usa.
+function cleanApplied(x){
+  const ok=Array.isArray(x)&&x.length&&x.length<=200&&x.every(c=>c&&typeof c==='object'&&Object.hasOwn(REPLY_FIELDS,c.k)&&REPLY_FIELDS[c.k](c.from)&&REPLY_FIELDS[c.k](c.to));
+  return ok?x.map(({k,from,to})=>({k,from,to})):null;
+}
+// O que uma resposta muda no perfil. «a» traz só as perguntas respondidas: o que a resposta não diz não altera nada.
+// Devolve os campos a mudar e os avisos; não calcula valores nem toca em S.
+function replyPatch(S,who,a){
+  const patch={},notes=[],set=(k,v)=>{patch[k]=v;},say=(text,bad=false)=>notes.push({text,bad}),state=()=>({...S,...patch});
+  const ready=s=>!validateSetup(s).errors.length,number=k=>{const v=num(a[k]);return Number.isFinite(v)?v:null;};
+  const years=n=>n+(n===1?' ano':' anos'),shown=x=>String(x).replace('.',',');
+  const service=()=>{
+    if(a.cgaStart)set('cgaStart',a.cgaStart);
+    const total=number('years');
+    if(total!==null){set('faYears',total);set('milService',total>0);}
+    if(number('smo')!==null)set('smoYears',number('smo'));
+  };
+  if(['cnp','rh'].includes(who)&&a.firm!=='yes')return {patch,notes};
+  if(who==='cnp'){
+    service();
+    if(a.art5==='yes'||a.art5==='no')set('art5Age',a.art5==='yes');
+    if(a.date){
+      const s=state(),free={...s,ippvManual:'',ippvConfirmed:false},can=ready(free),R=can?D(s.R):null;
+      const estimate=can?personalDate(free,R):null,gap=can?accessGap({...free,ippvManual:a.date},R):null,buys=s.extraBonus>0;
+      if(a.bought==='no'&&buys){
+        say('Não mudei a data de acesso. O teu perfil conta com a compra de '+shown(s.extraBonus)+' % de tempo de piloto e a data da resposta não. Se já não vais comprar, põe essa percentagem a 0 em Benefícios TAP e regista a resposta outra vez.',true);
+      }else{
+        const sure=a.bought==='no'||(a.bought==='yes'?buys&&can&&!gap:!buys&&can&&!gap);
+        set('ippvManual',a.date);set('ippvConfirmed',sure);
+        if(a.bought==='yes'&&!buys)say('Esta data só vale se o tempo do art. 6.º for comprado, por isso fica por confirmar.'+(gap&&gap.years?' Pela carreira do perfil, faltam '+years(gap.years)+' de tempo de piloto.':'')+' Para a pensão contar também com esses anos, indica a percentagem em Benefícios TAP.',true);
+        else if(a.bought==='yes'&&!sure)say('A compra de '+shown(s.extraBonus)+' % que está no perfil não chega para esta data, por isso fica por confirmar. Confere a percentagem e a carreira.',true);
+        else if(a.bought!=='no'&&!sure)say('A resposta não diz se esta data conta com tempo comprado, por isso fica por confirmar. Pergunta ao CNP.',true);
+        else if(estimate&&iso(estimate)!==a.date){
+          const without=s.art5Age!==false&&iso(personalDate({...free,art5Age:false},R))===a.date;
+          say('O simulador estimava '+fd(estimate)+'. '+(without?'A data da resposta é a que dá sem a bonificação automática do art. 5.º: pergunta ao CNP se a contou.':'Confere a carreira do perfil com os anos que o CNP contou.'),true);
+        }
+        if(isDate(s.R))say('A data de acesso depende da carreira que tiveres no dia da reforma. Se deixares de sair em '+fd(s.R)+', confirma-a outra vez.');
+      }
+    }else if(a.art5==='no'&&isDate(S.ippvManual)){
+      const s=state();
+      if(S.ippvConfirmed)say('O perfil tem uma data de acesso confirmada pelo CNP, '+fd(S.ippvManual)+', e é essa que conta. Pergunta ao CNP se a mantém.',true);
+      else if(ready(s)&&accessGap(s,D(s.R))){
+        set('ippvManual','');
+        say('A data de acesso do perfil, '+fd(S.ippvManual)+', estava por confirmar. Sem a bonificação do art. 5.º, a carreira do perfil não chega para ela. Volta a contar a estimativa do simulador.');
+      }
+    }
+    if(['0','10','15'].includes(a.rate)){
+      const mine=pilotBonus(state());
+      if(mine.rate===Number(a.rate))say('A bonificação automática de '+mine.rate+' % é a que o simulador já usa.');
+      else say('O CNP indicou '+a.rate+' % de bonificação automática e o simulador usa '+mine.rate+' %. Não há um campo para a mudar, porque sai dos anos de descontos até 2001. Confere esses anos em Carreira, e o serviço militar ou a CGA em Perfil.',true);
+    }
+    if(a.cap==='RR2'||a.cap==='RR1')say('O limite de 92 % sobre a '+a.cap+' fica registado, mas não muda o valor principal. Quando os dois valores são diferentes, o Resumo mostra-os em «Com a RR2» e «Com a RR1».');
+  }
+  if(who==='cga'){
+    service();
+    if(number('pension')!==null){
+      set('cga',number('pension'));
+      if(['cnp','cga'].includes(a.payer))set('holdCga',a.payer);
+      if(number('pension')>0&&tapCovered(state()))say('O complemento da TAP desconta a pensão da CGA.');
+    }
+  }
+  if(who==='rh'){
+    if(a.annex==='no'){
+      set('annex',false);
+      say('Sem o Anexo 2, a simulação deixa de contar com o complemento e com o prémio da TAP.',true);
+      return replyClean(S,patch,notes);
+    }
+    if(a.annex==='yes')set('annex',true);
+    if(a.funding==='yes'||a.funding==='no')set('tapFunding',a.funding);
+    if(a.funding==='yes'){
+      if(number('quote')!==null)set('tapQuote',number('quote'));
+      if(!(S.extraBonus>0))say('O pagamento fica registado, mas a compra ainda não entra nas contas. Para a simular, indica a percentagem em Benefícios TAP.');
+    }
+    if(a.funding==='no'&&a.keep==='no'){
+      set('extraBonus',0);
+      const s=state();
+      if(isDate(s.ippvManual)&&!s.ippvConfirmed&&ready(s)&&accessGap(s,D(s.R))){
+        set('ippvManual','');
+        say('A data de acesso do perfil, '+fd(S.ippvManual)+', dependia da compra. Volta a contar a estimativa do simulador.');
+      }
+    }
+    if(['waived','paid','no'].includes(a.five)){
+      set('fiveStatus',a.five);
+      if(a.five==='paid'&&number('fiveQuote')!==null)set('fiveQuote',number('fiveQuote'));
+    }
+    if(a.full)set('fullManual',a.full);
+    if(a.jubilee)set('jubileeManual',a.jubilee);
+    const s=state();
+    if(a.regime==='general'||a.regime==='special'){
+      if(!isDate(s.birth)||!isDate(s.pilotStart)||!isDate(s.tapStart)||!isDate(s.ssStart))say('Completa as datas do perfil para comparar o enquadramento.',true);
+      else if(fullRule(s).special===(a.regime==='special'))say('O enquadramento é o que o simulador já usa.');
+      else say('A TAP indicou o '+(a.regime==='special'?'regime especial do n.º 9.1':'regime geral')+' e o simulador usa o outro. Confere, em Perfil, a data em que começaste a descontar como piloto e as perguntas sobre outras pensões.',true);
+    }
+    if(number('months')!==null&&ready(s)){
+      const mine=compute(s,s.R).premioMesesReceber;
+      if(Math.abs(mine-number('months'))<.05)say('Os meses de prémio por receber são os que o simulador calcula para '+fd(s.R)+'.');
+      else say('A TAP indicou '+shown(number('months'))+' meses de prémio por receber e o simulador calcula '+shown(Math.round(mine*10)/10)+' para '+fd(s.R)+'. Pergunta que datas usaram na conta.',true);
+    }
+  }
+  if(who==='insurer'){
+    if(a.got==='no'){set('adiantRecebido',false);return replyClean(S,patch,notes);}
+    if(a.got==='yes'){
+      set('adiantRecebido',true);
+      if(a.paid)set('resgateDate',a.paid);
+      if(number('amount')!==null)set('premioResgatado',number('amount'));
+      if(a.month)set('resgateMonth',a.month);
+      if(a.whole==='yes'||a.whole==='no'){
+        set('baseResgatada',a.whole==='yes');set('resgateConfirmed',true);
+        if(a.whole==='no')say('O simulador desconta no prémio o valor bruto que recebeste.');
+      }else{
+        if(['resgateDate','premioResgatado','resgateMonth'].some(k=>k in patch&&patch[k]!==S[k]))set('resgateConfirmed',false);
+        if(!S.resgateConfirmed||patch.resgateConfirmed===false)say('Falta saber se os 16 meses foram pagos por inteiro. O prémio fica como estimativa até a seguradora o dizer.',true);
+      }
+    }
+  }
+  return replyClean(S,patch,notes);
+}
+// Só ficam os campos que mudam mesmo.
+function replyClean(S,patch,notes){
+  return {patch:Object.fromEntries(Object.entries(patch).filter(([k,v])=>v!==S[k])),notes};
+}
+// Desfaz as alterações de uma resposta, da última para a primeira. Um campo que entretanto mudou fica como está.
+function undoReply(S,applied){
+  const now={...S},kept=[];
+  for(const {k,from,to} of [...applied].reverse()){
+    if(now[k]===to&&!kept.includes(k))now[k]=from;else if(!kept.includes(k))kept.push(k);
+  }
+  return {patch:replyClean(S,Object.fromEntries(applied.map(({k})=>[k,now[k]])),[]).patch,kept};
+}
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.53.2';   // atualizada por tools/version.cjs
+const APP_VERSION='0.54.0';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -1977,9 +2154,11 @@ function importProfile(text){
           const {to,subject,sent,body,reply,answered}=q;
           if([to,subject,sent,body,reply].some(v=>typeof v!=='string')||typeof answered!=='boolean')invalid();
           if(q.jubilee!=null&&typeof q.jubilee!=='boolean')invalid();
+           const applied=cleanApplied(q.applied);
            const linked=q.jubilee??(/centro nacional de pensões|segurança social|\bcnp\b/i.test(to)&&/aquisição da bonificação adicional/i.test(body));
            return {to,subject,sent,body,reply,answered,...(linked?{jubilee:true}:q.jubilee===false?{jubilee:false}:{}),
              ...(q.resgate===true?{resgate:true}:{}),
+             ...(applied?{applied}:{}),
              ...(typeof q.task==='string'&&/^p(?:[0-8]|10[0-6])$/.test(q.task)?{task:q.task}:{}),
              ...(typeof q.sentTime==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(q.sentTime)?{sentTime:q.sentTime}:{}),
              ...(typeof q.requestedBy==='string'&&isDate(q.requestedBy)?{requestedBy:q.requestedBy}:{})};
@@ -3373,7 +3552,7 @@ function renderTasks(){
       '<div>'+esc(q.to)+'</div><small>'+esc(queryWhen(q))+'</small>'+
       '<details><summary>Ver texto enviado'+(q.reply?' e resposta ou notas':'')+'</summary><p class="sentText">'+esc(q.body)+'</p>'+
       (q.reply?'<b>Resposta ou notas</b><p class="sentText">'+esc(q.reply)+'</p>':'')+'</details>'+
-      '<div class="row"><button data-edit-query="'+i+'">'+(q.answered?'Editar resposta':'Registar resposta')+'</button>'+taskLinks(fields)+
+      '<div class="row">'+(q.answered?'':'<button data-reply-query="'+i+'">Registar resposta</button>')+'<button data-edit-query="'+i+'">'+(q.answered?'Editar resposta':'Editar pedido')+'</button>'+(q.applied?'<button data-undo-reply="'+i+'">Desfazer no perfil</button>':'')+taskLinks(fields)+
       '<button class="removeQuery" data-remove-query="'+i+'">Eliminar</button></div></article>';
   }).join(''):'<p>Ainda não há pedidos registados.</p>';
   $('checklist').innerHTML=manual.map(t=>{
@@ -5029,7 +5208,7 @@ function buildSetup(){
      '<div id="docSim" class="documentPair">'+upload('sim')+'</div>'+
      '<div id="simPurchase" hidden>'+card('A simulação que importaste',fields('simBought','simBonus','simScope'))+'</div>'+
      card('O que falta esclarecer?',status('reviewPending')+'<button data-step="9">Diligências e confirmações</button>'),
-     card('Dados a confirmar','<div class="duo">'+status('taskOverview')+'<button id="toggleDocs" aria-controls="docSections">Expande todas</button></div><p class="guide">Quando receberes uma resposta, regista-a na consulta e atualiza os campos correspondentes. Só os valores introduzidos entram no cálculo.</p><div id="docSections">'+status('docList')+
+     card('Dados a confirmar','<div class="duo">'+status('taskOverview')+'<button id="toggleDocs" aria-controls="docSections">Expande todas</button></div><p class="guide">Quando receberes uma resposta do CNP, da TAP, da seguradora ou da CGA, regista-a aqui. O simulador mostra o que muda e só altera o perfil se confirmares.</p><button id="setupReply" class="on" aria-haspopup="dialog" aria-controls="reply">Recebi uma resposta</button><div id="docSections">'+status('docList')+
      '<details class="docrow"><summary>Onde obter as confirmações?</summary><p id="confirmationHelp"></p></details></div>')+
      card('Consultas enviadas','<button id="setupNewQuery" class="on">+ Registar pedido enviado</button>'+status('setupQueries'))+
      card('Próximos passos',status('checklist'))
@@ -5429,6 +5608,12 @@ function onSetupClick(e){
      details.parentElement.scrollIntoView({block:'start'});
      return;
    }
+  const reply=e.target.closest?.('#setupReply,[data-reply-query],[data-undo-reply]');
+  if(reply){
+    if(reply.dataset.undoReply!=null)revertReply(+reply.dataset.undoReply);
+    else openReply(reply.dataset.replyQuery==null?-1:+reply.dataset.replyQuery);
+    return;
+  }
   const action=e.target.closest?.('[data-edit-query],[data-new-task],[data-complete-task],[data-remove-query],#setupNewQuery');
   if(action){
     const d=action.dataset;
@@ -5715,6 +5900,7 @@ $('qEditor').onsubmit=e=>{
   e.preventDefault();
   const key=$('queryTask').value;
   const q={answered:$('qAnswered').checked,jubilee:key==='p100'};
+  if(S.queries[queryIndex]?.applied)q.applied=S.queries[queryIndex].applied;
   if(key==='resgate')q.resgate=true;
   else if(key&&key!=='p100')q.task=key;
   if($('qSentTime').value)q.sentTime=$('qSentTime').value;
@@ -5730,6 +5916,170 @@ $('qEditor').onsubmit=e=>{
 $('queries').oncancel=e=>{if(!confirm('Fechar sem guardar as alterações?'))e.preventDefault();};
 $('qCancel').onclick=$('qClose').onclick=()=>{if(confirm('Fechar sem guardar as alterações?'))$('queries').close();};
 $('queries').onclose=()=>$('qEditor').reset();
+// ---- «Recebi uma resposta»: perguntas simples sobre a resposta, o que muda antes de mudar, e voltar atrás. ----
+const replyWho={cnp:'Centro Nacional de Pensões (CNP)',rh:'Recursos Humanos da TAP',insurer:'Seguradora ou TAP Seguros',cga:'Caixa Geral de Aposentações (CGA)',other:'SPAC ou outra entidade'};
+const YEARS_HINT='Conta anos civis. Até 1993, conta cada ano com pelo menos um dia de serviço. Desde 1994, só os anos com 120 dias ou mais. Não incluas anos que já estão no extrato da Segurança Social, nem copies o total em anos, meses e dias da certidão.';
+const SMO_HINT='Se a CGA contou todo o serviço militar, escreve 0.';
+const FIRM={k:'firm',l:'É uma resposta oficial para o teu caso?',o:[['','Escolhe'],['yes','Sim, responde ao que perguntei'],['no','Não, é uma previsão ou informação geral']],h:'Uma previsão fica só registada e não muda o perfil.'};
+const firm=a=>a.firm==='yes',tapOn=a=>firm(a)&&a.annex!=='no',gotIt=a=>a.got==='yes';
+const says=(yes,no)=>[['','Não diz'],['yes',yes],['no',no]];
+// Cada pergunta: chave, texto, opções (ou tipo do campo), ajuda e quando aparece. Uma pergunta escondida não conta.
+const REPLY_ASK={
+  cnp:[FIRM,
+    {k:'date',t:'date',l:'Que data indicou para o primeiro dia sem penalização?',h:'É a data em que chegas à idade pessoal de reforma. Deixa em branco se não diz.',s:firm},
+    {k:'bought',l:'Essa data conta com tempo de piloto comprado (art. 6.º)?',o:says('Sim, conta com a compra','Não, é sem compra'),s:a=>firm(a)&&a.date},
+    {k:'art5',l:'A bonificação automática de piloto (art. 5.º) conta para a idade pessoal?',o:says('Sim','Não'),s:firm},
+    {k:'rate',l:'Que percentagem de bonificação automática indicou?',o:[['','Não diz'],['15','15 %'],['10','10 %'],['0','Nenhuma']],s:firm},
+    {k:'years',t:'number',u:'anos',l:'Quantos anos de serviço militar e de CGA vai juntar?',h:YEARS_HINT+' Deixa em branco se não diz.',s:firm},
+    {k:'smo',t:'number',u:'anos',l:'Desses, quantos são de serviço militar que a CGA não contou?',h:SMO_HINT,s:a=>firm(a)&&a.years>0&&!!S.cgaStart},
+    {k:'cap',l:'Sobre que remuneração aplica o limite de 92 %?',o:[['','Não diz'],['RR2','RR2, a média de toda a carreira'],['RR1','RR1, os melhores 10 dos últimos 15 anos']],s:firm}],
+  rh:[FIRM,
+    {k:'annex',l:'O Anexo 2 do acordo TAP/SPAC aplica-se ao teu caso?',o:says('Sim','Não'),s:firm},
+    {k:'regime',l:'Em que regime te enquadrou?',o:[['','Não diz'],['general','Regime geral'],['special','Regime especial do n.º 9.1']],s:tapOn},
+    {k:'funding',l:'A TAP paga a compra dos 25 % de tempo de piloto?',o:says('Sim','Não'),s:tapOn},
+    {k:'quote',t:'number',u:'€',l:'Quanto custa essa compra?',h:'Deixa em branco se não diz.',s:a=>tapOn(a)&&a.funding==='yes'},
+    {k:'keep',l:'O teu perfil conta com tempo comprado. Vais comprá-lo à tua custa?',o:[['','Ainda não sei'],['yes','Sim'],['no','Não']],h:'Com «Não», a simulação deixa de contar com a compra.',s:a=>tapOn(a)&&a.funding==='no'&&replyBuys()},
+    {k:'five',l:'Quem paga os 5 % que faltam para chegares aos 15 %?',o:[['','Não diz'],['waived','A TAP dispensa-te'],['paid','Pagas tu'],['no','Ninguém']],s:a=>tapOn(a)&&pilotBonus(S).rate===10},
+    {k:'fiveQuote',t:'number',u:'€',l:'Quanto custam esses 5 %?',h:'Deixa em branco se não diz.',s:a=>tapOn(a)&&a.five==='paid'&&pilotBonus(S).rate===10},
+    {k:'full',t:'date',l:'Em que data completaste o tempo para a pensão completa?',h:'É a data em que cumpriste as condições, não a data da carta. Deixa em branco se não diz.',s:tapOn},
+    {k:'jubilee',t:'date',l:'Desde que data contam os meses extra do prémio?',h:'Deixa em branco se não diz.',s:tapOn},
+    {k:'months',t:'number',u:'meses',l:'Quantos meses de prémio disse que te faltam receber?',h:'Serve só para comparar com o simulador. Deixa em branco se não diz.',s:tapOn}],
+  insurer:[
+    {k:'got',l:'Confirmou que já recebeste parte do prémio de jubilação?',o:says('Sim','Não, não houve pagamento')},
+    {k:'paid',t:'date',l:'Em que data foi pago?',s:gotIt},
+    {k:'amount',t:'number',u:'€',l:'Qual foi o valor bruto?',h:'Antes do IRS. Se houve vários recibos, soma-os todos.',s:gotIt},
+    {k:'whole',l:'Esse valor cobriu os 16 meses de remuneração base por inteiro?',o:says('Sim, os 16 meses','Não, foi só uma parte'),s:gotIt},
+    {k:'month',t:'month',l:'Que mês de vencimento usou nas contas?',h:'Deixa em branco se não diz.',s:gotIt}],
+  cga:[
+    {k:'cgaStart',t:'date',l:'Desde que data descontaste para a CGA?',h:'Deixa em branco se não diz.'},
+    {k:'years',t:'number',u:'anos',l:'Quantos anos civis certificou no total?',h:YEARS_HINT},
+    {k:'smo',t:'number',u:'anos',l:'Desses, quantos são de serviço militar que a CGA não contou?',h:SMO_HINT,s:a=>a.years>0&&!!(a.cgaStart||S.cgaStart)},
+    {k:'pension',t:'number',u:'€',l:'Que valor bruto por mês indicou para a pensão da CGA?',h:'É o valor que se paga 14 vezes por ano. Deixa em branco se não diz.'},
+    {k:'payer',l:'Quem vai pagar essa parte?',o:[['','Não diz'],['cnp','A Segurança Social, junto com a pensão dela'],['cga','A CGA, em separado']],s:a=>a.pension>0}],
+  other:[]
+};
+const replyBuys=()=>S.extraBonus>0||(!validateSetup(S).errors.length&&!!accessGap(S,D(S.R)));
+const replyLabels={ippvManual:'Primeiro dia sem penalização',ippvConfirmed:'Data confirmada pelo CNP',art5Age:'Bonificação do art. 5.º na idade pessoal',extraBonus:'Tempo de piloto comprado',milService:'Serviço militar ou outro regime',cgaStart:'Início dos descontos para a CGA',faYears:'Anos de serviço militar e CGA',smoYears:'Serviço militar que a CGA não contou',cga:'Pensão mensal da CGA',holdCga:'Quem paga a parte da CGA',annex:'Anexo 2 aplica-se',tapFunding:'TAP paga a compra dos 25 %',tapQuote:'Custo dos 25 %',fiveStatus:'Quem paga os 5 %',fiveQuote:'Custo dos 5 %',fullManual:'Data da pensão completa',jubileeManual:'Início dos meses extra do prémio',adiantRecebido:'Recebeste parte do prémio',resgateDate:'Data do pagamento',premioResgatado:'Valor bruto recebido',resgateMonth:'Mês de vencimento usado',baseResgatada:'16 meses recebidos por inteiro',resgateConfirmed:'Confirmado pela seguradora'};
+function replyValue(k,v){
+  if(v===''||v==null)return ['ippvManual','fullManual','jubileeManual'].includes(k)?'Estimativa do simulador':'Por indicar';
+  if(typeof v==='boolean')return v?'Sim':'Não';
+  if(isDate(v))return fd(v);
+  if(k==='resgateMonth')return monthYear(v);
+  const option=FIELD[k]?.opts?.find(o=>o[0]===v);
+  if(option)return option[1];
+  if(['cga','tapQuote','fiveQuote','premioResgatado'].includes(k))return eur(v,2);
+  return mapNumber(v,'num')+(k==='extraBonus'?' %':v===1?' ano':' anos');
+}
+function guessWho(q){
+  const text=q.to+' '+q.subject,key=queryKey(q);
+  if(key==='resgate'||/seguros|seguradora|groupama|resgate/i.test(q.to))return 'insurer';
+  if(/recursos humanos|\bRH\b/i.test(q.to))return 'rh';
+  if(/spac|sindicato/i.test(q.to))return 'other';
+  if(/\bCGA\b|caixa geral/i.test(q.to))return 'cga';
+  if(/\bCNP\b|centro nacional de pens|segurança social/i.test(q.to))return 'cnp';
+  if(/\bTAP\b/i.test(q.to))return 'rh';
+  return /resgate/i.test(text)?'insurer':'other';
+}
+let replyState=null;
+function openReply(index=-1){
+  const waiting=S.queries.map((q,i)=>({q,i})).filter(({q,i})=>!q.answered||i===index);
+  $('replyForm').reset();
+  const only=index<0&&waiting.length<2?waiting[0]?.i??-1:index<0?'':index;
+  $('replyQuery').innerHTML=(only===''?'<option value="">Escolhe</option>':'')+'<option value="-1">Não registei o pedido</option>'+waiting.map(({q,i})=>'<option value="'+i+'">'+esc(q.subject+' · '+q.to)+'</option>').join('');
+  $('replyQuery').value=String(only);
+  $('replyWho').innerHTML='<option value="">Escolhe</option>'+Object.entries(replyWho).map(([k,l])=>'<option value="'+k+'">'+esc(l)+'</option>').join('');
+  $('replyWho').value=only===''||only<0?'':guessWho(S.queries[only]);
+  $('replyDate').value=iso(TODAY);$('replyDate').max=iso(TODAY);
+  replyState=null;replyQuestions();replyStep(false);
+  $('reply').showModal();$('reply').scrollTop=0;(only===''?$('replyQuery'):$('replyWho')).focus();
+}
+function replyQuestions(){
+  const who=$('replyWho').value,intro={cnp:'A simulação em PDF da Segurança Social Direta não se regista aqui: importa-a em Confirmar dados.',insurer:'',cga:'',rh:'',other:'A resposta fica guardada e não muda o perfil. As datas e as condições só mudam com a resposta do CNP, da TAP, da CGA ou da seguradora.'}[who]||'';
+  $('replyAsk').innerHTML=(who&&who!=='other'?'<h3>O que diz a resposta?</h3><p class="note">Responde só ao que está escrito. Se tiveres dúvidas, deixa «Não diz» ou em branco: esse campo não muda.'+(intro?' '+intro:'')+'</p>':intro?'<p class="note">'+intro+'</p>':'')+
+    (REPLY_ASK[who]||[]).map(q=>'<div class="ask" data-ask="'+q.k+'"><label for="ra-'+q.k+'">'+esc(q.l)+'</label>'+
+      (q.o?'<select id="ra-'+q.k+'" data-answer="'+q.k+'">'+q.o.map(([v,l])=>'<option value="'+v+'">'+esc(l)+'</option>').join('')+'</select>':
+        '<span class="askInput"><input id="ra-'+q.k+'" data-answer="'+q.k+'" type="'+q.t+'"'+(q.t==='number'?' min="0" step="'+(q.u==='€'?'0.01':'any')+'" inputmode="decimal"':'')+(q.h?' aria-describedby="rh-'+q.k+'"':'')+'>'+(q.u?'<span>'+q.u+'</span>':'')+'</span>')+
+      (q.h?'<small id="rh-'+q.k+'">'+esc(q.h)+'</small>':'')+'</div>').join('');
+  replyAnswers();
+}
+// As respostas das perguntas visíveis. Mostra ou esconde as que dependem de outras.
+function replyAnswers(){
+  const out={};
+  for(const q of REPLY_ASK[$('replyWho').value]||[]){
+    const visible=!q.s||!!q.s(out),el=$('ra-'+q.k);
+    el.closest('.ask').hidden=!visible;el.disabled=!visible;
+    if(visible&&el.value!=='')out[q.k]=q.t==='number'?Number(el.value):el.value;
+  }
+  return out;
+}
+const replyShot=s=>{if(validateSetup(s).errors.length)return null;try{return compute(s,s.R);}catch(e){return null;}};
+function replyStep(preview){
+  $('replyForm').hidden=preview;$('replyPreview').hidden=!preview;
+  $('replyTitle').textContent=preview?'Confirma antes de mudar':'Recebi uma resposta';
+}
+function replyCompare(){
+  const who=$('replyWho').value,{patch,notes}=replyPatch(S,who,replyAnswers()),next={...S,...patch};
+  const before=replyShot(S),after=replyShot(next),keys=Object.keys(patch);
+  const old=new Set(validateSetup(S).errors.map(e=>e.msg)),problems=keys.length?validateSetup(next).errors.filter(e=>!old.has(e.msg)):[];
+  const table=(head,rows)=>'<div class="tbl"><table class="replyTable"><thead><tr><th scope="col">'+head+'</th><th scope="col">Agora</th><th scope="col">Depois</th></tr></thead><tbody>'+rows.map(([l,a,b])=>'<tr'+(a!==b?' class="moved"':'')+'><th scope="row">'+l+'</th>'+[a,b].map(v=>'<td'+(/^\d/.test(v)?' class="num"':'')+'>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  let html='';
+  if(!keys.length)html+='<p>'+(who==='other'||['cnp','rh'].includes(who)&&replyAnswers().firm==='no'?'Esta resposta fica guardada e não muda o teu perfil.':'Nenhum campo do perfil muda com estas respostas.')+'</p>';
+  else{
+    html+=table('No teu perfil',keys.map(k=>[replyLabels[k],esc(replyValue(k,S[k])),esc(replyValue(k,patch[k]))]));
+    if(after){
+      const value=(r,f)=>r?f(r):'—',tap=after.covered||before?.covered;
+      html+=table('Na reforma em '+fd(S.R),[['Primeiro dia sem redução',r=>fd(r.ippv)],['Pensão da Segurança Social',r=>eur(r.ssPaid,2)],...(tap?[['Complemento da TAP',r=>eur(r.complemento,2)]]:[]),...(S.cga>0||next.cga>0?[['Pensão da CGA',r=>eur(r.cga,2)]]:[]),
+        ['Total bruto por mês',r=>eur(r.total,2)],['Líquido por mês (estimativa)',r=>eur(r.net.perPay,2)],...(tap?[['Prémio bruto por receber',r=>eur(r.premio,2)]]:[])].map(([l,f])=>[l,value(before,f),value(after,f)]));
+      html+='<p class="note">Valores mensais pagos 14 vezes por ano.</p>';
+    }else if(!problems.length)html+='<p class="note">O perfil ainda tem campos por preencher, por isso não há valores para comparar.</p>';
+  }
+  html+=problems.map(e=>'<div class="flag bad">'+esc(e.msg)+'</div>').join('')+notes.map(n=>'<div class="flag '+(n.bad?'warn':'info')+'">'+esc(n.text)+'</div>').join('');
+  if(problems.length)html+='<p>Volta atrás e confere a resposta. Também podes guardá-la sem mudar o perfil.</p>';
+  $('replyChanges').innerHTML=html;
+  replyState={patch,problems};
+  $('replyApply').hidden=!keys.length||!!problems.length;
+  $('replyKeep').textContent=keys.length?'Guardar só a resposta':'Guardar a resposta';
+  $('replyKeep').classList.toggle('on',!keys.length);
+  $('replyAsked').textContent=$('replyWait').checked?'O pedido continua a aguardar resposta, porque vais pedir um esclarecimento.':'';
+  replyStep(true);$('reply').scrollTop=0;$('replyTitle').focus();
+}
+// Guarda a resposta na consulta, com os valores antigos e os novos.
+function saveReply(change){
+  const index=+$('replyQuery').value,who=$('replyWho').value,patch=change?replyState.patch:{};
+  const old=S.queries[index]||{to:replyWho[who],subject:'Resposta recebida',sent:'',body:'Pedido não registado no simulador.',reply:'',answered:false};
+  const applied=Object.entries(patch).map(([k,to])=>({k,from:S[k],to})),day=$('replyDate').value;
+  const entry=[(isDate(day)?'Resposta de '+fd(day):'Resposta')+' · '+replyWho[who],$('replyText').value.trim(),
+    applied.length?'Alterações no perfil:\n'+applied.map(c=>'• '+replyLabels[c.k]+': '+replyValue(c.k,c.from)+' → '+replyValue(c.k,c.to)).join('\n'):'O perfil não foi alterado.'].filter(Boolean).join('\n');
+  const q={...old,reply:[old.reply,entry].filter(Boolean).join('\n\n'),answered:!$('replyWait').checked};
+  if(applied.length)q.applied=[...(old.applied||[]),...applied];
+  const queries=[...S.queries];
+  if(index<0)queries.push(q);else queries[index]=q;
+  S={...S,...patch,queries};
+  if('ippvManual' in patch||'art5Age' in patch)S.accessChanged=false;
+  save();$('reply').close();buildSetup();syncInputs();showView('setup');showStep(9);refreshStatus();
+  const row=$('sentQuery'+(index<0?queries.length-1:index)),details=row.querySelector('details');
+  details.open=true;row.scrollIntoView({block:'center'});details.querySelector('summary').focus({preventScroll:true});
+}
+function revertReply(index){
+  const q=S.queries[index],{patch,kept}=undoReply(S,q.applied||[]),keys=Object.keys(patch);
+  const lines=keys.map(k=>'• '+replyLabels[k]+': '+replyValue(k,S[k])+' → '+replyValue(k,patch[k]));
+  const left=kept.length?'\n\nFicam como estão, porque os mudaste depois: '+kept.map(k=>replyLabels[k]).join(', ')+'.':'';
+  if(!keys.length&&kept.length){alert('Já mudaste depois todos os campos desta resposta. Não há nada para repor.');return;}
+  if(!confirm('Repor os valores anteriores?\n\n'+lines.join('\n')+left+'\n\nA resposta continua guardada.'))return;
+  const {applied,...rest}=q,queries=[...S.queries];
+  queries[index]={...rest,reply:q.reply+'\n\nAlterações desfeitas em '+fd(TODAY)+'.'+(kept.length?' Ficaram como estavam: '+kept.map(k=>replyLabels[k]).join(', ')+'.':'')};
+  S={...S,...patch,queries};
+  save();buildSetup();syncInputs();showStep(9);refreshStatus();
+  $('sentQuery'+index)?.scrollIntoView({block:'center'});
+}
+$('replyWho').addEventListener('change',replyQuestions);
+$('replyQuery').addEventListener('change',()=>{const i=$('replyQuery').value;if(i!==''&&+i>=0){$('replyWho').value=guessWho(S.queries[i]);replyQuestions();}});
+$('replyAsk').addEventListener('input',replyAnswers);
+$('replyForm').addEventListener('submit',e=>{e.preventDefault();replyAnswers();replyCompare();});
+$('replyBack').addEventListener('click',()=>{replyStep(false);$('reply').scrollTop=0;$('replyWho').focus();});
+$('replyApply').addEventListener('click',()=>saveReply(true));
+$('replyKeep').addEventListener('click',()=>saveReply(false));
+$('replyClose').addEventListener('click',()=>$('reply').close());
 queryBadge();
 $('pendingTasks').onclick=()=>{showView('setup');showStep(9,true);};
  $('navSim').addEventListener('click',()=>{if(validateSetup(S).errors.length){showView('setup');showStep(8,true);}else showView('sim');});
