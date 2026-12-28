@@ -719,10 +719,10 @@ html:root[data-theme=dark]{
 .byRR div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
 .byRR dt{color:var(--ink2)}
 .byRR dd{margin:0;font-weight:600;white-space:nowrap}
-:is(#calcHelp,#spacHelp){box-sizing:border-box;width:min(760px,94vw);max-height:88vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border-radius:16px;padding:22px}
-:is(#calcHelp,#spacHelp)::backdrop{background:rgba(0,0,0,.52)}
-:is(#calcHelp,#spacHelp) .row{justify-content:space-between;flex-wrap:nowrap}
-:is(#calcHelp,#spacHelp) h2{margin:0}
+:is(#calcHelp,#spacHelp,#changeHelp){box-sizing:border-box;width:min(760px,94vw);max-height:88vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border-radius:16px;padding:22px}
+:is(#calcHelp,#spacHelp,#changeHelp)::backdrop{background:rgba(0,0,0,.52)}
+:is(#calcHelp,#spacHelp,#changeHelp) .row{justify-content:space-between;flex-wrap:nowrap}
+:is(#calcHelp,#spacHelp,#changeHelp) h2{margin:0}
 .calcKeys{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 :is(#calcStatus,#spacStatus):empty{display:none}
 .spacSheet{width:100%;max-width:560px;margin:12px auto;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
@@ -731,6 +731,9 @@ html:root[data-theme=dark]{
 .spacSheet .strong :is(th,td),.spacSheet .cols th{font-weight:700}
 .spacSheet .sec th{font-weight:700;background:var(--soft)}
 @media(max-width:540px){.spacSheet{font-size:12.5px}.spacSheet :is(th,td){padding:4px 5px}}
+#changeHelp ul{padding-left:20px;margin:8px 0}
+#changeHelp li{margin:12px 0}
+#changeHelp li p{margin:3px 0}
 #calcHelp ol{padding-left:22px;margin:8px 0}
 #calcHelp li{margin:8px 0}
 #calcHelp details :is(td,th){white-space:nowrap}
@@ -740,7 +743,7 @@ html:root[data-theme=dark]{
 .calcFrom dd{margin:0;color:var(--muted)}
 @media(max-width:540px){.calcFrom>div{grid-template-columns:1fr}}
 .calcKey{padding:10px 14px;border-radius:10px;background:var(--soft)}
-@media(max-width:540px){:is(#calcHelp,#spacHelp){padding:14px}:is(#calcHelp,#spacHelp) .row{flex-wrap:wrap}}
+@media(max-width:540px){:is(#calcHelp,#spacHelp,#changeHelp){padding:14px}:is(#calcHelp,#spacHelp,#changeHelp) .row{flex-wrap:wrap}}
 
 /* Seletor do modo de cor */
 .theme{position:relative;margin:0 0 0 auto;flex:none}
@@ -930,8 +933,9 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   </div>
   <div class="row" id="dateShortcuts"><span>Datas rápidas</span><span id="presets" class="row"></span></div>
 <section id="resumo">
-  <div class="titleRow"><h2>Quanto podes receber?</h2><span class="titleKeys"><a id="showIntro" class="btn" href="https://luisr320.github.io/simulador-reforma/apresentacao.html" target="_blank" rel="noopener">Ver a apresentação</a><button id="showCalc" type="button" aria-haspopup="dialog" aria-controls="calcHelp">Ver as contas</button><button id="showSpac" type="button" aria-haspopup="dialog" aria-controls="spacHelp">Folha SPAC</button></span></div>
+  <div class="titleRow"><h2>Quanto podes receber?</h2><span class="titleKeys"><a id="showIntro" class="btn" href="https://luisr320.github.io/simulador-reforma/apresentacao.html" target="_blank" rel="noopener">Ver a apresentação</a><button id="showChanges" type="button" aria-haspopup="dialog" aria-controls="changeHelp">O que mudou</button><button id="showCalc" type="button" aria-haspopup="dialog" aria-controls="calcHelp">Ver as contas</button><button id="showSpac" type="button" aria-haspopup="dialog" aria-controls="spacHelp">Folha SPAC</button></span></div>
   <p class="note">Estimativa para planeamento. Confirma a pensão com a Segurança Social e os benefícios com a companhia.</p>
+  <div class="flag info" id="changeNote" role="status" hidden></div>
   <button id="pendingTasks"></button>
   <details id="alertsBox"><summary id="alertCount">Pontos a confirmar</summary><div id="flags"></div></details>
   <div class="flag warn" id="purchaseNote" hidden></div>
@@ -1283,6 +1287,14 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="calcStatus" class="note" role="status"></p>
   <div id="calcBody"></div>
 </dialog>
+<dialog id="changeHelp" aria-labelledby="changeTitle">
+  <div class="row"><h2 id="changeTitle" tabindex="-1">Porque mudaram os números</h2><form method="dialog"><button>Fechar</button></form></div>
+  <div id="changeBody"></div>
+  <h3>Comparar com outro ficheiro</h3>
+  <p class="note">Escolhe um perfil guardado antes. O simulador mostra o que é diferente no perfil aberto. Não altera nenhum dos dois.</p>
+  <label class="btn">Escolher ficheiro<input type="file" id="changeFile" accept=".json,application/json" hidden></label> <button id="changeBack" type="button" hidden>Voltar à última gravação</button>
+  <p id="changeStatus" class="note" role="status"></p>
+</dialog>
 <dialog id="spacHelp" aria-labelledby="spacTitle">
   <div class="row"><h2 id="spacTitle">Folha SPAC</h2><form method="dialog" class="calcKeys"><button id="spacPrint" type="button">Imprimir</button><button id="spacPdf" type="button">Guardar PDF</button><button autofocus>Fechar</button></form></div>
   <p id="spacStatus" class="note" role="status"></p>
@@ -1307,7 +1319,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.57.2</footer>
+<footer id="appVersion">Ver. 0.58.1</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2304,7 +2316,7 @@ const requestSafe=text=>text.replace(/^(\s*(?:NIF|NISS|Telefone|Telemóvel|N\.º
 const REQUEST_TASK=/^p(?:[0-8]|10[0-6])$/;
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.57.2';   // atualizada por tools/version.cjs
+const APP_VERSION='0.58.1';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -3252,6 +3264,65 @@ function pensionMap(s,dates){
   row('Prémio líquido estimado','eur',r=>r.premioNet);
   return {columns,rows,width:rates.length};
 }
+// Porque mudaram os números: cada campo do perfil pertence a uma só causa. Os que dependem uns dos outros ficam juntos.
+const CHANGE_GROUPS=[
+  ['R','Data da reforma',['R']],
+  ['birth','Data de nascimento',['birth']],
+  ['start','Início dos descontos e admissão na TAP',['ssStart','pilotStart','tapStart']],
+  ['career','Carreira e salários declarados',['rem','days','reportedDays','pilotDays','partialMonth','partialAmount','continuous','autoYear','refYear','ssSource','ssThrough','ssComplete']],
+  ['pay','Vencimento, anuidades e recibos',['VB','VE','VS','payCop','payCmd','paySen','payMode','senMonth','techLimit','copRelease','cmdRelease','nextAnnuity','includeSteps','grossAdjusted','legacyRaise','paySource','rbHist','slips']],
+  ['raise','Aumentos de salário previstos',['gRB','gRem','salaryRates']],
+  ['service','Serviço militar e tempo da CGA',['milService','milStart','milDisp','cgaStart','faYears','smoYears','faChecked','faEvidence']],
+  ['cga','Pensão da CGA',['cga','holdCga']],
+  ['access','Data de acesso à pensão',['ippvManual','ippvConfirmed','art5Age','fixedAccess','accessChanged']],
+  ['buy','Compra de tempo de piloto',['extraBonus','tapOnly','tapFunding','fiveStatus','tapQuote','fiveQuote','priorQuote']],
+  ['absent','Faltas ao serviço',['absentDays','monthDays']],
+  ['stop','Fim do trabalho e pedido da pensão',['serviceEnd','contribUntil','unworkedMonths','requestDate','preDeal','preBase']],
+  ['annex','Anexo 2 e outras pensões',['annex','otherPension','unified','previousPresumption']],
+  ['full','Pensão completa e meses extra do prémio',['fullManual','jubileeManual','previousFullDate','hrConfirmDate']],
+  ['advance','Resgate antecipado do prémio',['adiantRecebido','premioResgatado','resgateDate']],
+  ['airline','Voar noutra companhia',['otherAirline']],
+  ['rr','Remunerações de referência',['rrMode','futureI','futureII','mapDate','mapRem','rrPts','rrScale','rrRevalue']],
+  ['cal','Ajuste pela simulação oficial',['calDate','calValue','calBought','calBonus','calScope','calMonths']],
+  ['ias','IAS e fator de sustentabilidade',['IAS','fsApply','FS','fsDefault']],
+  ['after','Hipóteses para depois da reforma',['infl','gTab','ssUpdate','updateAbove','iasGrowth']],
+  ['couple','IRS em conjunto',['quociente','spouseWork','spousePension']],
+  ['credits','Deduções à coleta',['taxCredits']],
+  ['muni','Benefício municipal',['muniRate']],
+  ['other','Outros rendimentos',['other']],
+  ['irs','Tabelas de IRS',['dedEsp','irs','irsSol']],
+  ['hold','Desconto mensal de IRS',['holdTable','holdDeps']],
+  ['sim','Simulação importada, só para comparar',['ssSim','simBought','simBonus','simScope']]
+];
+// Ficam de fora: o que não entra nestes valores, o que se calcula sozinho e as regras fixas, que não vêm do ficheiro.
+const CHANGE_IGNORED=['queries','done','stepsSeen','name','role','presets','events','spacContact','bonus','invDate','invType',...LEGAL_KEYS,...AGREEMENT_KEYS];
+const changedGroups=(from,to)=>CHANGE_GROUPS.map(([id,label,keys])=>({id,label,keys:keys.filter(k=>JSON.stringify(from[k])!==JSON.stringify(to[k]))})).filter(g=>g.keys.length);
+// Os valores que o Resumo mostra, em cêntimos certos. Null se o perfil não chega para calcular; um erro na conta nunca pode impedir a gravação.
+function profileShot(S){
+  let r;
+  try{if(validateSetup(S).errors.length)return null;r=compute(S,S.R);}catch(e){return null;}
+  return {R:r.Rstr,net:round2(r.net.perPay),total:round2(r.total),ss:round2(r.ssPaid),tap:round2(r.complemento),cga:round2(r.cga||0),award:round2(r.premio),hand:r.hold.missing?null:round2(r.hold.net),access:iso(r.ippv)};
+}
+// Todos os valores em euros que o quadro mostra; o primeiro dia sem redução vai à parte, em «access», como [antes, depois].
+const SHOT_KEYS=['ss','tap','cga','total','net','hand','award'];
+const shotDiff=(a,b)=>({...Object.fromEntries(SHOT_KEYS.map(k=>[k,a[k]==null||b[k]==null?null:round2(b[k]-a[k])])),access:a.access===b.access?null:[a.access,b.access]});
+const shotMoved=d=>!!d&&(SHOT_KEYS.some(k=>d[k])||!!d.access);
+// Compara dois perfis. O peso de cada causa é a conta do perfil de antes só com essa mudança; «joint» é o que falta para a diferença toda.
+// «seen» são os valores que outra versão do simulador mostrava para o perfil de antes.
+function explainChanges(from,to,seen=null){
+  const base=profileShot(from),after=profileShot(to),before=seen||base,groups=changedGroups(from,to);
+  const causes=groups.map(g=>{
+    const one=base&&after?(groups.length===1?after:profileShot({...from,...Object.fromEntries(g.keys.map(k=>[k,to[k]]))})):null;
+    return {...g,fields:g.keys.map(k=>({k,from:from[k],to:to[k]})),effect:one?shotDiff(base,one):null};
+  });
+  if(!base||!after)return {before,after,causes,diff:null,joint:null,version:null};
+  const version=seen?shotDiff(seen,base):null,all=shotDiff(base,after);
+  const joint=Object.fromEntries(SHOT_KEYS.map(k=>[k,all[k]==null?null:round2(all[k]-causes.reduce((t,c)=>t+(c.effect?.[k]||0),0))]));
+  // Datas não se somam: se as mudanças separadas não dão a data final, «joint» diz qual é.
+  const dates=causes.map(c=>c.effect?.access?.[1]).filter(Boolean);
+  joint.access=dates.some(d=>d!==after.access)||(all.access&&!dates.length)?[null,after.access]:null;
+  return {before,after,causes,diff:shotDiff(before,after),joint,version};
+}
 // ==ENGINE-END==
 // ============ UI ============
 const $ = id => document.getElementById(id);
@@ -3265,6 +3336,8 @@ const DRAFT_KEY='simreforma.draft.v1',TAB=Math.random().toString(36).slice(2);
 let S=blankState(),fileHandle=null,fileName='',dirty=false,rev=0,savedAt='',storageError='',savingTimer,writing=false,draftOk=true,recovered=false,otherWindow=false;
 // fileHandle está pronto a gravar com «Salvar»; pendingHandle é o ficheiro conhecido à espera de «Salvar» (sem autorização, alterado por fora ou gravação falhada).
 let pendingHandle=null,fileId='',fileHash='',handleReady,savedKey='',spinTimer;
+// A última gravação e a anterior, com os valores que mostravam: servem para explicar porque mudaram os números.
+let savedBase=null,previousBase=null;
 const profileSlug=s=>(s.name||'novo').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'novo';
 const hasData=()=>exportProfile(S)!==exportProfile(blankState());
 const JSON_TYPES=[{description:'Perfil do simulador',accept:{'application/json':['.json']}}];
@@ -3276,7 +3349,9 @@ function cacheDraft(){
   try{
     const text=exportProfile(S);
     if(!fileId&&text===exportProfile(blankState())){clearDraft();draftOk=true;return;}
-    localStorage.setItem(DRAFT_KEY,JSON.stringify({v:1,tab:TAB,fileName,savedAt:new Date().toISOString(),dirty,fileId,fileHash,savedKey,state:text}));
+    const draft={v:1,tab:TAB,fileName,savedAt:new Date().toISOString(),dirty,fileId,fileHash,savedKey,state:text};
+    // Sem espaço para tudo, ficam só os dados do perfil.
+    try{localStorage.setItem(DRAFT_KEY,JSON.stringify({...draft,savedBase,previousBase}));}catch(e){localStorage.setItem(DRAFT_KEY,JSON.stringify(draft));}
     draftOk=true;
   }catch(e){draftOk=false;}
 }
@@ -3311,6 +3386,25 @@ function fingerprint(text){
 const markKey=s=>Array.isArray(s.stepsSeen)?[0,1,2,3,4,5,6,9].filter(n=>s.stepsSeen.includes(n)||(n===6&&!!(s.ssSource&&s.paySource))||(n===9&&s.queries.length>0)):null;
 const contentKey=s=>fingerprint(JSON.stringify({...s,bonus:pilotBonus(s).rate,stepsSeen:markKey(s)}));
 savedKey=contentKey(S);
+// O texto que vai para o ficheiro leva também os valores do Resumo e a impressão digital dos dados que os deram.
+function fileText(s){
+  const o=JSON.parse(exportProfile(s)),shot=profileShot(s);
+  if(shot)o.results={...shot,of:fingerprint(JSON.stringify(o.state))};
+  return JSON.stringify(o,null,1);
+}
+// Uma gravação para comparar. Os valores do ficheiro só contam se forem mesmo desses dados; senão, faz-se a conta com esta versão.
+function fileBase(text){
+  const o=JSON.parse(text),by=typeof o.appVersion==='string'?o.appVersion:'',x=o.results;
+  const own=!!by&&!!x&&typeof x==='object'&&x.of===fingerprint(JSON.stringify(o.state))&&['net','total','ss','tap','cga','award'].every(k=>Number.isFinite(x[k]))&&(x.hand===null||Number.isFinite(x.hand))&&[x.R,x.access].every(d=>typeof d==='string'&&isDate(d));
+  return {text:JSON.stringify({...o,results:undefined}),saved:typeof o.saved==='string'&&isDate(o.saved)?o.saved:'',by,version:own?by:APP_VERSION,
+    shot:own?Object.fromEntries(['R','net','total','ss','tap','cga','award','hand','access'].map(k=>[k,x[k]])):profileShot(importProfile(text))};
+}
+function keepBase(text){
+  const next=fileBase(text);
+  // Gravar sem mudar nada que conte não apaga a explicação da gravação anterior.
+  try{if(savedBase&&changedGroups(importProfile(savedBase.text),importProfile(text)).length)previousBase=savedBase;}catch(e){previousBase=null;}
+  savedBase=next;
+}
 function spinSave(){
   const button=$('saveProfile');
   clearTimeout(spinTimer);button.classList.add('saving');
@@ -3365,14 +3459,17 @@ async function writeFile(){
   if(!fileHandle||writing)return;
   // Cada gravação fica presa ao ficheiro com que começou: se entretanto for aberto outro, não lhe escreve nada.
   const handle=fileHandle,name=fileName;
-  const hold=message=>{storageError=message;fileHandle=null;pendingHandle=handle;};
+  // Uma alteração a meio faz escrever outra vez; para comparar conta só o último texto escrito.
+  let last='';
+  const keep=()=>{if(last)keepBase(last);last='';};
+  const hold=message=>{keep();storageError=message;fileHandle=null;pendingHandle=handle;};
   writing=true;describeProfile();
   try{
     let seen,written=false;
     do{
       if(handle!==fileHandle)break;
       seen=rev;
-      const text=exportProfile(S),key=contentKey(S);
+      const text=fileText(S),key=contentKey(S);
       const changed=await changedOutside(handle,text);
       if(handle!==fileHandle)break;
       if(changed){hold(changedMessage(name));break;}
@@ -3380,15 +3477,15 @@ async function writeFile(){
       await w.write(text);
       await w.close();
       if(handle!==fileHandle)break;
-      fileHash=fingerprint(text);savedKey=key;written=true;
+      fileHash=fingerprint(text);savedKey=key;written=true;last=text;
       savedAt=new Date().toISOString();storageError='';
     }while(seen!==rev);
-    if(written&&handle===fileHandle){dirty=contentKey(S)!==savedKey;recovered=false;cacheDraft();}
+    if(written&&handle===fileHandle){keep();dirty=contentKey(S)!==savedKey;recovered=false;cacheDraft();}
   }catch(e){
     if(handle===fileHandle)hold('Não foi possível gravar «'+name+'». As alterações continuam só neste navegador. «Salvar» tenta outra vez; «Guardar como» cria outro ficheiro.');
   }
   writing=false;
-  describeProfile();
+  describeProfile();renderChanges();
 }
 function save(){
   clearTimeout(savingTimer);savingTimer=null;
@@ -3397,9 +3494,9 @@ function save(){
   describeProfile();
 }
 function flushProfile(){if(savingTimer)save();}
-function adopt(state,handle,name,hash='',writable=true){
+function adopt(state,handle,name,hash='',writable=true,text=''){
   clearTimeout(savingTimer);savingTimer=null;
-  S=state;savedKey=contentKey(S);fileHandle=writable?handle:null;pendingHandle=writable?null:handle;fileId=handle?newFileId():'';fileHash=hash;fileName=name;dirty=false;rev++;savedAt='';storageError='';recovered=false;otherWindow=false;cacheDraft();rememberHandle(handle);
+  S=state;savedKey=contentKey(S);savedBase=fileBase(text||fileText(S));previousBase=null;fileHandle=writable?handle:null;pendingHandle=writable?null:handle;fileId=handle?newFileId():'';fileHash=hash;fileName=name;dirty=false;rev++;savedAt='';storageError='';recovered=false;otherWindow=false;cacheDraft();rememberHandle(handle);
 }
 // Estado em que o utilizador escolheu continuar sem guardar; se nada mudar entretanto, não se volta a perguntar.
 let discardedRev=-1,afterUnsaved=null;
@@ -3417,7 +3514,7 @@ function loadFromText(text,name,handle,writable=true){
      !confirm('Este perfil foi gravado pela versão '+(info.appVersion||'mais recente')+' do simulador, mais recente do que esta ('+APP_VERSION+'). Se o abrires e o alterares aqui, podes perder dados. Atualiza a página antes. Queres abrir mesmo assim?'))return;
   let loaded;
   try{loaded=importProfile(text);}catch(e){alert(e.message);return;}
-  switchProfile(()=>adopt(loaded,handle,name,handle?fingerprint(text):'',writable));
+  switchProfile(()=>adopt(loaded,handle,name,handle?fingerprint(text):'',writable,text));
 }
 async function openProfileFile(){
   if(!window.showOpenFilePicker){$('fileImport').click();return;}
@@ -3521,7 +3618,8 @@ async function saveProfileFile(asNew=false){
   }else{
     // Sem acesso a ficheiros só se pode transferir: com o mesmo nome, para substituir o anterior.
     const name=asNew?nextVersionName():fileName||'perfil-simreforma-'+profileSlug(S)+'.json';
-    download(name,exportProfile(S));
+    const text=fileText(S);
+    download(name,text);keepBase(text);
     fileName=name;savedKey=contentKey(S);savedAt=new Date().toISOString();dirty=false;recovered=false;cacheDraft();
     if(!asNew)spinSave();
     $('exportHint').textContent=navigator.brave?
@@ -3529,7 +3627,7 @@ async function saveProfileFile(asNew=false){
       'Este navegador não deixa regravar o ficheiro. No Chrome ou no Edge, «Salvar» escreve sempre no mesmo.';
     $('exportName').textContent=name;$('exportNotice').showModal();
   }
-  describeProfile();
+  describeProfile();renderChanges();
 }
 $('openProfile').onclick=()=>leaveProfile(openProfileFile);
 $('saveProfile').addEventListener('click',()=>saveProfileFile());
@@ -3550,6 +3648,8 @@ if(typeof window!=='undefined'){
     if(raw){
       const d=JSON.parse(raw);
       S=importProfile(d.state);fileName=d.fileName||'';dirty=d.dirty!==false;recovered=dirty;savedAt='';fileId=d.fileId||'';fileHash=d.fileHash||'';savedKey=dirty?d.savedKey||'':contentKey(S);
+      const kept=b=>b&&typeof b.text==='string'&&typeof b.version==='string'?b:null;
+      savedBase=kept(d.savedBase)||(dirty?null:fileBase(fileText(S)));previousBase=kept(d.previousBase);
       $('draftText').textContent='Recuperei as alterações'+(S.name.trim()?' de «'+S.name.trim()+'»':'')+' que ainda não estavam guardadas'+(fileName?' no ficheiro «'+fileName+'»':' num ficheiro')+' (rascunho de '+new Date(d.savedAt).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'})+'). Carrega em «Salvar» para as gravar.';
     }
   }catch(e){clearDraft();}
@@ -5993,6 +6093,102 @@ $('spacPdf').addEventListener('click',()=>{
     $('spacStatus').textContent='PDF gerado. Consulta as transferências do navegador.';
   }catch(e){$('spacStatus').textContent='Não foi possível gerar o PDF. '+e.message;}
 });
+// ---- Porque mudaram os números: o Resumo diz o que mudou desde a última gravação; o quadro mostra o peso de cada mudança. ----
+const SHOT_NAMES={ss:'pensão da Segurança Social',tap:'complemento da TAP',cga:'pensão da CGA',net:'líquido por mês',total:'bruto por mês',award:'prémio bruto',hand:'valor que cai na conta por mês'};
+const joinWords=list=>list.length>1?list.slice(0,-1).join(', ')+' e '+list.at(-1):list[0]||'';
+const accessText=([from,to])=>'primeiro dia sem redução: '+(from?fd(from)+' → ':'com todas as mudanças, ')+fd(to);
+const effectText=d=>joinWords([...SHOT_KEYS.filter(k=>d[k]).map(k=>SHOT_NAMES[k]+': '+eur(Math.abs(d[k]),2)+(d[k]>0?' a mais':' a menos')),...(d.access?[accessText(d.access)]:[])]);
+function changeValue(k,v){
+  if(['ippvManual','fullManual','jubileeManual'].includes(k)&&!v)return 'Estimativa do simulador';
+  if(v===''||v==null)return 'Por indicar';
+  if(typeof v==='boolean')return v?'Sim':'Não';
+  if(isDate(v))return fd(v);
+  const option=FIELD[k]?.opts?.find(o=>String(o[0])===String(v));
+  if(option)return option[1];
+  if(typeof v!=='number')return String(v);
+  const unit=FIELD[k]?.u||'';
+  return ['VB','VE','VS','IAS','cga','other','partialAmount','preBase','premioResgatado','tapQuote','fiveQuote','priorQuote','spouseWork','spousePension','taxCredits','calValue','mapRem','dedEsp'].includes(k)||/€/.test(unit)?eur(v,2):mapNumber(v,'num')+(unit?' '+unit:'');
+}
+// Os campos de uma causa, com o antes e o depois. Nas tabelas por ano, só os anos que mudaram.
+function changeFields(fields){
+  const out=[],yearly={rem:['Salário de ',v=>eur(v,2)],days:['Dias corrigidos de ',String],reportedDays:['Dias do extrato de ',String],pilotDays:['Dias como piloto de ',String]};
+  for(const {k,from,to} of fields){
+    if(yearly[k]){
+      const [label,show]=yearly[k],years=[...new Set([...Object.keys(from||{}),...Object.keys(to||{})])].sort().filter(y=>from?.[y]!==to?.[y]),value=x=>x==null?'sem valor':show(x);
+      out.push(...years.slice(-6).map(y=>label+y+': '+value(from?.[y])+' → '+value(to?.[y])));
+      if(years.length>6)out.push(label+'outros '+(years.length-6)+(years.length===7?' ano':' anos')+': também mudou');
+    }else if(TABLES[k])out.push(TABLES[k].title+': tabela alterada');
+    else if(FIELD[k]&&(from===null||typeof from!=='object')&&(to===null||typeof to!=='object'))out.push(FIELD[k].l.replace(/[?.:]$/,'')+': '+changeValue(k,from)+' → '+changeValue(k,to));
+    else if(k==='slips')out.push('Recibos lidos: '+(from||[]).length+' → '+(to||[]).length);
+    else if(k==='ssSim'||k==='monthDays')out.push((k==='ssSim'?'Simulação da Segurança Social':'Extrato mensal')+': '+(!from?'importado agora':!to?'retirado':'outro ficheiro'));
+    else if(k==='ssSource'||k==='paySource')out.push((k==='ssSource'?'Extrato: ':'Último recibo: ')+(from||'nenhum')+' → '+(to||'nenhum'));
+  }
+  return out;
+}
+const seenBy=b=>b.shot&&b.version!==APP_VERSION?b.shot:null;
+// O que há para explicar: as alterações por gravar ou, se não houver, o que mudou com a última gravação.
+let changeCache=['',null];
+function currentChanges(){
+  if(!savedBase)return null;
+  const key=contentKey(S)+'|'+fingerprint(savedBase.text)+savedBase.version+'|'+(previousBase?fingerprint(previousBase.text):'');
+  if(changeCache[0]===key)return changeCache[1];
+  let found=null;
+  try{
+    const last=importProfile(savedBase.text),now=explainChanges(last,S,seenBy(savedBase));
+    if(now.causes.length||shotMoved(now.version))found={...now,base:savedBase,title:'Desde a última gravação'};
+    else if(previousBase){
+      const x=explainChanges(importProfile(previousBase.text),last,seenBy(previousBase));
+      if(x.causes.length)found={...x,base:previousBase,title:'Com a última gravação'};
+    }
+  }catch(e){}
+  changeCache=[key,found];
+  return found;
+}
+function renderChanges(){
+  if(VIEW!=='sim')return;
+  const x=currentChanges(),box=$('changeNote'),d=x?.diff;
+  box.hidden=!shotMoved(d);
+  if(box.hidden){box.innerHTML='';return;}
+  const main=['net','total','award'].filter(k=>d[k]),names=[...(shotMoved(x.version)?['a versão do simulador']:[]),...x.causes.filter(c=>!c.effect||shotMoved(c.effect)).map(c=>c.label)];
+  box.innerHTML='<b>'+x.title+':</b> '+esc([...(main.length?main:SHOT_KEYS.filter(k=>d[k])).map(k=>SHOT_NAMES[k]+' '+eur(x.before[k],2)+' → '+eur(x.after[k],2)),...(d.access?[accessText(d.access)]:[])].join('; '))+'.'+(names.length?' O que mudou: '+esc(joinWords(names))+'.':'')+' <button class="askLink" type="button" data-changes aria-haspopup="dialog">Ver porquê →</button>';
+}
+function changesHTML(x,title,base){
+  if(!x)return savedBase?'<p>Não há diferenças em relação à última gravação.</p>':'<p>Este navegador não tem uma gravação anterior para comparar. Depois de «Salvar», passas a ver aqui o que mudou.</p>';
+  const cell=(s,f)=>s?f(s):'—',rows=[['Data da reforma',s=>fd(s.R)],['Primeiro dia sem redução',s=>fd(s.access)],['Pensão da Segurança Social',s=>eur(s.ss,2)],['Complemento da TAP',s=>eur(s.tap,2)],...(x.before?.cga||x.after?.cga?[['Pensão da CGA',s=>eur(s.cga,2)]]:[]),
+    ['Total bruto por mês',s=>eur(s.total,2)],['Líquido por mês (estimativa)',s=>eur(s.net,2)],['Cai na conta por mês',s=>s.hand==null?'—':eur(s.hand,2)],['Prémio bruto por receber',s=>eur(s.award,2)]];
+  let html='<p>'+esc(title)+(base.saved?' ('+fd(base.saved)+')':'')+'.</p><div class="tbl"><table class="replyTable"><thead><tr><th scope="col">Valores</th><th scope="col">Antes</th><th scope="col">Depois</th></tr></thead><tbody>'+
+    rows.map(([l,f])=>{const a=cell(x.before,f),b=cell(x.after,f);return '<tr'+(a!==b?' class="moved"':'')+'><th scope="row">'+l+'</th><td class="num">'+a+'</td><td class="num">'+b+'</td></tr>';}).join('')+'</tbody></table></div>';
+  if(!x.diff)html+='<p class="note">'+(x.before?'Agora':'Antes')+' faltam dados obrigatórios, por isso não há valores para comparar.</p>';
+  if(base.by&&base.by!==APP_VERSION&&base.version===APP_VERSION)html+='<p class="note">O ficheiro é da versão '+esc(base.by)+' e não guarda os valores que ela mostrava. O «Antes» foi calculado com esta versão ('+APP_VERSION+').</p>';
+  if(x.diff&&(x.before.hand==null)!==(x.after.hand==null))html+='<p class="note">'+(x.after.hand==null?'«Cai na conta por mês» deixou de ter valor. O cartão «Quanto cai na conta por mês», no Resumo, diz o que falta.':'«Cai na conta por mês» não tinha valor no «Antes»: faltavam dados ou tabelas para o calcular.')+'</p>';
+  const lines=c=>changeFields(c.fields).map(l=>'<p>'+esc(l)+'</p>').join('');
+  const moved=x.causes.filter(c=>x.diff&&(!c.effect||shotMoved(c.effect)||c.id==='R')),idle=x.causes.filter(c=>!moved.includes(c)),items=[];
+  if(shotMoved(x.version))items.push('<li data-cause="version"><b>Versão do simulador</b><p>'+esc(base.version)+' → '+APP_VERSION+'</p><p>Com os mesmos dados, '+esc(effectText(x.version))+'.</p></li>');
+  items.push(...moved.map(c=>'<li data-cause="'+c.id+'"><b>'+esc(c.label)+'</b>'+lines(c)+'<p>'+(c.effect?'Só com esta mudança, '+esc(effectText(c.effect)||'os outros valores ficam iguais')+'.':'Sozinha, esta mudança deixa o perfil incompleto. O efeito está em «Em conjunto».')+'</p></li>'));
+  if(shotMoved(x.joint))items.push('<li data-cause="joint"><b>Em conjunto</b><p>'+esc(effectText(x.joint))+'. É a parte da diferença que só aparece com as mudanças todas ao mesmo tempo.</p></li>');
+  if(items.length)html+='<h3>O que fez mudar os valores</h3><ul>'+items.join('')+'</ul><p class="note">As linhas somadas dão a diferença em euros entre «Antes» e «Depois».</p>';
+  if(idle.length)html+='<h3>'+(x.diff?'Também mudou, sem efeito nestes valores':'O que mudou')+'</h3><ul>'+idle.map(c=>'<li data-cause="'+c.id+'"><b>'+esc(c.label)+'</b>'+lines(c)+'</li>').join('')+'</ul>';
+  if(!items.length&&!idle.length)html+='<p>Os dados que contam para estes valores são iguais.</p>';
+  return html;
+}
+function openChanges(){
+  const x=currentChanges();
+  $('changeBody').innerHTML=changesHTML(x,x?.title,x?.base);$('changeBack').hidden=true;$('changeStatus').textContent='';
+  if(!$('changeHelp').open)$('changeHelp').showModal();
+  $('changeHelp').scrollTop=0;$('changeTitle').focus();
+}
+$('showChanges').addEventListener('click',openChanges);
+$('changeBack').addEventListener('click',openChanges);
+$('changeNote').addEventListener('click',e=>{if(e.target.closest?.('[data-changes]'))openChanges();});
+$('changeFile').addEventListener('change',async e=>{
+  const file=e.target.files?.[0];e.target.value='';
+  if(!file)return;
+  try{
+    const text=await file.text(),base=fileBase(text);
+    $('changeBody').innerHTML=changesHTML(explainChanges(importProfile(text),S,seenBy(base)),'Do ficheiro «'+file.name+'» para o perfil aberto',base);
+    $('changeStatus').textContent='';$('changeBack').hidden=false;$('changeHelp').scrollTop=0;$('changeTitle').focus();
+  }catch(err){$('changeStatus').textContent='Não foi possível comparar. O ficheiro não é um perfil do simulador.';}
+});
 $('invInfo').addEventListener('click',()=>$('invHelp').showModal());
 $('invDate').addEventListener('change',e=>{S.invDate=e.target.value;save();renderDisability();});
 $('invType').addEventListener('change',e=>{S.invType=e.target.value;save();renderDisability();});
@@ -6024,7 +6220,7 @@ function render(){
   $('Rdate').value=R;
   $('presets').innerHTML=presetList().map(p=>`<button data-d="${p.d}" class="${p.d===R?'on':''}">${esc(p.l)}</button>`).join('');
   document.querySelectorAll('#presets button').forEach(b=>b.addEventListener('click',()=>{ S.R=b.dataset.d; rebuildTable('rem'); save(); render(); }));
-  renderTiles(r); $('flags').innerHTML=''; flagsFor(r);
+  renderTiles(r); renderChanges(); $('flags').innerHTML=''; flagsFor(r);
   const list=presetList().map(p=>Object.assign(compute(S,p.d),{label:p.l}));
   if(!list.some(x=>x.Rstr===R)) list.push(Object.assign(compute(S,R),{label:fd(R)+' (escolhida)'}));
   $('chart2Title').textContent='Prémio de jubilação a receber, por data'+(resgOn(S)?' (só os meses acrescentados: o valor base já foi resgatado'+(resgY()?' em '+resgY():'')+')':'');
