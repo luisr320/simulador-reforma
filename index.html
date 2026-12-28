@@ -688,6 +688,9 @@ html:root[data-theme=dark]{
 #reply .ask :is(select,input,textarea){display:block;width:100%;max-width:100%;box-sizing:border-box}
 #reply .askInput{display:flex;align-items:center;gap:8px}
 #reply .askInput span{color:var(--ink2);flex:none}
+#replyRequest{margin-top:8px;padding:10px 12px;border-left:3px solid var(--mint);border-radius:0 10px 10px 0;background:var(--soft);font-size:14px;overflow-wrap:anywhere}
+#replyRequest summary{cursor:pointer;color:var(--mint);margin-top:6px}
+#replyRequest .sentText{white-space:pre-wrap;max-height:220px;overflow:auto;margin:6px 0 0}
 #reply .askWait{display:block;margin:14px 0}
 #reply textarea{font:inherit;line-height:1.45;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
 .replyTable{width:100%;font-variant-numeric:tabular-nums}
@@ -1167,8 +1170,8 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <div class="row"><h2 id="replyTitle" tabindex="-1">Recebi uma resposta</h2><button id="replyClose" type="button">Fechar</button></div>
   <form id="replyForm">
     <p class="note">Tem a resposta à tua frente. O simulador não a lê: faz-te perguntas, mostra o que muda e só altera o perfil se confirmares.</p>
-    <div class="ask"><label for="replyQuery">A que pedido responde?</label><select id="replyQuery" required></select></div>
-    <div class="ask"><label for="replyWho">Quem respondeu?</label><select id="replyWho" required></select></div>
+    <div class="ask"><label for="replyQuery">A que pedido responde?</label><select id="replyQuery" required></select><div id="replyRequest" hidden></div></div>
+    <div class="ask"><label for="replyWho">Quem respondeu?</label><select id="replyWho" required aria-describedby="replyWhoHint"></select><small id="replyWhoHint" hidden>Já escolhido pelo pedido. Muda só se te respondeu outra entidade.</small></div>
     <div class="ask"><label for="replyDate">Em que dia respondeu?</label><input type="date" id="replyDate"></div>
     <div id="replyAsk"></div>
     <div class="ask"><label for="replyText">Texto da resposta ou notas (opcional)</label><textarea id="replyText" rows="4"></textarea></div>
@@ -1287,7 +1290,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.54.0</footer>
+<footer id="appVersion">Ver. 0.54.1</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2124,7 +2127,7 @@ function undoReply(S,applied){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.54.0';   // atualizada por tools/version.cjs
+const APP_VERSION='0.54.1';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -5980,17 +5983,28 @@ function guessWho(q){
   if(/\bTAP\b/i.test(q.to))return 'rh';
   return /resgate/i.test(text)?'insurer':'other';
 }
+// Uma linha curta por pedido: a quem, quando e sobre quê. O assunto e o texto completos aparecem por baixo.
+function requestLine(q){
+  const who=guessWho(q),name={cnp:'CNP',rh:'RH da TAP',insurer:'Seguradora',cga:'CGA'}[who]||(/spac/i.test(q.to)?'SPAC':q.to.split(/ · |[<,(]/)[0].trim());
+  const subject=q.subject.trim(),cut=subject.length>48?subject.slice(0,48).replace(/[\s·,;:(–-]+\S*$/,'')+'…':subject;
+  return name+' · '+(isDate(q.sent)?'enviado em '+fd(q.sent):'sem data de envio')+' · '+cut;
+}
+function replyRequest(){
+  const i=$('replyQuery').value,q=i===''?null:S.queries[+i];
+  $('replyRequest').hidden=!q;$('replyWhoHint').hidden=!q;
+  $('replyRequest').innerHTML=q?'<b>'+esc(q.subject)+'</b><small>Para: '+esc(q.to)+' · '+esc(queryWhen(q))+'</small><details><summary>Ver o que perguntaste</summary><p class="sentText">'+esc(q.body)+'</p></details>':'';
+}
 let replyState=null;
 function openReply(index=-1){
   const waiting=S.queries.map((q,i)=>({q,i})).filter(({q,i})=>!q.answered||i===index);
   $('replyForm').reset();
   const only=index<0&&waiting.length<2?waiting[0]?.i??-1:index<0?'':index;
-  $('replyQuery').innerHTML=(only===''?'<option value="">Escolhe</option>':'')+'<option value="-1">Não registei o pedido</option>'+waiting.map(({q,i})=>'<option value="'+i+'">'+esc(q.subject+' · '+q.to)+'</option>').join('');
+  $('replyQuery').innerHTML=(only===''?'<option value="">Escolhe</option>':'')+'<option value="-1">Não registei o pedido</option>'+waiting.map(({q,i})=>'<option value="'+i+'">'+esc(requestLine(q))+'</option>').join('');
   $('replyQuery').value=String(only);
   $('replyWho').innerHTML='<option value="">Escolhe</option>'+Object.entries(replyWho).map(([k,l])=>'<option value="'+k+'">'+esc(l)+'</option>').join('');
   $('replyWho').value=only===''||only<0?'':guessWho(S.queries[only]);
   $('replyDate').value=iso(TODAY);$('replyDate').max=iso(TODAY);
-  replyState=null;replyQuestions();replyStep(false);
+  replyState=null;replyRequest();replyQuestions();replyStep(false);
   $('reply').showModal();$('reply').scrollTop=0;(only===''?$('replyQuery'):$('replyWho')).focus();
 }
 function replyQuestions(){
@@ -6073,7 +6087,7 @@ function revertReply(index){
   $('sentQuery'+index)?.scrollIntoView({block:'center'});
 }
 $('replyWho').addEventListener('change',replyQuestions);
-$('replyQuery').addEventListener('change',()=>{const i=$('replyQuery').value;if(i!==''&&+i>=0){$('replyWho').value=guessWho(S.queries[i]);replyQuestions();}});
+$('replyQuery').addEventListener('change',()=>{replyRequest();const i=$('replyQuery').value;if(i!==''&&+i>=0){$('replyWho').value=guessWho(S.queries[i]);replyQuestions();}});
 $('replyAsk').addEventListener('input',replyAnswers);
 $('replyForm').addEventListener('submit',e=>{e.preventDefault();replyAnswers();replyCompare();});
 $('replyBack').addEventListener('click',()=>{replyStep(false);$('reply').scrollTop=0;$('replyWho').focus();});
