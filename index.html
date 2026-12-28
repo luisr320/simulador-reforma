@@ -675,24 +675,24 @@ html:root[data-theme=dark]{
 .titleKeys{flex:none;display:flex;gap:10px}
 :is(#showCalc,#showSpac,#showIntro,#pickDates){flex:none;font-size:13px;line-height:normal;text-align:center;text-decoration:none;color:var(--ink)}
 @media(max-width:620px){.titleKeys{flex-direction:column}}
-#reply{box-sizing:border-box;width:min(720px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border-radius:16px;padding:22px}
-#reply::backdrop{background:rgba(0,0,0,.58)}
-#reply .row{justify-content:space-between}
-#reply :is(h2,h3){margin:0}
-#reply h2:focus{outline:none}
-#reply h3{font-size:16px;margin-top:20px}
-#reply button{font-size:14px}
-#reply .ask{margin:14px 0}
-#reply .ask label{display:block;font-weight:600;margin-bottom:5px}
-#reply .ask small{display:block;margin-top:5px;color:var(--ink2);font-size:13px;line-height:1.45}
-#reply .ask :is(select,input,textarea){display:block;width:100%;max-width:100%;box-sizing:border-box}
-#reply .askInput{display:flex;align-items:center;gap:8px}
-#reply .askInput span{color:var(--ink2);flex:none}
+:is(#reply,#request){box-sizing:border-box;width:min(720px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border-radius:16px;padding:22px}
+:is(#reply,#request)::backdrop{background:rgba(0,0,0,.58)}
+:is(#reply,#request) .row{justify-content:space-between}
+:is(#reply,#request) :is(h2,h3){margin:0}
+:is(#reply,#request) h2:focus{outline:none}
+:is(#reply,#request) h3{font-size:16px;margin-top:20px}
+:is(#reply,#request) button{font-size:14px}
+:is(#reply,#request) .ask{margin:14px 0}
+:is(#reply,#request) .ask label{display:block;font-weight:600;margin-bottom:5px}
+:is(#reply,#request) .ask small{display:block;margin-top:5px;color:var(--ink2);font-size:13px;line-height:1.45}
+:is(#reply,#request) .ask :is(select,input,textarea){display:block;width:100%;max-width:100%;box-sizing:border-box}
+:is(#reply,#request) .askInput{display:flex;align-items:center;gap:8px}
+:is(#reply,#request) .askInput span{color:var(--ink2);flex:none}
 #replyRequest{margin-top:8px;padding:10px 12px;border-left:3px solid var(--mint);border-radius:0 10px 10px 0;background:var(--soft);font-size:14px;overflow-wrap:anywhere}
 #replyRequest summary{cursor:pointer;color:var(--mint);margin-top:6px}
 #replyRequest .sentText{white-space:pre-wrap;max-height:220px;overflow:auto;margin:6px 0 0}
-#reply .askWait{display:block;margin:14px 0}
-#reply textarea{font:inherit;line-height:1.45;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+:is(#reply,#request) .askWait{display:block;margin:14px 0}
+:is(#reply,#request) textarea{font:inherit;line-height:1.45;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
 .replyTable{width:100%;font-variant-numeric:tabular-nums}
 .replyTable :is(th,td){white-space:normal;vertical-align:top}
 .replyTable :is(tbody th){font-weight:400;text-align:left}
@@ -700,7 +700,13 @@ html:root[data-theme=dark]{
 .replyTable .moved td:last-child{font-weight:700}
 .replyKeys{flex-wrap:wrap;margin-top:16px}
 #replyAsked:empty{display:none}
-@media(max-width:540px){#reply{padding:14px}#reply :is(input,textarea,select){font-size:16px}#reply button{margin:5px 0}.replyKeys button{width:100%}.replyTable{font-size:13px}.replyTable :is(th,td){padding:6px 4px}}
+#requestBody{min-height:300px}
+#requestSubjectBox button{margin-top:8px}
+#requestList .row{margin-top:8px}
+#request .flag{margin:12px 0}
+#requestMissing:empty{display:none}
+#request #requestCount.over{color:var(--bad,#b3261e);font-weight:700}
+@media(max-width:540px){:is(#reply,#request){padding:14px}:is(#reply,#request) :is(input,textarea,select){font-size:16px}:is(#reply,#request) button{margin:5px 0}.replyKeys button{width:100%}.replyTable{font-size:13px}.replyTable :is(th,td){padding:6px 4px}}
 #rrNote{margin:14px 0}
 .byRR{display:grid;gap:4px;margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:13px}
 .byRR div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
@@ -1118,7 +1124,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
         <li>Em <strong>Configuração</strong>, abre <strong>Documentos</strong> e importa os recibos e o extrato. Os ficheiros são lidos só neste dispositivo.</li>
         <li>Confere <strong>Perfil</strong>, <strong>Carreira</strong>, <strong>Remuneração</strong> e <strong>Reforma</strong>. Os recibos completam o ano em curso automaticamente.</li>
         <li>Em <strong>Simulação</strong>, escolhe o <strong>Início da reforma</strong> e lê «Quanto podes receber?».</li>
-        <li>Lê os <strong>Pontos a confirmar</strong>. Em <strong>Diligências</strong> regista os pedidos enviados. Quando chegar uma resposta, usa <strong>Recebi uma resposta</strong>: mostra o que muda antes de alterar o perfil.</li>
+        <li>Lê os <strong>Pontos a confirmar</strong>. Em <strong>Diligências</strong> copia e regista os pedidos. Quando chegar uma resposta, usa <strong>Recebi uma resposta</strong>: mostra o que muda antes de alterar o perfil.</li>
         <li>Em <strong>Perda de licença</strong> vês a invalidez.</li>
       </ol>
     </div>
@@ -1184,17 +1190,28 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
     <div class="row replyKeys"><button id="replyBack" type="button">Voltar às perguntas</button><button id="replyKeep" type="button">Guardar só a resposta</button><button id="replyApply" type="button" class="on">Alterar o perfil</button></div>
   </div>
 </dialog>
+<dialog id="request" aria-labelledby="requestTitle">
+  <div class="row"><h2 id="requestTitle" tabindex="-1"></h2><button id="requestClose" type="button">Fechar</button></div>
+  <div id="requestWaiting" class="flag info" hidden></div>
+  <p class="note">Revê o texto e muda o que quiseres. Se já sabes a resposta a uma pergunta, apaga-a.</p>
+  <div class="ask" id="requestSubjectBox"><label for="requestSubject">Assunto</label><input id="requestSubject"><button type="button" id="requestCopySubject">Copiar assunto</button></div>
+  <div class="ask"><label for="requestBody">Texto do pedido</label><textarea id="requestBody" rows="16" aria-describedby="requestCount requestMissing"></textarea>
+    <small id="requestCount"></small><small id="requestMissing"></small></div>
+  <button type="button" id="requestCopy" class="on">Copiar texto</button> <span id="requestCopied" role="status"></span>
+  <h3>Como enviar</h3>
+  <div id="requestHow"></div>
+  <h3>Depois de enviares</h3>
+  <form id="requestForm"><div class="ask"><label for="requestDate">Em que dia enviaste?</label><input type="date" id="requestDate" required></div>
+    <p class="note">O pedido passa para «Consultas enviadas», a aguardar resposta.</p>
+    <button type="submit">Já enviei</button></form>
+</dialog>
 <dialog id="cnpHelp" aria-labelledby="cnpTitle">
   <div class="row"><h2 id="cnpTitle">Como obter a data de acesso</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
   <p>Deixa o campo vazio para usar a estimativa. Preenche-o quando o Centro Nacional de Pensões (CNP) confirmar a primeira data de acesso sem penalização para o teu regime de piloto.</p>
-  <ol>
-    <li>Entra na Segurança Social Direta e abre o <strong>e-Clic</strong> em <a href="https://www.seg-social.pt/ptss/pssd/menu/ajuda/contactos-canais-atendimento" target="_blank" rel="noopener noreferrer">Contactos e canais de atendimento</a>. Regista um pedido de esclarecimento.</li>
-    <li>Em <strong>Tema</strong>, escolhe a seleção manual (opção 4) e segue <strong>Reforma → Carreira Contributiva → Esclarecer dúvidas sobre a minha situação</strong>.</li>
-    <li>Em <strong>Documentos</strong>, se quiseres anexar o pedido, abre os três pontos de «Comunicação/Pedido de Informação (em caso disso)» e junta o PDF. Ignora o formulário PA 12 se estiveres a fazer o pedido em nome próprio.</li>
-    <li>Em «Outros documentos», podes juntar a certidão da FA/CGA, se aplicável. Clica em <strong>Seguinte</strong> e confere o resumo antes de enviar.</li>
-  </ol>
+  <p>Copia primeiro o texto do pedido. Depois:</p>
+  <ol class="eclic"></ol>
   <p class="flag warn">Se fores encaminhado para «Pedir Pensão de Velhice», volta ao e-Clic. O objetivo é apenas obter esclarecimentos.</p>
-  <button type="button" id="cnpPdf">Descarregar pedido em PDF</button>
+  <button type="button" id="cnpWrite" class="on">Escrever o pedido</button> <button type="button" id="cnpPdf">Descarregar pedido em PDF</button>
   <p class="note" id="cnpPdfNote" role="status"></p>
 </dialog>
 <dialog id="slipHelp" aria-labelledby="slipTitle">
@@ -1282,7 +1299,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.55.0</footer>
+<footer id="appVersion">Ver. 0.56.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2102,9 +2119,73 @@ function undoReply(S,applied){
   }
   return {patch:replyClean(S,Object.fromEntries(applied.map(({k})=>[k,now[k]])),[]).patch,kept};
 }
+// Pedidos prontos a copiar: o texto para o CNP, os RH da TAP e a CGA, só com dados do perfil e com o que falta saber.
+// Devolve null quando o pedido não faz sentido para o perfil. Não calcula valores. O que o perfil não tem fica entre parênteses retos.
+// «keys» são as diligências que o pedido cobre; a primeira é a principal.
+function requestText(S,who){
+  const has=k=>isDate(S[k]),day=k=>has(k)?fd(S[k]):'[data]',asks=[],keys=[],ids=[],unified=S.unified==='yes';
+  const service=S.milService===true||has('cgaStart'),since=(...k)=>k.some(has);
+  const ask=(on,text,...covers)=>{if(on){asks.push(text);keys.push(...covers);}};
+  const military=(S.milService&&since('milStart','milDisp')?' '+(has('milStart')?'Comecei o serviço militar em '+day('milStart')+(has('milDisp')?' e passei à disponibilidade em '+day('milDisp'):''):'Passei à disponibilidade do serviço militar em '+day('milDisp'))+'.':'')+
+    (has('cgaStart')?' Descontei para a CGA desde '+day('cgaStart')+'.':'');
+  const scheme=has('ssStart')?' Desconto para o regime geral da Segurança Social desde '+day('ssStart')+'.':'';
+  let to,subject,intro,end;
+  if(who==='cnp'){
+    const open=!S.ippvConfirmed;
+    to='Centro Nacional de Pensões (CNP) · e-Clic';subject='Data de acesso à pensão, bonificações de piloto e cálculo';
+    intro='Sou piloto de aviação comercial, no regime do Decreto-Lei n.º 156/2009.'+(has('birth')?' Nasci em '+day('birth')+'.':'')+scheme+(has('pilotStart')?' Desconto como piloto desde '+day('pilotStart')+'.':'')+military+' Prevejo reformar-me em '+day('R')+'.';
+    if(tapCovered(S))keys.push('p100');
+    ask(open,'Qual é a minha idade pessoal de acesso à pensão de velhice (artigo 20.º, n.º 8, do Decreto-Lei n.º 187/2007) e qual é o primeiro dia em que posso reformar-me sem penalização, sem aquisição de tempo.','p1');
+    ask(true,'Que percentagem de bonificação do artigo 5.º do Decreto-Lei n.º 156/2009 me é aplicada, 15 % ou 10 %'+(open?', e se ela conta para os anos acima de 40 que baixam essa idade.':'.'),'p2');
+    ask(open||S.extraBonus>0,'Se eu adquirir tempo ao abrigo do artigo 6.º do Decreto-Lei n.º 156/2009, quantos anos posso adquirir, quanto custa e que efeito tem na data de acesso e no valor da pensão.');
+    ask(service,'Quantos anos de serviço militar e de CGA juntam à minha carreira, sem sobreposições, e que documentos tenho de entregar.');
+    ask(true,'Se o limite de 92 % (artigo 37.º, n.º 6, do Decreto-Lei n.º 187/2007) se aplica, no meu caso, à RR1 ou à RR2.');
+    ask(true,'Qual é o valor mensal previsto para uma pensão com início em '+day('R')+', com o cálculo discriminado: RR1, RR2, P1, P2 e meses de bonificação.');
+    intro='Peço o encaminhamento para o Centro Nacional de Pensões.\n\nExmos. Senhores,\n\n'+intro;
+    end='Peço apenas informação. Não estou a requerer a pensão nem a aquisição de tempo. Agradeço resposta por escrito, com a base legal.';
+  }else if(who==='rh'){
+    // Só para quem o Anexo 2 abrange, ou pode abranger, pelas datas de admissão e de início como piloto.
+    if(!tapCovered({...S,annex:true}))return null;
+    const special=S.otherPension!=='no'||S.unified!=='no'||has('birth')&&S.pilotStart>=iso(addMonths(D(S.birth),360));
+    to='Recursos Humanos da TAP';subject='Anexo 2 do RRRGS: pensão completa, prémio de jubilação e complemento';
+    intro='Exmos. Senhores,\n\nSou piloto e entrei na TAP em '+day('tapStart')+'. Estou a preparar a reforma por velhice para '+day('R')+' e preciso de confirmar como se aplica o Anexo 2 do RRRGS ao meu caso.'+military+
+      (resgOn(S)?' Já fiz o resgate antecipado dos 16 meses de base do prémio de jubilação (n.º 5.3)'+(has('resgateDate')?', pago em '+day('resgateDate'):'')+'.':'');
+    ask(!S.annex,'Se o Anexo 2 se aplica ao meu caso.');
+    ask(special,'Em que regime me enquadram: o geral ou o especial do n.º 9.1.');
+    ask(!has('fullManual'),'Em que data completei, ou completo, o tempo para a pensão completa.','p3');
+    ask(!has('jubileeManual'),'Desde que data contam os meses extra do prémio de jubilação (n.º 5.2) e quantos desses meses recebo se me reformar em '+day('R')+'.','p3');
+    ask(S.tapFunding==='unknown'&&!unified,'Se a TAP financia a aquisição dos 25 % do tempo de serviço na TAP (n.º 4.1), quanto custa e o que tenho de entregar.','p102');
+    ask(S.tapFunding==='unknown'&&!unified,'Se a TAP conta na mesma esse tempo para o prémio, caso o CNP recuse a aquisição.','p103');
+    ask(S.fiveStatus==='unknown'&&pilotBonus(S).rate===10,'Se me dispensam da aquisição dos 5 % que faltam para a bonificação de 15 % (n.º 4.3), ou quanto me custa.');
+    ask(true,'Que anos usam no cálculo do complemento (n e n′ do n.º 3.7.1) e com que remuneração base.');
+    ask(service,'Se a parte da CGA, numa pensão unificada, se desconta no complemento.');
+    ask(true,'Que documentos e prazos pedem para a passagem à reforma, e quando são pagos o prémio e o complemento.','p4');
+    ids.push('N.º de piloto: [número]');
+    end='Agradeço resposta por escrito, com o cálculo que dá origem a cada valor.';
+  }else if(who==='cga'){
+    // Quem já recebe a pensão da CGA não precisa de uma previsão.
+    if(!service||S.otherPension==='yes'||unified)return null;
+    const value=!(S.cga>0);
+    to='Caixa Geral de Aposentações (CGA)';subject='Contagem de tempo e valor estimado da parte da CGA na pensão unificada';keys.push('p2');
+    intro='Exmos. Senhores,\n\n'+(military+scheme).trim()+(military||scheme?' ':'')+'Prevejo requerer a pensão de velhice como pensão unificada (Decreto-Lei n.º 361/98), com início em '+day('R')+'.';
+    ask(!has('cgaStart'),'Se descontei para a CGA, com que número de subscritor e desde que data.');
+    ask(!S.faChecked,'Que tempo contam para a aposentação, com o serviço militar e os aumentos, e se há quotas em dívida.');
+    ask(value,'Qual é o valor mensal bruto estimado da parte da CGA, com início nessa data, e como o calcularam: remuneração, atualização e tempo contado.');
+    ask(value,'Se essa parte tem alguma redução por causa da idade.');
+    ask(S.holdCga==='unknown','Quem paga essa parte: a CGA, em separado, ou a Segurança Social, com a pensão dela.');
+    ask(true,'Que documentos tenho de entregar à CGA, ou se basta pedir a pensão unificada no requerimento da pensão de velhice.');
+    ids.push('NIF: [número]','N.º de subscritor da CGA: [número, se souberes]','Telefone: [número]');
+    end='Peço apenas informação. Não estou a requerer a aposentação. Agradeço resposta por escrito.';
+  }else return null;
+  const body=[intro,'Peço que me informem:',asks.map((x,i)=>(i+1)+'. '+x).join('\n'),end,['Com os melhores cumprimentos,',String(S.name||'').trim()||'[nome]',...ids].join('\n')].join('\n\n');
+  return {to,subject,body,asks:asks.length,keys:[...new Set(keys)]};
+}
+// Os números de identificação não ficam no perfil: o texto guardado leva «[não guardado]» no lugar deles.
+const requestSafe=text=>text.replace(/^(\s*(?:NIF|NISS|Telefone|Telemóvel|N\.º de piloto|N\.º de subscritor da CGA)\s*:).*$/gim,'$1 [não guardado]');
+const REQUEST_TASK=/^p(?:[0-8]|10[0-6])$/;
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.55.0';   // atualizada por tools/version.cjs
+const APP_VERSION='0.56.0';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -2139,7 +2220,8 @@ function importProfile(text){
            return {to,subject,sent,body,reply,answered,...(linked?{jubilee:true}:q.jubilee===false?{jubilee:false}:{}),
              ...(q.resgate===true?{resgate:true}:{}),
              ...(applied?{applied}:{}),
-             ...(typeof q.task==='string'&&/^p(?:[0-8]|10[0-6])$/.test(q.task)?{task:q.task}:{}),
+             ...(typeof q.task==='string'&&REQUEST_TASK.test(q.task)?{task:q.task}:{}),
+             ...(Array.isArray(q.covers)&&q.covers.some(k=>REQUEST_TASK.test(k))?{covers:[...new Set(q.covers.filter(k=>typeof k==='string'&&REQUEST_TASK.test(k)))]}:{}),
              ...(typeof q.sentTime==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(q.sentTime)?{sentTime:q.sentTime}:{}),
              ...(typeof q.requestedBy==='string'&&isDate(q.requestedBy)?{requestedBy:q.requestedBy}:{})};
         });
@@ -3496,8 +3578,10 @@ function taskDefinitions(all=false){
   return tasks;
 }
 function queryKey(q){return q.jubilee?'p100':q.resgate?'resgate':q.task||'';}
+// Um pedido escrito pelo simulador pode cobrir várias diligências.
+const queryKeys=q=>[queryKey(q),...(q.covers||[])];
 function taskModel(){
-  const linked=new Set(S.queries.map(queryKey));
+  const linked=new Set(S.queries.flatMap(queryKeys));
   const manual=taskDefinitions().filter(t=>!linked.has(t.key)&&!(t.key==='p101'&&linked.has('p100')));
   const waiting=S.queries.filter(q=>!q.answered).length;
   const todo=manual.filter(t=>!S.done[t.key]).length;
@@ -3531,6 +3615,7 @@ function renderTasks(){
       '<div class="row">'+(q.answered?'':'<button data-reply-query="'+i+'">Registar resposta</button>')+'<button data-edit-query="'+i+'">'+(q.answered?'Editar resposta':'Editar pedido')+'</button>'+(q.applied?'<button data-undo-reply="'+i+'">Desfazer no perfil</button>':'')+taskLinks(fields)+
       '<button class="removeQuery" data-remove-query="'+i+'">Eliminar</button></div></article>';
   }).join(''):'<p>Ainda não há pedidos registados.</p>';
+  renderRequests();
   $('checklist').innerHTML=manual.map(t=>{
     const done=!!S.done[t.key];
     return '<article class="taskMessage"><div class="taskHeading"><b>'+esc(t.title)+'</b>'+
@@ -4095,16 +4180,6 @@ function calcPDF(r){
   },W,H);
 }
 function cnpPDF(s){
-  const paragraphs=[
-    'Exmos. Senhores,',
-    'Como piloto de aviação comercial, solicito esclarecimentos sobre a minha carreira contributiva ao abrigo do Decreto-Lei n.º 156/2009. Este pedido é apenas informativo. Não pretendo requerer a pensão nem adquirir bonificações nesta fase.',
-    '1. Qual é a primeira data em que posso aceder à pensão de velhice sem penalização no regime dos pilotos? Agradeço a indicação da idade pessoal de acesso e do cálculo que determina essa data.',
-    '2. Quantos anos de carreira contributiva me são reconhecidos até ao final de 2001?'+(s.milService?' Que períodos de serviço militar ou da CGA foram considerados, sem sobreposições?':'')+' Que documentos adicionais devo apresentar, se necessários?',
-    '3. Qual é a taxa de bonificação oficiosa aplicável e sobre que tempo de serviço incide? Posso adquirir tempo adicional ao abrigo do artigo 6.º? Qual seria o custo e o efeito na data de acesso e no montante mensal?',
-    '4. Se possível, solicito uma simulação discriminada'+(isDate(s.R)?' para '+fd(s.R):'')+', com e sem aquisição de tempo adicional. Agradeço a indicação de RR1, RR2, P1, P2, da fórmula aplicada, dos meses de bonificação e da remuneração de referência usada para o limite de 92% do artigo 37.º, n.º 6, do Decreto-Lei n.º 187/2007.',
-    'Com os melhores cumprimentos,',
-    'O beneficiário identificado no pedido e-Clic'
-  ];
   let stream='',y=780;
   function line(text,bold=false){
     stream+='BT /'+(bold?'B 14':'R 11')+' Tf 0.06 0.16 0.22 rg 48 '+y+' Td <'+pdfHex(text)+'> Tj ET\n';
@@ -4112,13 +4187,14 @@ function cnpPDF(s){
   }
   line('Centro Nacional de Pensões',true);
   line('Pedido de esclarecimento sobre a data de acesso à pensão',true);
-  for(const para of paragraphs){
+  for(const para of requestText(s,'cnp').body.split('\n')){
+    if(!para){y-=10;continue;}
     let text='';
     for(const word of para.split(' ')){
       if(text.length+word.length>79){line(text);text='';}
       text+=(text?' ':'')+word;
     }
-    line(text);y-=10;
+    line(text);
   }
   return pdfPages([stream],page=>page,595,842);
 }
@@ -5166,6 +5242,7 @@ function buildSetup(){
      card('O que falta esclarecer?',status('reviewPending')+'<button data-step="9">Diligências e confirmações</button>'),
      card('Dados a confirmar','<div class="duo">'+status('taskOverview')+'<button id="toggleDocs" aria-controls="docSections">Expande todas</button></div><p class="guide">Quando receberes uma resposta do CNP, da TAP ou da CGA, regista-a aqui. O simulador mostra o que muda e só altera o perfil se confirmares.</p><button id="setupReply" class="on" aria-haspopup="dialog" aria-controls="reply">Recebi uma resposta</button><div id="docSections">'+status('docList')+
      '<details class="docrow"><summary>Onde obter as confirmações?</summary><p id="confirmationHelp"></p></details></div>')+
+     card('Pedidos prontos a copiar','<p class="guide">O simulador escreve o texto com os dados do teu perfil e pergunta só o que falta. Tu revês, copias e envias: o simulador não envia nada.</p>'+status('requestList'))+
      card('Consultas enviadas','<button id="setupNewQuery" class="on">+ Registar pedido enviado</button>'+status('setupQueries'))+
      card('Próximos passos',status('checklist'))
    ];
@@ -5230,7 +5307,7 @@ function syncDocToggle(){
 }
 function renderDocumentReview(r){
   const tap=tapCovered(S);
-  const queries=S.queries.map((q,i)=>({q,i,key:queryKey(q)}));
+  const queries=S.queries.map((q,i)=>({q,i,key:queryKey(q),keys:queryKeys(q)}));
   $('confirmationHelp').textContent=[
     S.milService?'Pede a certidão de tempo de serviço à Caixa Geral de Aposentações ou à unidade militar.':'',
     'Pede à Segurança Social a data de acesso à pensão no teu regime de piloto.',
@@ -5258,7 +5335,7 @@ function renderDocumentReview(r){
     ],service,hasService?'Consultar dados':'Preencher'));
   function dateRow(id,title,key,estimate,source,keys,sure=true){
     const entered=isDate(S[key]);
-    const linked=queries.filter(x=>keys.includes(x.key));
+    const linked=queries.filter(x=>x.keys.some(k=>keys.includes(k)));
     const estimated=estimate&&Number.isFinite(+estimate);
     rows.push(row(id,title,key,entered?(sure?'Data indicada':'Por confirmar'):estimated?'Estimativa':'Por confirmar',entered&&sure?'ok':'est',[
       entered?(sure?source:'Indicada no perfil')+' · '+fd(S[key]):estimated?'Simulador · '+fd(estimate):'Sem data indicada por '+source+'.'
@@ -5281,7 +5358,7 @@ function renderDocumentReview(r){
   if(tap)rows.push(row(7,'Financiamento da compra de tempo','tapFunding',
     S.tapFunding==='yes'?'Confirmado':S.tapFunding==='no'?'Recusado':'Por confirmar',S.tapFunding==='unknown'?'est':'calc',
     [S.tapQuote==null?'Custo da aquisição por confirmar.':'Custo indicado para os 25 % · '+eur(S.tapQuote,2)],
-    queries.filter(x=>x.key==='p102'),'Rever financiamento e custo'));
+    queries.filter(x=>x.keys.includes('p102')),'Rever financiamento e custo'));
   $('docList').innerHTML=rows.join('');
   syncDocToggle();
 }
@@ -5560,6 +5637,8 @@ function onSetupClick(e){
     else openReply(reply.dataset.replyQuery==null?-1:+reply.dataset.replyQuery);
     return;
   }
+  const request=e.target.closest?.('[data-request]');
+  if(request){openRequest(request.dataset.request);return;}
   const action=e.target.closest?.('[data-edit-query],[data-new-task],[data-complete-task],[data-remove-query],#setupNewQuery');
   if(action){
     const d=action.dataset;
@@ -5593,7 +5672,7 @@ function onSetupClick(e){
   if(e.target.id==='jubInfo'){$('jubHelp').showModal();return;}
   if(e.target.id==='afterInfo'){$('afterLim').textContent=eur(12*S.IAS,2)+' por mês em '+iasOwnYear(S);$('afterHelp').showModal();return;}
   if(e.target.id==='cnpInfo'){
-    $('cnpPdfNote').textContent=(isDate(S.R)?'O pedido inclui a data de simulação de '+fd(S.R)+'. ':'')+'Revê o PDF antes de o anexar. O simulador não envia o pedido.';
+    $('cnpPdfNote').textContent=(isDate(S.R)?'O pedido inclui a data de simulação de '+fd(S.R)+'. ':'')+'O PDF tem o mesmo texto. O simulador não envia o pedido.';
     $('cnpHelp').showModal();
     return;
   }
@@ -5845,7 +5924,9 @@ $('qEditor').onsubmit=e=>{
   e.preventDefault();
   const key=$('queryTask').value;
   const q={answered:$('qAnswered').checked,jubilee:key==='p100'};
-  if(S.queries[queryIndex]?.applied)q.applied=S.queries[queryIndex].applied;
+  const old=S.queries[queryIndex];
+  if(old?.applied)q.applied=old.applied;
+  if(old?.covers&&queryKey(old)===key)q.covers=old.covers;
   if(key==='resgate')q.resgate=true;
   else if(key&&key!=='p100')q.task=key;
   if($('qSentTime').value)q.sentTime=$('qSentTime').value;
@@ -6029,6 +6110,72 @@ $('replyBack').addEventListener('click',()=>{replyStep(false);$('reply').scrollT
 $('replyApply').addEventListener('click',()=>saveReply(true));
 $('replyKeep').addEventListener('click',()=>saveReply(false));
 $('replyClose').addEventListener('click',()=>$('reply').close());
+// ---- «Pedidos prontos a copiar»: o texto sai do perfil, o utilizador revê, copia, envia e regista. ----
+const ECLIC='<li>Entra na Segurança Social Direta e abre o <strong>e-Clic</strong> em <a href="https://www.seg-social.pt/ptss/pssd/menu/ajuda/contactos-canais-atendimento" target="_blank" rel="noopener noreferrer">Contactos e canais de atendimento</a>. Escolhe <strong>Registar pedido através do Canal e-Clic</strong> e depois <strong>Criar pedido</strong>.</li>'+
+  '<li>Cola o texto na caixa <strong>Descreva o que pretende tratar com a Segurança Social</strong>, que aceita 2000 caracteres. Clica em <strong>Seguinte</strong>.</li>'+
+  '<li>Na opção 4, de escolha manual, clica em <strong>Selecionar</strong> e segue <strong>Reforma → Carreira Contributiva → Esclarecer dúvidas sobre a minha situação</strong>. Confirma a seleção e clica em <strong>Seguinte</strong>.</li>'+
+  '<li>Em <strong>Representação</strong>, escolhe <strong>Não</strong> se o pedido é teu. Clica em <strong>Seguinte</strong> e em <strong>Continuar criação do pedido</strong>.</li>'+
+  '<li>Em <strong>Documentos</strong>, junta a certidão militar ou da CGA, se tiveres. Ignora o formulário PA 12 se estiveres a fazer o pedido em nome próprio. Clica em <strong>Seguinte</strong> e em <strong>Submeter pedido</strong>.</li>';
+const REQUESTS={
+  cnp:{limit:2000,how:()=>'<ol class="eclic">'+ECLIC+'</ol><p class="flag warn">Não escolhas «Pensão de Velhice»: essa opção serve para requerer a pensão.</p>'},
+  rh:{how:()=>'<p>Envia por email, para o endereço que costumas usar com os Recursos Humanos. Podes pôr o sindicato em cópia.</p>'},
+  cga:{how:()=>'<p>Envia pelos contactos que estão em <a href="https://www.cga.pt" target="_blank" rel="noopener noreferrer">www.cga.pt</a>. Junta a certidão militar ou a contagem de tempo, se tiveres.</p><p>A contagem de tempo tem também um serviço próprio: <a href="https://www.gov.pt/servicos/pedir-a-contagem-de-tempo-de-ex-subscritor-da-cga" target="_blank" rel="noopener noreferrer">Pedir a contagem de tempo de ex-subscritor da CGA</a>.</p>'}
+};
+document.querySelectorAll('.eclic').forEach(list=>list.innerHTML=ECLIC);
+let requestDraft=null;
+const requestWaits=who=>S.queries.filter(q=>!q.answered&&guessWho(q)===who);
+const waitingText=list=>{const dates=list.map(q=>q.sent).filter(isDate).sort();return dates.length?'Já tens um pedido enviado em '+fd(dates.at(-1))+', a aguardar resposta.':'Já tens um pedido registado, a aguardar resposta.';};
+function renderRequests(){
+  if(isDate(S.R)&&S.R<=iso(TODAY)){$('requestList').innerHTML='<p>A data de reforma do perfil já passou. Estes pedidos são para quem ainda se vai reformar.</p>';return;}
+  $('requestList').innerHTML=Object.keys(REQUESTS).map(who=>{
+    const draft=requestText(S,who),waits=requestWaits(who);
+    if(!draft)return '';
+    return '<article class="taskMessage"><div class="taskHeading"><b>'+esc(replyWho[who])+'</b>'+(waits.length?'<span class="waiting">A aguardar resposta</span>':'<span>'+draft.asks+(draft.asks===1?' pergunta':' perguntas')+'</span>')+'</div>'+
+      '<div>'+esc(draft.subject)+'</div>'+(waits.length?'<small>'+waitingText(waits)+'</small>':'')+
+      '<div class="row"><button data-request="'+who+'"'+(waits.length?'':' class="on"')+' aria-haspopup="dialog">'+(waits.length?'Escrever outro pedido':'Escrever o pedido')+'</button></div></article>';
+  }).join('');
+}
+function openRequest(who){
+  const draft=requestText(S,who),waits=requestWaits(who);
+  if(!draft)return;
+  requestDraft={who,...draft};
+  $('requestTitle').textContent='Pedido: '+replyWho[who];
+  $('requestWaiting').hidden=!waits.length;$('requestWaiting').textContent=waits.length?waitingText(waits):'';
+  $('requestSubjectBox').hidden=who==='cnp';   // o e-Clic não tem campo de assunto
+  $('requestSubject').value=draft.subject;$('requestBody').value=draft.body;
+  $('requestHow').innerHTML=REQUESTS[who].how();
+  $('requestDate').value=$('requestDate').max=iso(TODAY);$('requestCopied').textContent='';
+  requestCheck();$('request').showModal();$('request').scrollTop=0;$('requestTitle').focus();
+}
+function requestCheck(){
+  const text=$('requestBody').value,limit=REQUESTS[requestDraft.who].limit,size=text.replace(/\n/g,'\r\n').length;
+  $('requestCount').textContent=limit?size+' de '+limit+' caracteres'+(size>limit?'. O texto não cabe no e-Clic: apaga '+(size-limit)+'.':'.'):'';
+  $('requestCount').classList.toggle('over',!!limit&&size>limit);
+  $('requestMissing').textContent=/\[[^\]\n]+\]/.test(text)?'Falta preencher o que está entre parênteses retos. Preenche o NIF e os outros números depois de colares o texto: não ficam guardados no perfil.':'';
+}
+async function copyField(el,done){
+  let ok=false;
+  try{await navigator.clipboard.writeText(el.value);ok=true;}catch(e){el.focus();el.select();try{ok=document.execCommand('copy');}catch(x){}}
+  $('requestCopied').textContent=ok?done:'Não foi possível copiar. O texto está selecionado: carrega em Ctrl + C.';
+}
+const requestEdited=()=>$('requestBody').value!==requestDraft.body||$('requestSubject').value!==requestDraft.subject;
+const requestLeave=()=>!requestEdited()||confirm('Fechar sem registar? O que mudaste no texto perde-se.');
+$('requestBody').addEventListener('input',()=>{$('requestCopied').textContent='';requestCheck();});
+$('requestCopy').addEventListener('click',()=>copyField($('requestBody'),'Texto copiado.'));
+$('requestCopySubject').addEventListener('click',()=>copyField($('requestSubject'),'Assunto copiado.'));
+$('requestClose').addEventListener('click',()=>{if(requestLeave())$('request').close();});
+$('request').oncancel=e=>{if(!requestLeave())e.preventDefault();};
+$('requestForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const body=$('requestBody').value.trim(),[main,...covers]=requestDraft.keys;
+  if(!body){$('requestBody').focus();return;}
+  S.queries.push({to:requestDraft.to,subject:$('requestSubject').value.trim()||requestDraft.subject,sent:$('requestDate').value,body:requestSafe(body),reply:'',answered:false,
+    jubilee:main==='p100',...(main!=='p100'?{task:main}:{}),...(covers.length?{covers}:{})});
+  save();$('request').close();queryBadge();refreshStatus();
+  const row=$('sentQuery'+(S.queries.length-1));
+  row.scrollIntoView({block:'center'});row.querySelector('summary').focus({preventScroll:true});
+});
+$('cnpWrite').addEventListener('click',()=>{$('cnpHelp').close();openRequest('cnp');});
 queryBadge();
 $('pendingTasks').onclick=()=>{showView('setup');showStep(9,true);};
  $('navSim').addEventListener('click',()=>{if(validateSetup(S).errors.length){showView('setup');showStep(8,true);}else showView('sim');});
