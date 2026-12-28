@@ -1311,7 +1311,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
 </dialog>
 <dialog id="problem" aria-labelledby="problemTitle">
   <div class="row"><h2 id="problemTitle" tabindex="-1">Comunicar um problema</h2><button id="problemClose" type="button">Fechar</button></div>
-  <p>Cria um ficheiro com a tua descrição e os números precisos para repetir a conta. Tu envias esse ficheiro por email para <a id="problemMail" href="mailto:luisr320@gmail.com?subject=Problema%20no%20simulador%20de%20reforma">luisr320@gmail.com</a>. O simulador não envia nada.</p>
+  <p>Cria um ficheiro com a tua descrição e os números precisos para repetir a conta. Tu envias esse ficheiro por email para <a id="problemMail" href="mailto:luisr320@gmail.com?subject=Problema%20no%20simulador%20de%20reforma" target="_blank" rel="noopener">luisr320@gmail.com</a>. O simulador não envia nada.</p>
   <form id="problemForm" novalidate>
   <div class="ask"><label for="problemArea">Onde está o problema?</label><select id="problemArea"></select></div>
   <div class="ask"><label for="problemShows">O que está errado?</label><textarea id="problemShows" rows="4" maxlength="2000" aria-describedby="problemTip"></textarea><small id="problemTip">Diz que valor ou texto vês e o que fizeste antes. Não escrevas o teu nome, NISS, NIF nem número de piloto.</small></div>
@@ -1355,7 +1355,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.59.2</footer>
+<footer id="appVersion">Ver. 0.59.3</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2352,7 +2352,7 @@ const requestSafe=text=>text.replace(/^(\s*(?:NIF|NISS|Telefone|Telemóvel|N\.º
 const REQUEST_TASK=/^p(?:[0-8]|10[0-6])$/;
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.59.2';   // atualizada por tools/version.cjs
+const APP_VERSION='0.59.3';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
