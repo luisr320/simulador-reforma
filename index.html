@@ -669,23 +669,29 @@ html:root[data-theme=dark]{
   --sombra:0,0,0;--op:.5;--poco:#0a141d;--poco-s:.7;--brilho:.13;--page:#0d1924;
 }
 
-/* «Ver a apresentação» e «Ver as contas», no Resumo */
+/* «Ver a apresentação», «Ver as contas» e «Folha SPAC», no Resumo */
 .titleRow{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:10px}
 .titleRow h2{margin:0;min-width:0}
 .titleKeys{flex:none;display:flex;gap:10px}
-:is(#showCalc,#showIntro,#pickDates){flex:none;font-size:13px;line-height:normal;text-align:center;text-decoration:none;color:var(--ink)}
+:is(#showCalc,#showSpac,#showIntro,#pickDates){flex:none;font-size:13px;line-height:normal;text-align:center;text-decoration:none;color:var(--ink)}
 @media(max-width:620px){.titleKeys{flex-direction:column}}
 #rrNote{margin:14px 0}
 .byRR{display:grid;gap:4px;margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:13px}
 .byRR div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
 .byRR dt{color:var(--ink2)}
 .byRR dd{margin:0;font-weight:600;white-space:nowrap}
-#calcHelp{box-sizing:border-box;width:min(760px,94vw);max-height:88vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border-radius:16px;padding:22px}
-#calcHelp::backdrop{background:rgba(0,0,0,.52)}
-#calcHelp .row{justify-content:space-between;flex-wrap:nowrap}
-#calcHelp h2{margin:0}
+:is(#calcHelp,#spacHelp){box-sizing:border-box;width:min(760px,94vw);max-height:88vh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border-radius:16px;padding:22px}
+:is(#calcHelp,#spacHelp)::backdrop{background:rgba(0,0,0,.52)}
+:is(#calcHelp,#spacHelp) .row{justify-content:space-between;flex-wrap:nowrap}
+:is(#calcHelp,#spacHelp) h2{margin:0}
 .calcKeys{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
-#calcStatus:empty{display:none}
+:is(#calcStatus,#spacStatus):empty{display:none}
+.spacSheet{width:100%;max-width:560px;margin:12px auto;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.spacSheet :is(th,td){padding:4px 8px;border:1px solid var(--axis);text-align:center;font-weight:400;white-space:normal}
+.spacSheet th[scope=row]{text-align:left;width:44%}
+.spacSheet .strong :is(th,td),.spacSheet .cols th{font-weight:700}
+.spacSheet .sec th{font-weight:700;background:var(--soft)}
+@media(max-width:540px){.spacSheet{font-size:12.5px}.spacSheet :is(th,td){padding:4px 5px}}
 #calcHelp ol{padding-left:22px;margin:8px 0}
 #calcHelp li{margin:8px 0}
 #calcHelp details :is(td,th){white-space:nowrap}
@@ -695,7 +701,7 @@ html:root[data-theme=dark]{
 .calcFrom dd{margin:0;color:var(--muted)}
 @media(max-width:540px){.calcFrom>div{grid-template-columns:1fr}}
 .calcKey{padding:10px 14px;border-radius:10px;background:var(--soft)}
-@media(max-width:540px){#calcHelp{padding:14px}#calcHelp .row{flex-wrap:wrap}}
+@media(max-width:540px){:is(#calcHelp,#spacHelp){padding:14px}:is(#calcHelp,#spacHelp) .row{flex-wrap:wrap}}
 
 /* Seletor do modo de cor */
 .theme{position:relative;margin:0 0 0 auto;flex:none}
@@ -829,6 +835,11 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
  #calcSheet :is(td,th){padding:2.5pt 4pt;text-align:right;white-space:nowrap;border-bottom:.5pt solid #cbd8df}
  #calcSheet :is(td,th):first-child{text-align:left}
  #calcSheet thead th{border-bottom:1pt solid #00635c;color:#00635c}
+ #calcSheet .spacSheet{width:130mm;margin:4pt auto;font-size:9pt;line-height:1.25}
+ #calcSheet .spacSheet :is(th,td){padding:1.7pt 5pt;border:.5pt solid #50697a;text-align:center;font-weight:400;white-space:normal}
+ #calcSheet .spacSheet th[scope=row]{text-align:left;width:44%}
+ #calcSheet .spacSheet .strong :is(th,td),#calcSheet .spacSheet .cols th{font-weight:700}
+ #calcSheet .spacSheet .sec th{font-weight:700;background:#e5f0ee}
 }
 </style>
 </head>
@@ -880,7 +891,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   </div>
   <div class="row" id="dateShortcuts"><span>Datas rápidas</span><span id="presets" class="row"></span></div>
 <section id="resumo">
-  <div class="titleRow"><h2>Quanto podes receber?</h2><span class="titleKeys"><a id="showIntro" class="btn" href="https://luisr320.github.io/simulador-reforma/apresentacao.html" target="_blank" rel="noopener">Ver a apresentação</a><button id="showCalc" type="button" aria-haspopup="dialog" aria-controls="calcHelp">Ver as contas</button></span></div>
+  <div class="titleRow"><h2>Quanto podes receber?</h2><span class="titleKeys"><a id="showIntro" class="btn" href="https://luisr320.github.io/simulador-reforma/apresentacao.html" target="_blank" rel="noopener">Ver a apresentação</a><button id="showCalc" type="button" aria-haspopup="dialog" aria-controls="calcHelp">Ver as contas</button><button id="showSpac" type="button" aria-haspopup="dialog" aria-controls="spacHelp">Folha SPAC</button></span></div>
   <p class="note">Estimativa para planeamento. Confirma a pensão com a Segurança Social e os benefícios com a companhia.</p>
   <button id="pendingTasks"></button>
   <details id="alertsBox"><summary id="alertCount">Pontos a confirmar</summary><div id="flags"></div></details>
@@ -1211,6 +1222,11 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="calcStatus" class="note" role="status"></p>
   <div id="calcBody"></div>
 </dialog>
+<dialog id="spacHelp" aria-labelledby="spacTitle">
+  <div class="row"><h2 id="spacTitle">Folha SPAC</h2><form method="dialog" class="calcKeys"><button id="spacPrint" type="button">Imprimir</button><button id="spacPdf" type="button">Guardar PDF</button><button autofocus>Fechar</button></form></div>
+  <p id="spacStatus" class="note" role="status"></p>
+  <div id="spacBody"></div>
+</dialog>
 <dialog id="invHelp" aria-labelledby="invTitle">
   <div class="row"><h2 id="invTitle">Reforma por invalidez: regras e fontes</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
   <p><strong>Quando se aplica.</strong> Perda definitiva da licença de voo, por certificação médica aeronáutica (DL 156/2009, art. 3.º). É invalidez relativa: incapacidade para a própria profissão. A absoluta é para qualquer trabalho.</p>
@@ -1230,7 +1246,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.52.5</footer>
+<footer id="appVersion">Ver. 0.53.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1925,7 +1941,7 @@ function validateSetup(S){
 }
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.52.5';   // atualizada por tools/version.cjs
+const APP_VERSION='0.53.0';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -3472,8 +3488,7 @@ function renderTasks(){
   $('purchaseNote').hidden=!$('purchaseNote').innerHTML;
   const used=r.byRR&&r.byRR.find(x=>x.inUse);
   $('rrNote').textContent=r.byRR?'Cada caixa mostra também o valor com o teto de 92 % sobre a RR2 e sobre a RR1. '+
-    (!used?'O valor em destaque aplica o teto à remuneração de referência que serviu de base.':used.rr==='RR2'?'Em uso está a RR2, a prática atual do CNP segundo o SPAC, que a contesta em tribunal.':
-      'Em uso está a RR1, a melhor das que serviram de base (DL 187/2007, art. 37.º, n.º 6). O CNP pode aplicar a RR2.'):
+    (used?capInUse(used.rr):'O valor em destaque aplica o teto à remuneração de referência que serviu de base.'):
     sc.RR1&&r.ss.high-r.ss.low<.005?'Nesta data, os valores são iguais com o teto de 92 % sobre a RR1 ou sobre a RR2.':'';
   $('rrNote').hidden=!$('rrNote').textContent;
   $('tilesNote').textContent='Pensão da Segurança Social antes de somar bonificações ou descontar penalizações mensais · '+eur(sc.base,2)+' · RR2 '+eur(sc.RR2,2)+(sc.RR1?' · RR1 '+eur(sc.RR1,2):'')+' · '+sc.rg+' anos do regime geral, dos quais '+sc.pilots+' de piloto. A pensão líquida desconta o IRS adicional da pensão e exclui os outros rendimentos.';
@@ -3496,6 +3511,8 @@ function holdHTML(r){
     '<p class="note">Tabela '+h.table+' de '+HOLD_YEAR+' para o continente (Despacho n.º 233-A/2026). As tabelas mudam todos os anos.'+'</p>';
 }
 // Teto de 92 %: um só aviso, sempre que outra leitura dê uma pensão diferente (com o Anexo 2 o complemento pode absorver a diferença no total).
+const capInUse=rr=>rr==='RR2'?'Em uso está a RR2, a prática atual do CNP segundo o SPAC, que a contesta em tribunal.':
+  'Em uso está a RR1, a melhor das que serviram de base (DL 187/2007, art. 37.º, n.º 6). O CNP pode aplicar a RR2.';
 function ceilingText(r){
   const lowPension=r.ss.low*r.fs,highPension=r.ss.high*r.fs;
   const better=highPension-r.ssPaid>1?' Na leitura mais favorável, com o teto sobre a maior remuneração de referência em qualquer caso, a pensão seria '+eur(highPension,2)+' e o total mensal '+eur(r.totalHigh,2)+' (hipótese, não usada nos cálculos).':'';
@@ -3786,6 +3803,46 @@ function pdfPages(pages,draw,W,H){
     pdf+=i+' 0 obj\n'+objects[i]+'\nendobj\n';
   }
   return pdf+xref+'trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref\n'+pdf.length+'\n%%EOF\n';
+}
+// A folha do SPAC em PDF: um quadro numa só página A4, com as linhas da janela.
+function spacPDF(r){
+  const {date,rows,notes}=spacSheet(r),W=595,H=842,wide=410,left=(W-wide)/2,cols=[wide*.46,wide*.27,wide*.27];
+  const ink='0.075 0.19 0.29',soft='0.21 0.32 0.40',line='0.31 0.41 0.48',fill='0.90 0.95 0.94',size=9.5;
+  const ctx=document.createElement('canvas').getContext('2d'),n=x=>Number(x.toFixed(2));let out='',y=52;
+  const clean=s=>String(s).replace(/\s/g,' ').replace(/′/g,"'");
+  const width=(s,z,bold)=>{ctx.font=(bold?'bold ':'')+z+'px Arial, sans-serif';return ctx.measureText(s).width*1.02;};
+  const write=(s,x,base,w,z,{bold=false,color=ink,center=false}={})=>{
+    const text=clean(s),own=width(text,z,bold),fit=Math.min(1,w/Math.max(1,own));
+    out+='BT /'+(bold?'B':'R')+' '+n(z*fit)+' Tf '+color+' rg '+n(x+(center?(w-own*fit)/2:0))+' '+n(H-base)+' Td <'+pdfHex(text)+'> Tj ET\n';
+  };
+  // As notas partem-se em linhas antes do quadro: a altura das linhas do quadro ajusta-se para caber tudo numa página.
+  const texts=notes.map(note=>{
+    const lines=[''];
+    for(const word of clean(note).split(' ')){const now=lines.at(-1),next=(now?now+' ':'')+word;if(now&&width(next,8,false)>wide)lines.push(word);else lines[lines.length-1]=next;}
+    return lines;
+  });
+  const rh=Math.min(16,(H-40-y-8-6-texts.reduce((sum,lines)=>sum+lines.length*11+2,0))/rows.length);
+  const cell=(s,x,w,opt={})=>{
+    if(opt.fill)out+=fill+' rg '+[x,H-y-rh,w,rh].map(n).join(' ')+' re f\n';
+    out+=line+' RG 0.6 w '+[x,H-y-rh,w,rh].map(n).join(' ')+' re S\n';
+    if(s)write(s,x+5,y+rh/2+3.3,w-10,size,opt);
+  };
+  write(date,left,y,wide,10,{});y+=8;
+  for(const x of rows){
+    if(x.section)cell(x.section,left,wide,{fill:true,bold:true,center:true});
+    else{
+      const [a,b,c]=x.heads||[x.label,x.a,x.b],opt={bold:!!x.heads||x.strong,fill:!!x.heads,center:true};
+      cell(a,left,cols[0]+(b?0:cols[1]),{...opt,center:!!x.heads});
+      if(!b)cell(c,left+cols[0]+cols[1],cols[2],opt);
+      else if(c===undefined)cell(b,left+cols[0],cols[1]+cols[2],opt);
+      else{cell(b,left+cols[0],cols[1],opt);cell(c,left+cols[0]+cols[1],cols[2],opt);}
+    }
+    y+=rh;
+  }
+  y+=6;
+  for(const lines of texts){for(const text of lines){y+=11;write(text,left,y,wide,8,{color:soft});}y+=2;}
+  write(calcStamp(),left,H-26,wide,8,{color:soft});
+  return pdfPages([out],page=>page,W,H);
 }
 const calcStamp=()=>'Simulador de Reforma, versão '+APP_VERSION+' · '+new Date().toLocaleDateString('pt-PT')+' · Estimativa, sem valor oficial.';
 function dropCalcSheet(){$('calcSheet')?.remove();document.body.classList.remove('printCalc');}
@@ -4153,6 +4210,90 @@ function baseText(r){
     (b.slip||y<=Number(S.refYear)?'':factor===1?' Sem aumentos gerais desde '+S.refYear+'.':' Já com os aumentos gerais previstos desde '+S.refYear+' ('+pct(factor-1,2)+' no total).')+
     (r.unknownBase?' Falta o recibo desse mês, por isso é provisória.':'')+(b.slip?'':payOrigin(b,factor));
 }
+const noComplement=r=>!r.covered?'Não entra: o perfil não está abrangido pelo Anexo 2.':S.otherAirline?'Não entra: exerces como piloto noutra companhia depois da reforma.':'Não entra: são precisos 10 anos de antiguidade na companhia.';
+// «Folha SPAC», no Resumo: as linhas da folha de simulação do SPAC, com os valores deste perfil e o teto de 92 % sobre cada remuneração de
+// referência. O ecrã, o PDF e a impressão usam as mesmas linhas. Em cada uma, sem «b» o valor ocupa as duas colunas da direita, e sem «a» o nome ocupa as duas da esquerda.
+function spacSheet(r){
+  const sc=r.ssDetail,money=x=>eur(x,2),rows=[],notes=[],factor=calFactor(S);
+  const row=(label,a,b,strong)=>rows.push({label,a:String(a),b:b===undefined?undefined:String(b),strong:!!strong});
+  const section=label=>rows.push({section:label}),heads=(label,a,b)=>rows.push({heads:[label,a,b]});
+  const year=d=>isDate(d)?d.slice(0,4):'—',span=(a,b)=>a===b?a:a+' a '+b;
+  section('Simulação Pensão de Velhice');
+  row('Data de nascimento',fd(S.birth),undefined,true);
+  row('Piloto desde',year(S.pilotStart),undefined,true);
+  if(r.covered)row('Entrada TAP',year(S.tapStart),undefined,true);
+  row('Idade legal de reforma',monthsText(Math.round(S.ipp*12)));
+  row('Idade pessoal de reforma',monthsText(monthsBetween(D(S.birth),r.ippv)));
+  // O tempo de outros regimes: quando a CGA já conta o serviço militar, o perfil só tem o total dos dois.
+  const other=[],end=isDate(S.milDisp)?year(iso(new Date(+D(S.milDisp)-MS))):'—',mil=isDate(S.milStart),cga=sc.cga-sc.smo;
+  if(sc.smo>0)other.push({type:'SMO',from:S.milStart,to:cga>0&&isDate(S.cgaStart)?year(S.cgaStart):end,years:sc.smo});
+  if(cga>0){const both=!sc.smo&&mil&&S.milStart<S.cgaStart;other.push({type:both?'SMO e CGA':'CGA',from:both?S.milStart:S.cgaStart,to:end,years:cga});}
+  heads('Período','Tipo','Anos');
+  other.forEach(x=>row(span(year(x.from),x.to),x.type,yearsText(x.years)));
+  const early=sc.countedYears.filter(y=>y<=2001),late=sc.countedYears.filter(y=>y>2001);
+  for(const list of [early,late])if(list.length)row(span(String(list[0]),String(list.at(-1))),'SS',list.length);
+  heads('Carreira','','Anos');
+  const bonus=pilotBonus(S);
+  row('Até 2001','',bonus.rg+bonus.other);
+  other.forEach(x=>row(x.type,'',yearsText(x.years)));
+  row('SS','',sc.rg);
+  row('Carreira total','',yearsText(sc.rg+sc.cga),true);
+  row('Anos de piloto','',sc.pilots,true);
+  if(r.covered)row('Anos TAP','',careerParts({...S,pilotStart:S.tapStart,pilotDays:{}},r.workedTo).pilots,true);
+  row('Artigo 5.º',pctText(sc.rate5/100),sc.art5);
+  row('Artigo 6.º',pctText(S.extraBonus/100),sc.art6);
+  row('Carreira com bonificação','',yearsText(sc.total),true);
+  // Uma coluna por remuneração de referência. Se a RR1 não for a maior, é a RR2 que limita nas duas leituras e basta um valor.
+  const two=sc.RR1>sc.RR2,same={compl:r.complemento,ssPaid:r.ssPaid};
+  const cols=two?r.byRR||[{rr:'RR2',...same},{rr:'RR1',...same}]:[{rr:'RR2',...same}];
+  const capped=(b,rr)=>sc.coef>1?Math.max(b,Math.min(b*sc.coef,.92*rr)):b*sc.coef;
+  // As duas leituras podem partir de pensões diferentes (média ponderada ou só P2): usa-se a que dá o valor da coluna.
+  const base=c=>[sc.base,sc.statBase,sc.P2].find(b=>Math.abs(capped(b,sc[c.rr])*factor*r.fs-c.ssPaid)<.01)??sc.base;
+  const each=(label,get,strong)=>row(label,get(cols[0]),two?get(cols[1]):undefined,strong);
+  const heading=label=>two?heads(label,...cols.map(c=>'Com a '+c.rr+(r.byRR&&c.inUse?' (em uso)':''))):section(label);
+  heading('SS-CNP');
+  each('Remuneração de referência (RR)',c=>money(sc[c.rr]));
+  each('Pensão estatutária prevista',c=>money(base(c)));
+  if(r.penalized)each('Redução por antecipação',()=>pctText(1-sc.coef));
+  else each('Majoração pós idade pessoal',()=>pctText(sc.coef-1));
+  each(r.penalized?'Pensão com redução':'Pensão com majoração',c=>money(base(c)*sc.coef));
+  each('Limite (92 % da RR)',c=>r.penalized?'Não se aplica':money(.92*sc[c.rr]));
+  if(Math.abs(factor-1)>1e-9)each('Ajuste pela simulação oficial',()=>'× '+factor.toFixed(4).replace('.',','));
+  if(r.fs!==1)each('Fator de sustentabilidade',()=>'× '+r.fs.toFixed(4).replace('.',','));
+  each('Pensão prevista',c=>money(c.ssPaid),true);
+  if(r.cga)each('Pensão da CGA',()=>money(r.cga));
+  heading('TAP');
+  if(r.eligible){
+    each('Pensão garantida ('+pctText(r.gPct)+' da RB)',()=>money(r.garantida));
+    each('Complemento',c=>money(c.compl),true);
+  }else row('Complemento',noComplement(r));
+  if(r.covered){
+    each('Jubileu ('+mm(r.premioMesesReceber)+(Math.abs(r.premioMesesReceber-1)<.005?' mês)':' meses)'),()=>money(r.premio),true);
+    section('RB');
+    const b=r.baseParts;
+    if(b){row('1001 · Vencimento base',money(b.VB));row('1062 · Anuidades',money(b.VE));row('1091 · Senioridades',money(b.VS));}
+    row('Total',money(r.benefitBase),undefined,true);
+    if(Math.abs(r.benefitBase-r.RB)>.005)row('RB usada no jubileu',money(r.RB));
+  }
+  if(two)notes.push(r.byRR?(cols.find(c=>c.inUse)?capInUse(cols.find(c=>c.inUse).rr):'O teto em uso aplica-se à remuneração de referência que serviu de base.'):'Nesta data, os valores são iguais com o teto de 92 % sobre a RR1 ou sobre a RR2.');
+  else notes.push(sc.RR1?'A RR2 é a maior das duas remunerações de referência: a RR1 não muda nenhum valor.':'Sem RR1 nos dados: a folha mostra só o valor com a RR2.');
+  if(sc.coef>1&&cols.some(c=>base(c)>.92*sc[c.rr]))notes.push('O limite de 92 % não baixa a pensão estatutária: só limita a majoração.');
+  const bought=purchaseText(r);if(bought)notes.push(bought);
+  if(S.art5Age===false&&sc.art5)notes.push('No teu perfil, a idade pessoal não conta os anos do artigo 5.º.');
+  if(r.eligible&&r.penalized)notes.push('Com antecipação, o complemento conta a pensão antes da redução.');
+  if(r.cga&&r.eligible)notes.push('O complemento desconta também a pensão da CGA (Anexo 2, n.º 3.7.1).');
+  if(r.covered)notes.push('RB prevista para a data da reforma. Valores mensais brutos, em 14 pagamentos por ano. O jubileu é um pagamento único, bruto.');
+  else notes.push('Valores mensais brutos, em 14 pagamentos por ano.');
+  notes.push('Feita pelo simulador segundo o modelo de folha do SPAC. Não é um documento do SPAC.');
+  return {date:r.R.toLocaleDateString('pt-PT',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}),rows,notes};
+}
+function spacHTML(r){
+  const {date,rows,notes}=spacSheet(r);
+  return '<p>Reforma em '+esc(date)+'</p><table class="spacSheet"><tbody>'+rows.map(x=>x.section?'<tr class="sec"><th colspan="3">'+esc(x.section)+'</th></tr>':
+    x.heads?'<tr class="sec cols">'+(x.heads[1]?x.heads.map(h=>'<th>'+esc(h)+'</th>').join(''):'<th colspan="2">'+esc(x.heads[0])+'</th><th>'+esc(x.heads[2])+'</th>')+'</tr>':
+    '<tr'+(x.strong?' class="strong"':'')+'><th scope="row"'+(x.a?'':' colspan="2"')+'>'+esc(x.label)+'</th>'+(x.b===undefined?'<td colspan="2">'+esc(x.a)+'</td>':(x.a?'<td>'+esc(x.a)+'</td>':'')+'<td>'+esc(x.b)+'</td>')+'</tr>').join('')+
+    '</tbody></table>'+notes.map(x=>'<p class="note">'+esc(x)+'</p>').join('');
+}
 // «Ver as contas», no Resumo: a pensão, o complemento e o total, do princípio ao fim.
 function calcHTML(r){
   const sc=r.ssDetail,money=x=>eur(x,2),rate=pctText,num=x=>(Math.round(x*100)/100).toLocaleString('pt-PT');
@@ -4166,7 +4307,7 @@ function calcHTML(r){
   const ceiling=ceilingText(r);
   if(ceiling)html+='<p class="flag warn"><b>Ponto discutível.</b> '+ceiling+'</p>';
   html+='<h3>2. Complemento da TAP (Anexo 2, n.º 3.7.1)</h3>';
-  if(!r.eligible)html+='<p>'+(!r.covered?'Não entra: o perfil não está abrangido pelo Anexo 2.':S.otherAirline?'Não entra: exerces como piloto noutra companhia depois da reforma.':'Não entra: são precisos 10 anos de antiguidade na companhia.')+'</p>';
+  if(!r.eligible)html+='<p>'+noComplement(r)+'</p>';
   else{
     const before=r.penalized?sc.base*calFactor(S):r.ss.central,years=S.gPctPerYear/100*(r.nSen+r.nPrime);
     html+='<ol>'+
@@ -5417,7 +5558,7 @@ function resetProfile(){
   closeStatement();closePay();
   $('simStatus').textContent='';$('daysStatus').textContent='';
   queryBadge();buildSetup();refreshStatus();syncInputs();setMsg('');
-  for(const id of ['rrDetail','pensionSteps','calcBody','invResult','pensionMap','pdfStatus','mapSource','resumoTxt','flags','tiles','tilesNote','jubileeChoices','jubileeDetails','presets','chart1','chart2','monthlyBars','awardBars','cmpTable','projTable','projNote','events','ruler','sensTable','calnote']) $(id).replaceChildren();
+  for(const id of ['rrDetail','pensionSteps','calcBody','spacBody','invResult','pensionMap','pdfStatus','mapSource','resumoTxt','flags','tiles','tilesNote','jubileeChoices','jubileeDetails','presets','chart1','chart2','monthlyBars','awardBars','cmpTable','projTable','projNote','events','ruler','sensTable','calnote']) $(id).replaceChildren();
 }
 function download(name,text,type='application/json'){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
 let VIEW='sim',resultPage=0;
@@ -5475,10 +5616,11 @@ $('pickDates').addEventListener('click',()=>{showView('setup');jump('presets');r
 $('showCalc').addEventListener('click',()=>{$('calcStatus').textContent='';$('calcBody').innerHTML=calcHTML(compute(S,S.R));$('calcHelp').showModal();$('calcHelp').scrollTop=0;});
 // A folha das contas existe só durante a impressão, também com Ctrl + P.
 if(typeof window!=='undefined')window.addEventListener('beforeprint',()=>{
-  if(!$('calcHelp').open)return;
+  const spac=$('spacHelp').open;
+  if(!spac&&!$('calcHelp').open)return;
   dropCalcSheet();
   const sheet=document.createElement('div');
-  sheet.id='calcSheet';sheet.innerHTML='<h2>As contas da tua pensão</h2><p class="note">'+calcStamp()+'</p>'+calcHTML(compute(S,S.R));
+  sheet.id='calcSheet';sheet.innerHTML=spac?spacHTML(compute(S,S.R))+'<p class="note">'+calcStamp()+'</p>':'<h2>As contas da tua pensão</h2><p class="note">'+calcStamp()+'</p>'+calcHTML(compute(S,S.R));
   sheet.querySelectorAll('details').forEach(x=>{x.open=true;});
   document.body.append(sheet);document.body.classList.add('printCalc');
 });
@@ -5489,6 +5631,14 @@ $('calcPdf').addEventListener('click',()=>{
     download('Contas-da-pensao-'+S.R+'.pdf',calcPDF(compute(S,S.R)),'application/pdf');
     $('calcStatus').textContent='PDF gerado. Consulta as transferências do navegador.';
   }catch(e){$('calcStatus').textContent='Não foi possível gerar o PDF. '+e.message;}
+});
+$('showSpac').addEventListener('click',()=>{$('spacStatus').textContent='';$('spacBody').innerHTML=spacHTML(compute(S,S.R));$('spacHelp').showModal();$('spacHelp').scrollTop=0;});
+$('spacPrint').addEventListener('click',()=>print());
+$('spacPdf').addEventListener('click',()=>{
+  try{
+    download('Folha-SPAC-'+S.R+'.pdf',spacPDF(compute(S,S.R)),'application/pdf');
+    $('spacStatus').textContent='PDF gerado. Consulta as transferências do navegador.';
+  }catch(e){$('spacStatus').textContent='Não foi possível gerar o PDF. '+e.message;}
 });
 $('invInfo').addEventListener('click',()=>$('invHelp').showModal());
 $('invDate').addEventListener('change',e=>{S.invDate=e.target.value;save();renderDisability();});
