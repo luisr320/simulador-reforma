@@ -1381,7 +1381,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.61.5</footer>
+<footer id="appVersion">Ver. 0.61.7</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2226,7 +2226,7 @@ function requestText(S,who,{sent=[],pick=null,loss=''}={}){
     if(tapCovered(S))keys.push('p100');
     const years=cappedYears(S);
     ask(open,'access','Data de acesso','Qual é a minha idade pessoal de acesso (artigo 20.º, n.º 8, do DL 187/2007) e o primeiro dia para me reformar sem penalização, sem aquisição de tempo.','p1');
-    ask(true,'art5','Bonificação do art. 5.º','Se a minha bonificação do artigo 5.º do DL 156/2009 é de 15 % ou de 10 %'+(open?', e se conta para os anos acima de 40 que baixam essa idade.':'.'),'p2');
+    ask(true,'art5','Bonificação do art. 5.º',open?'Quantos anos me contam para a idade de acesso e, desses, quantos são da bonificação do artigo 5.º do DL 156/2009 (15 % ou 10 %).':'Se a minha bonificação do artigo 5.º do DL 156/2009 é de 15 % ou de 10 %.','p2');
     ask(open||S.extraBonus>0,'art6','Compra de tempo','Se eu adquirir tempo pelo artigo 6.º do DL 156/2009, quantos anos posso adquirir, quanto custa e que efeito tem na idade pessoal e na pensão.');
     ask(service,'service','Serviço militar e CGA','Quantos anos de serviço militar e de CGA juntam à minha carreira, sem sobreposições, e que documentos tenho de entregar.');
     ask(pilotBonus(S).uncertain,'until2001','Anos até 2001','Quantos anos de descontos me contam até 31-12-2001, com todos os regimes.');
@@ -2308,12 +2308,15 @@ function todoList(S,today,waits={}){
   };
   if(!past&&!S.ippvConfirmed){
     const facts=[];
-    if(r){
-      const free={...withPurchase(S,0,D(S.R)),ippvManual:''},on=S.art5Age!==false,a=run({...free,art5Age:on}),b=run({...free,art5Age:!on});
+    // O CNP conta a bonificação do art. 5.º na idade: só há diferença a mostrar a quem a desligou no perfil.
+    if(r&&S.art5Age===false){
+      const free={...withPurchase(S,0,D(S.R)),ippvManual:''},a=run(free),b=run({...free,art5Age:true});
       // Sem a compra ou sem a data escrita no perfil, a base já não é a simulação do ecrã: a linha tem de a mostrar.
       const rebased=a&&(bought||round2(a.total)!==round2(r.total)||round2(a.premio)!==round2(r.premio));
-      if(a&&b)facts.push(...fact((rebased?'se':'Se')+' a bonificação do art. 5.º '+(on?'não contar':'contar')+' para a idade, o primeiro dia sem penalização passa de '+fd(a.ippv)+' para '+fd(b.ippv),a,b)
+      if(a&&b)facts.push(...fact((rebased?'se':'Se')+' a bonificação do art. 5.º contar para a idade, como o CNP faz, o primeiro dia sem penalização passa de '+fd(a.ippv)+' para '+fd(b.ippv),a,b)
         .map(f=>rebased?{...f,base:{t:bought?'Sem tempo comprado':'Com a data estimada pelo simulador',month:round2(a.total),award:round2(a.premio)}}:f));
+    }
+    if(r){
       const used=r.byRR?.find(x=>x.inUse),other=r.byRR?.find(x=>!x.inUse);
       if(used&&other)facts.push(...fact('Se o limite de 92 % for sobre a '+other.rr+', em vez da '+used.rr,{total:used.total,premio:0},{total:other.total,premio:0}));
     }
@@ -2378,7 +2381,7 @@ const requestSafe=text=>text.replace(/^(\s*(?:NIF|NISS|Telefone|Telemóvel|N\.º
 const REQUEST_TASK=/^p(?:[0-8]|10[0-6])$/;
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.61.5';   // atualizada por tools/version.cjs
+const APP_VERSION='0.61.7';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -2731,7 +2734,7 @@ function careerParts(S,R){
   const groups=[],rows=careerRecords(S,R,groups), years=rows.filter(x=>x.counted);
   const rg=years.length, pilots=rows.filter(x=>x.flying).length;
   const C3=years.filter(x=>x.y<=2001).length,C4=rg-C3;
-  // Meio ano arredonda para cima (indicação de revisor externo sobre a prática do CNP; por confirmar).
+  // O CNP arredonda ao ano mais próximo. O meio ano certo sobe (indicação de revisor externo; por confirmar).
   const round=x=>Math.floor(x+0.5);
   const acquired=S.tapOnly&&S.tapStart>S.pilotStart?rows.reduce((sum,row)=>sum+tapDays(S,row,row.y===R.getUTCFullYear()?day360(R):360),0)/360:pilots;
   const rate5=pilotBonus(S).rate;
@@ -4122,7 +4125,7 @@ function flagsFor(r){
   }
   const ceiling=ceilingText(r);if(ceiling)ask('cnp',ceiling);
   if(S.ssSim){const sm=simSummary();if(sm.kind==='warn')flags.push('A simulação da Segurança Social difere do simulador ('+sm.text.replace(/^Diverge · /,'')+'). Abre «Confirmar dados» para ver a conferência e as causas prováveis.');}
-  if(!S.fixedAccess&&!S.ippvManual) ask('cnp','A idade pessoal usa a carreira apurada à data de cada cenário, até aos 65 anos (art. 20.º n.º 8 do DL 187/2007). Confirma com o CNP se a bonificação do art. 5.º conta para esse efeito. Segundo o SPAC, o CNP conta a do art. 5.º e a do art. 6.º, quando requerida.');
+  if(!S.fixedAccess&&!S.ippvManual) ask('cnp','A idade pessoal usa a carreira apurada à data de cada cenário, até aos 65 anos (art. 20.º n.º 8 do DL 187/2007). Confirma a tua data com o CNP.'+(S.extraBonus>0?' O tempo comprado pelo art. 6.º também conta, segundo o SPAC, quando requerido.':''));
   if(r.penalized) ask('cnp','Simulação condicionada à admissão da reforma antecipada pelo CNP. Admite penalização do artigo 36.º, sem prémio. O complemento parte da pensão antes dos cortes. Confirma eventual restituição do tempo adquirido.');
   if(r.earlyAccess&&!r.earlyAccess.ok) ask('cnp','Com 60 anos, a carreira contada é de '+r.earlyAccess.years+' anos. A reforma antecipada do regime atual exige 40 (DL 187/2007, art. 21.º, n.º 2). Confirma com o CNP se podes antecipar e em que regime.'+(()=>{
     const y=r.R.getUTCFullYear(),f=fsFor(S,y);
@@ -5072,7 +5075,7 @@ const SETUP=[
   {k:'ippvCalc',t:'calc',calc:'ippv',l:'Primeiro acesso sem penalização',h:'Uma data indicada por ti substitui a estimativa.'},
   {k:'ippvManual',l:'Primeiro dia sem penalização, se já o conheces',t:'date',h:'Deixa em branco para usar a estimativa. Se preencheres, esta data substitui-a em todos os cálculos.',src:'Confirmação do CNP para o regime dos pilotos.'},
   {k:'ippvConfirmed',l:'O CNP já te confirmou essa data?',t:'bool',h:'Escolhe «Sim» só com a resposta do CNP. Com «Não», o simulador avisa se a data depender de tempo que ainda tens de comprar.'},
-  {k:'art5Age',l:'A bonificação oficiosa do art. 5.º conta para a idade pessoal?',t:'bool',h:'«Sim» reproduz a opinião do SPAC. A simulação da Segurança Social não a conta, porque só a apura no pedido de pensão. Segundo o SPAC, o CNP conta a bonificação do art. 5.º, e a do art. 6.º quando requerida, nos anos acima de 40. A data indicada acima tem prioridade.'},
+  {k:'art5Age',l:'A bonificação oficiosa do art. 5.º conta para a idade pessoal?',t:'bool',h:'Deixa «Sim»: o CNP conta-a nos anos acima de 40. A simulação da Segurança Social não a conta, porque só a apura no pedido de pensão. Segundo o SPAC, a do art. 6.º também conta, quando requerida. A data indicada acima tem prioridade.'},
   {k:'fixedAccess',l:'Usar a primeira data sem penalização (método antigo)?',t:'bool',h:'Mantém «Não». O art. 20.º n.º 8 do DL 187/2007 calcula a idade pessoal com a carreira que tiveres à data do requerimento. «Sim» usa a primeira data em que a idade iguala a idade pessoal calculada com a carreira desse dia. A data indicada acima tem prioridade.'},
   {k:'absentDays',l:'Outros dias de falta (baixas, licenças sem vencimento)',t:'number',step:1,u:'dias',h:'Baixas, licenças sem vencimento e outras faltas ao serviço depois da idade pessoal. Cada 30 dias custam 1 mês de bonificação da Segurança Social, segundo o critério do CNP indicado pelo SPAC (somam-se os dias trabalhados e divide-se por 30). Com o extrato mensal importado, as faltas até ao último mês dele já estão contadas: aqui indicas só as que prevês depois. Sem extrato mensal, indica todas as faltas desde a idade pessoal. Deixa 0 se não esperas faltas.'},
   {k:'art9Rate',lock:2,l:'Bonificação mensal da SS (art. 9.º do DL 156/2009)',t:'number',step:0.05,u:'%',h:'1% por mês.'},
@@ -7125,7 +7128,7 @@ const GLOSSARY=[
   ['Regras dos pilotos',[
     {n:'IPPV',h:'IPPV · Idade pessoal',d:'Idade pessoal de acesso à pensão de velhice. Depende da carreira contributiva.',u:'65 anos, menos 4 meses por cada ano de carreira acima de 40, até ao mínimo de 60. A partir daí não há penalização.',f:'DL 156/2009, art. 4.º; DL 187/2007, art. 20.º, n.º 8',m:'idade pessoal(?: de acesso)?'},
     {n:'bonificacao',s:0,h:'Bonificação',d:'Aumento dado aos pilotos. Usa-se para duas coisas: os anos a mais na carreira (arts. 5.º e 6.º) e a subida de 1 % por mês de trabalho depois da idade pessoal (art. 9.º).',u:'Os anos a mais baixam a idade de acesso. O 1 % por mês sobe a pensão, até ao teto de 92 %.',f:'DL 156/2009, arts. 5.º, 6.º e 9.º',m:'bonificaç(?:ão|ões)'},
-    {n:'extra',s:0,h:'Tempo extra de piloto',d:'Anos que o Estado soma à carreira sem custo: 15 % do tempo como piloto para quem tem 15 anos até 2001, ou 10 % para os restantes inscritos até 1-06-2007.',u:'Baixa a idade pessoal. Falta o CNP confirmar por escrito que conta para essa idade.',f:'DL 156/2009, art. 5.º',m:'tempo extra'},
+    {n:'extra',s:0,h:'Tempo extra de piloto',d:'Anos que o Estado soma à carreira sem custo: 15 % do tempo como piloto para quem tem 15 anos até 2001, ou 10 % para os restantes inscritos até 1-06-2007.',u:'Baixa a idade pessoal: o CNP conta-o nos anos acima de 40.',f:'DL 156/2009, art. 5.º',m:'tempo extra'},
     {n:'compra',s:0,h:'Compra de tempo',d:'Anos a mais que se podem juntar à carreira, pagando as contribuições.',u:'Pode antecipar a idade pessoal. O preço e quem o paga têm de ser confirmados pelo CNP e pela TAP.',f:'DL 156/2009, art. 6.º; Anexo 2, n.º 4',m:'compra de tempo|comprar tempo|tempo comprado'},
     {n:'faltas',s:0,h:'Faltas',d:'Dias sem registo na Segurança Social depois da idade pessoal.',u:'Descontam nos meses de bonificação. Cada mês pede 30 dias.',f:'Critério do CNP segundo o SPAC'},
     {n:'licenca',s:0,h:'Perda de licença',d:'Perda definitiva da licença de voo, por certificação médica aeronáutica.',u:'Dá direito a reforma por invalidez. Vê-se na página «Perda de licença», à parte da reforma normal.',f:'DL 156/2009, art. 3.º',m:'perda d[ae] licença'},
