@@ -1355,7 +1355,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.59.5</footer>
+<footer id="appVersion">Ver. 0.59.6</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2352,7 +2352,7 @@ const requestSafe=text=>text.replace(/^(\s*(?:NIF|NISS|Telefone|Telemóvel|N\.º
 const REQUEST_TASK=/^p(?:[0-8]|10[0-6])$/;
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.59.5';   // atualizada por tools/version.cjs
+const APP_VERSION='0.59.6';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -3416,14 +3416,28 @@ function idNumber(text){
 }
 // Partes do nome de um perfil que aparecem em qualquer frase e não identificam ninguém.
 const NAME_SKIP='da de do das dos e tap a o as os la ao aos em no na nos nas um uma se que com sem por para perfil teste reforma simulacao copia'.split(' ');
-// Apelidos e nomes que também são palavras correntes: só contam com maiúscula, e não quando abrem uma frase («São 200 €»).
+// Apelidos e nomes que também são palavras correntes: só contam quando a posição na frase é a de um nome.
 const NAME_WORDS='sao dias maio marco abril real novo nova maior menor campos vale branco pena passos conta fonte bem'.split(' ');
 function personalHints(text,name=''){
   const bare=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,''),out=[],t=bare(text);
   const parts=bare(name).toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>1&&!/^\d{1,4}$/.test(w)&&!NAME_SKIP.includes(w));
+  const isName=(word,left,right)=>{
+    // left e right são o resto da mesma linha, antes e depois da palavra.
+    if(/\b(?:sou [oa]|nome(?: e)?\s*[:=-]|meu nome e)\s*$/i.test(left))return true;
+    if(!/^[A-Z]/.test(word))return false;
+    if(/\b(?:sou|chamo-me|comandante|cmdt|cte|copiloto|piloto|colega|sra?|dra?|eng)\.?\s*$/i.test(left))return true;
+    // Sozinha no fim da linha, depois de uma pausa: é uma assinatura. Com mais texto a seguir, abre uma frase ou é um título («Março: 200 €»).
+    const opens=/(?:^|[.!?:;«"“(•*)–—-])\s*$/.test(left);
+    if((opens||/,\s*$/.test(left))&&!/[A-Za-z0-9:]/.test(right))return true;
+    // Num texto em maiúsculas a maiúscula não diz nada: só conta ao lado de outra parte do nome.
+    const near=[(left.match(/[A-Za-z]+/g)||[]).at(-1),(right.match(/[A-Za-z]+/)||[])[0]];
+    if(word===word.toUpperCase()&&!near.some(x=>/[a-z]/.test(x||'')))
+      return [left.match(/([A-Za-z0-9]+) +$/),right.match(/^ +([A-Za-z0-9]+)/)].some(x=>x&&parts.includes(x[1].toLowerCase()));
+    return !opens;
+  };
   if([...t.matchAll(/[A-Za-z0-9]+/g)].some(m=>{
-    const w=m[0].toLowerCase(),opens=/(?:^|[.!?:;\n«"(-])\s*$/.test(t.slice(0,m.index))&&/^[^\S\n]+[a-z0-9]/.test(t.slice(m.index+w.length));
-    return parts.includes(w)&&(!NAME_WORDS.includes(w)||/^[A-Z]/.test(m[0])&&!opens);
+    const w=m[0].toLowerCase(),end=m.index+w.length;
+    return parts.includes(w)&&(!NAME_WORDS.includes(w)||isName(m[0],t.slice(t.lastIndexOf('\n',m.index)+1,m.index),t.slice(end).split('\n',1)[0]));
   }))out.push('o teu nome');
   if(/\S@\S+\.\S/.test(text))out.push('um email');
   if(idNumber(text))out.push('um número que pode ser o NIF, o NISS ou o telefone');
