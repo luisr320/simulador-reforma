@@ -592,9 +592,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 @media(min-width:1100px){#profileBar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}#openGuide{grid-column:2;grid-row:1}#profileActions{grid-column:3}}
 @media(max-width:850px){#profileBar{grid-template-columns:minmax(0,1fr)}#profileInfo,#profileActions,#openGuide{grid-column:1;grid-row:auto}#openGuide{order:3}}
 #draftBar{flex:1 1 100%;width:100%;margin:0;padding:10px 14px;border-radius:10px;background:var(--warnbg);color:var(--ink);border:1px solid var(--warn);display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-#problemBar{flex:1 1 100%;width:100%;margin:0;padding:8px 14px;border-radius:10px;background:var(--infobg);color:var(--ink);border:1px solid var(--line);display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-#problemBarText{overflow-wrap:anywhere}
-:is(#draftBar,#updateBar,#problemBar)[hidden]{display:none}
+#draftBar[hidden],#updateBar[hidden]{display:none}
 #updateBar{flex:1 1 100%;width:100%;margin:0;padding:10px 14px;border-radius:10px;background:#ffd84d;color:#000;border:1px solid #8a6d00;font-weight:600;display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 #updateText{flex:1 1 380px}
 #updateBar button{background:#fff;color:#000;border:1px solid #000}
@@ -677,24 +675,24 @@ html:root[data-theme=dark]{
 .titleKeys{flex:none;display:flex;gap:10px}
 :is(#showCalc,#showSpac,#showIntro,#pickDates){flex:none;font-size:13px;line-height:normal;text-align:center;text-decoration:none;color:var(--ink)}
 @media(max-width:620px){.titleKeys{flex-direction:column}}
-:is(#reply,#request,#problem,#problemRead){box-sizing:border-box;width:min(720px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border-radius:16px;padding:22px}
-:is(#reply,#request,#problem,#problemRead)::backdrop{background:rgba(0,0,0,.58)}
-:is(#reply,#request,#problem,#problemRead) .row{justify-content:space-between}
-:is(#reply,#request,#problem,#problemRead) :is(h2,h3){margin:0}
-:is(#reply,#request,#problem,#problemRead) h2:focus{outline:none}
-:is(#reply,#request,#problem,#problemRead) h3{font-size:16px;margin-top:20px}
-:is(#reply,#request,#problem,#problemRead) button{font-size:14px}
-:is(#reply,#request,#problem,#problemRead) .ask{margin:14px 0}
-:is(#reply,#request,#problem,#problemRead) .ask label{display:block;font-weight:600;margin-bottom:5px}
-:is(#reply,#request,#problem,#problemRead) .ask small{display:block;margin-top:5px;color:var(--ink2);font-size:13px;line-height:1.45}
-:is(#reply,#request,#problem,#problemRead) .ask :is(select,input,textarea){display:block;width:100%;max-width:100%;box-sizing:border-box}
-:is(#reply,#request,#problem,#problemRead) .askInput{display:flex;align-items:center;gap:8px}
-:is(#reply,#request,#problem,#problemRead) .askInput span{color:var(--ink2);flex:none}
+:is(#reply,#request){box-sizing:border-box;width:min(720px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border-radius:16px;padding:22px}
+:is(#reply,#request)::backdrop{background:rgba(0,0,0,.58)}
+:is(#reply,#request) .row{justify-content:space-between}
+:is(#reply,#request) :is(h2,h3){margin:0}
+:is(#reply,#request) h2:focus{outline:none}
+:is(#reply,#request) h3{font-size:16px;margin-top:20px}
+:is(#reply,#request) button{font-size:14px}
+:is(#reply,#request) .ask{margin:14px 0}
+:is(#reply,#request) .ask label{display:block;font-weight:600;margin-bottom:5px}
+:is(#reply,#request) .ask small{display:block;margin-top:5px;color:var(--ink2);font-size:13px;line-height:1.45}
+:is(#reply,#request) .ask :is(select,input,textarea){display:block;width:100%;max-width:100%;box-sizing:border-box}
+:is(#reply,#request) .askInput{display:flex;align-items:center;gap:8px}
+:is(#reply,#request) .askInput span{color:var(--ink2);flex:none}
 #replyRequest{margin-top:8px;padding:10px 12px;border-left:3px solid var(--mint);border-radius:0 10px 10px 0;background:var(--soft);font-size:14px;overflow-wrap:anywhere}
 #replyRequest summary{cursor:pointer;color:var(--mint);margin-top:6px}
 #replyRequest .sentText{white-space:pre-wrap;max-height:220px;overflow:auto;margin:6px 0 0}
-:is(#reply,#request,#problem,#problemRead) .askWait{display:block;margin:14px 0}
-:is(#reply,#request,#problem,#problemRead) textarea{font:inherit;line-height:1.45;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+:is(#reply,#request) .askWait{display:block;margin:14px 0}
+:is(#reply,#request) textarea{font:inherit;line-height:1.45;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
 .replyTable{width:100%;font-variant-numeric:tabular-nums}
 .replyTable :is(th,td){white-space:normal;vertical-align:top}
 .replyTable :is(tbody th){font-weight:400;text-align:left}
@@ -710,21 +708,12 @@ html:root[data-theme=dark]{
 #checklist h4{margin:20px 0 0}
 #checklist ul{margin:8px 0;padding-left:22px}
 #request .flag{margin:12px 0}
-:is(#problem,#problemRead) .flag{margin:12px 0}
-.problemLine{margin:18px 0 6px;text-align:center;color:var(--ink2);font-size:14px}
-@media print{.problemLine{display:none}}
-#problemMail{color:var(--accent);font-weight:600;overflow-wrap:anywhere}
-#problem .problemCheck{display:flex;gap:9px;align-items:flex-start;margin:14px 0}
-#problem .problemCheck input{flex:none;margin-top:4px}
-#problemPreview{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin:8px 0;padding:10px;border-radius:10px;background:var(--soft);font-size:12px}
-#problemRead dt{font-weight:650;margin-top:12px}
-#problemRead dd{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 #requestPicks{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:12px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 14px}
 #requestPicks label{display:block;margin:0;font-size:14px}
 #requestPicks small{color:var(--ink2);display:inline-block}
 #requestMissing:empty{display:none}
 #request #requestCount.over{color:var(--bad,#b3261e);font-weight:700}
-@media(max-width:540px){:is(#reply,#request,#problem,#problemRead){padding:14px}:is(#reply,#request,#problem,#problemRead) :is(input,textarea,select){font-size:16px}:is(#reply,#request,#problem,#problemRead) button{margin:5px 0}.replyKeys button{width:100%}.replyTable{font-size:13px}.replyTable :is(th,td){padding:6px 4px}}
+@media(max-width:540px){:is(#reply,#request){padding:14px}:is(#reply,#request) :is(input,textarea,select){font-size:16px}:is(#reply,#request) button{margin:5px 0}.replyKeys button{width:100%}.replyTable{font-size:13px}.replyTable :is(th,td){padding:6px 4px}}
 #rrNote{margin:14px 0}
 .byRR{display:grid;gap:4px;margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:13px}
 .byRR div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
@@ -925,7 +914,6 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
     <input type="file" id="fileImport" accept=".json,application/json" hidden>
   </div>
 <div id="draftBar" role="status" hidden><span id="draftText"></span><span class="draftActions"><button id="draftSave" class="on">Salvar</button><button id="draftDiscard">Descartar</button></span></div>
-<div id="problemBar" hidden><span id="problemBarText"></span><span class="draftActions"><button id="problemAgain" type="button" aria-haspopup="dialog">Ver a descrição</button></span></div>
 <div id="updateBar" role="status" hidden><span id="updateText"></span><span class="draftActions"><button id="updateNow" class="on">Atualizar agora</button><button id="updateLater">Mais tarde</button></span></div>
 </header>
 <main id="viewSim">
@@ -1047,7 +1035,6 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
 <div class="actions" id="resultActions"><button id="resultPrev"></button><button id="resultNext" class="on"></button></div>
 </div>
 </div>
-<p class="problemLine">Encontraste um erro? <button type="button" class="askLink" data-problem-open aria-haspopup="dialog">Comunicar um problema</button></p>
 </main>
 <main id="viewSetup" hidden>
 <aside class="rail panel">
@@ -1118,7 +1105,6 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   </div>
   <div id="setupBody"></div>
   <div id="setupStatus" class="stack"></div>
-  <p class="problemLine">Encontraste um erro? <button type="button" class="askLink" data-problem-open aria-haspopup="dialog">Comunicar um problema</button></p>
 </div>
 <div class="dock"><div class="dockInner">
   <div id="setupLive" aria-live="polite"></div><div class="actions"><button id="stepPrev">← Anterior</button><button id="btnToSim" class="on">Ver simulação →</button></div>
@@ -1126,7 +1112,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
 </main>
 
 <dialog id="guide" aria-labelledby="guideTitle">
-  <div class="row"><h2 id="guideTitle">Guia de utilização</h2><span class="guideActions"><a id="calcSources" href="https://luisr320.github.io/simulador-reforma/calculos.html" target="_blank" rel="noopener">Ver a origem dos cálculos</a><button type="button" data-problem-open aria-haspopup="dialog">Comunicar um problema</button><button id="openGlossary" type="button" aria-haspopup="dialog" aria-controls="glossary">Glossário</button><form method="dialog"><button autofocus>Fechar</button></form></span></div>
+  <div class="row"><h2 id="guideTitle">Guia de utilização</h2><span class="guideActions"><a id="calcSources" href="https://luisr320.github.io/simulador-reforma/calculos.html" target="_blank" rel="noopener">Ver a origem dos cálculos</a><button id="openGlossary" type="button" aria-haspopup="dialog" aria-controls="glossary">Glossário</button><form method="dialog"><button autofocus>Fechar</button></form></span></div>
   <p class="lead">Estima a pensão da Segurança Social e os benefícios do Anexo 2 do acordo TAP/SPAC para pilotos. Serve para planear. Os valores são estimativas e os teus dados não saem do teu computador.</p>
   <div class="save">
     <h3>Guardar a informação</h3>
@@ -1309,28 +1295,6 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <label class="btn">Escolher ficheiro<input type="file" id="changeFile" accept=".json,application/json" hidden></label> <button id="changeBack" type="button" hidden>Voltar à última gravação</button>
   <p id="changeStatus" class="note" role="status"></p>
 </dialog>
-<dialog id="problem" aria-labelledby="problemTitle">
-  <div class="row"><h2 id="problemTitle" tabindex="-1">Comunicar um problema</h2><button id="problemClose" type="button">Fechar</button></div>
-  <p>Cria um ficheiro com a tua descrição e os números precisos para repetir a conta. Tu envias esse ficheiro por email para <a id="problemMail" href="mailto:luisr320@gmail.com?subject=Problema%20no%20simulador%20de%20reforma" target="_blank" rel="noopener">luisr320@gmail.com</a>. O simulador não envia nada.</p>
-  <form id="problemForm" novalidate>
-  <div class="ask"><label for="problemArea">Onde está o problema?</label><select id="problemArea"></select></div>
-  <div class="ask"><label for="problemShows">O que está errado?</label><textarea id="problemShows" rows="4" maxlength="2000" aria-describedby="problemTip"></textarea><small id="problemTip">Diz que valor ou texto vês e o que fizeste antes. Não escrevas o teu nome, NISS, NIF nem número de piloto.</small></div>
-  <div class="ask"><label for="problemExpected">O que esperavas ver? (opcional)</label><textarea id="problemExpected" rows="3" maxlength="2000" aria-describedby="problemTip2"></textarea><small id="problemTip2">Se sabes o valor certo, diz de onde vem: carta do CNP, recibo, resposta da TAP.</small></div>
-  <label class="problemCheck"><input type="checkbox" id="problemIrs"><span>Incluir os dados do IRS, com os rendimentos do cônjuge e os outros rendimentos. Só é preciso se o problema for no valor líquido.</span></label>
-  <p id="problemIrsNote" class="note"></p>
-  <h3>O que vai no ficheiro</h3>
-  <p><b>Vai:</b> a tua descrição, as datas de nascimento, descontos, admissão e reforma, os dias e os salários de cada ano, o vencimento, as faltas ao serviço, o serviço militar, a pensão da CGA, o resgate do prémio, as outras respostas que entram nas contas e os valores que elas dão. Vão também a versão do simulador, o navegador e o tamanho do ecrã.</p>
-  <p><b>Não vai:</b> o nome, a função, as mensagens das diligências, a cronologia, as etiquetas das datas nem as notas. Se o problema for em Diligências, explica-o na descrição.</p>
-  <p class="flag warn">Mesmo sem nome, as datas e os salários podem identificar-te dentro da TAP. Se juntares um PDF ou uma imagem, confirma que não mostram o nome nem o NISS.</p>
-  <details><summary>Ver tudo o que segue</summary><pre id="problemPreview" tabindex="0"></pre></details>
-  <button type="submit" id="problemSave" class="on">Criar ficheiro</button>
-  <p id="problemStatus" role="status"></p>
-  </form>
-</dialog>
-<dialog id="problemRead" aria-labelledby="problemReadTitle">
-  <div class="row"><h2 id="problemReadTitle" tabindex="-1">Problema comunicado</h2><form method="dialog"><button>Fechar</button></form></div>
-  <div id="problemReadBody"></div>
-</dialog>
 <dialog id="spacHelp" aria-labelledby="spacTitle">
   <div class="row"><h2 id="spacTitle">Folha SPAC</h2><form method="dialog" class="calcKeys"><button id="spacPrint" type="button">Imprimir</button><button id="spacPdf" type="button">Guardar PDF</button><button autofocus>Fechar</button></form></div>
   <p id="spacStatus" class="note" role="status"></p>
@@ -1355,7 +1319,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.59.6</footer>
+<footer id="appVersion">Ver. 0.60.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2352,7 +2316,7 @@ const requestSafe=text=>text.replace(/^(\s*(?:NIF|NISS|Telefone|Telemóvel|N\.º
 const REQUEST_TASK=/^p(?:[0-8]|10[0-6])$/;
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.59.6';   // atualizada por tools/version.cjs
+const APP_VERSION='0.60.0';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -3359,90 +3323,6 @@ function explainChanges(from,to,seen=null){
   joint.access=dates.some(d=>d!==after.access)||(all.access&&!dates.length)?[null,after.access]:null;
   return {before,after,causes,diff:shotDiff(before,after),joint,version};
 }
-// «Comunicar um problema»: o que vai no ficheiro é escolhido campo a campo. Um campo novo do perfil tem de entrar aqui ou em CHANGE_GROUPS.
-const REPORT_EXTRA=['invDate','invType','stepsSeen','presets'];
-const REPORT_IRS=['quociente','spouseWork','spousePension','taxCredits','muniRate','other','holdTable','holdDeps'];
-const REPORT_OUT=['name','role','faEvidence','queries','done','events','spacContact','bonus',...LEGAL_KEYS,...AGREEMENT_KEYS];
-const REPORT_KEYS=[...CHANGE_GROUPS.flatMap(g=>g[2]),...REPORT_EXTRA].filter(k=>!REPORT_OUT.includes(k));
-// Dos textos só passam datas, meses, anos e as opções conhecidas: qualquer outro texto fica em branco.
-const REPORT_WORDS=['unknown','yes','no','paid','waived','rel','abs','map','career','off','cop','cmd','sen','cga','cnp','tap','all','single','two','sole','none'];
-const reportText=x=>/^\d{4}(?:-\d{2}(?:-\d{2})?|–\d{4})?$/.test(x)||REPORT_WORDS.includes(x)?x:'';
-const reportValue=v=>typeof v==='string'?reportText(v):Array.isArray(v)?v.map(reportValue):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).filter(([k])=>k.length<30).map(([k,x])=>[k,reportValue(x)])):v;
-// O perfil sem nome nem textos escritos pela pessoa. Todos os campos continuam lá, com o valor em branco nos que não vão: assim o ficheiro abre como um perfil.
-function reportState(S,irs=false){
-  const s=blankState();
-  for(const k of REPORT_KEYS){
-    if(!irs&&REPORT_IRS.includes(k))continue;
-    const v=k==='presets'?S.presets.map(p=>({d:p.d,l:''})):S[k];
-    s[k]=typeof v==='string'?reportText(v)||s[k]:JSON.parse(JSON.stringify(reportValue(v)));
-  }
-  return s;
-}
-// A descrição que vem num ficheiro recebido. O texto é de outra pessoa: só passam textos curtos, e o ecrã mostra-os sem os interpretar.
-function cleanProblem(x){
-  if(!x||typeof x!=='object'||Array.isArray(x))return null;
-  const text=(v,max)=>typeof v==='string'?v.slice(0,max).trim():'';
-  const p={area:text(x.area,80),shows:text(x.shows,2000),expected:text(x.expected,2000),irs:x.irs===true,browser:text(x.browser,300),screen:text(x.screen,40),
-    errors:(Array.isArray(x.errors)?x.errors:[]).slice(0,3).map(e=>text(e,220)).filter(Boolean)};
-  return p.shows?p:null;
-}
-// O que parece identificar a pessoa num texto: email, o nome do perfil ou um número com o tamanho do NIF ou do NISS.
-// O número pode vir em quaisquer grupos («234 567 890») e ter outro ao lado: procura-se em todos os grupos seguidos. Na dúvida avisa: um aviso a mais custa um clique.
-function idNumber(text){
-  // Datas, meses e períodos saem primeiro, exceto quando o mesmo separador os liga a mais algarismos («11 12 2012 345» pode ser um NISS).
-  const drop=(t,re)=>t.replace(re,(m,...r)=>{
-    const at=r.find(x=>typeof x==='number'),sep=m.match(/\D/)[0],before=t.slice(0,at),after=t.slice(at+m.length);
-    return (/\d/.test(before.at(-2)||'')&&before.at(-1)===sep)||(after[0]===sep&&/\d/.test(after[1]||''))?m:'|';
-  });
-  const D='(?:0?[1-9]|[12]\\d|3[01])',M='(?:0?[1-9]|1[0-2])',Y='(?:19|20)\\d\\d';
-  let plain=text.replace(/[\u00a0\u202f]/g,' ');
-  for(const re of [`\\b${D}([/. -])${M}\\1${Y}\\b|\\b${Y}([/. -])${M}\\2${D}\\b`,`\\b${M}[/.-]${Y}\\b|\\b${Y}[/.-]${M}\\b`,`\\b${Y}[/-]${Y}\\b`])plain=drop(plain,new RegExp(re,'g'));
-  // Uma sequência que se lê toda como anos e valores não é um número de pessoa. Um valor que começa por três algarismos só conta com «€», cêntimos ou num intervalo.
-  // Lê-se da esquerda para a direita, guardando os sítios onde uma parte pode acabar: um texto comprido não demora mais.
-  const amount='\\d{1,3}[ .]\\d{3}',units=[Y,`${amount}-${amount}`,'\\d([ .])\\d{3}\\1\\d{3}','\\d{1,2}[ .]\\d{3}',`${amount}(?=€)`].map(u=>new RegExp(u,'y')),gap=/(?!\.\d)[ .-]{1,2}(?=\d)|€?$/y;
-  const known=run=>{
-    const ends=new Set([0]);
-    for(const at of ends)for(const u of units){
-      u.lastIndex=at;if(at===run.length||!u.test(run))continue;
-      gap.lastIndex=u.lastIndex;if(gap.test(run))ends.add(gap.lastIndex);
-    }
-    return ends.has(run.length);
-  };
-  return [...plain.matchAll(/\d+(?:[ .-]{1,2}\d+)*/g)].some(m=>{
-    if(known(m[0]+(/^(?:,\d\d?\b|\s*(?:€|eur))/i.test(plain.slice(m.index+m[0].length,m.index+m[0].length+12))?'€':'')))return false;
-    const parts=m[0].split(/\D+/);
-    return parts.some((_,i)=>{let n='';for(const p of parts.slice(i)){n+=p;if(/^(?:(?:(?:00)?351)?\d{9}|\d{11})$/.test(n))return true;if(n.length>14)return false;}return false;});
-  });
-}
-// Partes do nome de um perfil que aparecem em qualquer frase e não identificam ninguém.
-const NAME_SKIP='da de do das dos e tap a o as os la ao aos em no na nos nas um uma se que com sem por para perfil teste reforma simulacao copia'.split(' ');
-// Apelidos e nomes que também são palavras correntes: só contam quando a posição na frase é a de um nome.
-const NAME_WORDS='sao dias maio marco abril real novo nova maior menor campos vale branco pena passos conta fonte bem'.split(' ');
-function personalHints(text,name=''){
-  const bare=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,''),out=[],t=bare(text);
-  const parts=bare(name).toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>1&&!/^\d{1,4}$/.test(w)&&!NAME_SKIP.includes(w));
-  const isName=(word,left,right)=>{
-    // left e right são o resto da mesma linha, antes e depois da palavra.
-    if(/\b(?:sou [oa]|nome(?: e)?\s*[:=-]|meu nome e)\s*$/i.test(left))return true;
-    if(!/^[A-Z]/.test(word))return false;
-    if(/\b(?:sou|chamo-me|comandante|cmdt|cte|copiloto|piloto|colega|sra?|dra?|eng)\.?\s*$/i.test(left))return true;
-    // Sozinha no fim da linha, depois de uma pausa: é uma assinatura. Com mais texto a seguir, abre uma frase ou é um título («Março: 200 €»).
-    const opens=/(?:^|[.!?:;«"“(•*)–—-])\s*$/.test(left);
-    if((opens||/,\s*$/.test(left))&&!/[A-Za-z0-9:]/.test(right))return true;
-    // Num texto em maiúsculas a maiúscula não diz nada: só conta ao lado de outra parte do nome.
-    const near=[(left.match(/[A-Za-z]+/g)||[]).at(-1),(right.match(/[A-Za-z]+/)||[])[0]];
-    if(word===word.toUpperCase()&&!near.some(x=>/[a-z]/.test(x||'')))
-      return [left.match(/([A-Za-z0-9]+) +$/),right.match(/^ +([A-Za-z0-9]+)/)].some(x=>x&&parts.includes(x[1].toLowerCase()));
-    return !opens;
-  };
-  if([...t.matchAll(/[A-Za-z0-9]+/g)].some(m=>{
-    const w=m[0].toLowerCase(),end=m.index+w.length;
-    return parts.includes(w)&&(!NAME_WORDS.includes(w)||isName(m[0],t.slice(t.lastIndexOf('\n',m.index)+1,m.index),t.slice(end).split('\n',1)[0]));
-  }))out.push('o teu nome');
-  if(/\S@\S+\.\S/.test(text))out.push('um email');
-  if(idNumber(text))out.push('um número que pode ser o NIF, o NISS ou o telefone');
-  return out;
-}
 // ==ENGINE-END==
 // ============ UI ============
 const $ = id => document.getElementById(id);
@@ -3458,15 +3338,6 @@ let S=blankState(),fileHandle=null,fileName='',dirty=false,rev=0,savedAt='',stor
 let pendingHandle=null,fileId='',fileHash='',handleReady,savedKey='',spinTimer;
 // A última gravação e a anterior, com os valores que mostravam: servem para explicar porque mudaram os números.
 let savedBase=null,previousBase=null;
-// O problema comunicado que está aberto: a descrição, a versão e os valores que a pessoa via. Fica no rascunho, nunca no perfil.
-let received=null;
-// Os últimos erros da página, para «Comunicar um problema». Sem endereços: num ficheiro aberto do disco, têm o nome do utilizador do computador.
-const pageErrors=[];
-if(typeof window!=='undefined'&&window.addEventListener){
-  const note=(message,line)=>{pageErrors.push(String(message||'Erro').replace(/\b(?:file|https?|blob):\S+/g,'').slice(0,180)+(line?' (linha '+line+')':''));if(pageErrors.length>3)pageErrors.shift();};
-  window.addEventListener('error',e=>note(e.message,e.lineno));
-  window.addEventListener('unhandledrejection',e=>note(e.reason?.message||e.reason));
-}
 const profileSlug=s=>(s.name||'novo').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'novo';
 const hasData=()=>exportProfile(S)!==exportProfile(blankState());
 const JSON_TYPES=[{description:'Perfil do simulador',accept:{'application/json':['.json']}}];
@@ -3477,8 +3348,8 @@ function clearDraft(){try{localStorage.removeItem(DRAFT_KEY);}catch(e){}}
 function cacheDraft(){
   try{
     const text=exportProfile(S);
-    if(!fileId&&!received&&text===exportProfile(blankState())){clearDraft();draftOk=true;return;}
-    const draft={v:1,tab:TAB,fileName,savedAt:new Date().toISOString(),dirty,fileId,fileHash,savedKey,state:text,...(received?{received}:{})};
+    if(!fileId&&text===exportProfile(blankState())){clearDraft();draftOk=true;return;}
+    const draft={v:1,tab:TAB,fileName,savedAt:new Date().toISOString(),dirty,fileId,fileHash,savedKey,state:text};
     // Sem espaço para tudo, ficam só os dados do perfil.
     try{localStorage.setItem(DRAFT_KEY,JSON.stringify({...draft,savedBase,previousBase}));}catch(e){localStorage.setItem(DRAFT_KEY,JSON.stringify(draft));}
     draftOk=true;
@@ -3525,7 +3396,7 @@ function fileText(s){
 function fileBase(text){
   const o=JSON.parse(text),by=typeof o.appVersion==='string'?o.appVersion:'',x=o.results;
   const own=!!by&&!!x&&typeof x==='object'&&x.of===fingerprint(JSON.stringify(o.state))&&['net','total','ss','tap','cga','award'].every(k=>Number.isFinite(x[k]))&&(x.hand===null||Number.isFinite(x.hand))&&[x.R,x.access].every(d=>typeof d==='string'&&isDate(d));
-  return {text:JSON.stringify({...o,results:undefined,problem:undefined}),saved:typeof o.saved==='string'&&isDate(o.saved)?o.saved:'',by,version:own?by:APP_VERSION,
+  return {text:JSON.stringify({...o,results:undefined}),saved:typeof o.saved==='string'&&isDate(o.saved)?o.saved:'',by,version:own?by:APP_VERSION,
     shot:own?Object.fromEntries(['R','net','total','ss','tap','cga','award','hand','access'].map(k=>[k,x[k]])):profileShot(importProfile(text))};
 }
 function keepBase(text){
@@ -3579,8 +3450,6 @@ function describeProfile(){
   else text=fileName?'':'Perfil novo. Ainda não está guardado num ficheiro.';
   status.dataset.state=state;status.textContent=text;
   $('saveProfile').classList?.toggle('changed',dirty&&hasData());
-  $('problemBar').hidden=!received;
-  if(received)$('problemBarText').textContent='Problema comunicado: «'+received.problem.shows.slice(0,90)+(received.problem.shows.length>90?'…':'')+'»';
   // Uma alteração nova interrompe a animação da gravação anterior.
   if(dirty&&!writing)$('saveProfile').classList?.remove('saving');
   // Com um ficheiro conhecido basta o botão amarelo; a faixa fica para os dados que não têm ficheiro.
@@ -3627,7 +3496,7 @@ function save(){
 function flushProfile(){if(savingTimer)save();}
 function adopt(state,handle,name,hash='',writable=true,text=''){
   clearTimeout(savingTimer);savingTimer=null;
-  received=null;S=state;savedKey=contentKey(S);savedBase=fileBase(text||fileText(S));previousBase=null;fileHandle=writable?handle:null;pendingHandle=writable?null:handle;fileId=handle?newFileId():'';fileHash=hash;fileName=name;dirty=false;rev++;savedAt='';storageError='';recovered=false;otherWindow=false;cacheDraft();rememberHandle(handle);
+  S=state;savedKey=contentKey(S);savedBase=fileBase(text||fileText(S));previousBase=null;fileHandle=writable?handle:null;pendingHandle=writable?null:handle;fileId=handle?newFileId():'';fileHash=hash;fileName=name;dirty=false;rev++;savedAt='';storageError='';recovered=false;otherWindow=false;cacheDraft();rememberHandle(handle);
 }
 // Estado em que o utilizador escolheu continuar sem guardar; se nada mudar entretanto, não se volta a perguntar.
 let discardedRev=-1,afterUnsaved=null;
@@ -3645,16 +3514,6 @@ function loadFromText(text,name,handle,writable=true){
      !confirm('Este perfil foi gravado pela versão '+(info.appVersion||'mais recente')+' do simulador, mais recente do que esta ('+APP_VERSION+'). Se o abrires e o alterares aqui, podes perder dados. Atualiza a página antes. Queres abrir mesmo assim?'))return;
   let loaded;
   try{loaded=importProfile(text);}catch(e){alert(e.message);return;}
-  // Um problema comunicado abre sem ligação ao ficheiro: «Salvar» não pode escrever por cima da descrição.
-  const problem=cleanProblem(JSON.parse(text).problem);
-  if(problem){
-    let open=true;
-    // Se a conta der erro com estes dados, a página não se desenha toda, mas a descrição tem de aparecer.
-    try{open=switchProfile(()=>{adopt(loaded,null,'','',true,text);const b=savedBase;received={problem,by:b.by,known:!!b.by&&b.version===b.by,shot:b.shot,key:contentKey(S)};cacheDraft();});}catch(e){}
-    describeProfile();
-    if(open)showProblem();
-    return;
-  }
   switchProfile(()=>adopt(loaded,handle,name,handle?fingerprint(text):'',writable,text));
 }
 async function openProfileFile(){
@@ -3791,8 +3650,6 @@ if(typeof window!=='undefined'){
       S=importProfile(d.state);fileName=d.fileName||'';dirty=d.dirty!==false;recovered=dirty;savedAt='';fileId=d.fileId||'';fileHash=d.fileHash||'';savedKey=dirty?d.savedKey||'':contentKey(S);
       const kept=b=>b&&typeof b.text==='string'&&typeof b.version==='string'?b:null;
       savedBase=kept(d.savedBase)||(dirty?null:fileBase(fileText(S)));previousBase=kept(d.previousBase);
-      const problem=cleanProblem(d.received?.problem);
-      if(problem)received={problem,by:String(d.received.by||''),known:d.received.known===true,key:String(d.received.key||''),shot:d.received.shot&&typeof d.received.shot==='object'?d.received.shot:null};
       $('draftText').textContent='Recuperei as alterações'+(S.name.trim()?' de «'+S.name.trim()+'»':'')+' que ainda não estavam guardadas'+(fileName?' no ficheiro «'+fileName+'»':' num ficheiro')+' (rascunho de '+new Date(d.savedAt).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'})+'). Carrega em «Salvar» para as gravar.';
     }
   }catch(e){clearDraft();}
@@ -6153,8 +6010,7 @@ function resetProfile(){
   step=6;seen.clear();(S.stepsSeen||[]).forEach(i=>seen.add(i));clearTimeout(previewTimer);
   closeStatement();closePay();
   $('simStatus').textContent='';$('daysStatus').textContent='';
-  requestLoss='';for(const id of ['problemShows','problemExpected'])$(id).value='';$('problemIrs').checked=false;$('problemStatus').textContent='';
-  queryBadge();buildSetup();refreshStatus();syncInputs();setMsg('');
+  requestLoss='';queryBadge();buildSetup();refreshStatus();syncInputs();setMsg('');
   for(const id of ['rrDetail','pensionSteps','calcBody','spacBody','invResult','pensionMap','pdfStatus','mapSource','resumoTxt','flags','tiles','tilesNote','jubileeChoices','jubileeDetails','presets','chart1','chart2','monthlyBars','awardBars','cmpTable','projTable','projNote','events','ruler','sensTable','calnote']) $(id).replaceChildren();
 }
 function download(name,text,type='application/json'){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); }
@@ -6333,62 +6189,6 @@ $('changeFile').addEventListener('change',async e=>{
     $('changeStatus').textContent='';$('changeBack').hidden=false;$('changeHelp').scrollTop=0;$('changeTitle').focus();
   }catch(err){$('changeStatus').textContent='Não foi possível comparar. O ficheiro não é um perfil do simulador.';}
 });
-// ---- comunicar um problema ----
-let problemAsked='';
-const problemAreas=()=>[...resultSections.map(s=>'Simulação · '+s[0]),...navigation.map(i=>'Configuração · '+steps[i][0]),'Abrir, salvar ou importar ficheiros','Outro sítio'];
-function problemFile(){
-  const read=id=>$(id).value.trim(),irs=$('problemIrs').checked;
-  return JSON.stringify({...JSON.parse(fileText(reportState(S,irs))),problem:{area:$('problemArea').value,shows:read('problemShows'),expected:read('problemExpected'),irs,
-    browser:navigator.userAgent,screen:innerWidth+' × '+innerHeight,errors:[...pageErrors]}},null,1);
-}
-function refreshProblem(){problemAsked='';$('problemSave').textContent='Criar ficheiro';$('problemStatus').textContent='';$('problemPreview').textContent=problemFile();
-  const a=profileShot(S),b=$('problemIrs').checked?a:profileShot(reportState(S));
-  $('problemIrsNote').textContent=a&&b&&a.net!==b.net?'Sem estes dados, o líquido no ficheiro é '+eur(b.net,2)+' por mês, e não os '+eur(a.net,2)+' que vês.':'';
-}
-function openProblem(){
-  flushProfile();
-  const here=VIEW==='sim'?'Simulação · '+resultSections[resultPage][0]:'Configuração · '+steps[step][0];
-  $('problemArea').innerHTML=problemAreas().map(a=>'<option'+(a===here?' selected':'')+'>'+esc(a)+'</option>').join('');
-  refreshProblem();
-  $('problem').showModal();$('problem').scrollTop=0;$('problemTitle').focus();
-}
-for(const id of ['viewSim','viewSetup','guide'])$(id).addEventListener('click',e=>{if(e.target.closest?.('[data-problem-open]')){if(id==='guide')$('guide').close();openProblem();}});
-$('problemClose').addEventListener('click',()=>$('problem').close());
-$('problemForm').addEventListener('input',refreshProblem);
-$('problemAgain').addEventListener('click',()=>showProblem());
-$('problemForm').addEventListener('submit',e=>{
-  e.preventDefault();
-  const shows=$('problemShows').value.trim(),written=shows+'\n'+$('problemExpected').value;
-  if(!shows){$('problemStatus').textContent='Escreve o que está errado.';$('problemShows').focus();return;}
-  const hints=personalHints(written,S.name);
-  if(hints.length&&problemAsked!==written){
-    problemAsked=written;$('problemSave').textContent='Criar mesmo assim';
-    $('problemStatus').textContent='O que escreveste parece ter '+joinWords(hints)+'. Se não for preciso, tira-o antes de criares o ficheiro.';return;
-  }
-  const text=problemFile(),now=new Date(),two=n=>String(n).padStart(2,'0'),name='problema-simreforma-'+now.getFullYear()+'-'+two(now.getMonth()+1)+'-'+two(now.getDate())+'-'+two(now.getHours())+two(now.getMinutes())+'.json';
-  $('problemPreview').textContent=text;download(name,text);
-  $('problemStatus').textContent='Ficheiro «'+name+'» criado, normalmente na pasta Transferências. Ainda não foi enviado: junta-o a um email para '+$('problemMail').textContent+'. O teu perfil não mudou.';
-});
-// Quem recebe o ficheiro abre-o em «Abrir perfil» e vê a descrição e se a conta dá o mesmo nesta versão.
-function showProblem(){
-  if(!received)return;
-  const {problem:p,by,known,shot,key}=received,row=(l,v)=>v?'<dt>'+l+'</dt><dd>'+esc(v)+'</dd>':'';
-  let result;
-  if(validateSetup(S).errors.length)result='Faltam dados obrigatórios no perfil, por isso não há valores.';
-  else{
-    let failure='';
-    try{compute(S,S.R);}catch(e){failure=e.message||'sem descrição';}
-    const now=failure?null:profileShot(S),d=now&&shot?shotDiff(shot,now):null;
-    result=failure?'A conta dá erro nesta versão ('+APP_VERSION+'): '+failure:!known?'O ficheiro não traz os valores que a pessoa via. '+(by&&by!==APP_VERSION?'Foi criado na versão '+by+'.':''):
-      contentKey(S)!==key?'Alteraste dados deste perfil. Para comparar com o que a pessoa via, abre outra vez o ficheiro.':!d?'A comparação não foi possível.':
-      shotMoved(d)?'Com os mesmos dados, esta versão ('+APP_VERSION+') dá outros valores. '+effectText(d)+'.':'Com os mesmos dados, esta versão ('+APP_VERSION+') dá os mesmos valores.';
-  }
-  $('problemReadBody').innerHTML='<dl>'+row('Onde',p.area)+row('O que está errado',p.shows)+row('O que a pessoa esperava',p.expected)+row('Versão',by)+row('Valores',result)+
-    row('IRS',p.irs?'':'A pessoa não incluiu os dados do IRS. O valor líquido pode ser diferente do que ela via.')+row('Erros da página',p.errors.join('\n'))+row('Navegador',p.browser)+row('Ecrã',p.screen)+'</dl>'+
-    '<p class="flag info">Estás a ver os dados dessa pessoa, sem o nome. Se os salvares, o simulador cria outro ficheiro. Para voltares ao teu perfil, usa «Abrir perfil».</p>';
-  if(!$('problemRead').open)$('problemRead').showModal();
-  $('problemRead').scrollTop=0;$('problemReadTitle').focus();
-}
 $('invInfo').addEventListener('click',()=>$('invHelp').showModal());
 $('invDate').addEventListener('change',e=>{S.invDate=e.target.value;save();renderDisability();});
 $('invType').addEventListener('change',e=>{S.invType=e.target.value;save();renderDisability();});
