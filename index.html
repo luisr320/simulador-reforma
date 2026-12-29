@@ -674,7 +674,7 @@ html:root[data-theme=dark]{
 .titleRow{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:10px}
 .titleRow h2{margin:0;min-width:0}
 .titleKeys{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
-:is(#showCalc,#showSpac,#showIntro,#showFlow,#showChanges,#pickDates){flex:none;font-size:13px;line-height:normal;text-align:center;text-decoration:none;color:var(--ink)}
+:is(#showCalc,#showSpac,#showIntro,#showFlow,#showChanges,#pickDates,#compWhatOpen){flex:none;font-size:13px;line-height:normal;text-align:center;text-decoration:none;color:var(--ink)}
 @media(max-width:620px){.titleKeys{flex:none;flex-flow:column}}
 :is(#reply,#request){box-sizing:border-box;width:min(720px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border-radius:16px;padding:22px}
 :is(#reply,#request)::backdrop{background:rgba(0,0,0,.58)}
@@ -720,10 +720,10 @@ html:root[data-theme=dark]{
 .byRR div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
 .byRR dt{color:var(--ink2)}
 .byRR dd{margin:0;font-weight:600;white-space:nowrap}
-:is(#calcHelp,#spacHelp,#changeHelp,#jubWhat){box-sizing:border-box;width:min(760px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border-radius:16px;padding:22px}
-:is(#calcHelp,#spacHelp,#changeHelp,#jubWhat)::backdrop{background:rgba(0,0,0,.52)}
-:is(#calcHelp,#spacHelp,#changeHelp,#jubWhat) .row{justify-content:space-between;flex-wrap:nowrap}
-:is(#calcHelp,#spacHelp,#changeHelp,#jubWhat) h2{margin:0}
+:is(#calcHelp,#spacHelp,#changeHelp,#jubWhat,#ageWhat,#compWhat){box-sizing:border-box;width:min(760px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border-radius:16px;padding:22px}
+:is(#calcHelp,#spacHelp,#changeHelp,#jubWhat,#ageWhat,#compWhat)::backdrop{background:rgba(0,0,0,.52)}
+:is(#calcHelp,#spacHelp,#changeHelp,#jubWhat,#ageWhat,#compWhat) .row{justify-content:space-between;flex-wrap:nowrap}
+:is(#calcHelp,#spacHelp,#changeHelp,#jubWhat,#ageWhat,#compWhat) h2{margin:0}
 .calcKeys{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 :is(#calcStatus,#spacStatus):empty{display:none}
 .spacSheet{width:100%;max-width:560px;margin:12px auto;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
@@ -732,11 +732,11 @@ html:root[data-theme=dark]{
 .spacSheet .strong :is(th,td),.spacSheet .cols th{font-weight:700}
 .spacSheet .sec th{font-weight:700;background:var(--soft)}
 @media(max-width:540px){.spacSheet{font-size:12.5px}.spacSheet :is(th,td){padding:4px 5px}}
-#jubWhat{width:min(620px,94vw)}
-#jubWhat h3{margin:20px 0 6px}
-#jubWhat p{margin:6px 0}
-#jubWhat ul{padding-left:20px;margin:6px 0}
-#jubWhat li{margin:4px 0}
+:is(#jubWhat,#ageWhat,#compWhat){width:min(620px,94vw)}
+:is(#jubWhat,#ageWhat,#compWhat) h3{margin:20px 0 6px}
+:is(#jubWhat,#ageWhat,#compWhat) p{margin:6px 0}
+:is(#jubWhat,#ageWhat,#compWhat) ul{padding-left:20px;margin:6px 0}
+:is(#jubWhat,#ageWhat,#compWhat) li{margin:4px 0}
 #changeHelp ul{padding-left:20px;margin:8px 0}
 #changeHelp li{margin:12px 0}
 #changeHelp li p{margin:3px 0}
@@ -749,7 +749,7 @@ html:root[data-theme=dark]{
 .calcFrom dd{margin:0;color:var(--muted)}
 @media(max-width:540px){.calcFrom>div{grid-template-columns:1fr}}
 .calcKey{padding:10px 14px;border-radius:10px;background:var(--soft)}
-@media(max-width:540px){:is(#calcHelp,#spacHelp,#changeHelp,#jubWhat){padding:14px}:is(#calcHelp,#spacHelp,#changeHelp,#jubWhat) .row{flex-wrap:wrap}}
+@media(max-width:540px){:is(#calcHelp,#spacHelp,#changeHelp,#jubWhat,#ageWhat,#compWhat){padding:14px}:is(#calcHelp,#spacHelp,#changeHelp,#jubWhat,#ageWhat,#compWhat) .row{flex-wrap:wrap}}
 
 /* Seletor do modo de cor */
 .theme{position:relative;margin:0 0 0 auto;flex:none}
@@ -958,7 +958,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
 </section>
 <section id="jubileu"><div class="titleRow"><h2>Prémio de jubilação</h2><button id="jubWhatOpen" type="button" aria-haspopup="dialog" aria-controls="jubWhat">O que é o Jubileu?</button></div><div id="jubileeChoices"></div><div id="jubileeDetails"></div></section>
 <section id="comparacao">
-  <div class="titleRow"><h2>Pensão mensal por data</h2><button id="pickDates" type="button">Escolher as datas</button></div>
+  <div class="titleRow"><h2>Pensão mensal por data</h2><span class="titleKeys"><button id="compWhatOpen" type="button" aria-haspopup="dialog" aria-controls="compWhat">O que é o complemento da TAP?</button><button id="pickDates" type="button">Escolher as datas</button></span></div>
   <p class="note">Valor antes de impostos, pago 14 vezes por ano. Cada cor mostra quem paga essa parte. A TAP só entra nos perfis elegíveis. Uma penalização pode reduzir o total abaixo da garantia.</p>
   <div class="legend" id="legend1"></div>
   <div id="chart1"></div><div class="mobileBars" id="monthlyBars"></div>
@@ -1278,6 +1278,74 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p><strong>Onde ver a data usada.</strong> Na «Simulação», em «Jubileu bruto estimado»: «acréscimos desde».</p>
   <p class="note"><b>De onde vem.</b> Acordo de Empresa TAP/SPAC, Regulamento de Remunerações, Anexo 2: n.º 5.2 (meses e acréscimos) e n.º 9.3 (regime especial). O acordo pode ser lido de mais de uma forma quanto à data de início, por isso confirma-a com os RH.</p>
 </dialog>
+<dialog id="ageWhat" aria-labelledby="ageWhatTitle">
+  <div class="row"><h2 id="ageWhatTitle">Como calcular a tua idade pessoal de reforma</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
+  <p>A idade pessoal é a idade a partir da qual te podes reformar sem cortes na pensão da Segurança Social. Na lei chama-se «idade pessoal de acesso à pensão de velhice» (IPPV). Não é igual para todos: depende dos anos que tens contados.</p>
+  <p>Para os pilotos, o ponto de partida são os 65 anos. Quem tem mais de 40 anos contados pode sair mais cedo.</p>
+  <h3>1. Conta os anos de descontos</h3>
+  <p>Conta todos os anos com descontos, também os de outros trabalhos, até ao dia em que queres sair. Estão no extrato anual da carreira contributiva, na <a href="https://www.seg-social.pt/" target="_blank" rel="noopener noreferrer">Segurança Social Direta</a>.</p>
+  <ul>
+    <li>Até 1993, basta um dia de descontos para o ano contar.</li>
+    <li>Desde 1994, são precisos 120 dias. Os anos com menos dias podem juntar-se até fazerem 120 e contam como um só.</li>
+    <li>Se tens tempo na Caixa Geral de Aposentações (CGA) ou serviço militar obrigatório, junta-o. O mesmo tempo nunca conta duas vezes.</li>
+  </ul>
+  <h3>Se fizeste serviço militar e ainda não pediste a contagem</h3>
+  <p>Pede a certidão de tempo de serviço ao ramo onde serviste (Força Aérea, Exército ou Marinha). Depois:</p>
+  <ul>
+    <li>Se descontaste para a CGA, pede-lhe a contagem do tempo e vê se já inclui o serviço militar.</li>
+    <li>Se a CGA não o contou, ou se nunca descontaste para a CGA, entrega a certidão na Segurança Social com o requerimento «Contagem do Tempo de Serviço Militar» (modelo RC 3006).</li>
+    <li>Se a CGA já o contou, não entregues esse requerimento: o tempo só pode contar num dos lados.</li>
+  </ul>
+  <h3>2. Junta o tempo extra de piloto</h3>
+  <p>A lei dá tempo extra, grátis, pelos anos em que trabalhaste como comandante ou copiloto de transporte comercial de passageiros, carga ou correio (DL 156/2009, art. 5.º):</p>
+  <ul>
+    <li>15 %, se tinhas pelo menos 15 anos de descontos até ao fim de 2001. Os anos da CGA também contam para estes 15.</li>
+    <li>10 %, se não tinhas esses 15 anos, mas já estavas inscrito na Segurança Social em 1 de junho de 2007.</li>
+  </ul>
+  <p>Também é possível comprar mais tempo de piloto. Se o fizeres e o Centro Nacional de Pensões (CNP) o aceitar, soma-o aqui.</p>
+  <h3>Qual é a vantagem de comprar tempo?</h3>
+  <p>Com mais anos contados, a tua idade pessoal baixa. Por cada 3 anos comprados acima dos 40, baixa 1 ano. Com uma idade pessoal mais baixa, podes escolher:</p>
+  <ul>
+    <li>Sair mais cedo, sem cortes na pensão.</li>
+    <li>Continuar a trabalhar e ganhar mais. A pensão da Segurança Social sobe 1 % por cada mês completo que trabalhes depois da idade pessoal, até aos 65 anos. Na TAP, quem está abrangido pelo Anexo 2 também pode receber mais complemento de reforma e mais jubileu.</li>
+  </ul>
+  <p>Nem sempre compensa, porque há limites máximos:</p>
+  <ul>
+    <li>Idade pessoal: quem já tem 55 anos contados está nos 60 anos e não baixa mais.</li>
+    <li>Pensão da Segurança Social: com a subida de 1 % por mês, não passa de 92 % da média dos salários que serve de base à pensão.</li>
+    <li>Complemento da TAP: a TAP garante até 80 % da remuneração base por mês, já com a pensão da Segurança Social incluída.</li>
+    <li>Jubileu: vai até 36 meses de remuneração base (16 + 20).</li>
+  </ul>
+  <p>A compra pede-se ao CNP no mesmo momento em que lhe pedes a reforma. Antes disso, confirma quanto custa e quem paga. Se estás abrangido pelo Anexo 2, pergunta à TAP se paga uma parte ou a totalidade.</p>
+  <h3>3. Vê quantos anos passam dos 40</h3>
+  <p>Arredonda o tempo extra e o tempo comprado ao ano mais próximo, soma tudo e tira 40.</p>
+  <h3>4. Tira 4 meses por cada ano a mais</h3>
+  <p>Tira esses meses aos 65 anos. A idade pessoal nunca é inferior a 60 anos.</p>
+  <h3>Exemplo inventado</h3>
+  <ul>
+    <li>40 anos de descontos, todos como piloto.</li>
+    <li>Tempo extra: 15 % de 40 = 6 anos.</li>
+    <li>Total: 46 anos, ou seja, 6 acima dos 40.</li>
+    <li>6 × 4 meses = 24 meses, que são 2 anos.</li>
+    <li>Idade pessoal: 65 − 2 = <b>63 anos</b>.</li>
+  </ul>
+  <h3>O mesmo exemplo, com 3 anos comprados</h3>
+  <ul>
+    <li>Total: 46 + 3 = 49 anos, ou seja, 9 acima dos 40.</li>
+    <li>9 × 4 meses = 36 meses, que são 3 anos.</li>
+    <li>Idade pessoal: 65 − 3 = <b>62 anos</b>, 1 ano mais cedo.</li>
+  </ul>
+  <h3>Tabela rápida</h3>
+  <ul id="ageWhatTable">
+    <li>40 anos contados ou menos: 65 anos</li>
+    <li>43 anos: 64 anos</li>
+    <li>46 anos: 63 anos</li>
+    <li>49 anos: 62 anos</li>
+    <li>52 anos: 61 anos</li>
+    <li>55 anos ou mais: 60 anos</li>
+  </ul>
+  <p><b>Atenção:</b> esta conta é uma estimativa. Quem decide a tua idade pessoal é o CNP, quando conta os teus anos. Antes de marcares a reforma, pede-lhe que te confirme essa idade por escrito.</p>
+</dialog>
 <dialog id="jubWhat" aria-labelledby="jubWhatTitle">
   <div class="row"><h2 id="jubWhatTitle">O que é o Jubileu?</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
   <h3>O que é?</h3>
@@ -1287,7 +1355,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <h3>Quanto é?</h3>
   <p>São 16 ordenados base. A estes podem juntar-se mais alguns, até 20.</p>
   <h3>Como se ganham os ordenados a mais?</h3>
-  <p>Cada piloto tem uma idade a partir da qual pode pedir a reforma e receber a pensão sem cortes. Essa idade não é igual para todos: depende dos anos de descontos.</p>
+  <p>Cada piloto tem uma idade a partir da qual pode pedir a reforma e receber a pensão sem cortes. É a idade pessoal de reforma. Essa idade não é igual para todos: depende dos anos de descontos.</p>
   <p>Quando lá chega, o piloto pode escolher:</p>
   <ul>
     <li>Reforma-se logo: recebe os 16 ordenados.</li>
@@ -1304,14 +1372,14 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <h3>Exemplo</h3>
   <p>O João pode reformar-se sem cortes aos 62 anos, mas trabalha até aos 65. São 3 anos a mais. O prémio dele é de 16 + 15 = 31 ordenados base.</p>
   <h3>Pode receber-se uma parte antes da reforma?</h3>
-  <p>Sim. Quem tem direito ao prémio pode pedir os 16 ordenados enquanto ainda trabalha, uma só vez. Quando se reforma, recebe só os ordenados a mais.</p>
-  <p>Para pedir, precisa de:</p>
-  <ul>
-    <li>ter pelo menos 40 anos de descontos, já com as bonificações de piloto;</li>
-    <li>ter uma pensão da Segurança Social acima da que a TAP garante.</li>
-  </ul>
+  <p>Sim. Quem tem direito ao prémio pode pedir os 16 ordenados enquanto ainda trabalha, uma só vez. Quando se reforma sem cortes, recebe só os ordenados a mais.</p>
+  <p>Para pedir, precisa de ter pelo menos 40 anos de descontos, já com as bonificações de piloto. Não precisa de ter chegado à idade pessoal de reforma.</p>
   <p>O pedido faz-se ao SPAC ou aos RH da TAP. Se ainda for cedo, a TAP tem de dizer a partir de que data é possível.</p>
-  <p>Atenção: quem recebe os 16 antes deixa de ter direito à indemnização da TAP se perder a licença.</p>
+  <p><b>Atenção, quem recebe os 16 antes:</b></p>
+  <ul>
+    <li>Deixa de ter direito à indemnização da TAP se perder a licença.</li>
+    <li>Perde os ordenados a mais (até 20) se depois se reformar por velhice com cortes ou por invalidez.</li>
+  </ul>
   <h3>Que ordenado base conta?</h3>
   <ul>
     <li>Para os 16 recebidos antes: o ordenado dessa altura. Se subir depois, a TAP não paga a diferença.</li>
@@ -1326,9 +1394,64 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p>A estes valores ainda se descontam impostos.</p>
   <h3>Quando é que não se recebe?</h3>
   <ul>
-    <li>Quem pede a reforma por velhice antes da idade sem cortes fica com a pensão cortada e perde o prémio.</li>
-    <li>Quem se reforma por invalidez também não o recebe. Se já tinha recebido os 16 ordenados, fica com eles.</li>
+    <li>Quem pede a reforma por velhice antes da idade pessoal fica com a pensão cortada e perde o prémio. Se já tinha recebido os 16 ordenados, perde os ordenados a mais.</li>
+    <li>Quem se reforma por invalidez também não recebe o prémio. Se já tinha recebido os 16 ordenados, fica com eles, mas perde os ordenados a mais (acordo TAP/SPAC de 29 de julho de 2026).</li>
   </ul>
+</dialog>
+<dialog id="compWhat" aria-labelledby="compWhatTitle">
+  <div class="row"><h2 id="compWhatTitle">O que é o complemento da TAP?</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
+  <p>É um valor que a TAP paga todos os meses, além da pensão da Segurança Social, aos pilotos reformados que estão abrangidos pelo Anexo 2 do Acordo de Empresa.</p>
+  <p>A esses pilotos, e só a esses, a TAP garante um valor mínimo de reforma por mês. Neste texto chama-se <b>valor garantido</b>. Se a Segurança Social pagar menos do que o valor garantido, a TAP paga a diferença. Essa diferença é o complemento.</p>
+  <h3>O que é a RB?</h3>
+  <p>RB quer dizer Remuneração Base. É a soma de três parcelas do teu recibo de vencimento, antes de descontos:</p>
+  <ul>
+    <li>vencimento de categoria;</li>
+    <li>anuidades técnicas;</li>
+    <li>senioridade.</li>
+  </ul>
+  <p>Não entram ajudas de custo nem trabalho suplementar. O valor garantido calcula-se a partir da RB.</p>
+  <h3>Quem está abrangido pelo Anexo 2?</h3>
+  <p>São precisas as duas condições:</p>
+  <ul>
+    <li>Ter entrado na TAP até 31 de dezembro de 2007.</li>
+    <li>Já estar inscrito na Segurança Social como piloto em 31 de maio de 2007.</li>
+  </ul>
+  <p>Quem não cumpre as duas não tem complemento nem valor garantido. Tem um plano de pensões: todos os meses entram 7,5 % da RB, pagos pela TAP (80 %) e pelo piloto (20 %). O que recebe na reforma depende do dinheiro que se juntou.</p>
+  <h3>Para que serve o complemento?</h3>
+  <p>A pensão da Segurança Social faz-se com a média dos salários de muitos anos. Por isso, pode ficar bem abaixo do último salário. O complemento reduz essa quebra, porque o valor garantido se calcula com a RB do momento em que pedes a reforma.</p>
+  <h3>Como se calcula o valor garantido?</h3>
+  <p>Na reforma por velhice, é uma percentagem da tua RB. Ganhas 3,2 % por cada ano:</p>
+  <ul>
+    <li>na TAP, até ao máximo de 20 anos;</li>
+    <li>e de trabalho depois da idade pessoal, ou seja, da idade em que já podias sair sem cortes.</li>
+  </ul>
+  <p>É preciso ter pelo menos 10 anos de TAP. Com menos, não há valor garantido nem complemento.</p>
+  <p>O valor garantido tem um mínimo e um máximo: fica sempre entre 40 % e 80 % da RB. Com uma RB de 10 000 €, fica entre 4 000 € e 8 000 € por mês.</p>
+  <h3>Exemplo inventado</h3>
+  <p>O João está abrangido pelo Anexo 2 e tem uma RB de 10 000 €. Tem mais de 20 anos de TAP e trabalhou 3 anos depois da idade pessoal.</p>
+  <ul>
+    <li>Anos que contam: 20 + 3 = 23.</li>
+    <li>Percentagem: 23 × 3,2 % = 73,6 %.</li>
+    <li>Valor garantido: 73,6 % de 10 000 € = 7 360 € por mês.</li>
+    <li>A Segurança Social paga: 6 500 €.</li>
+    <li>Complemento da TAP: 7 360 − 6 500 = <b>860 €</b>.</li>
+    <li>O João recebe no total: 6 500 + 860 = 7 360 € por mês, antes de impostos.</li>
+  </ul>
+  <h3>Quando é que não se recebe complemento?</h3>
+  <ul>
+    <li>Se a Segurança Social já pagar tanto ou mais do que o valor garantido. Nesse caso não perdes nada: ficas com a pensão da Segurança Social por inteiro.</li>
+    <li>Se fores trabalhar como piloto para outra companhia depois da reforma.</li>
+  </ul>
+  <h3>E se sair antes da idade pessoal?</h3>
+  <p>A pensão da Segurança Social leva cortes, e a TAP não paga esses cortes. Faz a conta do complemento como se recebesses a pensão inteira.</p>
+  <p>Também perdes o jubileu, que é o prémio que a TAP paga uma só vez, na reforma. Se já tinhas recebido os 16 meses adiantados, perdes os meses extra.</p>
+  <p>Se a TAP te pagou a compra de tempo de serviço, tens de devolver esse valor. A TAP pode descontá-lo no complemento.</p>
+  <h3>E se tiver uma pensão da CGA (Caixa Geral de Aposentações)?</h3>
+  <p>Soma-se à da Segurança Social antes de a TAP fazer a conta. Se tiveres complemento, ele baixa.</p>
+  <h3>Como se recebe?</h3>
+  <p>Paga-se 14 vezes por ano e desconta IRS. Todos os anos sobe na mesma percentagem que a tabela salarial dos pilotos no ativo.</p>
+  <p><b>Complemento e jubileu são coisas diferentes:</b> o complemento recebe-se todos os meses, e o jubileu recebe-se uma só vez.</p>
+  <p><b>Atenção:</b> na reforma por invalidez também há complemento, mas com outra conta. Antes de decidires, confirma o teu valor com os Recursos Humanos da TAP.</p>
 </dialog>
 <dialog id="afterHelp" aria-labelledby="afterTitle">
   <div class="row"><h2 id="afterTitle">Depois da reforma: o que são estes campos</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
@@ -1381,7 +1504,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.61.7</footer>
+<footer id="appVersion">Ver. 0.63.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2200,13 +2323,15 @@ function undoReply(S,applied){
   }
   return {patch:replyClean(S,Object.fromEntries(applied.map(({k})=>[k,now[k]])),[]).patch,kept};
 }
+// Quem perde a licença numa data em que a velhice já não tem cortes só recebe o prémio se pedir a velhice (Anexo 2, n.os 3.1 e 5.2; deliberação de 29-07-2026).
+const oldAgeKeepsPrize=r=>r.benefits&&!r.unified&&!!r.old&&!r.old.penalized&&r.old.premio>0;
 // Pedidos prontos a copiar: o texto para o CNP, os RH da TAP e a CGA, só com dados do perfil e com o que falta saber.
 // Devolve null quando o pedido não faz sentido para o perfil. Não calcula valores. O que o perfil não tem fica entre parênteses retos.
 // «keys» são as diligências que o pedido cobre; a primeira é a principal.
 // Cada ponto por confirmar tem aqui a sua pergunta. Fica de fora a que já está num pedido sem resposta («sent»), salvo escolha em «pick».
 // «loss» é a data da simulação de perda de licença, quando o pedido parte dessa página.
 const REQUEST_MARKS={access:/idade pessoal/i,art5:/art(?:igo|\.) ?5\.º/i,art6:/art(?:igo|\.) ?6\.º/i,service:/militar/i,cap:/92 ?%/,value:/valor (?:mensal|estimado)/i,until2001:/2001/,days:/dias a mais/i,early:/reforma antecipada/i,after65:/depois dos 65/i,ias:/12 IAS/i,idle:/sem serviço/i,
-  loss:/perder a licença/i,annex:/Anexo 2 se aplica/i,regime:/n\.º 9\.1/,full:/pensão completa/i,early40:/deliberação/i,extra:/meses extra|acréscimos/i,fund:/financia a aquisição|paga a (?:compra|aquisição)/i,refuse:/recus|não fosse aceite/i,five:/5 %/,left:/deixado de trabalhar/i,refund:/devolver/i,base:/remuneração base|n′/i,cga:/\bCGA\b/,docs:/documentos/i,
+  loss:/perder a licença/i,oldAge:/em vez da de invalidez/i,sixteen:/16 meses já resgatados/i,annex:/Anexo 2 se aplica/i,regime:/n\.º 9\.1/,full:/pensão completa/i,early40:/deliberação/i,extra:/meses extra|acréscimos/i,fund:/financia a aquisição|paga a (?:compra|aquisição)/i,refuse:/recus|não fosse aceite/i,five:/5 %/,left:/deixado de trabalhar/i,refund:/devolver/i,base:/remuneração base|n′/i,cga:/\bCGA\b/,docs:/documentos/i,
   number:/número de subscritor/i,time:/tempo contam/i,amount:/valor mensal/i,cut:/redução/i,payer:/Quem paga/i};
 function requestText(S,who,{sent=[],pick=null,loss=''}={}){
   const has=k=>isDate(S[k]),day=k=>has(k)?fd(S[k]):'[data]',list=[],keys=[],ids=[],unified=S.unified==='yes';
@@ -2257,9 +2382,11 @@ function requestText(S,who,{sent=[],pick=null,loss=''}={}){
     ask(S.fiveStatus==='unknown'&&pilotBonus(S).rate===10,'five','Os 5 % em falta','Se me dispensam da aquisição dos 5 % que faltam para a bonificação de 15 % (n.º 4.3), ou quanto me custa.');
     ask(r&&has('serviceEnd')&&S.serviceEnd<S.R&&!S.preDeal,'left','Saída antes da reforma','Se mantenho o complemento e o prémio, tendo deixado de trabalhar na TAP em '+day('serviceEnd')+', sem pré-reforma.');
     ask(r&&(S.otherAirline||r.penalized),'refund','Devolução do financiamento','Se tenho de devolver o que a TAP pagar pela aquisição de tempo (n.º 6), e quanto, por '+(r?.penalized?'me reformar com penalização':'ir voar noutra companhia')+'.');
+    ask(r&&r.covered&&r.penalized&&resgOn(S),'sixteen','Os 16 meses já recebidos','Se, por me reformar com penalização, tenho de restituir os 16 meses já resgatados (n.º 5.3), e em que norma se baseiam.');
     ask(true,'base','Complemento','Que anos usam no cálculo do complemento (n e n′ do n.º 3.7.1) e com que remuneração base.');
     ask(service,'cga','CGA no complemento','Se a parte da CGA, numa pensão unificada, se desconta no complemento.');
     ask(loss,'loss','Perda de licença','Se eu perder a licença de voo em '+fd(loss)+(r?.pre?', já em pré-reforma':'')+', que complemento e que indemnização do Anexo 2-A recebo, se se somam'+(unified?', como se aplica o n.º 9.4':'')+(S.cga>0?' e se a parte da CGA se desconta antes de eu a receber':'')+'.');
+    ask(loss&&!disabilityIssue(S,loss,S.invType)&&oldAgeKeepsPrize(computeDisability(S,loss,S.invType)),'oldAge','Velhice em vez de invalidez','Se, com a licença cancelada definitivamente nessa data, posso pedir a reforma por velhice em vez da de invalidez, no prazo de 60 dias do n.º 3.1, e receber o prémio de jubilação.');
     ask(true,'docs','Documentos e prazos','Que documentos e prazos pedem para a passagem à reforma, e quando são pagos o prémio e o complemento.','p4');
     ids.push('N.º de piloto: [número]');
     end='Agradeço resposta por escrito, com o cálculo que dá origem a cada valor.';
@@ -2381,7 +2508,7 @@ const requestSafe=text=>text.replace(/^(\s*(?:NIF|NISS|Telefone|Telemóvel|N\.º
 const REQUEST_TASK=/^p(?:[0-8]|10[0-6])$/;
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.61.7';   // atualizada por tools/version.cjs
+const APP_VERSION='0.63.0';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -4127,6 +4254,7 @@ function flagsFor(r){
   if(S.ssSim){const sm=simSummary();if(sm.kind==='warn')flags.push('A simulação da Segurança Social difere do simulador ('+sm.text.replace(/^Diverge · /,'')+'). Abre «Confirmar dados» para ver a conferência e as causas prováveis.');}
   if(!S.fixedAccess&&!S.ippvManual) ask('cnp','A idade pessoal usa a carreira apurada à data de cada cenário, até aos 65 anos (art. 20.º n.º 8 do DL 187/2007). Confirma a tua data com o CNP.'+(S.extraBonus>0?' O tempo comprado pelo art. 6.º também conta, segundo o SPAC, quando requerido.':''));
   if(r.penalized) ask('cnp','Simulação condicionada à admissão da reforma antecipada pelo CNP. Admite penalização do artigo 36.º, sem prémio. O complemento parte da pensão antes dos cortes. Confirma eventual restituição do tempo adquirido.');
+  if(r.covered&&r.penalized&&resgOn(S)) ask('rh','Já recebeste os 16 meses do prémio. Se te reformares com penalização, perdes os meses extra (Anexo 2, n.º 6). A TAP pode também pedir que devolvas os 16 meses: o acordo não fala dessa devolução, mas ela pode estar nas condições que a TAP te enviou quando pediste o resgate. Procura esse email e confirma com os RH, por escrito, antes de pedires a reforma.');
   if(r.earlyAccess&&!r.earlyAccess.ok) ask('cnp','Com 60 anos, a carreira contada é de '+r.earlyAccess.years+' anos. A reforma antecipada do regime atual exige 40 (DL 187/2007, art. 21.º, n.º 2). Confirma com o CNP se podes antecipar e em que regime.'+(()=>{
     const y=r.R.getUTCFullYear(),f=fsFor(S,y);
     if(r.fs<1)return ' O fator de sustentabilidade de '+y+' ('+mapNumber(r.fs,'coef')+') já está aplicado.';
@@ -4917,6 +5045,7 @@ function renderDisability(){
       :'Na invalidez o prémio de jubilação não se vence. Tens a indemnização por perda de licença (Anexo 2-A). Que se soma ao complemento está por confirmar com os RH e a seguradora. O valor é bruto: o IRS não é estimado.');
     if(S.unified==='unknown')flags.push('Confirma em Perfil se trabalhas enquanto recebes uma pensão do regime unificado: as regras mudam.');
   }
+  if(oldAgeKeepsPrize(r))ask('rh','Nesta data já te podes reformar por velhice sem cortes. Se pedires a reforma por invalidez, perdes '+(r.redeemed?'os meses extra do prémio que já ganhaste':'o prémio de jubilação')+': '+money(r.old.premio)+' brutos. Se pedires por velhice, recebes esse valor. Tens 60 dias para pedir a reforma, a contar do cancelamento definitivo da licença (Anexo 2, n.º 3.1). O acordo não diz qual das duas tens de pedir: confirma com os RH, por escrito, que aceitam a de velhice.');
   ask('cnp','Passa a pensão de velhice quando atingires a idade normal de acesso. Confirma com o CNP se são os 65 anos ou a idade geral, e se o valor é recalculado.');
   if(r.belowMinimum)flags.push('A pensão fica abaixo do mínimo de '+money(r.minimum)+'. A Segurança Social paga a diferença como complemento social; o simulador não a soma.');
   if(r.pre)ask('rh','Estás em pré-reforma nesta data. '+(r.fixedBase?'A remuneração de base usada é a do acordo, como na velhice.':'O perfil não tem a remuneração de base do acordo: usa-se a de '+r.baseMonth.slice(5)+'-'+r.baseMonth.slice(0,4)+'.')+' Confirma com a TAP o que acontece se perderes a licença já em pré-reforma.');
@@ -5527,7 +5656,7 @@ function buildSetup(){
        '<details id="salaryOptions"><summary>Opções avançadas · Variações salariais por ano</summary>'+fields('gRem')+'<div id="stepOption">'+fields('includeSteps')+'</div><p class="guide" id="grossAdvice"></p>'+table('salaryRates')+'</details>')+
     card('Quanto vou receber por mês?',status('payForecast'))+
     fold('Histórico de recibos',table('rbHist')+status('rbhistNote')),
-    card('Datas de acesso','<button id="reviewRetirementDate" data-manual="R">Escolher data da reforma</button>'+bonusSetup()+group('bonus').after,'sg_bonus')+
+    card('Datas de acesso','<button id="reviewRetirementDate" data-manual="R">Escolher data da reforma</button> <button id="ageWhatOpen" type="button" aria-haspopup="dialog" aria-controls="ageWhat">Como calcular a idade pessoal</button>'+bonusSetup()+group('bonus').after,'sg_bonus')+
     card('Faltas ao serviço e meses de bonificação','<p id="absenceInfo" class="guide"></p>'+upload('days')+fields('absentDays'),'sg_absence')+
     fold('Comparar outras datas',table('presets'))+
     fold('Depois da reforma','<p class="guide">O que são estes campos e quando se aplicam <button id="afterInfo" type="button" aria-label="O que são os campos de depois da reforma e quando se aplicam" aria-haspopup="dialog" aria-controls="afterHelp">i</button></p>'+fields(...group('after').fields.map(f=>f.k))),
@@ -5955,6 +6084,7 @@ function onSetupClick(e){
     }else editQuery(d.editQuery==null?-1:+d.editQuery);
     return;
   }
+   if(e.target.closest?.('#ageWhatOpen')){$('ageWhat').showModal();$('ageWhat').scrollTop=0;return;}
    const manual=e.target.closest?.('[data-manual]')?.dataset.manual;
    if(manual){
      const fromChecks=step===9;
@@ -6257,6 +6387,7 @@ $('changeFile').addEventListener('change',async e=>{
   }catch(err){$('changeStatus').textContent='Não foi possível comparar. O ficheiro não é um perfil do simulador.';}
 });
 $('invInfo').addEventListener('click',()=>$('invHelp').showModal());
+$('compWhatOpen').addEventListener('click',()=>{$('compWhat').showModal();$('compWhat').scrollTop=0;});
 $('jubWhatOpen').addEventListener('click',()=>{$('jubWhat').showModal();$('jubWhat').scrollTop=0;});
 $('invDate').addEventListener('change',e=>{S.invDate=e.target.value;save();renderDisability();});
 $('invType').addEventListener('change',e=>{S.invType=e.target.value;save();renderDisability();});
