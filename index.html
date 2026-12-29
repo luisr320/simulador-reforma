@@ -1355,7 +1355,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.59.4</footer>
+<footer id="appVersion">Ver. 0.59.5</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2352,7 +2352,7 @@ const requestSafe=text=>text.replace(/^(\s*(?:NIF|NISS|Telefone|Telemóvel|N\.º
 const REQUEST_TASK=/^p(?:[0-8]|10[0-6])$/;
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.59.4';   // atualizada por tools/version.cjs
+const APP_VERSION='0.59.5';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -3387,19 +3387,44 @@ function cleanProblem(x){
   return p.shows?p:null;
 }
 // O que parece identificar a pessoa num texto: email, o nome do perfil ou um número com o tamanho do NIF ou do NISS.
-// Um número pode vir em grupos («234 567 890») e ter outro ao lado: procura-se em todos os grupos seguidos, depois de tirar as datas.
+// O número pode vir em quaisquer grupos («234 567 890») e ter outro ao lado: procura-se em todos os grupos seguidos. Na dúvida avisa: um aviso a mais custa um clique.
 function idNumber(text){
-  const plain=text.replace(/\b(?:0?[1-9]|[12]\d|3[01])([\/. -])(?:0?[1-9]|1[0-2])\1(?:19|20)\d\d\b|\b(?:19|20)\d\d([\/. -])(?:0[1-9]|1[0-2])\2(?:0[1-9]|[12]\d|3[01])\b/g,'|');
-  return (plain.match(/\d+(?:[ \u00a0\u202f.-]{1,2}\d+)*/g)||[]).some(run=>{
-    const parts=run.split(/\D+/);
+  // Datas, meses e períodos saem primeiro, exceto quando o mesmo separador os liga a mais algarismos («11 12 2012 345» pode ser um NISS).
+  const drop=(t,re)=>t.replace(re,(m,...r)=>{
+    const at=r.find(x=>typeof x==='number'),sep=m.match(/\D/)[0],before=t.slice(0,at),after=t.slice(at+m.length);
+    return (/\d/.test(before.at(-2)||'')&&before.at(-1)===sep)||(after[0]===sep&&/\d/.test(after[1]||''))?m:'|';
+  });
+  const D='(?:0?[1-9]|[12]\\d|3[01])',M='(?:0?[1-9]|1[0-2])',Y='(?:19|20)\\d\\d';
+  let plain=text.replace(/[\u00a0\u202f]/g,' ');
+  for(const re of [`\\b${D}([/. -])${M}\\1${Y}\\b|\\b${Y}([/. -])${M}\\2${D}\\b`,`\\b${M}[/.-]${Y}\\b|\\b${Y}[/.-]${M}\\b`,`\\b${Y}[/-]${Y}\\b`])plain=drop(plain,new RegExp(re,'g'));
+  // Uma sequência que se lê toda como anos e valores não é um número de pessoa. Um valor que começa por três algarismos só conta com «€», cêntimos ou num intervalo.
+  // Lê-se da esquerda para a direita, guardando os sítios onde uma parte pode acabar: um texto comprido não demora mais.
+  const amount='\\d{1,3}[ .]\\d{3}',units=[Y,`${amount}-${amount}`,'\\d([ .])\\d{3}\\1\\d{3}','\\d{1,2}[ .]\\d{3}',`${amount}(?=€)`].map(u=>new RegExp(u,'y')),gap=/(?!\.\d)[ .-]{1,2}(?=\d)|€?$/y;
+  const known=run=>{
+    const ends=new Set([0]);
+    for(const at of ends)for(const u of units){
+      u.lastIndex=at;if(at===run.length||!u.test(run))continue;
+      gap.lastIndex=u.lastIndex;if(gap.test(run))ends.add(gap.lastIndex);
+    }
+    return ends.has(run.length);
+  };
+  return [...plain.matchAll(/\d+(?:[ .-]{1,2}\d+)*/g)].some(m=>{
+    if(known(m[0]+(/^(?:,\d\d?\b|\s*(?:€|eur))/i.test(plain.slice(m.index+m[0].length,m.index+m[0].length+12))?'€':'')))return false;
+    const parts=m[0].split(/\D+/);
     return parts.some((_,i)=>{let n='';for(const p of parts.slice(i)){n+=p;if(/^(?:(?:(?:00)?351)?\d{9}|\d{11})$/.test(n))return true;if(n.length>14)return false;}return false;});
   });
 }
-// Partículas dos nomes e a sigla da companhia: aparecem em qualquer frase e não identificam ninguém.
-const NAME_SKIP=['da','de','do','das','dos','tap'];
+// Partes do nome de um perfil que aparecem em qualquer frase e não identificam ninguém.
+const NAME_SKIP='da de do das dos e tap a o as os la ao aos em no na nos nas um uma se que com sem por para perfil teste reforma simulacao copia'.split(' ');
+// Apelidos e nomes que também são palavras correntes: só contam com maiúscula, e não quando abrem uma frase («São 200 €»).
+const NAME_WORDS='sao dias maio marco abril real novo nova maior menor campos vale branco pena passos conta fonte bem'.split(' ');
 function personalHints(text,name=''){
-  const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),out=[],words=plain(text).split(/[^a-z0-9]+/);
-  if(plain(name).split(/[^a-z0-9]+/).some(w=>w.length>1&&!NAME_SKIP.includes(w)&&words.includes(w)))out.push('o teu nome');
+  const bare=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,''),out=[],t=bare(text);
+  const parts=bare(name).toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>1&&!/^\d{1,4}$/.test(w)&&!NAME_SKIP.includes(w));
+  if([...t.matchAll(/[A-Za-z0-9]+/g)].some(m=>{
+    const w=m[0].toLowerCase(),opens=/(?:^|[.!?:;\n«"(-])\s*$/.test(t.slice(0,m.index))&&/^[^\S\n]+[a-z0-9]/.test(t.slice(m.index+w.length));
+    return parts.includes(w)&&(!NAME_WORDS.includes(w)||/^[A-Z]/.test(m[0])&&!opens);
+  }))out.push('o teu nome');
   if(/\S@\S+\.\S/.test(text))out.push('um email');
   if(idNumber(text))out.push('um número que pode ser o NIF, o NISS ou o telefone');
   return out;
