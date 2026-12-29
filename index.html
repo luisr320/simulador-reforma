@@ -719,10 +719,10 @@ html:root[data-theme=dark]{
 .byRR div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
 .byRR dt{color:var(--ink2)}
 .byRR dd{margin:0;font-weight:600;white-space:nowrap}
-:is(#calcHelp,#spacHelp,#changeHelp){box-sizing:border-box;width:min(760px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border-radius:16px;padding:22px}
-:is(#calcHelp,#spacHelp,#changeHelp)::backdrop{background:rgba(0,0,0,.52)}
-:is(#calcHelp,#spacHelp,#changeHelp) .row{justify-content:space-between;flex-wrap:nowrap}
-:is(#calcHelp,#spacHelp,#changeHelp) h2{margin:0}
+:is(#calcHelp,#spacHelp,#changeHelp,#jubWhat){box-sizing:border-box;width:min(760px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border-radius:16px;padding:22px}
+:is(#calcHelp,#spacHelp,#changeHelp,#jubWhat)::backdrop{background:rgba(0,0,0,.52)}
+:is(#calcHelp,#spacHelp,#changeHelp,#jubWhat) .row{justify-content:space-between;flex-wrap:nowrap}
+:is(#calcHelp,#spacHelp,#changeHelp,#jubWhat) h2{margin:0}
 .calcKeys{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 :is(#calcStatus,#spacStatus):empty{display:none}
 .spacSheet{width:100%;max-width:560px;margin:12px auto;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
@@ -731,6 +731,11 @@ html:root[data-theme=dark]{
 .spacSheet .strong :is(th,td),.spacSheet .cols th{font-weight:700}
 .spacSheet .sec th{font-weight:700;background:var(--soft)}
 @media(max-width:540px){.spacSheet{font-size:12.5px}.spacSheet :is(th,td){padding:4px 5px}}
+#jubWhat{width:min(620px,94vw)}
+#jubWhat h3{margin:20px 0 6px}
+#jubWhat p{margin:6px 0}
+#jubWhat ul{padding-left:20px;margin:6px 0}
+#jubWhat li{margin:4px 0}
 #changeHelp ul{padding-left:20px;margin:8px 0}
 #changeHelp li{margin:12px 0}
 #changeHelp li p{margin:3px 0}
@@ -743,7 +748,7 @@ html:root[data-theme=dark]{
 .calcFrom dd{margin:0;color:var(--muted)}
 @media(max-width:540px){.calcFrom>div{grid-template-columns:1fr}}
 .calcKey{padding:10px 14px;border-radius:10px;background:var(--soft)}
-@media(max-width:540px){:is(#calcHelp,#spacHelp,#changeHelp){padding:14px}:is(#calcHelp,#spacHelp,#changeHelp) .row{flex-wrap:wrap}}
+@media(max-width:540px){:is(#calcHelp,#spacHelp,#changeHelp,#jubWhat){padding:14px}:is(#calcHelp,#spacHelp,#changeHelp,#jubWhat) .row{flex-wrap:wrap}}
 
 /* Seletor do modo de cor */
 .theme{position:relative;margin:0 0 0 auto;flex:none}
@@ -946,7 +951,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p class="note" id="tilesNote"></p>
   <button id="reviewDocsMobile">Rever documentos</button>
 </section>
-<section id="jubileu"><h2>Prémio de jubilação</h2><div id="jubileeChoices"></div><div id="jubileeDetails"></div></section>
+<section id="jubileu"><div class="titleRow"><h2>Prémio de jubilação</h2><button id="jubWhatOpen" type="button" aria-haspopup="dialog" aria-controls="jubWhat">O que é o Jubileu?</button></div><div id="jubileeChoices"></div><div id="jubileeDetails"></div></section>
 <section id="comparacao">
   <div class="titleRow"><h2>Pensão mensal por data</h2><button id="pickDates" type="button">Escolher as datas</button></div>
   <p class="note">Valor antes de impostos, pago 14 vezes por ano. Cada cor mostra quem paga essa parte. A TAP só entra nos perfis elegíveis. Uma penalização pode reduzir o total abaixo da garantia.</p>
@@ -1268,6 +1273,58 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p><strong>Onde ver a data usada.</strong> Na «Simulação», em «Jubileu bruto estimado»: «acréscimos desde».</p>
   <p class="note"><b>De onde vem.</b> Acordo de Empresa TAP/SPAC, Regulamento de Remunerações, Anexo 2: n.º 5.2 (meses e acréscimos) e n.º 9.3 (regime especial). O acordo pode ser lido de mais de uma forma quanto à data de início, por isso confirma-a com os RH.</p>
 </dialog>
+<dialog id="jubWhat" aria-labelledby="jubWhatTitle">
+  <div class="row"><h2 id="jubWhatTitle">O que é o Jubileu?</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
+  <h3>O que é?</h3>
+  <p>É um prémio em dinheiro que a TAP paga a alguns pilotos quando se reformam por velhice. Paga-se uma só vez, além da pensão.</p>
+  <h3>Quem tem direito?</h3>
+  <p>Só quem entrou na TAP até ao fim de 2007 e, em 31 de maio desse ano, já descontava para a Segurança Social como piloto. Quem entrou depois não tem este prémio.</p>
+  <h3>Quanto é?</h3>
+  <p>São 16 ordenados base. A estes podem juntar-se mais alguns, até 20.</p>
+  <h3>Como se ganham os ordenados a mais?</h3>
+  <p>Cada piloto tem uma idade a partir da qual pode pedir a reforma e receber a pensão sem cortes. Essa idade não é igual para todos: depende dos anos de descontos.</p>
+  <p>Quando lá chega, o piloto pode escolher:</p>
+  <ul>
+    <li>Reforma-se logo: recebe os 16 ordenados.</li>
+    <li>Continua a trabalhar: por cada ano completo a mais, o prémio sobe.</li>
+  </ul>
+  <p>O prémio sobe assim:</p>
+  <ul id="jubWhatSteps">
+    <li>1 ano a mais: 16 + 6 ordenados</li>
+    <li>2 anos a mais: 16 + 11</li>
+    <li>3 anos a mais: 16 + 15</li>
+    <li>4 anos a mais: 16 + 18</li>
+    <li>5 anos ou mais: 16 + 20</li>
+  </ul>
+  <h3>Exemplo</h3>
+  <p>O João pode reformar-se sem cortes aos 62 anos, mas trabalha até aos 65. São 3 anos a mais. O prémio dele é de 16 + 15 = 31 ordenados base.</p>
+  <h3>Pode receber-se uma parte antes da reforma?</h3>
+  <p>Sim. Quem tem direito ao prémio pode pedir os 16 ordenados enquanto ainda trabalha, uma só vez. Quando se reforma, recebe só os ordenados a mais.</p>
+  <p>Para pedir, precisa de:</p>
+  <ul>
+    <li>ter pelo menos 40 anos de descontos, já com as bonificações de piloto;</li>
+    <li>ter uma pensão da Segurança Social acima da que a TAP garante.</li>
+  </ul>
+  <p>O pedido faz-se ao SPAC ou aos RH da TAP. Se ainda for cedo, a TAP tem de dizer a partir de que data é possível.</p>
+  <p>Atenção: quem recebe os 16 antes deixa de ter direito à indemnização da TAP se perder a licença.</p>
+  <h3>Que ordenado base conta?</h3>
+  <ul>
+    <li>Para os 16 recebidos antes: o ordenado dessa altura. Se subir depois, a TAP não paga a diferença.</li>
+    <li>Para tudo o que se recebe na reforma: o ordenado que o piloto tiver quando se reforma.</li>
+  </ul>
+  <h3>Quanto recebe o João?</h3>
+  <p>Se o ordenado base dele for de 10 000 € quando se reforma:</p>
+  <ul>
+    <li>Já tinha recebido os 16: recebe 15 × 10 000 = 150 000 €.</li>
+    <li>Não tinha recebido nada: recebe 31 × 10 000 = 310 000 €.</li>
+  </ul>
+  <p>A estes valores ainda se descontam impostos.</p>
+  <h3>Quando é que não se recebe?</h3>
+  <ul>
+    <li>Quem pede a reforma por velhice antes da idade sem cortes fica com a pensão cortada e perde o prémio.</li>
+    <li>Quem se reforma por invalidez também não o recebe. Se já tinha recebido os 16 ordenados, fica com eles.</li>
+  </ul>
+</dialog>
 <dialog id="afterHelp" aria-labelledby="afterTitle">
   <div class="row"><h2 id="afterTitle">Depois da reforma: o que são estes campos</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
   <p><strong>Quando se aplicam.</strong> Na projeção dos anos a seguir à reforma: na «Simulação», em «Projeção», «O que vale a tua reforma ao longo dos anos». A subida do IAS também conta para o cálculo da pensão, se a reforma for depois do ano de partida. Os outros campos não mudam a pensão nem o complemento no dia da reforma, nem o prémio.</p>
@@ -1319,7 +1376,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.60.1</footer>
+<footer id="appVersion">Ver. 0.61.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2316,7 +2373,7 @@ const requestSafe=text=>text.replace(/^(\s*(?:NIF|NISS|Telefone|Telemóvel|N\.º
 const REQUEST_TASK=/^p(?:[0-8]|10[0-6])$/;
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.60.1';   // atualizada por tools/version.cjs
+const APP_VERSION='0.61.0';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -6190,6 +6247,7 @@ $('changeFile').addEventListener('change',async e=>{
   }catch(err){$('changeStatus').textContent='Não foi possível comparar. O ficheiro não é um perfil do simulador.';}
 });
 $('invInfo').addEventListener('click',()=>$('invHelp').showModal());
+$('jubWhatOpen').addEventListener('click',()=>{$('jubWhat').showModal();$('jubWhat').scrollTop=0;});
 $('invDate').addEventListener('change',e=>{S.invDate=e.target.value;save();renderDisability();});
 $('invType').addEventListener('change',e=>{S.invType=e.target.value;save();renderDisability();});
 $('resultPrev').onclick=()=>selectResult(resultPages()[resultPages().indexOf(resultPage)-1]);
