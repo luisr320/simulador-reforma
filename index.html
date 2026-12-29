@@ -160,7 +160,7 @@ input.invalid,select.invalid,textarea.invalid{border-color:var(--bad)!important;
 .sgroup h2{margin-bottom:4px}
 :is(#setupIndex,#resultsIndex) button{font-size:12.5px;padding:3px 9px}
 #setupMsg{margin-top:6px}
-@media print{ button,#showIntro,nav.tabs,.live,.theme{display:none} section{break-inside:avoid} }
+@media print{ button,#showIntro,#showFlow,nav.tabs,.live,.theme{display:none} section{break-inside:avoid} }
 input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 .lockTag{font-size:11px;font-weight:600;color:var(--ink2);border:1px solid var(--axis);border-radius:999px;padding:0 7px;margin-left:4px;white-space:nowrap}
 #pensionMap{font-size:13px;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
@@ -655,13 +655,14 @@ details.specialInfo li{margin:3px 0}
 @media(max-width:620px){#glossary{padding:0 14px 14px}.glossaryHead{padding-top:14px}#glossaryList dl>div{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){#guide .cols{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){#guide{padding:14px}#guide .cols{grid-template-columns:1fr}}
-/* Relevo (aspeto 3D): placas salientes, mostradores encovados e botões que afundam. Só no ecrã; a impressão fica igual.
+/* Relevo (aspeto 3D): só os botões são salientes, e afundam ao carregar. Janelas, secções, cartões, avisos e campos são encovados. Só no ecrã; a impressão fica igual.
    «html:root» dá a estas regras a prioridade de que precisam sobre as anteriores. */
 @media screen{
 html:root{
   --alto:#ffffff; --baixo:#dde6ec; --aresta:#a9bac6; --bordo-l:#e9f0f4; --bordo-e:#b9c8d2;
-  --sombra:23,46,66; --op:.16; --poco:#e9eff3; --poco-s:.16; --brilho:.95; --h:4px; --hb:3px;
+  --sombra:23,46,66; --op:.16; --poco:#e9eff3; --poco-s:.16; --brilho:.95; --hb:3px;
   --page:#e6edf1;
+  --cova:inset 0 3px 7px rgba(var(--sombra),calc(var(--poco-s) + .06)),inset 2px 0 4px rgba(var(--sombra),calc(var(--poco-s)*.5)),0 1px 0 rgba(255,255,255,var(--brilho));
 }
 
 html:root[data-theme=dark]{
@@ -669,12 +670,12 @@ html:root[data-theme=dark]{
   --sombra:0,0,0;--op:.5;--poco:#0a141d;--poco-s:.7;--brilho:.13;--page:#0d1924;
 }
 
-/* «Ver a apresentação», «Ver as contas» e «Folha SPAC», no Resumo */
+/* «Ver a apresentação», «Ver o fluxograma», «Ver as contas» e «Folha SPAC», no Resumo */
 .titleRow{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:10px}
 .titleRow h2{margin:0;min-width:0}
-.titleKeys{flex:none;display:flex;gap:10px}
-:is(#showCalc,#showSpac,#showIntro,#pickDates){flex:none;font-size:13px;line-height:normal;text-align:center;text-decoration:none;color:var(--ink)}
-@media(max-width:620px){.titleKeys{flex-direction:column}}
+.titleKeys{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
+:is(#showCalc,#showSpac,#showIntro,#showFlow,#showChanges,#pickDates){flex:none;font-size:13px;line-height:normal;text-align:center;text-decoration:none;color:var(--ink)}
+@media(max-width:620px){.titleKeys{flex:none;flex-flow:column}}
 :is(#reply,#request){box-sizing:border-box;width:min(720px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border-radius:16px;padding:22px}
 :is(#reply,#request)::backdrop{background:rgba(0,0,0,.58)}
 :is(#reply,#request) .row{justify-content:space-between}
@@ -758,37 +759,35 @@ html:root[data-theme=dark]{
 .theme summary::-webkit-details-marker{display:none}
 .theme summary svg:last-child{width:13px;height:13px;color:var(--ink2)}
 .theme[open] summary svg:last-child{transform:rotate(180deg)}
-.themePanel{position:absolute;z-index:40;right:0;top:calc(100% + 10px);width:min(345px,calc(100vw - 28px));padding:12px;display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:10px;border:1px solid;border-color:var(--bordo-l) var(--bordo-e) var(--bordo-e) var(--bordo-l);border-radius:12px;background:var(--surface);box-shadow:inset 0 1px 0 rgba(255,255,255,var(--brilho)),0 var(--h) 0 var(--aresta),0 14px 30px rgba(0,0,0,.35)}
+.themePanel{position:absolute;z-index:40;right:0;top:calc(100% + 10px);width:min(345px,calc(100vw - 28px));padding:12px;display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:10px;border:1px solid;border-color:var(--aresta) var(--bordo-l) var(--bordo-l) var(--aresta);border-radius:12px;background:var(--surface);box-shadow:var(--cova),0 14px 30px rgba(0,0,0,.35)}
 #themeTitle{grid-column:1/-1;font-size:13px;color:var(--ink2)}
 .themePanel button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 6px;font-size:14px}
 html:root .themePanel button[aria-pressed=true]{background:var(--soft);color:var(--mint);border-color:var(--mint);box-shadow:inset 0 2px 5px rgba(var(--sombra),calc(var(--poco-s) + .08)),0 0 0 1px var(--mint)}
 @media(max-width:850px){header h1{flex:1 1 0;min-width:0}.theme summary{padding:8px 10px}}
 
-/* 1. Placas: secções, painéis, menu lateral */
+/* 1. Placas encovadas: secções, painéis, menu lateral */
 html:root :is(#viewSetup,#simBody) :is(section,.panel,.drop),
 html:root :is(#viewSetup,#simBody) .hero{
-  border:1px solid;border-color:var(--bordo-l) var(--bordo-e) var(--bordo-e) var(--bordo-l);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,var(--brilho)),0 var(--h) 0 var(--aresta),0 calc(var(--h) + 6px) 16px rgba(var(--sombra),var(--op));
+  border:1px solid;border-color:var(--aresta) var(--bordo-l) var(--bordo-l) var(--aresta);
+  box-shadow:var(--cova);
 }
-html:root :is(#viewSetup,#simBody) :is(section,.panel,.drop){background:linear-gradient(180deg,var(--alto),var(--surface) 90px)}
+html:root :is(#viewSetup,#simBody) :is(section,.panel,.drop){background:var(--surface)}
 html:root :is(#viewSetup,#simBody) .hero{
-  border-color:#3d6c80 #0a2230 #0a2230 #3d6c80;
-  background:linear-gradient(180deg,#ffffff24,#0000 45%,#00000038),linear-gradient(112deg,#102b45,#124955);
-  box-shadow:inset 0 1px 0 #ffffff55,0 var(--h) 0 #061723,0 calc(var(--h) + 6px) 16px rgba(var(--sombra),calc(var(--op) + .08));
+  border-color:#04121c #3d6c80 #3d6c80 #04121c;
+  background:linear-gradient(180deg,#00000038,#0000 45%,#ffffff14),linear-gradient(112deg,#102b45,#124955);
+  box-shadow:inset 0 4px 9px #000a,inset 2px 0 5px #0006,0 1px 0 rgba(255,255,255,var(--brilho));
 }
-html:root :is(#viewSetup,#simBody) .stack{gap:calc(16px + var(--h))}
 html:root #simBody .hero h2,html:root #viewSetup .hero h2{text-shadow:0 2px 2px #0008}
 
 /* 2. Blocos dentro das placas */
 html:root :is(.tile,.phase,#viewSim .sum,#alertsBox,details.specialInfo,.legacyRow){
-  border:1px solid;border-color:var(--bordo-l) var(--bordo-e) var(--bordo-e) var(--bordo-l);
-  background-image:linear-gradient(180deg,rgba(255,255,255,calc(var(--brilho)*.45)),#0000 55%,rgba(var(--sombra),.05));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,var(--brilho)),0 calc(var(--h) - 1px) 0 var(--aresta),0 calc(var(--h) + 2px) 8px rgba(var(--sombra),var(--op));
+  border:1px solid;border-color:var(--aresta) var(--bordo-l) var(--bordo-l) var(--aresta);
+  box-shadow:var(--cova);
 }
-html:root :is(#tiles,.cases){gap:calc(12px + var(--h))}
-html:root .flag{box-shadow:inset 0 1px 0 rgba(255,255,255,var(--brilho)),0 2px 0 rgba(var(--sombra),.22),0 3px 6px rgba(var(--sombra),var(--op))}
+html:root :is(#tiles,.cases){gap:12px}
+html:root .flag{box-shadow:var(--cova)}
 html:root #alertsBox .flag{box-shadow:none}
-html:root :is(.badge,.taskCounts span,.optional){box-shadow:inset 0 1px 0 rgba(255,255,255,calc(var(--brilho)*.7)),0 1px 2px rgba(var(--sombra),.35)}
+html:root :is(.badge,.taskCounts span,.optional){box-shadow:inset 0 1px 2px rgba(var(--sombra),.35)}
 
 /* 3. Mostradores encovados: campos, tabelas, gráficos, barras */
 html:root :is(input:not([type=checkbox],[type=file],[type=radio]),select,textarea):not(.invalid,#Rdate){
@@ -805,12 +804,13 @@ html:root .tbl:has(>h2,>h3){padding:12px}
 html:root #viewSetup progress{height:10px;border-radius:6px;box-shadow:inset 0 2px 3px rgba(var(--sombra),.45),0 1px 0 rgba(255,255,255,var(--brilho))}
 html:root #viewSetup progress::-webkit-progress-bar{background:var(--poco);box-shadow:inset 0 2px 3px rgba(var(--sombra),.4)}
 html:root #viewSetup progress::-webkit-progress-value{background:linear-gradient(180deg,#ffffff66,#0000 50%,#0003),var(--mint)}
-html:root #viewSetup .drop .btn{box-shadow:inset 0 2px 7px rgba(var(--sombra),var(--poco-s))}
 
 /* 4. Botões que afundam, como no ORCA */
 html:root button:not(.taskLink,.removeQuery,.problem,.docQuery,.termHelp,#setupIndex button,#resultsIndex button,.tabs button,.themePanel [aria-pressed=true]),
 html:root .theme summary,
 html:root #showIntro,
+html:root #showFlow,
+html:root #viewSetup .drop label.btn,
 html:root #guide .guideActions a{
   background-image:linear-gradient(180deg,rgba(255,255,255,calc(var(--brilho)*.5)),#0000 45%,rgba(var(--sombra),.13));
   border-color:var(--bordo-l) var(--bordo-e) var(--bordo-e) var(--bordo-l);
@@ -825,6 +825,8 @@ html:root #profileActions #saveProfile.changed{background:linear-gradient(180deg
 html:root button:not(.taskLink,.removeQuery,.problem,.docQuery,.termHelp,#setupIndex button,#resultsIndex button,:disabled):active,
 html:root .theme summary:active,
 html:root #showIntro:active,
+html:root #showFlow:active,
+html:root #viewSetup .drop label.btn:active,
 html:root #guide .guideActions a:active{
   transform:translateY(calc(var(--hb) - 1px));filter:brightness(.88);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 0 var(--aresta),0 2px 3px rgba(var(--sombra),.35)!important;
@@ -840,15 +842,18 @@ html:root .tabs button.on{background:linear-gradient(180deg,#05574e,#076c61) #07
 html:root .tabs button:not(.on):active{box-shadow:inset 0 2px 5px rgba(var(--sombra),.35)}
 /* menu lateral: a página aberta fica premida */
 html:root :is(#setupIndex,#resultsIndex) button[aria-current]{box-shadow:inset 0 2px 5px rgba(var(--sombra),calc(var(--poco-s) + .08)),0 1px 0 rgba(255,255,255,var(--brilho))}
-html:root header h1:before{background-color:#0a7a6e;box-shadow:inset 0 1px 0 #ffffff77,0 var(--hb) 0 #033a34,0 calc(var(--hb) + 1px) 5px rgba(var(--sombra),.35)}
+html:root header h1:before{background-color:#0a7a6e;box-shadow:inset 0 2px 5px #0008,0 1px 0 rgba(255,255,255,var(--brilho))}
 
 /* 5. Janelas e barra do fundo */
 html:root dialog{
-  border:1px solid!important;border-color:var(--bordo-l) var(--bordo-e) var(--bordo-e) var(--bordo-l)!important;
-  background:linear-gradient(180deg,var(--alto),var(--surface) 110px)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,var(--brilho)),0 calc(var(--h) + 3px) 0 var(--aresta),0 28px 60px rgba(0,0,0,.5);
+  border:1px solid!important;border-color:var(--aresta) var(--bordo-l) var(--bordo-l) var(--aresta)!important;
+  background:var(--surface)!important;
+  box-shadow:var(--cova);
 }
-html:root #viewSetup .dock{background:linear-gradient(180deg,var(--alto),var(--baixo));border-top-color:var(--bordo-e);box-shadow:inset 0 1px 0 rgba(255,255,255,var(--brilho)),0 -6px 18px rgba(var(--sombra),var(--op))}
+/* O cabeçalho fixo do glossário cobre o topo da janela: leva a mesma sombra. */
+html:root .glossaryHead{margin-inline:-22px;padding-inline:22px;box-shadow:inset 0 3px 7px rgba(var(--sombra),calc(var(--poco-s) + .06))}
+@media(max-width:620px){html:root .glossaryHead{margin-inline:-14px;padding-inline:14px}}
+html:root #viewSetup .dock{background:var(--surface);border-top-color:var(--aresta);box-shadow:inset 0 3px 7px rgba(var(--sombra),calc(var(--poco-s) + .06))}
 html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;border-color:var(--aresta) var(--bordo-l) var(--bordo-l) var(--aresta);background:var(--poco);box-shadow:inset 0 2px 5px rgba(var(--sombra),var(--poco-s)),0 1px 0 rgba(255,255,255,var(--brilho))}
 @media(max-width:850px){
  html:root #setupLive>*{padding:1px 8px}
@@ -938,7 +943,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   </div>
   <div class="row" id="dateShortcuts"><span>Datas rápidas</span><span id="presets" class="row"></span></div>
 <section id="resumo">
-  <div class="titleRow"><h2>Quanto podes receber?</h2><span class="titleKeys"><a id="showIntro" class="btn" href="https://luisr320.github.io/simulador-reforma/apresentacao.html" target="_blank" rel="noopener">Ver a apresentação</a><button id="showChanges" type="button" aria-haspopup="dialog" aria-controls="changeHelp">O que mudou</button><button id="showCalc" type="button" aria-haspopup="dialog" aria-controls="calcHelp">Ver as contas</button><button id="showSpac" type="button" aria-haspopup="dialog" aria-controls="spacHelp">Folha SPAC</button></span></div>
+  <div class="titleRow"><h2>Quanto podes receber?</h2><span class="titleKeys"><a id="showIntro" class="btn" href="https://luisr320.github.io/simulador-reforma/apresentacao.html" target="_blank" rel="noopener">Ver a apresentação</a><a id="showFlow" class="btn" href="https://luisr320.github.io/simulador-reforma/fluxograma.html" target="_blank" rel="noopener">Ver o fluxograma</a><button id="showChanges" type="button" aria-haspopup="dialog" aria-controls="changeHelp">O que mudou</button><button id="showCalc" type="button" aria-haspopup="dialog" aria-controls="calcHelp">Ver as contas</button><button id="showSpac" type="button" aria-haspopup="dialog" aria-controls="spacHelp">Folha SPAC</button></span></div>
   <p class="note">Estimativa para planeamento. Confirma a pensão com a Segurança Social e os benefícios com a companhia.</p>
   <div class="flag info" id="changeNote" role="status" hidden></div>
   <button id="pendingTasks"></button>
@@ -1058,7 +1063,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
     <div class="cap">02 · Carreira contributiva</div><h3>Extrato anual da Segurança Social</h3><div id="ssBadge"></div>
     <div id="ssUpdate" class="flag warn" role="note" hidden></div>
     <p>Serve para calcular a pensão a partir dos salários e dos dias declarados em cada ano.</p>
-     <details><summary>Como obter o extrato?</summary><p>Na Segurança Social Direta, procura «Carreira contributiva». Abre a consulta e prime em <strong>Descarregar extrato anual por período</strong>, para obteres o extrato em PDF.</p></details>
+     <details><summary>Como obter o extrato?</summary><p>Na <a href="https://www.seg-social.pt/" target="_blank" rel="noopener noreferrer">Segurança Social Direta</a>, procura «Carreira contributiva». Abre a consulta e prime em <strong>Descarregar extrato anual por período</strong>, para obteres o extrato em PDF.</p></details>
      <label class="btn" role="button" tabindex="0" data-drop="ss"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg><span>Arrasta ou escolhe o extrato</span><small>PDF com texto selecionável · leitura local</small><input id="ssFile" type="file" accept=".pdf,application/pdf" hidden></label>
     <button id="ssReplace" class="replace-upload" hidden>Substituir extrato carregado</button>
     <span id="ssStatus" role="status"></span>
@@ -1090,7 +1095,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <div class="sum" id="simImport">
     <div class="cap">04 · Conferência</div><h3>Simulação da Segurança Social <span class="optional">Opcional</span></h3><div id="simBadge"></div>
     <p>Serve para conferir o cálculo da pensão. O simulador refaz a conta nas condições da simulação oficial e mostra as diferenças. Não altera o teu perfil.</p>
-    <details><summary>Como obter a simulação?</summary><p>Na Segurança Social Direta, em «Reforma», faz uma <strong>Simulação manual da Pensão de Velhice</strong> para a data que queres comparar e descarrega o PDF. O simulador guarda só os valores, sem o nome, o NISS nem o código de acesso.</p></details>
+    <details><summary>Como obter a simulação?</summary><p>Na <a href="https://www.seg-social.pt/" target="_blank" rel="noopener noreferrer">Segurança Social Direta</a>, em «Reforma», faz uma <strong>Simulação manual da Pensão de Velhice</strong> para a data que queres comparar e descarrega o PDF. O simulador guarda só os valores, sem o nome, o NISS nem o código de acesso.</p></details>
     <label class="btn" role="button" tabindex="0" data-drop="sim"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg><span>Arrasta ou escolhe a simulação</span><small>PDF com texto selecionável · leitura local</small><input id="simFile" type="file" accept=".pdf,application/pdf" hidden></label>
     <button id="simReplace" class="replace-upload" hidden>Substituir simulação</button>
     <span id="simStatus" role="status"></span>
@@ -1100,7 +1105,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <div class="sum" id="daysImport">
     <div class="cap">03 · Faltas ao serviço</div><h3>Extrato mensal da Segurança Social <span class="optional">Opcional</span></h3><div id="daysBadge"></div>
     <p>Serve para contar os dias de falta (baixas, licenças sem vencimento) desde a tua idade pessoal. Cada 30 dias de falta custam 1 mês de bonificação. Não muda os dias nem os salários da carreira, que vêm do extrato anual. O simulador guarda só os dias de cada mês, sem o nome, o NISS nem os valores.</p>
-    <details><summary>Como obter o extrato mensal?</summary><p>Na Segurança Social Direta, abre «Carreira contributiva» e depois «Registo de remunerações». Em «Remunerações» escolhe <strong>Mensais por período</strong>. Como data inicial indica um mês igual ou anterior à tua idade pessoal (por exemplo, 2023-01) e como data final o último mês disponível. Prime em «Pesquisar» e depois em <strong>Descarregar extrato mensal por período</strong>.</p></details>
+    <details><summary>Como obter o extrato mensal?</summary><p>Na <a href="https://www.seg-social.pt/" target="_blank" rel="noopener noreferrer">Segurança Social Direta</a>, abre «Carreira contributiva» e depois «Registo de remunerações». Em «Remunerações» escolhe <strong>Mensais por período</strong>. Como data inicial indica um mês igual ou anterior à tua idade pessoal (por exemplo, 2023-01) e como data final o último mês disponível. Prime em «Pesquisar» e depois em <strong>Descarregar extrato mensal por período</strong>.</p></details>
     <label class="btn" role="button" tabindex="0" data-drop="days"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg><span>Arrasta ou escolhe o extrato mensal</span><small>PDF com texto selecionável · leitura local</small><input id="daysFile" type="file" accept=".pdf,application/pdf" hidden></label>
     <button id="daysReplace" class="replace-upload" hidden>Substituir extrato mensal</button>
     <span id="daysStatus" role="status"></span>
@@ -1129,7 +1134,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
       <p><strong>Pilotos da TAP abrangidos pelo Anexo 2</strong> (admitidos até 2007 e pilotos até 31-05-2007): pensão da Segurança Social, complemento e prémio de jubilação. <strong>Outras situações</strong>: só a pensão da Segurança Social, com mais dados preenchidos à mão.</p>
       <h3 style="margin-top:8px">O que preparar</h3>
       <ul>
-        <li>Extrato anual da carreira contributiva (PDF da Segurança Social Direta).</li>
+        <li>Extrato anual da carreira contributiva (PDF da <a href="https://www.seg-social.pt/" target="_blank" rel="noopener noreferrer">Segurança Social Direta</a>).</li>
         <li>Recibos de vencimento da TAP em PDF, os mais recentes e os do ano em curso.</li>
         <li>Datas de nascimento, admissão e início como piloto; serviço militar ou CGA, se existir.</li>
       </ul>
@@ -1376,7 +1381,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.61.0</footer>
+<footer id="appVersion">Ver. 0.61.5</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2373,7 +2378,7 @@ const requestSafe=text=>text.replace(/^(\s*(?:NIF|NISS|Telefone|Telemóvel|N\.º
 const REQUEST_TASK=/^p(?:[0-8]|10[0-6])$/;
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.61.0';   // atualizada por tools/version.cjs
+const APP_VERSION='0.61.5';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -5036,6 +5041,8 @@ function renderProjection(r){
 // ============ SETUP: todos os dados, cada um no seu campo ============
 // t: text | number | date | bool | select · req = obrigatório · u = unidade · h = ajuda · src = onde obter o dado
 const yesNoUnknown=[['unknown','Por confirmar'],['yes','Sim'],['no','Não']];
+// O nome do serviço leva sempre a ligação para o site.
+const SSD='<a href="https://www.seg-social.pt/" target="_blank" rel="noopener noreferrer">Segurança Social Direta</a>';
 const SETUP=[
  {id:'id',title:'1 · Identificação',fields:[
   {k:'name',l:'Como te chamas? (opcional)',t:'text',h:'O nome aparece no topo do simulador.'},
@@ -5048,7 +5055,7 @@ const SETUP=[
   {k:'milStart',l:'Quando começaste o serviço militar?',t:'date',h:'Na certidão militar, procura a data de incorporação. Deixa em branco se não fizeste serviço militar.',src:'Certidão da Força Aérea, Exército ou Marinha (campo «Incorporado em»).'},
   {k:'cgaStart',l:'Início dos descontos para a CGA',t:'date',h:'Vazio se não descontaste para a CGA. Pode ser depois da incorporação.',src:'Carta da CGA (contagem de tempo) ou certidão militar.'},
   {k:'milDisp',l:'Quando passaste à disponibilidade?',t:'date',h:'Copia a data de passagem à disponibilidade que consta na certidão. É o dia seguinte ao último dia de serviço.',src:'Certidão militar (campo OBS: «Passou à Situação de Disponibilidade em…»).'},
-  {k:'ssStart',l:'Quando começaste a descontar para a Segurança Social?',t:'date',req:1,h:'Por defeito é a data de admissão (ou o primeiro ano do extrato). Muda só se começaste a descontar antes, noutra atividade.',src:'Segurança Social Direta › Carreira contributiva (primeiro registo).'},
+  {k:'ssStart',l:'Quando começaste a descontar para a Segurança Social?',t:'date',req:1,h:'Por defeito é a data de admissão (ou o primeiro ano do extrato). Muda só se começaste a descontar antes, noutra atividade.',src:SSD+' › Carreira contributiva (primeiro registo).'},
   {k:'tapStart',l:'Data de admissão na companhia',t:'date',req:1,h:'Usa a data que os Recursos Humanos reconhecem para contar a tua antiguidade. Pode ser diferente da data em que começaste a voar.'},
   {k:'R',l:'Em que dia queres começar a receber a pensão?',t:'date',req:1,h:'Escolhe uma data para simular. Podes alterá-la sem fazer qualquer pedido à Segurança Social.'},
   {k:'refYear',l:'De que ano são os salários que vais usar como ponto de partida?',t:'number',step:1,req:1,h:'Por exemplo, se usas salários de 2026 e queres reformar-te em 2028, indica aqui 2026. Em Perfil, escolhe a data da reforma em 2028. Se mudares o ano de partida, confere também o IAS e as tabelas de IRS.'}],
@@ -5109,7 +5116,7 @@ const SETUP=[
   {k:'fsApply',l:'Aplicar o fator de sustentabilidade',t:'bool',h:'Em regra, «Não». O fator só se aplica a quem se reforma antes da idade pessoal pelo regime antigo, sem ter 40 anos de descontos aos 60; nesse caso a simulação avisa e diz quanto seria. No regime atual não se aplica (DL 187/2007, art. 35.º, n.º 5).'},
   {k:'fsDefault',l:'Fator a usar nos anos que faltam na tabela',t:'number',step:0.0001,h:'Só se aplica se ativares a opção de sustentabilidade. O valor 1 mantém a pensão. O valor 0,90 reduz a pensão em 10%.'},
   {k:'calDate',l:'Para que data de reforma foi feita a simulação oficial?',t:'date',h:'Preenche apenas se vais indicar também o valor da pensão abaixo. Usa a data de início da pensão, não a data em que recebeste a simulação.'},
-  {k:'calValue',l:'Quanto indica a simulação oficial da Segurança Social por mês?',t:'number',step:1,u:'€',h:'Indica o valor bruto mensal, sem o complemento da TAP. O simulador ajusta na mesma proporção todas as estimativas da reforma por velhice. Não mexe na perda de licença. Deixa 0 para não fazer este ajuste.',src:'Simulação oficial da SS (Segurança Social Direta).'},
+  {k:'calValue',l:'Quanto indica a simulação oficial da Segurança Social por mês?',t:'number',step:1,u:'€',h:'Indica o valor bruto mensal, sem o complemento da TAP. O simulador ajusta na mesma proporção todas as estimativas da reforma por velhice. Não mexe na perda de licença. Deixa 0 para não fazer este ajuste.',src:'Simulação oficial da SS ('+SSD+').'},
   {k:'calBought',l:'Essa simulação já incluía tempo de piloto comprado (art. 6.º)?',t:'select',opts:yesNoUnknown,h:'É a percentagem extra paga por ti ou pela TAP. A bonificação automática não conta como compra. A resposta mantém o mesmo ajuste em todas as hipóteses, com e sem compra.'},
   {k:'calBonus',l:'Que percentagem comprada estava incluída nessa simulação?',t:'number',step:0.1,u:'%',h:'Indica só a parte comprada, sem a bonificação automática.'},
   {k:'calScope',l:'A que anos se aplicava essa compra?',t:'select',opts:[['unknown','Por confirmar'],['tap','Só aos anos na TAP'],['all','A toda a carreira de piloto']],h:'Só se pergunta a quem já era piloto antes de entrar na TAP.'},
@@ -6414,7 +6421,7 @@ function openReply(index=-1){
   $('reply').showModal();$('reply').scrollTop=0;(only===''?$('replyQuery'):$('replyWho')).focus();
 }
 function replyQuestions(){
-  const who=$('replyWho').value,intro={cnp:'A simulação em PDF da Segurança Social Direta não se regista aqui: importa-a em Confirmar dados.',cga:'',rh:'',other:'A resposta fica guardada e não muda o perfil. As datas e as condições só mudam com a resposta do CNP, da TAP ou da CGA.'}[who]||'';
+  const who=$('replyWho').value,intro={cnp:'A simulação em PDF da '+SSD+' não se regista aqui: importa-a em Confirmar dados.',cga:'',rh:'',other:'A resposta fica guardada e não muda o perfil. As datas e as condições só mudam com a resposta do CNP, da TAP ou da CGA.'}[who]||'';
   $('replyAsk').innerHTML=(who&&who!=='other'?'<h3>O que diz a resposta?</h3><p class="note">Responde só ao que está escrito. Se tiveres dúvidas, deixa «Não diz» ou em branco: esse campo não muda.'+(intro?' '+intro:'')+'</p>':intro?'<p class="note">'+intro+'</p>':'')+
     (REPLY_ASK[who]||[]).map(q=>'<div class="ask" data-ask="'+q.k+'"><label for="ra-'+q.k+'">'+esc(q.l)+'</label>'+
       (q.o?'<select id="ra-'+q.k+'" data-answer="'+q.k+'">'+q.o.map(([v,l])=>'<option value="'+v+'">'+esc(l)+'</option>').join('')+'</select>':
@@ -6501,7 +6508,7 @@ $('replyApply').addEventListener('click',()=>saveReply(true));
 $('replyKeep').addEventListener('click',()=>saveReply(false));
 $('replyClose').addEventListener('click',()=>$('reply').close());
 // ---- «Pedidos prontos a copiar»: o texto sai do perfil, o utilizador revê, copia, envia e regista. ----
-const ECLIC='<li>Entra na Segurança Social Direta e abre o <strong>e-Clic</strong> em <a href="https://www.seg-social.pt/ptss/pssd/menu/ajuda/contactos-canais-atendimento" target="_blank" rel="noopener noreferrer">Contactos e canais de atendimento</a>. Escolhe <strong>Registar pedido através do Canal e-Clic</strong> e depois <strong>Criar pedido</strong>.</li>'+
+const ECLIC='<li>Entra na '+SSD+' e abre o <strong>e-Clic</strong> em <a href="https://www.seg-social.pt/ptss/pssd/menu/ajuda/contactos-canais-atendimento" target="_blank" rel="noopener noreferrer">Contactos e canais de atendimento</a>. Escolhe <strong>Registar pedido através do Canal e-Clic</strong> e depois <strong>Criar pedido</strong>.</li>'+
   '<li>Cola o texto na caixa <strong>Descreva o que pretende tratar com a Segurança Social</strong>, que aceita 2000 caracteres. Clica em <strong>Seguinte</strong>.</li>'+
   '<li>Na opção 4, de escolha manual, clica em <strong>Selecionar</strong> e segue <strong>Reforma → Carreira Contributiva → Esclarecer dúvidas sobre a minha situação</strong>. Confirma a seleção e clica em <strong>Seguinte</strong>.</li>'+
   '<li>Em <strong>Representação</strong>, escolhe <strong>Não</strong> se o pedido é teu. Clica em <strong>Seguinte</strong> e em <strong>Continuar criação do pedido</strong>.</li>'+
@@ -7145,8 +7152,8 @@ const GLOSSARY=[
   ]],
   ['Documentos e dados',[
     {n:'recibo',s:0,h:'Recibo de vencimento',d:'Documento mensal da TAP com as três parcelas da remuneração base e os descontos.',u:'Dá a remuneração base e completa o ano em curso.'},
-    {n:'anual',s:0,h:'Extrato anual',d:'Lista de salários e dias declarados à Segurança Social em cada ano.',u:'É a base da RR1, da RR2 e da contagem dos anos.',f:'Segurança Social Direta',m:'extrato anual'},
-    {n:'mensal',s:0,h:'Extrato mensal',d:'Dias declarados à Segurança Social em cada mês.',u:'Serve só para contar as faltas depois da idade pessoal.',f:'Segurança Social Direta',m:'extrato mensal'},
+    {n:'anual',s:0,h:'Extrato anual',d:'Lista de salários e dias declarados à Segurança Social em cada ano.',u:'É a base da RR1, da RR2 e da contagem dos anos.',f:SSD,m:'extrato anual'},
+    {n:'mensal',s:0,h:'Extrato mensal',d:'Dias declarados à Segurança Social em cada mês.',u:'Serve só para contar as faltas depois da idade pessoal.',f:SSD,m:'extrato mensal'},
     {n:'corrigidos',s:0,h:'Dias corrigidos',d:'Dias que escreves à mão para substituir os do extrato num ano.',u:'Usa-se só se souberes que o extrato conta dias a mais ou a menos. No ano do extrato parcial, valem até ao último mês desse extrato.'},
     {n:'diaspiloto',s:0,h:'Dias como piloto',d:'Dias de descontos de cada ano em que trabalhaste como piloto. Não são dias de voo.',u:'Servem para calcular o tempo extra de piloto.'},
     {n:'diligencias',s:0,h:'Diligências',d:'Pedidos a fazer às entidades, com as datas e as respostas.'},
