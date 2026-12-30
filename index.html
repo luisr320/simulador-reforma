@@ -1522,7 +1522,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.64.1</footer>
+<footer id="appVersion">Ver. 0.64.2</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1888,8 +1888,11 @@ function yearRemaining(S,info){
   const seen=(recent.length>=3?recent:all.slice(-12));
   if(!seen.length) return null;
   const typical=round2(seen.reduce((a,o)=>a+o.v,0)/seen.length);
-  const base=Number(S.VB)+Number(S.VE)+Number(S.VS);
-  if(!(base>0)) return null;
+  // Os meses em falta usam o vencimento desse ano, mesmo que o recibo em uso seja de outro.
+  const from=payYear(S),slip=from>info.year?yearSlip(S,info.year):null,at=from>info.year&&!slip&&S.payMode!=='off'&&!payProblem(S)?yearPay(S,info.year):S;
+  const level=slip?slip.vb+slip.ve+slip.vs:Number(at.VB)+Number(at.VE)+Number(at.VS);
+  const baseOf=m=>from<info.year?projectedPay(S,D(ym(info.year,m)+'-28')).RB:level;
+  if(!(level>0)) return null;
   const parts=[]; let amount=0;
   for(let m=info.month;m<=12;m++){
     const next=m<12?ym(info.year,m+1):ym(info.year+1,1), has=months.includes(next);
@@ -1897,7 +1900,7 @@ function yearRemaining(S,info){
     parts.push({kind:'variável',m,v:variable,read:has}); amount+=variable;
     if(m>info.month){
       const own=ym(info.year,m), hasOwn=months.includes(own);
-      const fixed=hasOwn?(slipLine(S,own,own)??0):base*(m===11&&info.month<11?2:1);
+      const fixed=hasOwn?(slipLine(S,own,own)??0):baseOf(m)*(m===11&&info.month<11?2:1);
       parts.push({kind:'base',m,v:fixed,read:hasOwn}); amount+=fixed;
     }
   }
@@ -2565,7 +2568,7 @@ const requestSafe=text=>text.replace(/^(\s*(?:NIF|NISS|Telefone|Telemóvel|N\.º
 const REQUEST_TASK=/^p(?:[0-8]|10[0-6])$/;
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.64.1';   // atualizada por tools/version.cjs
+const APP_VERSION='0.64.2';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -2734,9 +2737,11 @@ function withholding(S,x,tax){
 function salaryRate(S,y,key,fallback){
   return S.salaryRates.find(row=>row.y===y)?.[key]??fallback;
 }
+// O vencimento conta desde o ano do recibo, que já traz os aumentos e as progressões desse ano. Os salários anuais contam desde o ano de partida.
+const payYear=S=>isDate((S.paySource||'')+'-01')?+S.paySource.slice(0,4):Number(S.refYear);
 function salaryFactor(S,y,key,fallback){
   let factor=1;
-  for(let year=Number(S.refYear)+1;year<=y;year++)
+  for(let year=(key==='base'?payYear(S):Number(S.refYear))+1;year<=y;year++)
     factor*=1+salaryRate(S,year,key,fallback)/100;
   return factor;
 }
@@ -2820,7 +2825,7 @@ function seniorMonth(s){
    return Math.max(0,y-first+1);
  }
  function projectedPay(s,date){
-  const y=date.getUTCFullYear(),m=date.getUTCMonth()+1,ref=Number(s.refYear);
+  const y=date.getUTCFullYear(),m=date.getUTCMonth()+1,ref=payYear(s);
   const factor=salaryFactor(s,y,'base',s.gRB),total=Number(s.VB)+Number(s.VE)+Number(s.VS);
   const base={RB:total*factor,VB:s.VB*factor,VE:s.VE*factor,VS:s.VS*factor};
   if(s.payMode==='off'||y<ref||payProblem(s))return base;
@@ -2836,16 +2841,36 @@ function seniorMonth(s){
     VS=cents((cents(s.VS)+inc*u.sen)*factor/100);
   return {cop,cmd,sen,VB:VB/100,VE:VE/100,VS:VS/100,RB:(VB+VE+VS)/100};
 }
+// Vencimento e contagens no fim de um ano que não é o do recibo em uso. Num ano anterior, os recibos guardados desse ano têm prioridade.
+function yearPay(S,y){
+  const from=payYear(S);
+  if(from<=y)return projectedPay(S,D(y+'-12-31'));
+  const slip=yearSlip(S,y),command=S.payMode==='cmd',found=slip&&suggestPay({VB:slip.vb,VE:slip.ve,VS:slip.vs},command);
+  if(found)return {VB:slip.vb,VE:slip.ve,VS:slip.vs,cop:found.payCop,cmd:found.payCmd,sen:found.paySen};
+  // Sem recibo desse ano, recua a partir do atual. Uma anuidade marcada para mais tarde ainda não está no recibo.
+  const n=Math.max(0,from-y-Number((S.nextAnnuity||'').slice(0,4)===String(from)));
+  const sen=Math.max(0,S.paySen-(from-y-1)-Number(+S.paySource.slice(5)>=seniorMonth(S)));
+  const cmd=command?Math.max(0,S.payCmd-n):0;
+  const cop=command?S.payCop+(S.payCop>0&&S.payCop+S.payCmd>=S.techLimit?S.payCmd-cmd:0):Math.max(0,S.payCop-n);
+  let raise=1;
+  for(let k=y+1;k<=from;k++)raise*=1+salaryRate(S,k,'base',S.gRB)/100;
+  const u=payUnits(S.VB,command),was=c=>cents(c/100/raise)/100;
+  return {VB:was(cents(S.VB)),VE:was(cents(S.VE)+(cop-S.payCop)*u.cop+(cmd-S.payCmd)*u.cmd),VS:was(cents(S.VS)-(S.paySen-sen)*u.sen),cop,cmd,sen};
+}
+// O último recibo guardado de um ano.
+const yearSlip=(S,y)=>(S.rbHist||[]).filter(r=>r.vb>0&&r.ve!=null&&r.vs!=null&&String(r.m).slice(0,4)===String(y)).sort((a,b)=>a.m.localeCompare(b.m)).pop();
 function remAnnual(S,y){
   const ry=Number(S.refYear);
   if(y<=ry)return Number(S.rem[y])||0;
    const gross=(Number(S.rem[ry])||0)*salaryFactor(S,y,'gross',S.gRem);
    if(!S.includeSteps||S.payMode==='off'||!gross||payProblem(S))return gross;
-   const p=projectedPay(S,D(y+'-12-31')),u=payUnits(S.VB,S.payMode==='cmd');
+   const from=payYear(S),p=yearPay(S,y),u=payUnits(y<from?p.VB:S.VB,S.payMode==='cmd');
+   // A subida compara-se com o ano de partida, mesmo que o recibo seja de outro ano.
+   const at=from===ry?{cop:S.payCop,cmd:S.payCmd,sen:S.paySen}:yearPay(S,ry);
    const deferred=S.nextAnnuity&&+S.nextAnnuity.slice(0,4)===y?(Number(S.nextAnnuity.slice(5))-1)/12:0;
-    const increase=(p.cop-S.payCop)*u.cop+(p.cmd-S.payCmd)*u.cmd;
+    const increase=(p.cop-at.cop)*u.cop+(p.cmd-at.cmd)*u.cmd;
     const step=increase*(1-deferred)+
-     (p.sen-S.paySen-(seniorMonth(S)-1)/12)*u.sen;
+     (p.sen-at.sen-(seniorMonth(S)-1)/12)*u.sen;
    return gross+cents(14*step*salaryFactor(S,y,'base',S.gRB)/100)/100;
 }
 // Dias no calendário contributivo de 30 dias por mês. Os totais anuais não localizam interrupções dentro do ano.
@@ -4167,7 +4192,7 @@ function renderTasks(){
    if(!r.covered)return;
    const flat=r.pre||r.slipBase?r.RB:projectedPay({...S,gRB:0,salaryRates:[]},r.R).RB;
    const rates=[];
-   for(let y=S.refYear+1;y<=r.R.getUTCFullYear();y++){
+   for(let y=payYear(S)+1;y<=r.R.getUTCFullYear();y++){
      const rate=salaryRate(S,y,'base',S.gRB);
      if(rate)rates.push(y+' · '+pct(rate/100,2));
    }
@@ -4305,7 +4330,7 @@ function flagsFor(r){
    }
    for(const row of S.salaryRates){
     if(row.y>S.refYear&&row.y<=r.R.getUTCFullYear())
-      flags.push(row.y+' · Tabela salarial '+pct((row.base??S.gRB)/100,1)+' · Bruto anual previsto '+pct((row.gross??S.gRem)/100,1)+'.');
+      flags.push(row.y+(row.y>payYear(S)?' · Tabela salarial '+pct((row.base??S.gRB)/100,1):'')+' · Bruto anual previsto '+pct((row.gross??S.gRem)/100,1)+'.');
   }
   const ceiling=ceilingText(r);if(ceiling)ask('cnp',ceiling);
   if(S.ssSim){const sm=simSummary();if(sm.kind==='warn')flags.push('A simulação da Segurança Social difere do simulador ('+sm.text.replace(/^Diverge · /,'')+'). Abre «Confirmar dados» para ver a conferência e as causas prováveis.');}
@@ -4502,7 +4527,7 @@ function mapPDF(s,includeArchive){
     ]:[
       s.rrMode==='career'?rrSource(s):'Mapa de '+fd(s.mapDate)+'   ·   '+iasTableNote(s)+'   ·   Ajuste anual das RR '+pct(s.rrRevalue/100,2)+'   ·   Fator '+s.rrScale+'   ·   IRS de referência '+s.refYear+'   ·   '+(s.quociente?'Tributação conjunta':'Tributação individual'),
       s.rrMode==='career'?'RR1 pelos 10 melhores dos últimos 15 anos com registos. RR2 pelos melhores 40 anos no regime geral. O último ano é proporcional. Os valores futuros são estimativas.':'As RR são interpoladas entre datas do mapa. Fora do intervalo usa-se o ponto mais próximo. O extrato da SS atualiza a carreira. O traço indica um limite inaplicável ou a ausência de RR1.',
-      'Tabela salarial '+pct(s.gRB/100,2)+(s.payMode==='off'?' sem progressões':' com progressões estimadas')+'. '+s.salaryRates.filter(a=>a.y>s.refYear&&a.y<=+last.slice(0,4)&&a.base!=null).map(a=>'Em '+a.y+' aplica-se '+pct(a.base/100,2)+'.').join(' ')+' A projeção da companhia usa a pensão indicada em «SS · valor usado no perfil».',
+      'Tabela salarial '+pct(s.gRB/100,2)+(s.payMode==='off'?' sem progressões':' com progressões estimadas')+'. '+s.salaryRates.filter(a=>a.y>payYear(s)&&a.y<=+last.slice(0,4)&&a.base!=null).map(a=>'Em '+a.y+' aplica-se '+pct(a.base/100,2)+'.').join(' ')+' A projeção da companhia usa a pensão indicada em «SS · valor usado no perfil».',
       'Em '+fd(picked.date)+' com '+mapNumber(picked.rate,'num')+'% de bonificação, a reforma bruta mensal é '+eur(picked.r.total,2)+' e o prémio bruto estimado é '+eur(picked.r.premio,2)+'.',
       picked.r.rule.label+' · '+funding(s,picked.r.rule).status+'. Adicional sobre '+(s.tapOnly?'o serviço TAP':'a carreira de piloto')+'. Custos e compensações não deduzidos. Valores estimados.'
     ];
@@ -4928,7 +4953,7 @@ function baseText(r){
   if(!b)return 'A do acordo de pré-reforma, indicada no perfil: <b>'+money(r.benefitBase)+'</b>.';
   const factor=b.slip?1:salaryFactor(S,y,'base',S.gRB);
   return (b.slip?'Recibo de '+b.slip.slice(5)+'-'+b.slip.slice(0,4):'Prevista para '+fd(r.refDate))+': vencimento de categoria '+money(b.VB)+' + exercício (anuidades técnicas) '+money(b.VE)+' + senioridade '+money(b.VS)+' = <b>'+money(r.benefitBase)+'</b>.'+
-    (b.slip||y<=Number(S.refYear)?'':factor===1?' Sem aumentos gerais desde '+S.refYear+'.':' Já com os aumentos gerais previstos desde '+S.refYear+' ('+pct(factor-1,2)+' no total).')+
+    (b.slip||y<=payYear(S)?'':factor===1?' Sem aumentos gerais desde '+payYear(S)+'.':' Já com os aumentos gerais previstos desde '+payYear(S)+' ('+pct(factor-1,2)+' no total).')+
     (r.unknownBase?' Falta o recibo desse mês, por isso é provisória.':'')+(b.slip?'':payOrigin(b,factor));
 }
 const noComplement=r=>!r.covered?'Não entra: o perfil não está abrangido pelo Anexo 2.':S.otherAirline?'Não entra: exerces como piloto noutra companhia depois da reforma.':'Não entra: são precisos 10 anos de antiguidade na companhia.';
@@ -5247,7 +5272,7 @@ const SETUP=[
   {k:'ssStart',l:'Quando fizeste o primeiro desconto para a Segurança Social?',t:'date',req:1,h:'Conta qualquer trabalho. A data está no extrato da carreira contributiva, na '+SSD+'.'},
   {k:'tapStart',l:'Data de admissão na companhia',t:'date',req:1,h:'Usa a data que os Recursos Humanos reconhecem para contar a tua antiguidade. Pode ser diferente da data em que começaste a voar.'},
   {k:'R',l:'Em que dia queres começar a receber a pensão?',t:'date',req:1,h:'Escolhe uma data para simular. Podes alterá-la sem fazer qualquer pedido à Segurança Social.'},
-  {k:'refYear',l:'De que ano são os salários que vais usar como ponto de partida?',t:'number',step:1,req:1,h:'Por exemplo, se usas salários de 2026 e queres reformar-te em 2028, indica aqui 2026. Em Perfil, escolhe a data da reforma em 2028. Se mudares o ano de partida, confere também o IAS e as tabelas de IRS.'}],
+  {k:'refYear',l:'De que ano são os salários que vais usar como ponto de partida?',t:'number',step:1,req:1,h:'Por exemplo, se usas salários de 2026 e queres reformar-te em 2028, indica aqui 2026. Em Perfil, escolhe a data da reforma em 2028. Não mudes este ano só por ter mudado o calendário: ele avança sozinho quando importas um extrato da Segurança Social com salários do ano novo. Se o mudares à mão, confere também o IAS e as tabelas de IRS.'}],
   tables:['presets']},
  {id:'bonus',title:'3 · Tempo de piloto e acesso à reforma',fields:[
   {k:'pilotStart',l:'Quando começaste a descontar como piloto?',t:'date',req:1,h:'Indica o primeiro dia em que descontaste para a Segurança Social como piloto, mesmo noutra companhia. O serviço militar é indicado à parte.'},
@@ -5672,7 +5697,7 @@ function showDocuments(){
    if(limit)limit.disabled=!!exact&&found.payCop+found.payCmd===33&&S.techLimit===33;
    $('payForecast').textContent='Preenche o vencimento, o ano de partida e a data de reforma para veres a projeção.';
   if(payProblem(S)||!isDate(S.R)||!S.VB||!(S.refYear>=1900&&S.refYear<=2200))return;
-  const y=+S.R.slice(0,4),ref=+S.refYear;
+  const y=+S.R.slice(0,4),ref=payYear(S);
   if(y<ref||y>2200||!Number.isInteger(ref))return;
   const years=Array.from({length:y-ref+1},(_,i)=>ref+i);
   let previous=null;
@@ -5955,7 +5980,8 @@ function updateWizard(v,r){
     importedPay?'Recibo escolhido · '+importedPay.slice(5,7)+'/'+importedPay.slice(0,4):'',
     isDate(S.R)?'Reforma prevista · '+fd(S.R):'Escolhe a data da reforma em Perfil.'
   ].filter(Boolean).join('   |   '))+'</p>'+
-    (differentYear?'<div class="flag warn">O recibo é de '+esc(importedPay.slice(0,4))+'. O simulador usa os valores desse recibo como se fossem de '+esc(String(S.refYear))+'. Confere o ano de partida e os salários em Carreira.</div>':'');
+    (differentYear?'<p class="note">'+(+importedPay.slice(0,4)>Number(S.refYear)?'O recibo é de '+esc(importedPay.slice(0,4))+' e os salários anuais vão até '+esc(String(S.refYear))+'. Está certo assim: não mudes o ano de partida. Ele avança sozinho quando importares um extrato da Segurança Social com salários de '+esc(importedPay.slice(0,4))+'.':
+      'O recibo é de '+esc(importedPay.slice(0,4))+'. O simulador soma as progressões previstas desde esse mês. Quando tiveres um recibo de '+esc(String(S.refYear))+', importa-o.')+'</p>':'');
   const docs=[
     ['Extrato da Segurança Social',importedSS?['Importado · '+importedSS,'ok']:Object.keys(S.rem).length?['Dados do perfil']:['Em falta','miss'],1],
     ['Recibo TAP',importedPay?['Importado · '+importedPay,'ok']:salary?['Dados do perfil']:['Opcional'],2],
@@ -6987,11 +7013,9 @@ async function readPayFiles(files,more){
     choice.add(new Option(p.period,p.period));
     return p.period+' · Categoria '+eur(p.VB,2)+' · Anuidades '+eur(p.VE,2)+' · Senioridade '+eur(p.VS,2)+' · Total '+eur(p.VB+p.VE+p.VS,2)+((p.ss||[]).length?' · '+p.ss.length+' meses de contribuições para a SS lidos':' · sem contribuições para a SS');
   }).join('\n');
-  const recent=pendingPay.find(p=>+p.period.slice(0,4)===S.refYear);
-  const latest=[S.paySource,...S.rbHist.map(r=>r.m)].filter(m=>m&&+m.slice(0,4)===S.refYear).sort().pop();
-  // Só propõe um recibo como vencimento se não for anterior ao que já está aplicado.
-  const best=recent&&(!latest||recent.period>=latest)?recent:!recent?pendingPay[0]:null;
-  if(best&&(!S.paySource||best.period>=S.paySource))choice.value=best.period;
+  // Propõe o recibo mais recente, de qualquer ano, se não for anterior ao que já está em uso.
+  const latest=S.paySource||S.rbHist.map(r=>r.m).sort().pop();
+  if(!latest||pendingPay[0].period>=latest)choice.value=pendingPay[0].period;
   updatePayPick();renderPayCoverage();
   $('payPreview').hidden=false;
   renderUpload('pay',errors.length?'error':'preview');
