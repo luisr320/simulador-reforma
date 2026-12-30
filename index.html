@@ -1522,7 +1522,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.63.6</footer>
+<footer id="appVersion">Ver. 0.64.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1758,24 +1758,37 @@ function statementAbsence(S,R){
   }
   return out;
 }
-// Início dos descontos para a SS: não se pergunta. Conta desde a admissão e, se o extrato começar noutro ano, desde 1 de janeiro desse ano.
-// Só se altera à mão quem descontou noutra data.
+// Primeiro desconto para a SS: é a data de piloto e, se o extrato começar num ano anterior, 1 de janeiro desse ano.
+// Só escreve outra data quem já descontava antes de ser piloto.
 function firstCareerYear(s){
   const ys=Object.keys(s.rem||{}).map(Number).filter(y=>Number.isInteger(y)&&y>=1900&&y<=2200);
   return ys.length?Math.min(...ys):null;
 }
-function deriveSsStart(tapStart,firstYear){
-  if(!isDate(tapStart))return '';
-  return firstYear&&+tapStart.slice(0,4)!==firstYear?firstYear+'-01-01':tapStart;
+function deriveSsStart(pilotStart,firstYear){
+  if(!isDate(pilotStart))return '';
+  return firstYear&&firstYear<+pilotStart.slice(0,4)?firstYear+'-01-01':pilotStart;
 }
+// Primeiro ano com salário, no extrato ou escrito à mão.
+const firstPaidYear=s=>firstCareerYear({rem:Object.fromEntries(Object.entries(s.rem||{}).filter(([,v])=>v>0))});
+// O primeiro desconto depois de mudar a data de piloto: acompanha-a, a não ser que a pessoa tenha indicado outra data.
+// Perfis antigos deduziam-no da admissão na TAP: se essa data ficar depois da de piloto, não pode ser o primeiro desconto.
+function nextSsStart(s,pilotStart){
+  const first=firstPaidYear(s),ss=s.ssStart;
+  const deduced=!ss||ss===s.pilotStart||first&&ss===first+'-01-01'||ss===s.tapStart&&isDate(pilotStart)&&ss>pilotStart;
+  return deduced?deriveSsStart(pilotStart,first):ss;
+}
+// Há descontos antes da data de piloto: outra data indicada, ou salários de anos anteriores.
+const workedBefore=s=>s.ssStart!==s.pilotStart||isDate(s.pilotStart)&&!!firstPaidYear(s)&&firstPaidYear(s)<+s.pilotStart.slice(0,4);
 function applyStatement(s,report,month,estimate,zeroGaps){
   const x=JSON.parse(JSON.stringify(s)),last=report.last;
   if(report.missing.length&&!zeroGaps) throw new Error('Confirma primeiro os anos sem registos.');
   if(month&&(!Number.isFinite(estimate)||!Number.isInteger(month)||month<1||month>11||!(estimate>=report.rows.at(-1).pay&&estimate>0)))
     throw new Error('Indica uma previsão anual igual ou superior ao acumulado.');
   {
-    const cur=firstCareerYear(x),before=deriveSsStart(x.tapStart,cur),after=deriveSsStart(x.tapStart,cur?Math.min(cur,report.first):report.first);
-    if(!x.ssStart||x.ssStart===before)x.ssStart=after;
+    // Uma data deduzida segue o extrato; uma data escrita à mão não se muda.
+    const cur=firstCareerYear(x),deduced=!x.ssStart||[x.pilotStart,x.tapStart,cur&&cur+'-01-01'].includes(x.ssStart);
+    if(deduced&&+x.ssStart.slice(0,4)!==report.first)
+      x.ssStart=isDate(x.pilotStart)&&+x.pilotStart.slice(0,4)===report.first?x.pilotStart:report.first+'-01-01';
   }
   if(x.ssStart&&+x.ssStart.slice(0,4)!==report.first) throw new Error('O primeiro ano do extrato difere do início dos descontos. Confirma a data em Perfil ou abre um perfil novo.');
   for(const row of report.rows){
@@ -2016,7 +2029,7 @@ function validateSetup(S){
   const errors=[], warns=[]; const err=(k,msg)=>errors.push({k,msg}), warn=(k,msg,who)=>warns.push({k,msg,...(who?{who}:{})});   // «who»: a quem se pergunta (cnp, rh ou cga)
   const empty=o=>Object.keys(o).every(f=>o[f]===''||o[f]===null||o[f]===undefined||o[f]===false);
   const date=(k,l,req)=>{ if(!S[k]){ if(req) err(k,'Preenche o campo «'+l+'».'); return false; } if(!isDate(S[k])){ err(k,'Verifica a data em «'+l+'».'); return false; } return true; };
-  const okB=date('birth','Data de nascimento',true), okS=date('ssStart','Quando começaste a descontar para a Segurança Social?',true), okT=date('tapStart','Data de admissão na companhia',true), okR=date('R','Em que dia queres começar a receber a pensão?',true);
+  const okB=date('birth','Data de nascimento',true), okS=date('ssStart','Quando fizeste o primeiro desconto para a Segurança Social?',!!S.pilotStart), okT=date('tapStart','Data de admissão na companhia',true), okR=date('R','Em que dia queres começar a receber a pensão?',true);
   const ry=Number(S.refYear); if(!(ry>=2000&&ry<=2100)) err('refYear','Indica um ano de partida entre 2000 e 2100.');
   if(okB&&okR&&D(S.R)<=D(S.birth)) err('R','A data de reforma tem de ser depois do nascimento.');
   if(okB&&okS&&D(S.ssStart)<=D(S.birth)) err('ssStart','Os descontos para a SS têm de começar depois do nascimento.');
@@ -2057,7 +2070,7 @@ function validateSetup(S){
   if(Number.isFinite(ry)&&!(num(S.rem&&S.rem[ry])>0)&&S.partialMonth.slice(0,4)!==String(ry)) err('rem','Em Carreira, importa o extrato da Segurança Social ou indica o salário bruto de '+ry+' na tabela anual. Se o ano está incompleto, indica o que falta declarar.');
   if(!Number.isInteger(ry)||ry<2000||ry>2100) err('refYear','Escolhe um ano inteiro entre 2000 e 2100.');
   const okP=date('pilotStart','Quando começaste a descontar como piloto?',true);
-  if(okP&&okS&&S.pilotStart<S.ssStart) err('pilotStart','Indica o início da atividade de piloto no regime geral.');
+  if(okP&&okS&&S.pilotStart<S.ssStart) err('ssStart','O primeiro desconto não pode ser depois da data em que começaste a descontar como piloto. Confirma as duas datas.');
   if(okB&&S.birth<'1900-01-01') err('birth','Verifica o ano de nascimento.');
   const maxExtra=bonus?40-bonus:0;
   if(S.extraBonus<0||S.extraBonus>maxExtra) err('extraBonus','Indica apenas o tempo comprado ou a comprar, entre 0% e '+maxExtra+'%.');
@@ -2526,7 +2539,7 @@ const requestSafe=text=>text.replace(/^(\s*(?:NIF|NISS|Telefone|Telemóvel|N\.º
 const REQUEST_TASK=/^p(?:[0-8]|10[0-6])$/;
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.63.6';   // atualizada por tools/version.cjs
+const APP_VERSION='0.64.0';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -5205,7 +5218,7 @@ const SETUP=[
   {k:'milStart',l:'Quando começaste o serviço militar?',t:'date',h:'Na certidão militar, procura a data de incorporação. Deixa em branco se não fizeste serviço militar.',src:'Certidão da Força Aérea, Exército ou Marinha (campo «Incorporado em»).'},
   {k:'cgaStart',l:'Início dos descontos para a CGA',t:'date',h:'Vazio se não descontaste para a CGA. Pode ser depois da incorporação.',src:'Carta da CGA (contagem de tempo) ou certidão militar.'},
   {k:'milDisp',l:'Quando passaste à disponibilidade?',t:'date',h:'Copia a data de passagem à disponibilidade que consta na certidão. É o dia seguinte ao último dia de serviço.',src:'Certidão militar (campo OBS: «Passou à Situação de Disponibilidade em…»).'},
-  {k:'ssStart',l:'Quando começaste a descontar para a Segurança Social?',t:'date',req:1,h:'Por defeito é a data de admissão (ou o primeiro ano do extrato). Muda só se começaste a descontar antes, noutra atividade.',src:SSD+' › Carreira contributiva (primeiro registo).'},
+  {k:'ssStart',l:'Quando fizeste o primeiro desconto para a Segurança Social?',t:'date',req:1,h:'Conta qualquer trabalho. A data está no extrato da carreira contributiva, na '+SSD+'.'},
   {k:'tapStart',l:'Data de admissão na companhia',t:'date',req:1,h:'Usa a data que os Recursos Humanos reconhecem para contar a tua antiguidade. Pode ser diferente da data em que começaste a voar.'},
   {k:'R',l:'Em que dia queres começar a receber a pensão?',t:'date',req:1,h:'Escolhe uma data para simular. Podes alterá-la sem fazer qualquer pedido à Segurança Social.'},
   {k:'refYear',l:'De que ano são os salários que vais usar como ponto de partida?',t:'number',step:1,req:1,h:'Por exemplo, se usas salários de 2026 e queres reformar-te em 2028, indica aqui 2026. Em Perfil, escolhe a data da reforma em 2028. Se mudares o ano de partida, confere também o IAS e as tabelas de IRS.'}],
@@ -5656,7 +5669,7 @@ function buildSetup(){
   const pages=[
     card('Identificação e reforma',fields('birth','R')+fold('Nome e função (opcionais)',fields('name','role')))+
     card('Admissão e largadas','<p class="guide">Introduz as datas manualmente. A admissão e a primeira largada podem ocorrer em dias diferentes.</p>'+fields('tapStart','copRelease','cmdRelease'))+
-    card('Descontos para a Segurança Social',fields('pilotStart')+'<details id="ssStartBox"><summary>Comecei a descontar noutra data</summary>'+fields('ssStart')+'</details>')+
+    card('Descontos para a Segurança Social',fields('pilotStart')+'<div class="params"><label>Já descontavas antes de ser piloto?<select id="earlierWork"><option value="no">Não</option><option value="yes">Sim</option></select></label></div><p class="note" id="earlierNote" role="status" hidden></p><div id="ssStartBox">'+fields('ssStart')+'</div>')+
      card('Outros períodos de serviço',fields('milService')+'<div id="milDetails">'+fields('milStart','cgaStart','milDisp','faYears','smoYears','faEvidence','faChecked')+'</div>')+
      card('Enquadramento na TAP',fields('annex')+'<div id="profileTap">'+fields('otherPension','unified','adiantRecebido')+'<div id="resgateFields"><h3>Resgate antecipado do jubileu</h3>'+
        fields('resgateDate','premioResgatado')+'</div></div>'),
@@ -5736,6 +5749,7 @@ function targetFor(key){
   const aliases={days:'rem',reportedDays:'rem',pilotDays:'rem',bonus:'pilotStart',military:'milService'};
   const k=aliases[key]||key;
   if(k==='simImport')return $('simImport');
+  if(k==='ssStart'&&$('ssStartBox')?.hidden)return $('earlierWork');
   return document.querySelector('#viewSetup [data-k="'+k+'"],#viewSetup [data-tk="'+k+'"]');
 }
 function jump(key){
@@ -5960,6 +5974,11 @@ function updateWizard(v,r){
    const info=pilotBonus(S);
   $('careerStats').innerHTML='<div class="row">'+badge(...docs[0][1])+badge(Object.keys(S.reportedDays).length+' registos anuais','calc')+badge('Bonificação · '+info.label,info.uncertain?'est':'calc')+'</div>';
   $('payStats').innerHTML='<div class="row">'+badge(...docs[1][1])+(salary?badge('Base calculada · '+eur(S.VB+S.VE+S.VS,2),'calc'):'')+'</div>';
+  {
+    const first=firstPaidYear(S),fromPay=isDate(S.pilotStart)&&!!first&&first<+S.pilotStart.slice(0,4),yes=earlierFor===openedProfile||workedBefore(S);
+    $('earlierWork').value=yes?'yes':'no';$('ssStartBox').hidden=!yes;
+    $('earlierNote').hidden=!fromPay;$('earlierNote').textContent=fromPay?'Os registos anuais mostram descontos desde '+first+', antes da data de piloto. Por isso a resposta é «Sim».':'';
+  }
   $('milDetails').hidden=!S.milService;
   $('smoBox').hidden=!S.cgaStart;
   if($('otherIncome').dataset&&!$('otherIncome').dataset.ready){
@@ -5995,6 +6014,16 @@ function readCell(el){ if(el.type==='checkbox') return !!el.checked; if(el.type=
 function onSetupChange(e,typing=false){
 
   const el=e.target; if(!el||!el.dataset) return; const d=el.dataset;
+  if(el.id==='earlierWork'){
+    if(typing)return;
+    const yes=el.value==='yes';
+    earlierFor=yes?openedProfile:-1;
+    // «Sim» pede a data, em vez de mostrar outra vez a de piloto. «Não» volta à de piloto, ou ao primeiro ano com salários.
+    if(yes&&S.ssStart===S.pilotStart)S.ssStart='';
+    if(!yes)S.ssStart=deriveSsStart(S.pilotStart,firstPaidYear(S));
+    syncInputs();rebuildTable('rem');save();refreshStatus();
+    return;
+  }
   if(FIELD[d.k]?.lock||TABLES[d.t]?.lock) return;
   if(d.k){
     if(['VB','VE','VS'].includes(d.k))S.paySource='';
@@ -6002,10 +6031,10 @@ function onSetupChange(e,typing=false){
        const title=FIELD[d.k].l;
        S.events=S.events.filter(event=>event.t!==title||event.d!==S[d.k]||event.x!=='Data indicada pelo piloto.');
      }
-     const prevSsAuto=d.k==='tapStart'?deriveSsStart(S.tapStart,firstCareerYear(S)):null;
+     const before={...S};
      S[d.k]=readField(d.k,el);
-     if(d.k==='tapStart'&&(!S.ssStart||S.ssStart===prevSsAuto)){
-       S.ssStart=deriveSsStart(S.tapStart,firstCareerYear(S));
+     if(d.k==='pilotStart'&&earlierFor!==openedProfile){
+       S.ssStart=nextSsStart(before,S.pilotStart);
        const ss=document.querySelector('[data-k="ssStart"]');if(ss)ss.value=S.ssStart;
      }
      // Corrigir o ano à mão desliga o cálculo automático. Voltar a ligá-lo recalcula com os recibos.
@@ -6024,7 +6053,7 @@ function onSetupChange(e,typing=false){
      if(['VB','VE','VS','copRelease','cmdRelease','refYear'].includes(d.k)){
        updateProgression(S,['VB','VE','VS'].includes(d.k)||(!S.cmdRelease&&!S.copRelease));if(!typing)syncInputs();
      }
-     if(!typing&&['ssStart','refYear','R','continuous','partialMonth'].includes(d.k)) rebuildTable('rem');
+     if(!typing&&['ssStart','pilotStart','refYear','R','continuous','partialMonth'].includes(d.k)) rebuildTable('rem');
   }else if(d.t){ const row=(S[d.t]||[])[Number(d.i)]; if(row) row[d.f]=readCell(el); }
   else if(d.partial){
     if(el.disabled)return;
@@ -6224,6 +6253,8 @@ function applyIdentity(){
 function setMsg(t,cls){ $('setupMsg').innerHTML=t?`<span class="flag ${cls||'info'}" style="display:inline-block">${esc(t)}</span>`:''; }
 // Sobe sempre que se abre ou se cria outro perfil.
 let openedProfile=0;
+// O perfil em que se respondeu «Sim» a «Já descontavas antes de ser piloto?». Sem resposta, as datas dizem-no.
+let earlierFor=-1;
 function resetProfile(){
   openedProfile++;
   step=6;seen.clear();(S.stepsSeen||[]).forEach(i=>seen.add(i));clearTimeout(previewTimer);
