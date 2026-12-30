@@ -1522,7 +1522,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.64.2</footer>
+<footer id="appVersion">Ver. 0.65.0</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1547,7 +1547,7 @@ const roundYears = months => { const y=Math.floor(months/12), r=months%12; retur
 const clamp = (x,a,b) => Math.min(b, Math.max(a,x));
 const DEFAULT_STATE = {
   queries:[],
-  ssSource:'',ssThrough:'',ssComplete:false,paySource:'',faChecked:false,faEvidence:'',
+  ssSource:'',ssThrough:'',ssComplete:false,paySource:'',payMonth:'',faChecked:false,faEvidence:'',
   name:'',role:'',birth:'',ssStart:'',ssDeclared:false,tapStart:'',pilotStart:'',R:'',refYear:2026,presets:[],
   otherAirline:false,serviceEnd:'',contribUntil:'',unworkedMonths:0,absentDays:0,requestDate:'',preDeal:false,preBase:null,
    nextAnnuity:'',milService:false,milStart:'',milDisp:'',cgaStart:'',faYears:0,smoYears:0,annex:false,
@@ -2126,8 +2126,14 @@ function validateSetup(S){
      if(!Number.isInteger(S.unworkedMonths)||S.unworkedMonths<0||S.unworkedMonths>1200)err('unworkedMonths','Indica meses completos sem serviço efetivo, a partir de zero.');
      if(!Number.isInteger(S.absentDays)||S.absentDays<0||S.absentDays>3650)err('absentDays','Indica os dias de falta ao serviço a partir de zero.');
    }
-   if(S.nextAnnuity&&(!isDate(S.nextAnnuity+'-01')||S.nextAnnuity<=(S.paySource||S.refYear+'-12')))
+   if(S.nextAnnuity&&(!isDate(S.nextAnnuity+'-01')||S.nextAnnuity<=(payAt(S)||S.refYear+'-12')))
      err('nextAnnuity','O mês da próxima anuidade deve ser posterior ao recibo de referência.');
+   if(!S.paySource&&S.VB>0){
+     const at=payAt(S);
+     if(S.payMonth&&(!at||Math.abs(+at.slice(0,4)-ry)>3))err('payMonth','Em Remuneração, indica de que mês são os três valores do vencimento (ano e mês, por exemplo '+ry+'-12).');
+     else if(!at)warn('payMonth','Em Remuneração, indica de que mês são os três valores do vencimento. Até lá, o simulador conta que são de dezembro de '+ry+'. Se já forem de '+(ry+1)+', a anuidade desse ano conta duas vezes.');
+     else if(paidDiffers(S))warn('payMonth','Alteraste os valores do recibo de '+at.slice(5)+'-'+at.slice(0,4)+'. Se os novos valores são de outro mês, muda também o mês em Remuneração.');
+   }
    if(S.annex&&okT&&S.tapStart>'2007-12-31') warn('annex','O complemento e o prémio estão excluídos pela data de admissão.');
   if(tapCovered(S)){
     if(S.otherPension==='unknown'||S.unified==='unknown') warn('annex','Perfil · Confirma as acumulações de pensões. Até lá o cálculo só considera os enquadramentos identificados.');
@@ -2568,7 +2574,7 @@ const requestSafe=text=>text.replace(/^(\s*(?:NIF|NISS|Telefone|Telemóvel|N\.º
 const REQUEST_TASK=/^p(?:[0-8]|10[0-6])$/;
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.64.2';   // atualizada por tools/version.cjs
+const APP_VERSION='0.65.0';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -2635,6 +2641,7 @@ function importProfile(text){
   if(!Object.hasOwn(st,'rrMode')) s.rrMode=s.rrPts.length?'map':'career';
   if(!['map','career'].includes(s.rrMode)) invalid();
   if(!s.irs.length) invalid();
+  if(s.paySource)s.payMonth=s.paySource;
   if(!['rel','abs'].includes(s.invType)) s.invType='rel';
   for(const key of ['otherPension','unified','tapFunding']) if(!['unknown','yes','no'].includes(s[key])) invalid();
   if(!['unknown','paid','waived','no'].includes(s.fiveStatus)) invalid();
@@ -2738,7 +2745,11 @@ function salaryRate(S,y,key,fallback){
   return S.salaryRates.find(row=>row.y===y)?.[key]??fallback;
 }
 // O vencimento conta desde o ano do recibo, que já traz os aumentos e as progressões desse ano. Os salários anuais contam desde o ano de partida.
-const payYear=S=>isDate((S.paySource||'')+'-01')?+S.paySource.slice(0,4):Number(S.refYear);
+// O mês vem do recibo importado ou do que a pessoa indicou ao escrever os valores à mão. Sem ele (perfis antigos), conta dezembro do ano de partida.
+const payAt=S=>S.paySource||(isDate((S.payMonth||'')+'-01')?S.payMonth:'');
+const payYear=S=>isDate(payAt(S)+'-01')?+payAt(S).slice(0,4):Number(S.refYear);
+// Os três valores já não são os do recibo guardado desse mês: ou foram corrigidos, ou são de outro mês.
+const paidDiffers=S=>{const slip=!S.paySource&&payAt(S)&&(S.rbHist||[]).find(x=>x.m===payAt(S)&&x.vb>0);return !!slip&&['VB','VE','VS'].some(k=>Math.abs(Number(S[k])-Number(slip[k.toLowerCase()]))>.004);};
 function salaryFactor(S,y,key,fallback){
   let factor=1;
   for(let year=(key==='base'?payYear(S):Number(S.refYear))+1;year<=y;year++)
@@ -2763,7 +2774,7 @@ function suggestPay(p,commander){
 }
 // A função vem das largadas. Sem datas, só inferir comando quando as parcelas o distinguem.
  function updateProgression(s,changed=false){
-   const before=s.payMode,period=s.paySource||s.refYear+'-12';
+   const before=s.payMode,period=payAt(s)||s.refYear+'-12';
    const cmd=suggestPay(s,true),cop=suggestPay(s,false);
    const knownCmd=isDate(s.cmdRelease)&&s.cmdRelease.slice(0,7)<=period;
    const knownCop=isDate(s.copRelease)&&s.copRelease.slice(0,7)<=period;
@@ -2791,8 +2802,8 @@ function suggestPay(p,commander){
     s.senMonth<0||s.senMonth>12||s.paySen>80||s.payCop+s.payCmd>s.techLimit||s.payMode==='cop'&&s.payCmd)
     return 'Confirma as três contagens, o limite das anuidades e o mês de atualização.';
   if(!(s.VB>0))return 'Falta o vencimento de categoria.';
-  if(s.payMode==='cop'&&s.cmdRelease&&s.cmdRelease.slice(0,7)<=(s.paySource||s.refYear+'-12'))return 'Confirma se o recibo já é de comandante.';
-   if(s.payMode==='cmd'&&s.cmdRelease&&s.cmdRelease.slice(0,7)>(s.paySource||s.refYear+'-12'))return 'A largada como comandante é posterior ao recibo.';
+  if(s.payMode==='cop'&&s.cmdRelease&&s.cmdRelease.slice(0,7)<=(payAt(s)||s.refYear+'-12'))return 'Confirma se o recibo já é de comandante.';
+   if(s.payMode==='cmd'&&s.cmdRelease&&s.cmdRelease.slice(0,7)>(payAt(s)||s.refYear+'-12'))return 'A largada como comandante é posterior ao recibo.';
   return '';
 }
 // Mês em que a quantidade da rubrica 1091 sobe entre dois recibos de meses seguidos. Usa a subida mais recente.
@@ -2829,7 +2840,7 @@ function seniorMonth(s){
   const factor=salaryFactor(s,y,'base',s.gRB),total=Number(s.VB)+Number(s.VE)+Number(s.VS);
   const base={RB:total*factor,VB:s.VB*factor,VE:s.VE*factor,VS:s.VS*factor};
   if(s.payMode==='off'||y<ref||payProblem(s))return base;
-  const sourceMonth=s.paySource?Number(s.paySource.slice(5,7)):12;
+  const sourceMonth=payAt(s)?Number(payAt(s).slice(5,7)):12;
   const years=annualSteps(s,y,m,ref),month=seniorMonth(s);
    const inc=Math.max(0,y-ref+Number(m>=month)-Number(sourceMonth>=month));
   const command=s.payMode==='cmd',u=payUnits(s.VB,command);
@@ -2849,7 +2860,7 @@ function yearPay(S,y){
   if(found)return {VB:slip.vb,VE:slip.ve,VS:slip.vs,cop:found.payCop,cmd:found.payCmd,sen:found.paySen};
   // Sem recibo desse ano, recua a partir do atual. Uma anuidade marcada para mais tarde ainda não está no recibo.
   const n=Math.max(0,from-y-Number((S.nextAnnuity||'').slice(0,4)===String(from)));
-  const sen=Math.max(0,S.paySen-(from-y-1)-Number(+S.paySource.slice(5)>=seniorMonth(S)));
+  const sen=Math.max(0,S.paySen-(from-y-1)-Number(+payAt(S).slice(5)>=seniorMonth(S)));
   const cmd=command?Math.max(0,S.payCmd-n):0;
   const cop=command?S.payCop+(S.payCop>0&&S.payCop+S.payCmd>=S.techLimit?S.payCmd-cmd:0):Math.max(0,S.payCop-n);
   let raise=1;
@@ -3274,14 +3285,14 @@ function funding(s,rule){
    const refDate=pre?new Date(Math.min(+ippv,+b65,+R)):covered&&isDate(S.requestDate)&&Rstr===S.R?D(S.requestDate):R;
    const fixedBase=pre&&S.preBase>0;
    const history=paySlip(S,iso(refDate).slice(0,7));
-   const past=iso(refDate).slice(0,7)<(S.paySource||refY+'-01');
+   const past=iso(refDate).slice(0,7)<(payAt(S)||refY+'-01');
    const unknownBase=!fixedBase&&past&&!history;
    const refPay=projectedPay(S,refDate);
    const benefitBase=fixedBase?S.preBase:past&&history?history.vb+history.ve+history.vs:refPay.RB;
    // De onde vem essa remuneração, para as contas.
    const baseParts=fixedBase?null:past&&history?{slip:history.m,VB:history.vb,VE:history.ve,VS:history.vs}:{VB:refPay.VB,VE:refPay.VE,VS:refPay.VS,...(refPay.sen===undefined?{}:{cop:refPay.cop,cmd:refPay.cmd,sen:refPay.sen})};
    // O prémio usa a remuneração à data da reforma: numa data passada, a do recibo desse mês.
-   const monthR=Rstr.slice(0,7), slipR=monthR<(S.paySource||refY+'-01')?paySlip(S,monthR):null;
+   const monthR=Rstr.slice(0,7), slipR=monthR<(payAt(S)||refY+'-01')?paySlip(S,monthR):null;
    const RB=pre?benefitBase:slipR?slipR.vb+slipR.ve+slipR.vs:pay.RB;
    const garantida=gPct*benefitBase;
   const cga=Number(S.cga)||0;
@@ -3384,7 +3395,7 @@ function computeDisability(S,date,type){
   // Cláusula 20.ª do RRRGS: o seguro cobre os pilotos ao serviço de voo, enquanto se mantiverem ao serviço.
   const insured=benefits&&!pre;
   const refDate=pre?new Date(Math.min(+personalDate(S,d),+accessDate(S),+d)):d;
-  const month=iso(refDate).slice(0,7), past=month<(S.paySource||Number(S.refYear)+'-01');
+  const month=iso(refDate).slice(0,7), past=month<(payAt(S)||Number(S.refYear)+'-01');
   const history=paySlip(S,month);
   const RB=fixedBase?S.preBase:past&&history?history.vb+history.ve+history.vs:projectedPay(S,refDate).RB;
   const redeemed=benefits&&resgOn(P);
@@ -3544,7 +3555,7 @@ const CHANGE_GROUPS=[
   ['birth','Data de nascimento',['birth']],
   ['start','Início dos descontos e admissão na TAP',['ssStart','pilotStart','tapStart']],
   ['career','Carreira e salários declarados',['rem','days','reportedDays','pilotDays','partialMonth','partialAmount','continuous','autoYear','refYear','ssSource','ssThrough','ssComplete']],
-  ['pay','Vencimento, anuidades e recibos',['VB','VE','VS','payCop','payCmd','paySen','payMode','senMonth','techLimit','copRelease','cmdRelease','nextAnnuity','includeSteps','grossAdjusted','legacyRaise','paySource','rbHist','slips']],
+  ['pay','Vencimento, anuidades e recibos',['VB','VE','VS','payCop','payCmd','paySen','payMode','senMonth','techLimit','copRelease','cmdRelease','nextAnnuity','includeSteps','grossAdjusted','legacyRaise','paySource','payMonth','rbHist','slips']],
   ['raise','Aumentos de salário previstos',['gRB','gRem','salaryRates']],
   ['service','Serviço militar e tempo da CGA',['milService','milStart','milDisp','cgaStart','faYears','smoYears','faChecked','faEvidence']],
   ['cga','Pensão da CGA',['cga','holdCga']],
@@ -4939,7 +4950,7 @@ function extraServiceText(r){
 }
 // O vencimento de cada parcela, as quantidades e o valor de cada uma. Só mostra as quantidades quando dão mesmo o valor.
 function payOrigin(b,factor){
-  const money=x=>eur(x,2),commander=S.payMode==='cmd',u=payUnits(b.VB,commander),from=S.paySource?'do recibo de '+monthYear(S.paySource):'do perfil',then=k=>S.paySource?' No recibo de '+monthYear(S.paySource)+' '+(k===1?'era 1.':'eram '+k+'.'):'';
+  const money=x=>eur(x,2),commander=S.payMode==='cmd',u=payUnits(b.VB,commander),at=payAt(S),from=S.paySource?'do recibo de '+monthYear(at):at?'de '+monthYear(at)+', indicado no perfil':'do perfil',then=k=>at?(S.paySource?' No recibo de ':' Em ')+monthYear(at)+' '+(k===1?'era 1.':'eram '+k+'.'):'';
   const rows=[[money(b.VB),'vencimento de categoria '+from+(factor===1?'':', de '+money(S.VB)+', com os aumentos gerais')+'.']];
   if(b.sen!==undefined&&Math.abs(b.cop*u.cop+b.cmd*u.cmd-b.VE*100)<2)rows.push([money(b.VE),(commander?plural(b.cmd,'anuidade','anuidades')+' de comandante × '+money(u.cmd/100)+(b.cop?' + '+b.cop+' de copiloto × '+money(u.cop/100):''):plural(b.cop,'anuidade','anuidades')+' de copiloto × '+money(u.cop/100))+'. Cada uma vale 2 % do vencimento de categoria da função'+(S.techLimit?', e contam no máximo '+S.techLimit:'')+'.'+then(S.payCop+S.payCmd)]);
   else rows.push([money(b.VE),'anuidades técnicas '+from+(b.sen===undefined?'':', com as que vais ganhar até lá')+'.']);
@@ -5297,6 +5308,7 @@ const SETUP=[
   {k:'VB',l:'Vencimento de categoria (VB)',h:'Copia o valor mensal da rubrica 1001 do recibo TAP, antes dos descontos.',t:'number',step:0.01,u:'€/mês',req:1,src:'Recibo de vencimento do mês de referência.'},
   {k:'VE',l:'Vencimento de exercício (VE)',t:'number',step:0.01,u:'€/mês',req:1,h:'Procura «Anuidades técnicas», rubrica 1062. Se não recebes esta parcela, escreve 0.',src:'Recibo de vencimento.'},
   {k:'VS',l:'Vencimento de senioridade (VS)',t:'number',step:0.01,u:'€/mês',req:1,h:'Procura «Venc. senioridade», rubrica 1091. Se não recebes esta parcela, escreve 0.',src:'Recibo de vencimento.'},
+  {k:'payMonth',l:'De que mês são estes valores?',t:'month',req:1,h:'O simulador soma as anuidades e a senioridade a partir deste mês. Se importaste o recibo, já vem preenchido. Se escreveres valores de outro recibo, muda também o mês.'},
   {k:'copRelease',l:'Largada como copiloto',t:'date',h:'Primeiro dia autorizado a voar nesta função.'},
   {k:'cmdRelease',l:'Largada como comandante',t:'date',h:'Deixa em branco se fores copiloto.'},
   {k:'payCop',l:'Anuidades de copiloto',t:'number',step:1},
@@ -5404,7 +5416,7 @@ const TABLES={
 const FIELD={}; SETUP.forEach(g=>(g.fields||[]).forEach(f=>{ FIELD[f.k]=f; }));
 function fieldHTML(f){
   if(f.k==='ippvManual') return `<div><div><label for="cnpDate" style="display:inline">${f.l}</label> <button id="cnpInfo" type="button" aria-label="Como obter a data de acesso indicada pelo CNP" aria-haspopup="dialog" aria-controls="cnpHelp">i</button></div><input id="cnpDate" type="date" data-k="ippvManual" value="${esc(S.ippvManual)}" aria-describedby="cnpHint"><div class="h" id="cnpHint">${f.h}</div></div>`;
-  const cur=f.k==='partialAmount'&&!S.partialAmount?'':S[f.k];
+  const cur=f.k==='partialAmount'&&!S.partialAmount||f.k==='payMonth'&&S.payMonth==='?'?'':S[f.k];
   let inp;
   if(f.t==='select'||f.t==='bool'){ const opts=f.t==='bool'?[['true','Sim'],['false','Não']]:f.opts, cs=String(cur); inp=`<select data-k="${f.k}">${opts.map(([v,t])=>`<option value="${v}"${cs===v?' selected':''}>${esc(t)}</option>`).join('')}</select>`; }
   else if(f.t==='month') inp='<input type="month" data-k="'+f.k+'" value="'+esc(cur)+'">';
@@ -5642,7 +5654,7 @@ function updatePartialPanel(){
 }
 // Vencimento projetado mês a mês, do mês a seguir ao recibo usado até ao mês da reforma, com o que muda em cada mês.
 function monthlyPayHTML(enabled){
-  const ref=Number(S.refYear),base=S.paySource||ref+'-12';
+  const ref=Number(S.refYear),base=payAt(S)||ref+'-12';
   if(!/^\d{4}-\d{2}$/.test(base)||!isDate(S.R))return '';
   const end=S.R.slice(0,7);
   if(base>=end)return '';
@@ -5664,12 +5676,13 @@ function monthlyPayHTML(enabled){
   }
   if(!rows.length)return '';
   const open=$('payMonthly')?.open?' open':'';
-  return '<details id="payMonthly"'+open+'><summary>Ver mês a mês até à reforma</summary><p class="guide">Do mês a seguir ao recibo de '+base+' até ao mês da reforma. O vencimento só muda em janeiro (aumento da tabela e anuidades) e no mês da senioridade ('+MONTH_NAMES[seniorMonth(S)-1]+'). É só a remuneração base da companhia: a parte variável (trabalho suplementar, ajudas de custo, prémios) entra nos totais anuais, em Carreira.</p><div class="tbl"><table><thead><tr><th>Mês</th><th>Categoria</th><th>Anuidades</th><th>Senioridade</th><th>Total mensal</th><th>O que muda</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div></details>';
+  return '<details id="payMonthly"'+open+'><summary>Ver mês a mês até à reforma</summary><p class="guide">Do mês a seguir a '+base+' até ao mês da reforma. O vencimento só muda em janeiro (aumento da tabela e anuidades) e no mês da senioridade ('+MONTH_NAMES[seniorMonth(S)-1]+'). É só a remuneração base da companhia: a parte variável (trabalho suplementar, ajudas de custo, prémios) entra nos totais anuais, em Carreira.</p><div class="tbl"><table><thead><tr><th>Mês</th><th>Categoria</th><th>Anuidades</th><th>Senioridade</th><th>Total mensal</th><th>O que muda</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div></details>';
 }
 function showDocuments(){
   if(!$('payForecast'))return;
   if($('payValuesNote'))$('payValuesNote').textContent=isDate((S.paySource||'')+'-01')?
-    'Estes valores foram lidos do recibo de '+documentMonth(+S.paySource.slice(0,4),+S.paySource.slice(5))+'. Altera só se estiverem errados.':
+    'Estes valores foram lidos do recibo de '+documentMonth(+S.paySource.slice(0,4),+S.paySource.slice(5))+'. Altera só se estiverem errados.':paidDiffers(S)?
+    'Alteraste os valores do recibo de '+documentMonth(+payAt(S).slice(0,4),+payAt(S).slice(5))+'. Se os novos valores são de outro mês, muda também o mês.':
     'Escreve os valores do mês antes de descontos: categoria, anuidades técnicas e senioridade. Deixa de fora ajudas de custo, horas extra e acertos de outros meses. Usa o valor bruto, não o líquido que recebeste na conta.';
   // A pergunta só faz sentido se faltarem dias em algum ano; com o extrato anual importado não falta nenhum.
   if($('continuousBox'))$('continuousBox').hidden=!yearsWithoutDays(S,+S.refYear);
@@ -5727,7 +5740,7 @@ function buildSetup(){
     card('Registos anuais',status('careerStats')+'<div id="continuousBox">'+fields('continuous')+'</div>'+'<button data-step="6">Importar extrato</button>')+
      fold('Ano em curso: o que falta no extrato da Segurança Social',partialPanel(),'id="partialBox"')+
     fold('Salários e dias de descontos por ano',table('rem'),'id="annualBox"'),
-    card('Os três valores do recibo','<button data-step="6">Importar recibos</button>'+'<p class="guide" id="payValuesNote"></p>'+fields('VB','VE','VS')+status('payStats'))+
+    card('Os três valores do recibo','<button data-step="6">Importar recibos</button>'+'<p class="guide" id="payValuesNote"></p>'+fields('VB','VE','VS','payMonth')+status('payStats'))+
     card('Progressão na companhia',status('payAdvice')+'<div id="payCounts">'+
     '<p class="guide">Confirma os números do recibo atual. As datas de largada, por si só, não indicam quantas anuidades foram pagas. <button id="slipInfo" type="button" aria-label="Como apurar as anuidades e as senioridades pelos recibos" aria-haspopup="dialog" aria-controls="slipHelp">i</button></p>'+
     fields('payCop','payCmd','paySen','techLimit','nextAnnuity')+
@@ -5974,14 +5987,14 @@ function updateWizard(v,r){
   $('setupStatus').innerHTML=(errors.length?'<details id="issueList" class="panel" '+(open?'open':'')+'><summary>'+errors.length+' pontos por resolver</summary>'+errors.join('')+'</details>':'')+
     (v.warns.length?'<details class="panel" id="advice" '+($('advice')?.open?'open':'')+'><summary>A confirmar ('+v.warns.length+')</summary>'+v.warns.map(e=>'<p>'+esc(e.msg)+askButton(e.who)+'</p>').join('')+'</details>':'');
   drawLive(v,r);
-  const importedSS=S.ssSource, importedPay=S.paySource, salary=['VB','VE','VS'].every(k=>Number.isFinite(S[k]));
-  const differentYear=importedPay&&Number(importedPay.slice(0,4))!==Number(S.refYear);
+  const importedSS=S.ssSource, importedPay=S.paySource, paidAt=payAt(S), salary=['VB','VE','VS'].every(k=>Number.isFinite(S[k]));
+  const differentYear=paidAt&&Number(paidAt.slice(0,4))!==Number(S.refYear);
   $('projectionDates').innerHTML='<p class="guide">'+esc([
-    importedPay?'Recibo escolhido · '+importedPay.slice(5,7)+'/'+importedPay.slice(0,4):'',
+    paidAt?(S.paySource?'Recibo escolhido · ':'Vencimento · ')+paidAt.slice(5,7)+'/'+paidAt.slice(0,4):'',
     isDate(S.R)?'Reforma prevista · '+fd(S.R):'Escolhe a data da reforma em Perfil.'
   ].filter(Boolean).join('   |   '))+'</p>'+
-    (differentYear?'<p class="note">'+(+importedPay.slice(0,4)>Number(S.refYear)?'O recibo é de '+esc(importedPay.slice(0,4))+' e os salários anuais vão até '+esc(String(S.refYear))+'. Está certo assim: não mudes o ano de partida. Ele avança sozinho quando importares um extrato da Segurança Social com salários de '+esc(importedPay.slice(0,4))+'.':
-      'O recibo é de '+esc(importedPay.slice(0,4))+'. O simulador soma as progressões previstas desde esse mês. Quando tiveres um recibo de '+esc(String(S.refYear))+', importa-o.')+'</p>':'');
+    (differentYear?'<p class="note">'+(+paidAt.slice(0,4)>Number(S.refYear)?'O vencimento é de '+esc(paidAt.slice(0,4))+' e os salários anuais vão até '+esc(String(S.refYear))+'. Está certo assim: não mudes o ano de partida. Ele avança sozinho quando importares um extrato da Segurança Social com salários de '+esc(paidAt.slice(0,4))+'.':
+      'O vencimento é de '+esc(paidAt.slice(0,4))+'. O simulador soma as progressões previstas desde esse mês. Quando tiveres um recibo de '+esc(String(S.refYear))+', importa-o.')+'</p>':'');
   const docs=[
     ['Extrato da Segurança Social',importedSS?['Importado · '+importedSS,'ok']:Object.keys(S.rem).length?['Dados do perfil']:['Em falta','miss'],1],
     ['Recibo TAP',importedPay?['Importado · '+importedPay,'ok']:salary?['Dados do perfil']:['Opcional'],2],
@@ -6053,10 +6066,12 @@ function updateWizard(v,r){
 function rebuildTable(tn){ if(typeof document.querySelector!=='function') return; const w=document.querySelector('[data-tk="'+tn+'"]'); if(w) w.innerHTML=(tn==='rem')?remHTML():tableHTML(tn); }
 // repõe nos campos o valor do estado, sem reconstruir o DOM (não rouba o foco a quem está a escrever)
 function syncInputs(){
-  document.querySelectorAll('#viewSetup [data-k]').forEach(el=>{ const k=el.dataset.k, v=S[k], nv=v==null||(k==='partialAmount'&&!v)?'':String(v); if(el.value!==nv) el.value=nv; });
+  document.querySelectorAll('#viewSetup [data-k]').forEach(el=>{ const k=el.dataset.k, v=S[k], nv=v==null||(k==='partialAmount'&&!v)||(k==='payMonth'&&v==='?')?'':String(v); if(el.value!==nv) el.value=nv; });
   $('Rdate').value=S.R;
 }
 function readField(k,el){ const f=FIELD[k]||{}, v=el.value;
+  // «?» = falta responder. Alguns navegadores não têm seletor de meses: aceita também 01-2027 e 01/2027.
+  if(k==='payMonth'){const m=/^\s*(\d{1,2})[-/](\d{4})\s*$/.exec(v);return m?m[2]+'-'+m[1].padStart(2,'0'):v.trim()||'?';}
   if(k==='techLimit')return Number(v);
    if(f.t==='bool') return v==='true';
   if(f.t==='number'){ if(v==='') return f.req||k==='preBase'||['calMonths','spouseWork','spousePension','taxCredits','muniRate'].includes(k)||k.endsWith('Quote')||['payCop','payCmd','paySen'].includes(k)?null:0; return Number(v); }
@@ -6078,7 +6093,8 @@ function onSetupChange(e,typing=false){
   }
   if(FIELD[d.k]?.lock||TABLES[d.t]?.lock) return;
   if(d.k){
-    if(['VB','VE','VS'].includes(d.k))S.paySource='';
+    // Ao corrigir um valor, o mês mantém-se. Quem os escreve à mão tem de o indicar.
+    if(['VB','VE','VS'].includes(d.k)){S.payMonth=payAt(S)||'?';S.paySource='';}
     if(['copRelease','cmdRelease'].includes(d.k)){
        const title=FIELD[d.k].l;
        S.events=S.events.filter(event=>event.t!==title||event.d!==S[d.k]||event.x!=='Data indicada pelo piloto.');
@@ -6087,6 +6103,7 @@ function onSetupChange(e,typing=false){
      if(!moves)startEdit=null;
      else if(startEdit?.k!==d.k)startEdit={k:d.k,before:{...S}};
      S[d.k]=readField(d.k,el);
+     if(d.k==='payMonth'&&S.payMonth!==S.paySource)S.paySource='';
      if(d.k==='ssStart'&&S.ssStart)S.ssDeclared=true;
      if(moves){
        S.ssStart=nextSsStart(startEdit.before,S.pilotStart,S.tapStart);
@@ -6105,8 +6122,8 @@ function onSetupChange(e,typing=false){
     if(['simBought','simBonus','simScope'].includes(d.k))renderSim();
     // Outra data pede nova confirmação.
     if(d.k==='ippvManual'){S.ippvConfirmed=false;const sure=document.querySelector('[data-k="ippvConfirmed"]');if(sure)sure.value='false';}
-     if(['VB','VE','VS','copRelease','cmdRelease','refYear'].includes(d.k)){
-       updateProgression(S,['VB','VE','VS'].includes(d.k)||(!S.cmdRelease&&!S.copRelease));if(!typing)syncInputs();
+     if(['VB','VE','VS','payMonth','copRelease','cmdRelease','refYear'].includes(d.k)){
+       updateProgression(S,['VB','VE','VS'].includes(d.k)||(d.k!=='payMonth'&&!S.cmdRelease&&!S.copRelease));if(!typing)syncInputs();
      }
      if(!typing&&['ssStart','pilotStart','refYear','R','continuous','partialMonth'].includes(d.k)) rebuildTable('rem');
   }else if(d.t){ const row=(S[d.t]||[])[Number(d.i)]; if(row) row[d.f]=readCell(el); }
@@ -6407,7 +6424,7 @@ const accessText=([from,to])=>'primeiro dia sem redução: '+(from?fd(from)+' �
 const effectText=d=>joinWords([...SHOT_KEYS.filter(k=>d[k]).map(k=>SHOT_NAMES[k]+': '+eur(Math.abs(d[k]),2)+(d[k]>0?' a mais':' a menos')),...(d.access?[accessText(d.access)]:[])]);
 function changeValue(k,v){
   if(['ippvManual','fullManual','jubileeManual'].includes(k)&&!v)return 'Estimativa do simulador';
-  if(v===''||v==null)return 'Por indicar';
+  if(v===''||v==null||k==='payMonth'&&v==='?')return 'Por indicar';
   if(typeof v==='boolean')return v?'Sim':'Não';
   if(isDate(v))return fd(v);
   const option=FIELD[k]?.opts?.find(o=>String(o[0])===String(v));
@@ -6424,7 +6441,8 @@ function changeFields(fields){
       const [label,show]=yearly[k],years=[...new Set([...Object.keys(from||{}),...Object.keys(to||{})])].sort().filter(y=>from?.[y]!==to?.[y]),value=x=>x==null?'sem valor':show(x);
       out.push(...years.slice(-6).map(y=>label+y+': '+value(from?.[y])+' → '+value(to?.[y])));
       if(years.length>6)out.push(label+'outros '+(years.length-6)+(years.length===7?' ano':' anos')+': também mudou');
-    }else if(TABLES[k])out.push(TABLES[k].title+': tabela alterada');
+    }else if(k==='payMonth'&&fields.some(f=>f.k==='paySource'&&f.to))continue;
+    else if(TABLES[k])out.push(TABLES[k].title+': tabela alterada');
     else if(FIELD[k]&&(from===null||typeof from!=='object')&&(to===null||typeof to!=='object'))out.push(FIELD[k].l.replace(/[?.:]$/,'')+': '+changeValue(k,from)+' → '+changeValue(k,to));
     else if(k==='slips')out.push('Recibos lidos: '+(from||[]).length+' → '+(to||[]).length);
     else if(k==='ssSim'||k==='monthDays')out.push((k==='ssSim'?'Simulação da Segurança Social':'Extrato mensal')+': '+(!from?'importado agora':!to?'retirado':'outro ficheiro'));
@@ -7014,7 +7032,7 @@ async function readPayFiles(files,more){
     return p.period+' · Categoria '+eur(p.VB,2)+' · Anuidades '+eur(p.VE,2)+' · Senioridade '+eur(p.VS,2)+' · Total '+eur(p.VB+p.VE+p.VS,2)+((p.ss||[]).length?' · '+p.ss.length+' meses de contribuições para a SS lidos':' · sem contribuições para a SS');
   }).join('\n');
   // Propõe o recibo mais recente, de qualquer ano, se não for anterior ao que já está em uso.
-  const latest=S.paySource||S.rbHist.map(r=>r.m).sort().pop();
+  const latest=payAt(S)||S.rbHist.map(r=>r.m).sort().pop();
   if(!latest||pendingPay[0].period>=latest)choice.value=pendingPay[0].period;
   updatePayPick();renderPayCoverage();
   $('payPreview').hidden=false;
@@ -7042,7 +7060,7 @@ $('payApply').addEventListener('click',()=>{
     const {period,VB,VE,VS}=p;
     const changed=S.VB!==VB||S.VE!==VE||S.VS!==VS;
     if(changed&&S.VB&&!confirm('Substituir os valores atuais pelo recibo de '+period+'?'))return;
-    Object.assign(S,{VB,VE,VS,paySource:period});
+    Object.assign(S,{VB,VE,VS,paySource:period,payMonth:period});
     updateProgression(S,changed);
    }
    const hist=new Map(S.rbHist.map(row=>[row.m,row]));
