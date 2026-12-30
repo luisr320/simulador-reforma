@@ -341,6 +341,9 @@ nav.tabs button{font-size:14px;border:0;padding:9px 16px}
 #viewSetup .todo{grid-column:1/-1}
 #viewSetup .problem{display:block;text-align:left;color:var(--bad);border:0;background:var(--badbg);width:100%;margin-top:5px}
 #viewSetup .tbl{max-width:100%;overflow:auto}
+#viewSetup .tbl :is(th,td){overflow-wrap:normal}
+#tapOutcome td{white-space:nowrap}
+#tapOutcome tbody th{min-width:122px}
 #viewSetup #setupStatus:empty,#viewSetup #setupMsg:empty,#viewSetup #ippvNote:empty{display:none}
 #viewSetup :is(.panel,.drop,summary){min-width:0;overflow-wrap:anywhere}
 html{scroll-padding-bottom:32px}
@@ -545,6 +548,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 }
 #cmpTable tr>:first-child{position:sticky;left:0;background:var(--surface);text-align:left;font-weight:550;min-width:122px}
 #cmpTable tr>:not(:first-child){white-space:nowrap;font-variant-numeric:tabular-nums}
+:is(#jubileeDetails .tbl td,#sensTable td:not(:first-child),#purchaseNote td:nth-child(2),#pensionSteps td:nth-child(4),#invResult td:nth-child(4)){white-space:nowrap}
 #cmpTable .chosenDate{background:var(--soft);color:var(--mint);font-weight:650}
 .mobileBars,.swipeHint{display:none}
 @media screen and (max-width:680px){
@@ -1518,7 +1522,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.63.4</footer>
+<footer id="appVersion">Ver. 0.63.6</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2522,7 +2526,7 @@ const requestSafe=text=>text.replace(/^(\s*(?:NIF|NISS|Telefone|Telemóvel|N\.º
 const REQUEST_TASK=/^p(?:[0-8]|10[0-6])$/;
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.63.4';   // atualizada por tools/version.cjs
+const APP_VERSION='0.63.6';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -3532,7 +3536,7 @@ function explainChanges(from,to,seen=null){
 // ==ENGINE-END==
 // ============ UI ============
 const $ = id => document.getElementById(id);
-const eur = (x,d=0) => (isFinite(x)?x:0).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'})+' €';
+const eur = (x,d=0) => (isFinite(x)?x:0).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'})+'\u00a0€';   // espaço fixo: o € nunca cai sozinho para a linha de baixo
 const keur = x => (x/1000).toLocaleString('pt-PT',{minimumFractionDigits:1,maximumFractionDigits:1})+' k€';
 const mm = x => Math.abs(x-Math.round(x))<0.05?String(Math.round(x)):x.toFixed(1).replace('.',',');
 const pct = (x,d=0) => (x*100).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
@@ -5209,7 +5213,7 @@ const SETUP=[
  {id:'bonus',title:'3 · Tempo de piloto e acesso à reforma',fields:[
   {k:'pilotStart',l:'Quando começaste a descontar como piloto?',t:'date',req:1,h:'Indica o primeiro dia em que descontaste para a Segurança Social como piloto, mesmo noutra companhia. O serviço militar é indicado à parte.'},
   {k:'bonus',t:'calc',calc:'bonus',l:'Tempo de piloto que conta a mais sem pagamento',h:'Art. 5.º do DL 156/2009. Até ao fim de 2001 contam os anos contributivos de todas as atividades. Com 15 ou mais anos aplicam-se 15%. Com menos, aplicam-se 10% se já inscrito em 01/06/2007 e 0% nos restantes casos. Confirma a totalização FA/CGA com o CNP.'},
-  {k:'extraBonus',l:'Que percentagem de tempo de piloto compraste ou vais comprar?',t:'number',step:0.1,u:'%',h:'Se não compraste nem vais comprar, deixa 0. Não incluas a bonificação automática. Se queres apenas comparar a hipótese de financiamento pela TAP, consulta a tabela abaixo.'},
+  {k:'extraBonus',l:'Que percentagem de tempo de piloto compraste ou vais comprar?',t:'number',step:0.1,u:'%',h:'Se não compraste nem vais comprar, deixa 0. Não incluas a bonificação automática. Se queres apenas comparar a hipótese de financiamento pela TAP, deixa 0 e consulta a linha «Hipótese» na tabela mais abaixo.'},
   {k:'faYears',l:'Quantos anos adicionais te foram reconhecidos?',t:'number',step:0.01,u:'anos',h:'Indica o total de anos de serviço militar e de CGA que contam para a reforma e que não estão na Segurança Social. Se a certidão da CGA já inclui o serviço militar, usa só o total dela. Se tiveres dúvidas, confirma com o CNP.',src:'Certidão da CGA / Força Aérea e simulação da SS.'},
   {k:'smoYears',l:'Desses anos, quantos são de serviço militar que a CGA não contou?',t:'number',step:0.01,u:'anos',h:'Se a certidão da CGA já inclui todo o serviço militar, deixa 0. O serviço militar obrigatório que mais nenhum regime contou aumenta a percentagem da pensão da Segurança Social, a teu pedido (DL 187/2007, art. 48.º). Os anos da CGA contam para a idade de acesso, mas não para essa percentagem.',src:'Certidão da CGA (contagem de tempo).'},
   {k:'ipp',lock:2,l:'Idade de acesso dos pilotos',t:'number',step:0.01,u:'anos',req:1,h:'65 (DL 156/2009, art. 4.º): idade-base de que parte a idade pessoal e limite da licença.'},
@@ -5472,7 +5476,7 @@ function showTapReview(s,r){
   if(!f.blocked){
     const sample=tapScenario(s), funded=compute(sample,s.R);
     const tr=(label,x)=>'<tr><th>'+label+'</th><td>'+fd(x.Dfull)+'</td><td>'+fd(x.jubileeStart)+'</td><td>'+eur(x.ssPaid,2)+'</td><td>'+eur(x.complemento,2)+'</td><td>'+eur(x.total,2)+'</td><td>'+eur(x.premio,2)+'</td></tr>';
-    table='<div class="tbl"><table><thead><tr><th>Cenário</th><th>Pensão completa</th><th>Início dos acréscimos</th><th>SS</th><th>Complemento</th><th>Total mensal</th><th>Prémio a receber</th></tr></thead><tbody>'+tr('Perfil atual',r)+tr('Hipótese · '+sample.extraBonus+'% adicionais só na TAP',funded)+'</tbody></table></div>'+
+    table='<div class="tbl"><table><thead><tr><th>Cenário</th><th>Pensão completa</th><th>Início dos acréscimos</th><th>SS</th><th>Complemento</th><th>Total mensal</th><th>Prémio a receber</th></tr></thead><tbody>'+tr('Perfil atual',r)+tr('Hipótese · '+sample.extraBonus+' % adicionais só na TAP',funded)+'</tbody></table></div>'+
       '<p class="note">A comparação substitui a taxa adicional de Benefícios, sem a somar duas vezes. Para aplicar a hipótese ao perfil, indica essa percentagem em Benefícios e limita-a à TAP se houver tempo anterior. Valores brutos, antes de custos ou compensações. A estimativa usa dias anuais e pressupõe serviço TAP desde a admissão.'+calNote(s)+'</p>';
   }
   $('tapOutcome').innerHTML='<p>'+esc(lines.join(' '))+'</p>'+table+specialRegimeHTML(r);
@@ -5674,7 +5678,11 @@ function buildSetup(){
     card('Faltas ao serviço e meses de bonificação','<p id="absenceInfo" class="guide"></p>'+upload('days')+fields('absentDays'),'sg_absence')+
     fold('Comparar outras datas',table('presets'))+
     fold('Depois da reforma','<p class="guide">O que são estes campos e quando se aplicam <button id="afterInfo" type="button" aria-label="O que são os campos de depois da reforma e quando se aplicam" aria-haspopup="dialog" aria-controls="afterHelp">i</button></p>'+fields(...group('after').fields.map(f=>f.k))),
-    card('Compra de tempo de piloto','<p class="guide">A Segurança Social pode contar tempo extra de piloto sem te cobrar. Essa parte é automática. Se não compraste nem vais comprar tempo, deixa o campo abaixo a zero.</p>'+fields('extraBonus'))+card('Complemento mensal e prémio de jubilação da TAP',tapSetup(group('tap')),'sg_tap'),
+    card('Compra de tempo de piloto','<p class="guide">A Segurança Social pode contar tempo extra de piloto sem te cobrar. Essa parte é automática. Se não compraste nem vais comprar tempo, deixa o campo abaixo a zero.</p>'+fields('extraBonus')+
+     '<details id="buyWhat"><summary>Que valor devo pôr?</summary><ul><li>Se não compraste nem vais comprar tempo, deixa 0.</li><li>Se já compraste, põe a percentagem comprada.</li><li>Se estás a pensar comprar, pergunta primeiro ao CNP quantos anos podes comprar e à TAP se os paga.</li></ul>'+
+     '<p>Para passar anos a percentagem, divide os anos a comprar pelos anos como piloto a que a compra se aplica e multiplica por 100. Exemplo: 3 anos em 40 são 7,5 %.</p>'+
+     '<p><b>Quando se compra:</b> a compra pede-se no mesmo momento em que se pede a pensão. Até lá, o valor que puseres aqui é só uma hipótese.</p>'+
+     '<p>Dizer que a TAP paga a compra não chega para ela entrar nas contas: é preciso pôr aqui a percentagem.</p></details>')+card('Complemento mensal e prémio de jubilação da TAP',tapSetup(group('tap')),'sg_tap'),
     card('Como entregas o IRS?',fields('quociente','spouseWork','spousePension'))+card('Deduções e benefício municipal','<p class="guide">Opcional. Os dois números estão na demonstração de liquidação de IRS, no Portal das Finanças. Só mudam os valores líquidos.</p>'+fields('taxCredits','muniRate'))+card('Desconto mensal de IRS','<p class="guide">Quem paga a pensão desconta IRS todos os meses, por tabelas próprias para reformados. A declaração anual acerta a diferença.</p>'+fields('holdTable','holdDeps','holdCga'))+fold('Pensão da CGA ou outros rendimentos',fields('other','cga'),'id="otherIncome"')+
     fold('Dedução e tabelas de IRS',fields('dedEsp')+table('irs')+table('irsSol')),
     '<div id="docInputs" class="documentPair">'+upload('pay')+upload('ss')+'</div>'+
@@ -7274,7 +7282,7 @@ const GLOSSARY=[
     {n:'IPPV',h:'IPPV · Idade pessoal',d:'Idade pessoal de acesso à pensão de velhice. Depende da carreira contributiva.',u:'65 anos, menos 4 meses por cada ano de carreira acima de 40, até ao mínimo de 60. A partir daí não há penalização.',f:'DL 156/2009, art. 4.º; DL 187/2007, art. 20.º, n.º 8',m:'idade pessoal(?: de acesso)?'},
     {n:'bonificacao',s:0,h:'Bonificação',d:'Aumento dado aos pilotos. Usa-se para duas coisas: os anos a mais na carreira (arts. 5.º e 6.º) e a subida de 1 % por mês de trabalho depois da idade pessoal (art. 9.º).',u:'Os anos a mais baixam a idade de acesso. O 1 % por mês sobe a pensão, até ao teto de 92 %.',f:'DL 156/2009, arts. 5.º, 6.º e 9.º',m:'bonificaç(?:ão|ões)'},
     {n:'extra',s:0,h:'Tempo extra de piloto',d:'Anos que o Estado soma à carreira sem custo: 15 % do tempo como piloto para quem tem 15 anos até 2001, ou 10 % para os restantes inscritos até 1-06-2007.',u:'Baixa a idade pessoal: o CNP conta-o nos anos acima de 40.',f:'DL 156/2009, art. 5.º',m:'tempo extra'},
-    {n:'compra',s:0,h:'Compra de tempo',d:'Anos a mais que se podem juntar à carreira, pagando as contribuições.',u:'Pode antecipar a idade pessoal. O preço e quem o paga têm de ser confirmados pelo CNP e pela TAP.',f:'DL 156/2009, art. 6.º; Anexo 2, n.º 4',m:'compra de tempo|comprar tempo|tempo comprado'},
+    {n:'compra',s:0,h:'Compra de tempo',d:'Anos a mais que se podem juntar à carreira, pagando as contribuições.',u:'Pode antecipar a idade pessoal. O preço e quem o paga têm de ser confirmados pelo CNP e pela TAP. No simulador, só conta se indicares a percentagem em Benefícios TAP. Sem compra, deixa 0.',f:'DL 156/2009, art. 6.º; Anexo 2, n.º 4',m:'compra de tempo|comprar tempo|tempo comprado'},
     {n:'faltas',s:0,h:'Faltas',d:'Dias sem registo na Segurança Social depois da idade pessoal.',u:'Descontam nos meses de bonificação. Cada mês pede 30 dias.',f:'Critério do CNP segundo o SPAC'},
     {n:'licenca',s:0,h:'Perda de licença',d:'Perda definitiva da licença de voo, por certificação médica aeronáutica.',u:'Dá direito a reforma por invalidez. Vê-se na página «Perda de licença», à parte da reforma normal.',f:'DL 156/2009, art. 3.º',m:'perda d[ae] licença'},
     {n:'relativa',s:0,h:'Invalidez relativa',d:'Incapacidade para a própria profissão. É o caso da perda de licença de voo.',f:'DL 187/2007, arts. 14.º a 16.º',m:'invalidez relativa'},
