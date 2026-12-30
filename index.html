@@ -413,6 +413,8 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
  #viewSetup .documentPair .btn>span{display:block}
  #viewSetup .documentPair .params{grid-template-columns:minmax(0,1fr)}
  #viewSetup .documentPair .manualEntry{align-self:flex-start;margin-top:12px;max-width:100%;white-space:normal}
+ #payManual .params{margin-bottom:4px}
+ #payManualDone:not([hidden]){margin-top:12px}
  #viewSetup .reviewRow{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
  #viewSetup .reviewRow small{display:block;color:var(--ink2)}
  #viewSetup:is([data-current="6"],[data-current="8"]) #setupStatus{display:none}
@@ -1094,7 +1096,9 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
     <div id="payPreview" hidden><p id="payPick" class="guide"></p><details><summary>Conferir os recibos lidos</summary><div id="paySummary"></div></details><details><summary>Usar outro recibo para o vencimento</summary><label>Recibo a usar nos cálculos <select id="payChoice"></select></label></details>
       <button id="payApply" class="on">Guardar recibos</button> <button id="payMore">Adicionar mais recibos</button><input id="payMoreFile" multiple type="file" accept=".pdf,application/pdf" hidden> <button id="payCancel">Cancelar</button>
     </div>
-    <button class="manualEntry" data-manual="VB">Inserir recibos de vencimento à mão</button>
+    <button class="manualEntry" id="payManualOpen" type="button" aria-expanded="false" aria-controls="payManual">Inserir recibos de vencimento à mão</button>
+    <form id="payManual" novalidate hidden></form>
+    <div id="payManualDone" class="note" role="status" hidden></div>
   </div>
   <div class="sum" id="simImport">
     <div class="cap">04 · Conferência</div><h3>Simulação da Segurança Social <span class="optional">Opcional</span></h3><div id="simBadge"></div>
@@ -1522,7 +1526,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.65.1</footer>
+<footer id="appVersion">Ver. 0.65.3</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2574,7 +2578,7 @@ const requestSafe=text=>text.replace(/^(\s*(?:NIF|NISS|Telefone|Telemóvel|N\.º
 const REQUEST_TASK=/^p(?:[0-8]|10[0-6])$/;
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.65.1';   // atualizada por tools/version.cjs
+const APP_VERSION='0.65.3';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -3815,7 +3819,8 @@ async function createProfile(){
   if(!window.showSaveFilePicker){switchProfile(()=>adopt(blankState(),null,''));return;}
   const current=fileHandle||pendingHandle;
   let handle;
-  try{handle=await showSaveFilePicker({suggestedName:'perfil-simreforma-novo.json',types:JSON_TYPES});}
+  // O nome leva a data e a hora: nunca sugere o ficheiro de um perfil que já existe, nem o que está aberto.
+  try{handle=await showSaveFilePicker({suggestedName:'perfil-simreforma-novo-'+timeStamp()+'.json',types:JSON_TYPES});}
   catch(e){
     if(e&&e.name==='SecurityError')return 'gesture';
     if(!e||e.name!=='AbortError'){storageError='Não foi possível criar o ficheiro. '+(e&&e.message||'');describeProfile();}
@@ -3862,11 +3867,15 @@ $('unsavedSave').onclick=async()=>{
 $('unsavedDiscard').onclick=()=>{discardedRev=rev;return continueAfterUnsaved();};
 $('unsavedGo').onclick=continueAfterUnsaved;
 $('unsavedCancel').onclick=()=>$('unsaved').close();
+// Data e hora até ao segundo, para os nomes de ficheiro.
+const timeStamp=()=>{
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());
+};
 // Nome de uma nova versão: parte do ficheiro aberto (sem « (1)» nem a data anterior) e acrescenta a data e a hora.
 function nextVersionName(){
-  const d=new Date(),p=n=>String(n).padStart(2,'0');
-  const stamp=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes());
-  const base=(fileName||'perfil-simreforma-'+profileSlug(S)).replace(/\.json$/i,'').replace(/ \(\d+\)$/,'').replace(/-\d{4}-\d{2}-\d{2}-\d{4}$/,'');
+  const stamp=timeStamp().slice(0,-2);
+  const base=(fileName||'perfil-simreforma-'+profileSlug(S)).replace(/\.json$/i,'').replace(/ \(\d+\)$/,'').replace(/-\d{4}-\d{2}-\d{2}-\d{4}(\d{2})?$/,'');
   return base+'-'+stamp+'.json';
 }
 async function saveProfileFile(asNew=false){
@@ -6002,6 +6011,7 @@ function updateWizard(v,r){
   $('ssBadge').innerHTML=badge(...docs[0][1]);
   $('payBadge').innerHTML=badge(...docs[1][1]);
   refreshDocumentBadges();
+  $('payManualDone').textContent=!S.paySource&&salary&&paidAt?'✓ Valores de '+documentMonth(+paidAt.slice(0,4),+paidAt.slice(5))+': categoria '+eur(S.VB,2)+', anuidades '+eur(S.VE,2)+', senioridade '+eur(S.VS,2)+'.':'';
   renderUpload('ss');
   renderUpload('pay');
    $('profileTap').hidden=!S.annex;
@@ -6989,8 +6999,44 @@ function closePay(){
   payId++;pendingPay=null;renderPayCoverage();
   $('payPreview').hidden=true;$('payStatus').textContent='';$('paySummary').textContent='';$('payPick').textContent='';
   $('payChoice').replaceChildren();
+  closePayManual();
   renderUpload('pay','idle');
 }
+// «À mão» abre os campos na própria caixa do recibo. São os mesmos de «Os três valores do recibo», mas só entram no perfil com «Aceitar».
+const PAY_MANUAL=['VB','VE','VS','payMonth'];
+function closePayManual(){
+  $('payManual').hidden=true;$('payManual').replaceChildren();
+  $('payManualOpen').setAttribute?.('aria-expanded','false');
+}
+function openPayManual(){
+  const value=k=>k==='payMonth'?payAt(S):S[k]??'';
+  $('payManual').innerHTML='<div class="params">'+PAY_MANUAL.map(k=>{
+    const f=FIELD[k],month=k==='payMonth';
+    return '<label><span class="req">'+f.l+(f.u?' <span class="unit">('+f.u+')</span>':'')+'</span><input id="payManual_'+k+'" type="'+(month?'month':'number')+'"'+(month?'':' step="0.01" min="0"')+' value="'+esc(String(value(k)))+'">'+(month?'':'<span class="h">'+f.h+'</span>')+'</label>';
+  }).join('')+'</div><div id="payManualError" class="flag warn" role="alert" hidden></div><button type="submit" class="on">Aceitar valores</button> <button type="button" id="payManualCancel">Cancelar</button>';
+  $('payManual').hidden=false;
+  $('payManualOpen').setAttribute('aria-expanded','true');
+  $('payManualCancel').onclick=closePayManual;
+  $('payManual_VB').focus();
+}
+function acceptPayManual(){
+  const text=k=>$('payManual_'+k).value,[VB,VE,VS]=['VB','VE','VS'].map(k=>text(k)===''?NaN:Number(text(k)));
+  const month=readField('payMonth',$('payManual_payMonth'));
+  if(!(VB>0&&VE>=0&&VS>=0&&isDate(month+'-01'))){
+    $('payManualError').textContent='Preenche os quatro campos. Se não recebes anuidades ou senioridade, escreve 0.';
+    $('payManualError').hidden=false;
+    return;
+  }
+  const changed=S.VB!==VB||S.VE!==VE||S.VS!==VS;
+  if(changed||month!==payAt(S)){
+    Object.assign(S,{VB,VE,VS,payMonth:month,paySource:''});
+    updateProgression(S,changed);
+  }
+  closePayManual();syncInputs();save();refreshStatus();
+}
+$('payManualOpen').addEventListener('click',()=>$('payManual').hidden?openPayManual():closePayManual());
+$('payManual').addEventListener('input',()=>{const error=$('payManualError');if(error)error.hidden=true;});
+$('payManual').addEventListener('submit',e=>{e.preventDefault();acceptPayManual();});
 function renderUpload(key,phase){
   const box=$(key+'Import');
   if(!box.querySelector)return;
@@ -6999,6 +7045,10 @@ function renderUpload(key,phase){
   const applied=!!S[key+'Source'];
   const compact=reading||preview||applied;
   for(const el of box.querySelectorAll(':scope > p,:scope > details,[data-drop],.manualEntry'))el.hidden=compact;
+  if(key==='pay'){
+    if(compact)closePayManual();
+    $('payManualDone').hidden=compact||!$('payManualDone').textContent;
+  }
   $(key+'Replace').hidden=reading||preview||!applied;
   const status=$(key+'Status');
   status.classList.toggle('upload-ok',preview&&box.dataset.phase!=='error');
