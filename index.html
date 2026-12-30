@@ -1373,8 +1373,22 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p>O João pode reformar-se sem cortes aos 62 anos, mas trabalha até aos 65. São 3 anos a mais. O prémio dele é de 16 + 15 = 31 ordenados base.</p>
   <h3>Pode receber-se uma parte antes da reforma?</h3>
   <p>Sim. Quem tem direito ao prémio pode pedir os 16 ordenados enquanto ainda trabalha, uma só vez. Quando se reforma sem cortes, recebe só os ordenados a mais.</p>
-  <p>Para pedir, precisa de ter pelo menos 40 anos de descontos, já com as bonificações de piloto. Não precisa de ter chegado à idade pessoal de reforma.</p>
-  <p>O pedido faz-se ao SPAC ou aos RH da TAP. Se ainda for cedo, a TAP tem de dizer a partir de que data é possível.</p>
+  <p>Para pedir, precisa de ter pelo menos 40 anos contados. Não precisa de ter chegado à idade pessoal de reforma.</p>
+  <h3>Como se chega aos 40 anos?</h3>
+  <p>Aos anos de descontos juntam-se as bonificações de piloto:</p>
+  <ul>
+    <li>15 % grátis, para quem tinha pelo menos 15 anos de descontos até ao fim de 2001. Para os outros, em regra, são 10 %.</li>
+    <li>Mais 25 %, que se podem comprar. A TAP paga essa compra pelos anos de serviço na TAP, se estiverem cumpridas as condições do acordo.</li>
+  </ul>
+  <p>Exemplo para quem tem os 15 % grátis e trabalhou sempre como piloto na TAP:</p>
+  <ul id="jubWhatYears">
+    <li>15 % + 25 % = 40 % a mais.</li>
+    <li>30 anos de TAP contam como 42.</li>
+    <li>Chega aos 40 com cerca de 28 anos e 7 meses de TAP.</li>
+  </ul>
+  <p>Quem descontou noutros trabalhos também junta esses anos, mas sem bonificação.</p>
+  <h3>Como se pede?</h3>
+  <p>O pedido faz-se ao SPAC ou aos RH da TAP. É a TAP que confirma os anos que contam, incluindo os 25 %. Se ainda for cedo, tem de dizer a partir de que data é possível.</p>
   <p><b>Atenção, quem recebe os 16 antes:</b></p>
   <ul>
     <li>Deixa de ter direito à indemnização da TAP se perder a licença.</li>
@@ -1504,7 +1518,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.63.1</footer>
+<footer id="appVersion">Ver. 0.63.2</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2508,7 +2522,7 @@ const requestSafe=text=>text.replace(/^(\s*(?:NIF|NISS|Telefone|Telemóvel|N\.º
 const REQUEST_TASK=/^p(?:[0-8]|10[0-6])$/;
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.63.1';   // atualizada por tools/version.cjs
+const APP_VERSION='0.63.2';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
