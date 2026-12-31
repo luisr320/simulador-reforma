@@ -180,9 +180,9 @@ input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 }
 @media print{#appVersion{display:none}}
 #cnpInfo{display:inline-grid;place-items:center;width:25px;height:25px;padding:0;border:1.5px solid currentColor;border-radius:50%;background:var(--infobg);color:var(--accent);font:bold 17px Georgia,serif;cursor:pointer}
-#slipInfo,#annInfo,#jubInfo,#afterInfo,#invInfo,#extraInfo{display:inline-grid;place-items:center;width:25px;height:25px;padding:0;border:1.5px solid currentColor;border-radius:50%;background:var(--infobg);color:var(--accent);font:bold 17px Georgia,serif;cursor:pointer}
+#slipInfo,#annInfo,#jubInfo,#afterInfo,#invInfo,#extraInfo,#dedInfo{display:inline-grid;place-items:center;width:25px;height:25px;padding:0;border:1.5px solid currentColor;border-radius:50%;background:var(--infobg);color:var(--accent);font:bold 17px Georgia,serif;cursor:pointer}
 #cnpInfo:hover,#cnpInfo:focus-visible{background:var(--accent);color:var(--surface)}
-#slipInfo:hover,#slipInfo:focus-visible,#annInfo:hover,#annInfo:focus-visible,#jubInfo:hover,#jubInfo:focus-visible,#afterInfo:hover,#afterInfo:focus-visible,#invInfo:hover,#extraInfo:hover,#invInfo:focus-visible,#extraInfo:focus-visible{background:var(--accent);color:var(--surface)}
+#slipInfo:hover,#slipInfo:focus-visible,#annInfo:hover,#annInfo:focus-visible,#jubInfo:hover,#jubInfo:focus-visible,#afterInfo:hover,#afterInfo:focus-visible,#invInfo:hover,#extraInfo:hover,#dedInfo:hover,#invInfo:focus-visible,#extraInfo:focus-visible,#dedInfo:focus-visible{background:var(--accent);color:var(--surface)}
 
 #queries{width:min(700px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px;box-sizing:border-box}
 #queries::backdrop{background:rgba(0,0,0,.58)}
@@ -193,26 +193,26 @@ input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 #queries textarea{font:inherit;line-height:1.45;color:inherit;background:var(--bg);border:1px solid var(--ring);border-radius:10px;padding:10px;resize:vertical}
 #queries summary{cursor:pointer;color:var(--accent);margin-top:10px}
 #cnpHelp{box-sizing:border-box;width:min(620px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px}
-#slipHelp,#annHelp,#jubHelp,#afterHelp,#invHelp,#extraHelp{box-sizing:border-box;width:min(620px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px}
+#slipHelp,#annHelp,#jubHelp,#afterHelp,#invHelp,#extraHelp,#dedHelp{box-sizing:border-box;width:min(620px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px}
 #cnpHelp::backdrop{background:rgba(0,0,0,.52)}
-#slipHelp::backdrop,#annHelp::backdrop,#jubHelp::backdrop,#afterHelp::backdrop,#invHelp::backdrop,#extraHelp::backdrop{background:rgba(0,0,0,.52)}
+#slipHelp::backdrop,#annHelp::backdrop,#jubHelp::backdrop,#afterHelp::backdrop,#invHelp::backdrop,#extraHelp::backdrop,#dedHelp::backdrop{background:rgba(0,0,0,.52)}
 #cnpHelp h2{margin:0}
-#slipHelp h2,#annHelp h2,#jubHelp h2,#afterHelp h2,#invHelp h2,#extraHelp h2{margin:0}
+#slipHelp h2,#annHelp h2,#jubHelp h2,#afterHelp h2,#invHelp h2,#extraHelp h2,#dedHelp h2{margin:0}
 #cnpHelp li{margin:8px 0}
-#slipHelp li,#annHelp li,#jubHelp li,#afterHelp li,#invHelp li,#extraHelp li{margin:8px 0}
+#slipHelp li,#annHelp li,#jubHelp li,#afterHelp li,#invHelp li,#extraHelp li,#dedHelp li{margin:8px 0}
 #cnpHelp ol{padding-left:22px}
-#slipHelp ol,#annHelp ol,#jubHelp ol,#afterHelp ol,#invHelp ol,#extraHelp ol{padding-left:22px}
+#slipHelp ol,#annHelp ol,#jubHelp ol,#afterHelp ol,#invHelp ol,#extraHelp ol,#dedHelp ol{padding-left:22px}
 #invResult table{margin:10px 0}
 #invResult li,#pensionSteps li{margin:6px 0}
 #invResult ol{padding-left:20px;margin:6px 0 0}
 #pensionSteps ol{padding-left:20px;margin:6px 0 0}
 #pensionSteps table{margin:6px 0}
 #cnpHelp a{color:var(--accent)}
-#slipHelp a,#annHelp a,#jubHelp a,#afterHelp a,#invHelp a,#extraHelp a{color:var(--accent)}
+#slipHelp a,#annHelp a,#jubHelp a,#afterHelp a,#invHelp a,#extraHelp a,#dedHelp a{color:var(--accent)}
 #cnpHelp .row{justify-content:space-between}
-#slipHelp .row,#annHelp .row,#jubHelp .row,#afterHelp .row,#invHelp .row,#extraHelp .row{justify-content:space-between}
+#slipHelp .row,#annHelp .row,#jubHelp .row,#afterHelp .row,#invHelp .row,#extraHelp .row,#dedHelp .row{justify-content:space-between}
 #cnpHelp p:last-child{margin-bottom:0}
-#slipHelp p:last-child,#annHelp p:last-child,#jubHelp p:last-child,#afterHelp p:last-child,#invHelp p:last-child,#extraHelp p:last-child{margin-bottom:0}
+#slipHelp p:last-child,#annHelp p:last-child,#jubHelp p:last-child,#afterHelp p:last-child,#invHelp p:last-child,#extraHelp p:last-child,#dedHelp p:last-child{margin-bottom:0}
 #exportNotice{box-sizing:border-box;width:min(520px,94vw);color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:22px}
 #exportNotice::backdrop{background:rgba(0,0,0,.58)}
 #exportNotice h2{margin:0 0 10px}
@@ -220,7 +220,7 @@ input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 #exportNotice .row{justify-content:flex-end}
 .withInfo{position:relative}
 .withInfo>label>span:first-child{display:block;min-height:25px;padding-right:34px}
-#jubInfo{position:absolute;top:0;right:0}
+#jubInfo,#dedInfo{position:absolute;top:0;right:0}
 #unsaved{box-sizing:border-box;width:min(520px,94vw);color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:22px}
 #unsaved::backdrop{background:rgba(0,0,0,.58)}
 #unsaved h2{margin:0 0 10px}
@@ -494,9 +494,9 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 #jubileeChoices .tile .amount{font-size:22px}
 #holdBox{margin-top:16px}#holdBox .amount{font-size:26px;font-weight:650}#holdBox .byRR{max-width:360px}
 #jubileeChoices .tile dd{max-width:100%;overflow-wrap:normal}
-#queries,#cnpHelp,#slipHelp,#annHelp,#jubHelp,#afterHelp,#invHelp,#extraHelp{border-color:var(--line);padding:22px;border-radius:16px}
+#queries,#cnpHelp,#slipHelp,#annHelp,#jubHelp,#afterHelp,#invHelp,#extraHelp,#dedHelp{border-color:var(--line);padding:22px;border-radius:16px}
 #queries h3{font-size:16px;margin-top:8px}
-#queries button,#cnpHelp button,#slipHelp button,#annHelp button,#jubHelp button,#afterHelp button,#invHelp button,#extraHelp button{font-size:14px}
+#queries button,#cnpHelp button,#slipHelp button,#annHelp button,#jubHelp button,#afterHelp button,#invHelp button,#extraHelp button,#dedHelp button{font-size:14px}
 #queries #qEditor button{margin-top:4px}
 #queries label{font-weight:600}
 #queries input:not([type=checkbox]){background:var(--page);border-color:var(--line)}
@@ -542,7 +542,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
  #simBody .hero label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
  #simBody .hero input{margin:0}
  #resultActions button{font-size:13px;padding:9px}
- #queries,#cnpHelp,#slipHelp,#annHelp,#jubHelp,#afterHelp,#invHelp,#extraHelp{padding:14px}
+ #queries,#cnpHelp,#slipHelp,#annHelp,#jubHelp,#afterHelp,#invHelp,#extraHelp,#dedHelp{padding:14px}
  #queries input,#queries textarea{font-size:16px}
  #queries button{margin:5px 0}
  #dateShortcuts{align-items:flex-start}
@@ -1263,6 +1263,14 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p><strong>Quando sobem.</strong> Compara dois recibos seguidos: o mês em que a quantidade da linha 1091 aumenta é o mês da senioridade. As anuidades sobem em janeiro, se cumpriste as horas exigidas.</p>
   <p class="note">Valores em branco? Importa primeiro os recibos em Documentos e o simulador preenche estes números.</p>
 </dialog>
+<dialog id="dedHelp" aria-labelledby="dedTitle">
+  <div class="row"><h2 id="dedTitle">De onde vem este valor</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
+  <p>É a <strong>dedução específica do IRS</strong>: 8,54 vezes o IAS. O IAS de 2026 é 537,13&nbsp;€, por isso 8,54 × 537,13 = <strong>4587,09&nbsp;€</strong>.</p>
+  <p>Cada pessoa tem uma dedução pelos salários e outra pelas pensões:</p>
+  <ul><li><strong>Salários:</strong> se os descontos para a Segurança Social forem superiores a este valor, contam os descontos.</li><li><strong>Pensões:</strong> conta o mesmo valor.</li></ul>
+  <p>Este valor não muda sozinho com o IAS. Os valores oficiais de 2027 entram numa versão nova do simulador: não precisas de fazer contas.</p>
+  <p class="note"><b>De onde vem.</b> Código do IRS, art. 25.º (salários) e art. 53.º (pensões).</p>
+</dialog>
 <dialog id="extraHelp" aria-labelledby="extraTitle">
   <div class="row"><h2 id="extraTitle">A anuidade técnica adicional de 2024</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
   <p>O Acordo de Empresa TAP/SPAC fixa um máximo de 32 anuidades técnicas.</p>
@@ -1540,7 +1548,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.65.16</footer>
+<footer id="appVersion">Ver. 0.65.22</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2434,7 +2442,7 @@ const oldAgeKeepsPrize=r=>r.benefits&&!r.unified&&!!r.old&&!r.old.penalized&&r.o
 // «loss» é a data da simulação de perda de licença, quando o pedido parte dessa página.
 const REQUEST_MARKS={access:/idade pessoal/i,art5:/art(?:igo|\.) ?5\.º/i,art6:/art(?:igo|\.) ?6\.º/i,service:/militar/i,cap:/92 ?%/,value:/regra de cálculo|valor (?:mensal|estimado)/i,until2001:/2001/,days:/dias a mais/i,early:/reforma antecipada/i,after65:/depois dos 65/i,ias:/12 IAS/i,idle:/sem serviço/i,
   loss:/perder a licença/i,oldAge:/em vez da de invalidez/i,sixteen:/16 meses já resgatados/i,annex:/Anexo 2 se aplica/i,regime:/n\.º 9\.1/,full:/pensão completa/i,early40:/deliberação/i,extra:/meses extra|acréscimos/i,fund:/financia a aquisição|paga a (?:compra|aquisição)/i,refuse:/recus|não fosse aceite/i,five:/5 %/,left:/deixado de trabalhar/i,refund:/devolver/i,base:/remuneração base|n′/i,cga:/\bCGA\b/,docs:/documentos/i,
-  number:/número de subscritor/i,time:/tempo contam/i,amount:/valor mensal/i,cut:/redução/i,payer:/Quem paga/i};
+  number:/número de subscritor/i,time:/tempo contam/i,amount:/valor mensal/i,cut:/redução/i,payer:/Quem (?:a )?paga/i};
 function requestText(S,who,{sent=[],pick=null,loss=''}={}){
   const has=k=>isDate(S[k]),day=k=>has(k)?fd(S[k]):'[data]',list=[],keys=[],ids=[],unified=S.unified==='yes';
   const r=validateSetup(S).errors.length?null:compute(S,S.R);
@@ -2496,15 +2504,15 @@ function requestText(S,who,{sent=[],pick=null,loss=''}={}){
     // Quem já recebe a pensão da CGA não precisa de uma previsão.
     if(!service||S.otherPension==='yes'||unified)return null;
     const value=!(S.cga>0);
-    to='Caixa Geral de Aposentações (CGA)';subject='Contagem de tempo e valor estimado da parte da CGA na pensão unificada';keys.push('p2');
-    intro='Exmos. Senhores,\n\n'+(military+scheme).trim()+(military||scheme?' ':'')+'Prevejo requerer a pensão de velhice como pensão unificada (Decreto-Lei n.º 361/98), com início em '+day('R')+'.';
-    ask(!has('cgaStart'),'number','Número de subscritor','Se descontei para a CGA, com que número de subscritor e desde que data.');
-    ask(!S.faChecked,'time','Tempo contado','Que tempo contam para a aposentação, com o serviço militar e os aumentos, e se há quotas em dívida.');
-    ask(value,'amount','Valor da parte da CGA','Qual é o valor mensal bruto estimado da parte da CGA, com início nessa data, e como o calcularam: remuneração, atualização e tempo contado.');
-    ask(value,'cut','Redução pela idade','Se essa parte tem alguma redução por causa da idade.');
-    ask(S.holdCga==='unknown','payer','Quem paga','Quem paga essa parte: a CGA, em separado, ou a Segurança Social, com a pensão dela.');
-    ask(true,'docs','Documentos','Que documentos tenho de entregar à CGA, ou se basta pedir a pensão unificada no requerimento da pensão de velhice.');
-    ids.push('NIF: [número]','N.º de subscritor da CGA: [número, se souberes]','Telefone: [número]');
+    to='Caixa Geral de Aposentações (CGA)';subject='Esclarecimento sobre cálculo';keys.push('p2');
+    intro='Exmos. Senhores,\n\n'+(military+scheme).trim()+(military||scheme?' ':'')+'Prevejo requerer a pensão de velhice como pensão unificada (DL 361/98), com início em '+day('R')+'.';
+    ask(!has('cgaStart'),'number','Número de subscritor','Se descontei para a CGA, com que número de subscritor e desde quando.');
+    ask(!S.faChecked,'time','Tempo contado','Que tempo contam, com o serviço militar e os aumentos, e se há quotas em dívida.');
+    ask(value,'amount','Valor da parte da CGA','O valor mensal bruto estimado da parte da CGA nessa data e como o calcularam.');
+    ask(value,'cut','Redução pela idade','Se há redução por causa da idade.');
+    ask(S.holdCga==='unknown','payer','Quem paga','Quem paga a parte da CGA: a CGA ou a Segurança Social.');
+    ask(true,'docs','Documentos','Que documentos tenho de entregar, ou se basta o requerimento da pensão de velhice.');
+    ids.push('NIF: [número]','N.º de subscritor da CGA: [número, se souberes]');
     end='Peço apenas informação. Não estou a requerer a aposentação. Agradeço resposta por escrito.';
   }else return null;
   let chosen=list.filter(q=>pick?pick.includes(q.id):!q.asked);
@@ -2610,7 +2618,7 @@ const requestSafe=text=>text.replace(/^(\s*(?:NIF|NISS|Telefone|Telemóvel|N\.º
 const REQUEST_TASK=/^p(?:[0-8]|10[0-6])$/;
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.65.16';   // atualizada por tools/version.cjs
+const APP_VERSION='0.65.22';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -5473,6 +5481,7 @@ function fieldHTML(f){
   if(f.k==='smoYears')return '<div id="smoBox">'+field+'</div>';
   // Quando o recibo já responde, a pergunta dá lugar a esta frase (ver refreshStatus).
   if(f.k==='techLimit')return '<div>'+field+'<p class="guide" id="extraAnnuity" hidden>O recibo mostra 33 anuidades: já tens a anuidade técnica adicional de 2024. <button id="extraInfo" type="button" aria-label="O que é a anuidade técnica adicional de 2024" aria-haspopup="dialog" aria-controls="extraHelp">i</button></p></div>';
+  if(f.k==='dedEsp')return '<div class="withInfo">'+field+'<button id="dedInfo" type="button" aria-label="De onde vem o valor da dedução específica" aria-haspopup="dialog" aria-controls="dedHelp">i</button></div>';
   if(f.k==='jubileeManual')return '<div class="withInfo">'+field+'<button id="jubInfo" type="button" aria-label="Explicar a data dos meses extra do prémio" aria-haspopup="dialog" aria-controls="jubHelp">i</button></div>';
   return field;
 }
@@ -6302,6 +6311,7 @@ function onSetupClick(e){
   if(e.target.id==='annInfo'){$('annHelp').showModal();return;}
   if(e.target.id==='extraInfo'){$('extraHelp').showModal();return;}
   if(e.target.id==='jubInfo'){$('jubHelp').showModal();return;}
+  if(e.target.id==='dedInfo'){$('dedHelp').showModal();return;}
   if(e.target.id==='afterInfo'){$('afterLim').textContent=eur(12*S.IAS,2)+' por mês em '+iasOwnYear(S);$('afterHelp').showModal();return;}
   if(e.target.id==='cnpInfo'){
     $('cnpPdfNote').textContent=(isDate(S.R)?'O pedido inclui a data de simulação de '+fd(S.R)+'. ':'')+'O PDF tem o mesmo texto. O simulador não envia o pedido.';
@@ -6864,9 +6874,9 @@ const ECLIC='<li>Entra na '+SSD+' e abre o <strong>e-Clic</strong> em <a href="h
   '<li>Em <strong>Representação</strong>, escolhe <strong>Não</strong> se o pedido é teu. Clica em <strong>Seguinte</strong> e em <strong>Continuar criação do pedido</strong>.</li>'+
   '<li>Em <strong>Documentos</strong>, junta a certidão militar ou da CGA, se tiveres. Ignora o formulário PA 12 se estiveres a fazer o pedido em nome próprio. Clica em <strong>Seguinte</strong> e em <strong>Submeter pedido</strong>.</li>';
 const REQUESTS={
-  cnp:{limit:2000,how:()=>'<ol class="eclic">'+ECLIC+'</ol><p class="flag warn">Não escolhas «Pensão de Velhice»: essa opção serve para requerer a pensão.</p>'},
+  cnp:{limit:2000,where:'no e-Clic',how:()=>'<ol class="eclic">'+ECLIC+'</ol><p class="flag warn">Não escolhas «Pensão de Velhice»: essa opção serve para requerer a pensão.</p>'},
   rh:{how:()=>'<p>Envia por email, para o endereço que costumas usar com os Recursos Humanos. Podes pôr o sindicato em cópia.</p>'},
-  cga:{how:()=>'<p>Envia pelos contactos que estão em <a href="https://www.cga.pt" target="_blank" rel="noopener noreferrer">www.cga.pt</a>. Junta a certidão militar ou a contagem de tempo, se tiveres.</p><p>A contagem de tempo tem também um serviço próprio: <a href="https://www.gov.pt/servicos/pedir-a-contagem-de-tempo-de-ex-subscritor-da-cga" target="_blank" rel="noopener noreferrer">Pedir a contagem de tempo de ex-subscritor da CGA</a>.</p>'}
+  cga:{how:()=>'<p>Envia por email para <a href="mailto:geral@cga.pt?subject=Esclarecimento%20sobre%20c%C3%A1lculo">geral@cga.pt</a>, com o assunto «Esclarecimento sobre cálculo». Se não tiveres resposta, o telefone da CGA é o 217 807 807.</p><p>Se tiveres, junta a carta da CGA com a contagem de tempo e a declaração de vencimentos do serviço militar. Sem contagem da CGA, junta a certidão militar.</p><p>A contagem de tempo tem também um serviço próprio: <a href="https://www.gov.pt/servicos/pedir-a-contagem-de-tempo-de-ex-subscritor-da-cga" target="_blank" rel="noopener noreferrer">Pedir a contagem de tempo de ex-subscritor da CGA</a>.</p>'}
 };
 document.querySelectorAll('.eclic').forEach(list=>list.innerHTML=ECLIC);
 let requestDraft=null,requestLoss='';   // «requestLoss»: data da perda de licença, quando se vem dessa página
@@ -6917,8 +6927,8 @@ function goToRequests(who,loss=''){
 }
 for(const id of ['viewSim','viewSetup'])$(id).addEventListener('click',e=>{const b=e.target.closest?.('[data-ask]');if(b)goToRequests(b.dataset.ask,b.dataset.loss!=null?$('invDate').value:'');});
 function requestCheck(){
-  const text=$('requestBody').value,limit=REQUESTS[requestDraft.who].limit,size=text.replace(/\n/g,'\r\n').length;
-  $('requestCount').textContent=limit?size+' de '+limit+' caracteres'+(size>limit?'. O texto não cabe no e-Clic: apaga '+(size-limit)+' ou desmarca uma pergunta.':'.'):'';
+  const text=$('requestBody').value,{limit,where}=REQUESTS[requestDraft.who],size=text.replace(/\n/g,'\r\n').length;
+  $('requestCount').textContent=limit?size+' de '+limit+' caracteres'+(size>limit?'. O texto não cabe '+where+': apaga '+(size-limit)+' ou desmarca uma pergunta.':'.'):'';
   $('requestCount').classList.toggle('over',!!limit&&size>limit);
   $('requestMissing').textContent=/\[[^\]\n]+\]/.test(text)?'Falta preencher o que está entre parênteses retos. Preenche o NIF e os outros números depois de colares o texto: não ficam guardados no perfil.':'';
 }
