@@ -229,6 +229,10 @@ input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 #unsaved button[hidden]{display:none}
 
 #viewSetup #stepTitle:focus{outline:none}
+/* Título da etapa preso no topo, só depois de o título grande sair do ecrã. */
+#stepBar{position:fixed;top:var(--head,0px);z-index:20;box-sizing:border-box;padding:10px 18px;border-radius:0 0 14px 14px;background:linear-gradient(112deg,#102b45,#124955);color:#fff;font-size:18px;font-weight:700;line-height:1.25;box-shadow:inset 0 3px 7px #0008,0 6px 12px #0004}
+html:has(#viewSetup:not([hidden])){scroll-padding-top:calc(var(--head,0px) + 56px)}
+@media print{#stepBar{display:none}}
 #viewSetup #setupBody .params .h.src{display:block;color:var(--ink2);font-size:11.5px}
 #viewSetup #step0 .params .h.src{display:none}
 #viewSetup .params input.invalid:placeholder-shown{box-shadow:none}
@@ -1054,6 +1058,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
 </div>
 </main>
 <main id="viewSetup" hidden>
+<div id="stepBar" aria-hidden="true" hidden></div>
 <aside class="rail panel">
   <div class="railhead"><div class="cap">Configuração</div><progress id="setupProgress" max="9" value="0"></progress><small id="progressText"></small>
   <select id="mobileStep" class="mobileNav" aria-label="Ir para uma etapa"></select></div>
@@ -1535,7 +1540,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.65.15</footer>
+<footer id="appVersion">Ver. 0.65.16</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -2605,7 +2610,7 @@ const requestSafe=text=>text.replace(/^(\s*(?:NIF|NISS|Telefone|Telemóvel|N\.º
 const REQUEST_TASK=/^p(?:[0-8]|10[0-6])$/;
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.65.15';   // atualizada por tools/version.cjs
+const APP_VERSION='0.65.16';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -5826,6 +5831,15 @@ function buildSetup(){
    $('mobileStep').innerHTML=navigation.map(i=>'<option value="'+i+'">'+(flow.includes(i)?(flow.indexOf(i)+1)+' · ':'')+steps[i][0]+'</option>').join('');
    showStep(step);
 }
+function syncStepBar(){
+  const bar=$('stepBar'),title=$('stepTitle');
+  if(!bar||!title?.getBoundingClientRect)return;
+  const box=title.getBoundingClientRect(),limit=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--head'))||0;
+  bar.hidden=!box.height||box.bottom>limit;
+  if(bar.hidden)return;
+  const column=title.closest('.stack').getBoundingClientRect();
+  bar.style.left=column.left+'px';bar.style.width=column.width+'px';
+}
 let returnToChecks=false;
 function showStep(i,scroll=false){
   returnToChecks=false;
@@ -5835,6 +5849,7 @@ function showStep(i,scroll=false){
   const position=flow.indexOf(i);
    $('stepCount').textContent=position<0?'Ajustes · '+title:'Etapa '+(position+1)+' de '+flow.length;
   $('stepTitle').textContent=heading;
+  $('stepBar').textContent=heading;
   $('stepDesc').textContent=summary;
   document.querySelectorAll('[data-page]').forEach(p=>p.hidden=+p.dataset.page!==i);
   document.querySelectorAll('#setupIndex button').forEach(b=>{
@@ -5848,6 +5863,7 @@ function showStep(i,scroll=false){
     $('stepTitle').focus?.({preventScroll:true});
     window.scrollTo(0,0);
   }
+  syncStepBar();
 }
 function targetFor(key){
   if(!document.querySelector)return null;
@@ -7465,6 +7481,8 @@ if(typeof window!=='undefined'){
     setTimeout(()=>{refreshDocumentBadges();checkStatementAtMidnight();},midnight-now+1000);
   }
   checkStatementAtMidnight();
+  window.addEventListener('scroll',syncStepBar,{passive:true});
+  window.addEventListener('resize',syncStepBar);
 }
 if(typeof ResizeObserver!=='undefined'){
   const dock=document.querySelector('#viewSetup .dock');
