@@ -180,9 +180,9 @@ input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 }
 @media print{#appVersion{display:none}}
 #cnpInfo{display:inline-grid;place-items:center;width:25px;height:25px;padding:0;border:1.5px solid currentColor;border-radius:50%;background:var(--infobg);color:var(--accent);font:bold 17px Georgia,serif;cursor:pointer}
-#slipInfo,#annInfo,#jubInfo,#afterInfo,#invInfo{display:inline-grid;place-items:center;width:25px;height:25px;padding:0;border:1.5px solid currentColor;border-radius:50%;background:var(--infobg);color:var(--accent);font:bold 17px Georgia,serif;cursor:pointer}
+#slipInfo,#annInfo,#jubInfo,#afterInfo,#invInfo,#extraInfo{display:inline-grid;place-items:center;width:25px;height:25px;padding:0;border:1.5px solid currentColor;border-radius:50%;background:var(--infobg);color:var(--accent);font:bold 17px Georgia,serif;cursor:pointer}
 #cnpInfo:hover,#cnpInfo:focus-visible{background:var(--accent);color:var(--surface)}
-#slipInfo:hover,#slipInfo:focus-visible,#annInfo:hover,#annInfo:focus-visible,#jubInfo:hover,#jubInfo:focus-visible,#afterInfo:hover,#afterInfo:focus-visible,#invInfo:hover,#invInfo:focus-visible{background:var(--accent);color:var(--surface)}
+#slipInfo:hover,#slipInfo:focus-visible,#annInfo:hover,#annInfo:focus-visible,#jubInfo:hover,#jubInfo:focus-visible,#afterInfo:hover,#afterInfo:focus-visible,#invInfo:hover,#extraInfo:hover,#invInfo:focus-visible,#extraInfo:focus-visible{background:var(--accent);color:var(--surface)}
 
 #queries{width:min(700px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px;box-sizing:border-box}
 #queries::backdrop{background:rgba(0,0,0,.58)}
@@ -193,26 +193,26 @@ input.locked{border-style:dashed;background:transparent;color:var(--ink2)}
 #queries textarea{font:inherit;line-height:1.45;color:inherit;background:var(--bg);border:1px solid var(--ring);border-radius:10px;padding:10px;resize:vertical}
 #queries summary{cursor:pointer;color:var(--accent);margin-top:10px}
 #cnpHelp{box-sizing:border-box;width:min(620px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px}
-#slipHelp,#annHelp,#jubHelp,#afterHelp,#invHelp{box-sizing:border-box;width:min(620px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px}
+#slipHelp,#annHelp,#jubHelp,#afterHelp,#invHelp,#extraHelp{box-sizing:border-box;width:min(620px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:20px}
 #cnpHelp::backdrop{background:rgba(0,0,0,.52)}
-#slipHelp::backdrop,#annHelp::backdrop,#jubHelp::backdrop,#afterHelp::backdrop,#invHelp::backdrop{background:rgba(0,0,0,.52)}
+#slipHelp::backdrop,#annHelp::backdrop,#jubHelp::backdrop,#afterHelp::backdrop,#invHelp::backdrop,#extraHelp::backdrop{background:rgba(0,0,0,.52)}
 #cnpHelp h2{margin:0}
-#slipHelp h2,#annHelp h2,#jubHelp h2,#afterHelp h2,#invHelp h2{margin:0}
+#slipHelp h2,#annHelp h2,#jubHelp h2,#afterHelp h2,#invHelp h2,#extraHelp h2{margin:0}
 #cnpHelp li{margin:8px 0}
-#slipHelp li,#annHelp li,#jubHelp li,#afterHelp li,#invHelp li{margin:8px 0}
+#slipHelp li,#annHelp li,#jubHelp li,#afterHelp li,#invHelp li,#extraHelp li{margin:8px 0}
 #cnpHelp ol{padding-left:22px}
-#slipHelp ol,#annHelp ol,#jubHelp ol,#afterHelp ol,#invHelp ol{padding-left:22px}
+#slipHelp ol,#annHelp ol,#jubHelp ol,#afterHelp ol,#invHelp ol,#extraHelp ol{padding-left:22px}
 #invResult table{margin:10px 0}
 #invResult li,#pensionSteps li{margin:6px 0}
 #invResult ol{padding-left:20px;margin:6px 0 0}
 #pensionSteps ol{padding-left:20px;margin:6px 0 0}
 #pensionSteps table{margin:6px 0}
 #cnpHelp a{color:var(--accent)}
-#slipHelp a,#annHelp a,#jubHelp a,#afterHelp a,#invHelp a{color:var(--accent)}
+#slipHelp a,#annHelp a,#jubHelp a,#afterHelp a,#invHelp a,#extraHelp a{color:var(--accent)}
 #cnpHelp .row{justify-content:space-between}
-#slipHelp .row,#annHelp .row,#jubHelp .row,#afterHelp .row,#invHelp .row{justify-content:space-between}
+#slipHelp .row,#annHelp .row,#jubHelp .row,#afterHelp .row,#invHelp .row,#extraHelp .row{justify-content:space-between}
 #cnpHelp p:last-child{margin-bottom:0}
-#slipHelp p:last-child,#annHelp p:last-child,#jubHelp p:last-child,#afterHelp p:last-child,#invHelp p:last-child{margin-bottom:0}
+#slipHelp p:last-child,#annHelp p:last-child,#jubHelp p:last-child,#afterHelp p:last-child,#invHelp p:last-child,#extraHelp p:last-child{margin-bottom:0}
 #exportNotice{box-sizing:border-box;width:min(520px,94vw);color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:22px}
 #exportNotice::backdrop{background:rgba(0,0,0,.58)}
 #exportNotice h2{margin:0 0 10px}
@@ -413,6 +413,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
  #viewSetup .documentPair .btn>span{display:block}
  #viewSetup .documentPair .params{grid-template-columns:minmax(0,1fr)}
  #viewSetup .documentPair .manualEntry{align-self:flex-start;margin-top:12px;max-width:100%;white-space:normal}
+ #simWhere:not([hidden]){margin:10px 0}
  #payManual .params{margin-bottom:4px}
  #payManualDone:not([hidden]){margin-top:12px}
  #viewSetup .reviewRow{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
@@ -489,9 +490,9 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
 #jubileeChoices .tile .amount{font-size:22px}
 #holdBox{margin-top:16px}#holdBox .amount{font-size:26px;font-weight:650}#holdBox .byRR{max-width:360px}
 #jubileeChoices .tile dd{max-width:100%;overflow-wrap:normal}
-#queries,#cnpHelp,#slipHelp,#annHelp,#jubHelp,#afterHelp,#invHelp{border-color:var(--line);padding:22px;border-radius:16px}
+#queries,#cnpHelp,#slipHelp,#annHelp,#jubHelp,#afterHelp,#invHelp,#extraHelp{border-color:var(--line);padding:22px;border-radius:16px}
 #queries h3{font-size:16px;margin-top:8px}
-#queries button,#cnpHelp button,#slipHelp button,#annHelp button,#jubHelp button,#afterHelp button,#invHelp button{font-size:14px}
+#queries button,#cnpHelp button,#slipHelp button,#annHelp button,#jubHelp button,#afterHelp button,#invHelp button,#extraHelp button{font-size:14px}
 #queries #qEditor button{margin-top:4px}
 #queries label{font-weight:600}
 #queries input:not([type=checkbox]){background:var(--page);border-color:var(--line)}
@@ -537,7 +538,7 @@ html:has(#viewSetup:not([hidden])){scroll-padding-bottom:var(--bottom-space,200p
  #simBody .hero label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
  #simBody .hero input{margin:0}
  #resultActions button{font-size:13px;padding:9px}
- #queries,#cnpHelp,#slipHelp,#annHelp,#jubHelp,#afterHelp,#invHelp{padding:14px}
+ #queries,#cnpHelp,#slipHelp,#annHelp,#jubHelp,#afterHelp,#invHelp,#extraHelp{padding:14px}
  #queries input,#queries textarea{font-size:16px}
  #queries button{margin:5px 0}
  #dateShortcuts{align-items:flex-start}
@@ -1101,17 +1102,17 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
     <div id="payManualDone" class="note" role="status" hidden></div>
   </div>
   <div class="sum" id="simImport">
-    <div class="cap">04 · Conferência</div><h3>Simulação da Segurança Social <span class="optional">Opcional</span></h3><div id="simBadge"></div>
+    <div class="cap">03 · Pensão</div><h3>Simulação da Segurança Social <span class="optional">Opcional</span></h3><div id="simBadge"></div>
     <p>Serve para conferir o cálculo da pensão. O simulador refaz a conta nas condições da simulação oficial e mostra as diferenças. Não altera o teu perfil.</p>
     <details><summary>Como obter a simulação?</summary><p>Na <a href="https://www.seg-social.pt/" target="_blank" rel="noopener noreferrer">Segurança Social Direta</a>, em «Reforma», faz uma <strong>Simulação manual da Pensão de Velhice</strong> para a data que queres comparar e descarrega o PDF. O simulador guarda só os valores, sem o nome, o NISS nem o código de acesso.</p></details>
     <label class="btn" role="button" tabindex="0" data-drop="sim"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg><span>Arrasta ou escolhe a simulação</span><small>PDF com texto selecionável · leitura local</small><input id="simFile" type="file" accept=".pdf,application/pdf" hidden></label>
     <button id="simReplace" class="replace-upload" hidden>Substituir simulação</button>
     <span id="simStatus" role="status"></span>
-    <div id="simResult" hidden></div>
+    <div id="simWhere" class="note" hidden>A comparação aparece no início de «Confirmar dados», quando o perfil estiver preenchido.</div>
     <button id="simRemove" hidden>Remover simulação do perfil</button>
   </div>
   <div class="sum" id="daysImport">
-    <div class="cap">03 · Faltas ao serviço</div><h3>Extrato mensal da Segurança Social <span class="optional">Opcional</span></h3><div id="daysBadge"></div>
+    <div class="cap">Faltas ao serviço</div><h3>Extrato mensal da Segurança Social <span class="optional">Opcional</span></h3><div id="daysBadge"></div>
     <p>Serve para contar os dias de falta (baixas, licenças sem vencimento) desde a tua idade pessoal. Cada 30 dias de falta custam 1 mês de bonificação. Não muda os dias nem os salários da carreira, que vêm do extrato anual. O simulador guarda só os dias de cada mês, sem o nome, o NISS nem os valores.</p>
     <details><summary>Como obter o extrato mensal?</summary><p>Na <a href="https://www.seg-social.pt/" target="_blank" rel="noopener noreferrer">Segurança Social Direta</a>, abre «Carreira contributiva» e depois «Registo de remunerações». Em «Remunerações» escolhe <strong>Mensais por período</strong>. Como data inicial indica um mês igual ou anterior à tua idade pessoal (por exemplo, 2023-01) e como data final o último mês disponível. Prime em «Pesquisar» e depois em <strong>Descarregar extrato mensal por período</strong>.</p></details>
     <label class="btn" role="button" tabindex="0" data-drop="days"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3 M6 9l6-6 6 6 M3 15v6h18v-6"/></svg><span>Arrasta ou escolhe o extrato mensal</span><small>PDF com texto selecionável · leitura local</small><input id="daysFile" type="file" accept=".pdf,application/pdf" hidden></label>
@@ -1256,6 +1257,14 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   </ol>
   <p><strong>Quando sobem.</strong> Compara dois recibos seguidos: o mês em que a quantidade da linha 1091 aumenta é o mês da senioridade. As anuidades sobem em janeiro, se cumpriste as horas exigidas.</p>
   <p class="note">Valores em branco? Importa primeiro os recibos em Documentos e o simulador preenche estes números.</p>
+</dialog>
+<dialog id="extraHelp" aria-labelledby="extraTitle">
+  <div class="row"><h2 id="extraTitle">A anuidade técnica adicional de 2024</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
+  <p>O Acordo de Empresa TAP/SPAC fixa um máximo de 32 anuidades técnicas.</p>
+  <p>Em março de 2024, uma revisão do acordo deu aos pilotos filiados no SPAC mais uma anuidade técnica e mais uma senioridade, com efeitos a 1 de janeiro de 2024, mesmo a quem já estava no máximo. Para esses pilotos, o máximo passou a 33.</p>
+  <p>O teu recibo mostra 33 anuidades, por isso o simulador já sabe a resposta e não precisa de perguntar. O máximo conta para os anos seguintes: diz até onde as tuas anuidades podem ir.</p>
+  <p>Estar no máximo não pára o valor: se és comandante e ainda tens anuidades de copiloto, em cada janeiro uma passa a valer como de comandante.</p>
+  <p class="note"><b>De onde vem.</b> Acordo de Empresa TAP/SPAC (BTE n.º 29, de 8-08-2023), Regulamento de Remunerações, cláusula 4.ª, n.º 3; primeira revisão parcial do acordo, de 22-03-2024, cláusula 3.ª.</p>
 </dialog>
 <dialog id="annHelp" aria-labelledby="annTitle">
   <div class="row"><h2 id="annTitle">Anuidades e senioridade: regras e origem</h2><form method="dialog"><button autofocus>Fechar</button></form></div>
@@ -1481,7 +1490,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p><strong>São hipóteses tuas.</strong> Ninguém sabe os valores futuros. Experimenta vários e compara.</p>
   <ul>
     <li><strong>Inflação anual.</strong> Quanto sobem os preços por ano. Serve para mostrar o poder de compra do que vais receber. Com 2 %, 1 000 € recebidos 10 anos depois da reforma compram o que cerca de 820 € compravam no dia da reforma.</li>
-    <li><strong>Subida anual da tabela salarial dos pilotos.</strong> O complemento da TAP sobe nesta percentagem. Se, em «Remuneração», indicaste nas variações por ano um valor de tabela salarial para algum ano, nesse ano vale esse.</li>
+    <li><strong>Subida anual da tabela salarial dos pilotos.</strong> O complemento da TAP sobe nesta percentagem. Se, em «Remuneração», indicaste um aumento da TAP em «Um ano diferente dos outros», nesse ano vale esse.</li>
     <li><strong>Atualização anual da pensão da SS.</strong> Quanto sobe por ano a pensão da Segurança Social enquanto não passar de 12 IAS. A pensão da CGA, se a tiveres, sobe sempre nesta percentagem.</li>
     <li><strong>Aplicar também acima de 12 IAS?</strong> 12 IAS são <span id="afterLim"></span>. Uma pensão da SS acima deste valor não é atualizada: o simulador mantém-na toda igual. Deixa em «Não». Põe «Sim» só se confirmaste que uma exceção do artigo 102.º se aplica a ti, ou para veres a diferença.</li>
     <li><strong>Subida anual do IAS.</strong> O IAS define os escalões da pensão da Segurança Social e o limite de 12 IAS. Se subir, a pensão calculada para anos futuros muda um pouco, e uma pensão que estava acima do limite pode ficar abaixo e voltar a ser atualizada.</li>
@@ -1526,7 +1535,7 @@ html:root #setupLive>*{padding:5px 12px;border-radius:9px;border:1px solid;borde
   <p id="exportHint"></p>
   <div class="row"><button id="closeExport" class="on">FECHAR</button></div>
 </dialog>
-<footer id="appVersion">Ver. 0.65.3</footer>
+<footer id="appVersion">Ver. 0.65.15</footer>
 <script>
 // ==ENGINE-START==
 const MS = 86400000;
@@ -1556,12 +1565,12 @@ const DEFAULT_STATE = {
   otherAirline:false,serviceEnd:'',contribUntil:'',unworkedMonths:0,absentDays:0,requestDate:'',preDeal:false,preBase:null,
    nextAnnuity:'',milService:false,milStart:'',milDisp:'',cgaStart:'',faYears:0,smoYears:0,annex:false,
   bonus:0,extraBonus:0,ipp:65,ippvRedMonths:4,ippvMinAge:60,ippvManual:'',ippvConfirmed:false,
-  art9:true,art9Rate:1,fixedAccess:false,art5Age:true,accessChanged:false,fullManual:'',jubileeManual:'',legacyRaise:false,previousFullDate:'',previousPresumption:false,
+  art9:true,art9Rate:1,fixedAccess:false,art5Age:true,accessChanged:false,fullManual:'',jubileeManual:'',legacyRaise:false,raiseLinked:true,previousFullDate:'',previousPresumption:false,
   otherPension:'unknown',unified:'unknown',tapFunding:'unknown',fiveStatus:'unknown',
   tapOnly:false,tapQuote:null,fiveQuote:null,priorQuote:null,
   copRelease:'',cmdRelease:'',
   payMode:'off',includeSteps:true,grossAdjusted:false,payCop:null,payCmd:null,paySen:null,senMonth:0,techLimit:32,
-  VB:null,VE:null,VS:null,gRB:0,salaryRates:[],partialMonth:'',partialAmount:0,rem:{},days:{},reportedDays:{},pilotDays:{},continuous:false,gRem:0,
+  VB:null,VE:null,VS:null,gRB:0,salaryRates:[],partialMonth:'',partialAmount:0,rem:{},days:{},reportedDays:{},pilotDays:{},continuous:false,gRem:null,
   rrMode:'career',futureI:2.2,futureII:2.2,mapDate:'',mapRem:0,rrPts:[],rrScale:1,rrRevalue:0,nMax:40,IAS:537.13,
   fsApply:false,FS:[{y:2026,f:0.8237},{y:2027,f:0.8196}],fsDefault:1,penMonthly:0.5,
   cga:0,other:0,calDate:'',calValue:0,calBought:'unknown',calBonus:null,calScope:'unknown',calMonths:null,simBought:'unknown',simBonus:null,simScope:'unknown',quociente:false,spouseWork:null,spousePension:null,taxCredits:null,muniRate:null,holdTable:'unknown',holdDeps:0,holdCga:'unknown',dedEsp:4587.09,
@@ -1795,7 +1804,7 @@ function nextSsStart(s,pilotStart,tapStart=s.tapStart){
   }
   return ss;
 }
-// Resposta «Não» a «Já descontavas antes de ser piloto?». Com registos de anos anteriores não se aceita, e uma data que já os cobre fica.
+// Resposta «Não» a «Já descontavas para a Segurança Social antes de ser piloto?». Com registos de anos anteriores não se aceita, e uma data que já os cobre fica.
 function declineEarlier(s){
   const first=firstRecordedYear(s),before=isDate(s.pilotStart)&&!!first&&first<+s.pilotStart.slice(0,4);
   if(before&&isDate(s.ssStart)&&+s.ssStart.slice(0,4)<=first)return {ssStart:s.ssStart,ssDeclared:!!s.ssDeclared};
@@ -2035,6 +2044,24 @@ function militaryOverlap(S){
     return inside>0&&known>span-inside;
   }).map(x=>x.y);
 }
+// Anos de serviço militar a juntar aos da Segurança Social, contados pelas datas em anos civis (DL 187/2007, arts. 12.º e 29.º):
+// até 1993 basta um dia, desde 1994 são precisos 120. Um ano que a Segurança Social já conta não se repete.
+// «doubt»: desde 1994, um ano com descontos que não chegam a 120 dias e também serviço militar. Aí não se conta sozinho.
+function militaryYears(S){
+  const a=S.milStart,b=S.milDisp;
+  if(!isDate(a)||!isDate(b)||a<'1940'||b>'2100'||!(a<b))return null;
+  const years=[],already=[],doubt=[];
+  for(let y=+a.slice(0,4);y<=+b.slice(0,4);y++){
+    const days=Math.round((Math.min(+D(b),+D((y+1)+'-01-01'))-Math.max(+D(a),+D(y+'-01-01')))/MS);
+    if(days<=0)continue;
+    const paid=annualDays(S,y),salary=S.rem[y]>0;
+    if(y<1994?paid>0||salary:paid>=120||paid==null&&salary)already.push(y);
+    else if(y>=1994&&paid>0)doubt.push(y);
+    else if(y<1994||days>=120)years.push(y);
+  }
+  return {years,already,doubt};
+}
+const militaryCount=S=>{const m=militaryYears(S);return m&&m.years.length&&!m.doubt.length?m.years.length:null;};
 function pilotBonus(S){
   if(!isDate(S.ssStart)||S.ssStart<'1900-01-01') return {rate:0,label:'Indica a inscrição na SS'};
   const rows=careerRecords({...S,pilotStart:S.ssStart},D('2001-12-31'));
@@ -2062,7 +2089,7 @@ function validateSetup(S){
   const errors=[], warns=[]; const err=(k,msg)=>errors.push({k,msg}), warn=(k,msg,who)=>warns.push({k,msg,...(who?{who}:{})});   // «who»: a quem se pergunta (cnp, rh ou cga)
   const empty=o=>Object.keys(o).every(f=>o[f]===''||o[f]===null||o[f]===undefined||o[f]===false);
   const date=(k,l,req)=>{ if(!S[k]){ if(req) err(k,'Preenche o campo «'+l+'».'); return false; } if(!isDate(S[k])){ err(k,'Verifica a data em «'+l+'».'); return false; } return true; };
-  const okB=date('birth','Data de nascimento',true), okS=date('ssStart','Quando fizeste o primeiro desconto para a Segurança Social?',!!S.pilotStart), okT=date('tapStart','Data de admissão na companhia',true), okR=date('R','Em que dia queres começar a receber a pensão?',true);
+  const okB=date('birth','Data de nascimento',true), okS=date('ssStart','Quando fizeste o primeiro desconto para a Segurança Social?',!!S.pilotStart), okT=date('tapStart','Data de admissão na companhia',true), okR=date('R','Em que data te queres reformar?',true);
   const ry=Number(S.refYear); if(!(ry>=2000&&ry<=2100)) err('refYear','Indica um ano de partida entre 2000 e 2100.');
   if(okB&&okR&&D(S.R)<=D(S.birth)) err('R','A data de reforma tem de ser depois do nascimento.');
   if(okB&&okS&&D(S.ssStart)<=D(S.birth)) err('ssStart','Os descontos para a SS têm de começar depois do nascimento.');
@@ -2400,7 +2427,7 @@ const oldAgeKeepsPrize=r=>r.benefits&&!r.unified&&!!r.old&&!r.old.penalized&&r.o
 // «keys» são as diligências que o pedido cobre; a primeira é a principal.
 // Cada ponto por confirmar tem aqui a sua pergunta. Fica de fora a que já está num pedido sem resposta («sent»), salvo escolha em «pick».
 // «loss» é a data da simulação de perda de licença, quando o pedido parte dessa página.
-const REQUEST_MARKS={access:/idade pessoal/i,art5:/art(?:igo|\.) ?5\.º/i,art6:/art(?:igo|\.) ?6\.º/i,service:/militar/i,cap:/92 ?%/,value:/valor (?:mensal|estimado)/i,until2001:/2001/,days:/dias a mais/i,early:/reforma antecipada/i,after65:/depois dos 65/i,ias:/12 IAS/i,idle:/sem serviço/i,
+const REQUEST_MARKS={access:/idade pessoal/i,art5:/art(?:igo|\.) ?5\.º/i,art6:/art(?:igo|\.) ?6\.º/i,service:/militar/i,cap:/92 ?%/,value:/regra de cálculo|valor (?:mensal|estimado)/i,until2001:/2001/,days:/dias a mais/i,early:/reforma antecipada/i,after65:/depois dos 65/i,ias:/12 IAS/i,idle:/sem serviço/i,
   loss:/perder a licença/i,oldAge:/em vez da de invalidez/i,sixteen:/16 meses já resgatados/i,annex:/Anexo 2 se aplica/i,regime:/n\.º 9\.1/,full:/pensão completa/i,early40:/deliberação/i,extra:/meses extra|acréscimos/i,fund:/financia a aquisição|paga a (?:compra|aquisição)/i,refuse:/recus|não fosse aceite/i,five:/5 %/,left:/deixado de trabalhar/i,refund:/devolver/i,base:/remuneração base|n′/i,cga:/\bCGA\b/,docs:/documentos/i,
   number:/número de subscritor/i,time:/tempo contam/i,amount:/valor mensal/i,cut:/redução/i,payer:/Quem paga/i};
 function requestText(S,who,{sent=[],pick=null,loss=''}={}){
@@ -2432,7 +2459,7 @@ function requestText(S,who,{sent=[],pick=null,loss=''}={}){
     ask(r&&(r.pre||S.unworkedMonths>0),'idle','Períodos sem serviço','Que remunerações e bonificação contam nos períodos sem serviço.');
     ask(r&&r.ssPaid>12*iasAt(S,r.R.getUTCFullYear())&&!S.updateAbove,'ias','Atualização acima de 12 IAS','Se uma pensão acima de 12 IAS fica sem atualização anual, ou se me aplicam uma exceção do artigo 102.º do DL 187/2007.');
     ask(loss,'loss','Perda de licença','Se eu perder a licença de voo e receber pensão de invalidez, com que idade passa a velhice e se o valor muda.');
-    ask(true,'value','Valor da pensão','Qual é o valor mensal previsto da pensão com início em '+day('R')+', com RR1, RR2, P1, P2 e meses de bonificação discriminados.');
+    ask(true,'value','Regra de cálculo','Que regra de cálculo me vão aplicar numa pensão com início em '+day('R')+': P1, P2 ou a média ponderada do artigo 33.º do DL 187/2007.');
     intro='Peço o encaminhamento para o Centro Nacional de Pensões.\n\nExmos. Senhores,\n\n'+intro;
     end='Peço apenas informação. Não estou a requerer a pensão nem a aquisição de tempo. Agradeço resposta por escrito, com a base legal.';
   }else if(who==='rh'){
@@ -2578,7 +2605,7 @@ const requestSafe=text=>text.replace(/^(\s*(?:NIF|NISS|Telefone|Telemóvel|N\.º
 const REQUEST_TASK=/^p(?:[0-8]|10[0-6])$/;
 const PROFILE_TAG='simreforma-perfil';
 const PROFILE_FORMAT=6;   // muda só quando o formato do ficheiro deixa de ser compatível
-const APP_VERSION='0.65.3';   // atualizada por tools/version.cjs
+const APP_VERSION='0.65.15';   // atualizada por tools/version.cjs
 function exportProfile(S){ return JSON.stringify({app:PROFILE_TAG,version:PROFILE_FORMAT,appVersion:APP_VERSION,saved:new Date().toISOString().slice(0,10),state:{...S,bonus:pilotBonus(S).rate}},null,1); }
 // Versão do simulador e formato com que um ficheiro de perfil foi gravado (sem o abrir).
 function profileFileInfo(text){
@@ -2664,15 +2691,16 @@ function importProfile(text){
    }
    updateProgression(s);
    s.gRB??=0;
-   s.gRem??=0;
    // Só migrar uma vez. Preservar taxas anuais e escolhas já revistas.
    if(!Object.hasOwn(st,'grossAdjusted')&&!s.includeSteps&&!s.salaryRates.some(row=>row.gross!=null)){
      if(s.legacyRaise&&s.gRB===0&&s.gRem===3&&s.payMode!=='off'&&!payProblem(s)){
        s.gRem=0;
        s.grossAdjusted=true;
      }
-     if(s.gRem===0)s.includeSteps=true;
+     if(!s.gRem)s.includeSteps=true;
    }
+   // Até à 0.65 havia dois aumentos separados e o da Segurança Social nascia a 0: um 0 dessa altura quer dizer «não escolhi».
+   if(!Object.hasOwn(st,'raiseLinked')&&!s.gRem)s.gRem=null;
    s.bonus=pilotBonus(s).rate;
    applyAutoYear(s);
   return s;
@@ -2746,7 +2774,10 @@ function withholding(S,x,tax){
 }
 // Uma taxa anual substitui apenas a taxa do ano indicado. Zero é uma escolha explícita.
 function salaryRate(S,y,key,fallback){
-  return S.salaryRates.find(row=>row.y===y)?.[key]??fallback;
+  const row=S.salaryRates.find(row=>row.y===y);
+  // Um só aumento conta para tudo: sem percentagem própria, o total declarado à Segurança Social segue a tabela.
+  if(key==='gross')return row?.gross??S.gRem??row?.base??S.gRB;
+  return row?.base??fallback;
 }
 // O vencimento conta desde o ano do recibo, que já traz os aumentos e as progressões desse ano. Os salários anuais contam desde o ano de partida.
 // O mês vem do recibo importado ou do que a pessoa indicou ao escrever os valores à mão. Sem ele (perfis antigos), conta dezembro do ano de partida.
@@ -2877,7 +2908,7 @@ const yearSlip=(S,y)=>(S.rbHist||[]).filter(r=>r.vb>0&&r.ve!=null&&r.vs!=null&&S
 function remAnnual(S,y){
   const ry=Number(S.refYear);
   if(y<=ry)return Number(S.rem[y])||0;
-   const gross=(Number(S.rem[ry])||0)*salaryFactor(S,y,'gross',S.gRem);
+   const gross=(Number(S.rem[ry])||0)*salaryFactor(S,y,'gross');
    if(!S.includeSteps||S.payMode==='off'||!gross||payProblem(S))return gross;
    const from=payYear(S),p=yearPay(S,y),u=payUnits(y<from?p.VB:S.VB,S.payMode==='cmd');
    // A subida compara-se com o ano de partida, mesmo que o recibo seja de outro ano.
@@ -3560,7 +3591,7 @@ const CHANGE_GROUPS=[
   ['start','Início dos descontos e admissão na TAP',['ssStart','pilotStart','tapStart']],
   ['career','Carreira e salários declarados',['rem','days','reportedDays','pilotDays','partialMonth','partialAmount','continuous','autoYear','refYear','ssSource','ssThrough','ssComplete']],
   ['pay','Vencimento, anuidades e recibos',['VB','VE','VS','payCop','payCmd','paySen','payMode','senMonth','techLimit','copRelease','cmdRelease','nextAnnuity','includeSteps','grossAdjusted','legacyRaise','paySource','payMonth','rbHist','slips']],
-  ['raise','Aumentos de salário previstos',['gRB','gRem','salaryRates']],
+  ['raise','Aumentos de salário previstos',['gRB','gRem','raiseLinked','salaryRates']],
   ['service','Serviço militar e tempo da CGA',['milService','milStart','milDisp','cgaStart','faYears','smoYears','faChecked','faEvidence']],
   ['cga','Pensão da CGA',['cga','holdCga']],
   ['access','Data de acesso à pensão',['ippvManual','ippvConfirmed','art5Age','fixedAccess','accessChanged']],
@@ -4350,7 +4381,7 @@ function flagsFor(r){
    }
    for(const row of S.salaryRates){
     if(row.y>S.refYear&&row.y<=r.R.getUTCFullYear())
-      flags.push(row.y+(row.y>payYear(S)?' · Tabela salarial '+pct((row.base??S.gRB)/100,1):'')+' · Bruto anual previsto '+pct((row.gross??S.gRem)/100,1)+'.');
+      flags.push(row.y+(row.y>payYear(S)?' · Aumento da TAP '+pct((row.base??S.gRB)/100,1):'')+' · Segurança Social '+pct(salaryRate(S,row.y,'gross')/100,1)+'.');
   }
   const ceiling=ceilingText(r);if(ceiling)ask('cnp',ceiling);
   if(S.ssSim){const sm=simSummary();if(sm.kind==='warn')flags.push('A simulação da Segurança Social difere do simulador ('+sm.text.replace(/^Diverge · /,'')+'). Abre «Confirmar dados» para ver a conferência e as causas prováveis.');}
@@ -4547,7 +4578,7 @@ function mapPDF(s,includeArchive){
     ]:[
       s.rrMode==='career'?rrSource(s):'Mapa de '+fd(s.mapDate)+'   ·   '+iasTableNote(s)+'   ·   Ajuste anual das RR '+pct(s.rrRevalue/100,2)+'   ·   Fator '+s.rrScale+'   ·   IRS de referência '+s.refYear+'   ·   '+(s.quociente?'Tributação conjunta':'Tributação individual'),
       s.rrMode==='career'?'RR1 pelos 10 melhores dos últimos 15 anos com registos. RR2 pelos melhores 40 anos no regime geral. O último ano é proporcional. Os valores futuros são estimativas.':'As RR são interpoladas entre datas do mapa. Fora do intervalo usa-se o ponto mais próximo. O extrato da SS atualiza a carreira. O traço indica um limite inaplicável ou a ausência de RR1.',
-      'Tabela salarial '+pct(s.gRB/100,2)+(s.payMode==='off'?' sem progressões':' com progressões estimadas')+'. '+s.salaryRates.filter(a=>a.y>payYear(s)&&a.y<=+last.slice(0,4)&&a.base!=null).map(a=>'Em '+a.y+' aplica-se '+pct(a.base/100,2)+'.').join(' ')+' A projeção da companhia usa a pensão indicada em «SS · valor usado no perfil».',
+      'Aumento da TAP '+pct(s.gRB/100,2)+' por ano'+(s.payMode==='off'?' sem progressões':' com progressões estimadas')+'. '+s.salaryRates.filter(a=>a.y>payYear(s)&&a.y<=+last.slice(0,4)&&a.base!=null).map(a=>'Em '+a.y+' aplica-se '+pct(a.base/100,2)+'.').join(' ')+' A projeção da companhia usa a pensão indicada em «SS · valor usado no perfil».',
       'Em '+fd(picked.date)+' com '+mapNumber(picked.rate,'num')+'% de bonificação, a reforma bruta mensal é '+eur(picked.r.total,2)+' e o prémio bruto estimado é '+eur(picked.r.premio,2)+'.',
       picked.r.rule.label+' · '+funding(s,picked.r.rule).status+'. Adicional sobre '+(s.tapOnly?'o serviço TAP':'a carreira de piloto')+'. Custos e compensações não deduzidos. Valores estimados.'
     ];
@@ -4829,7 +4860,7 @@ function rrOrigin(rr,date){
   }
   if(sofar)rows.push([sofar.y,money(sofar.pay)+', o que o extrato mostra até '+monthYear(S.partialMonth)+'.']);
   if(future.length){
-    const raise=salaryFactor(S,future.at(-1).y,'gross',S.gRem),steps=S.includeSteps&&S.payMode!=='off'&&!payProblem(S);
+    const raise=salaryFactor(S,future.at(-1).y,'gross'),steps=S.includeSteps&&S.payMode!=='off'&&!payProblem(S);
     rows.push([yearRanges(future.map(x=>x.y)),(future.length===1?money(future[0].pay)+'. É o':'o')+' salário de '+ref+(steps?', com as anuidades e senioridades que vais ganhar':'')+(raise===1?', sem aumentos gerais.':', com os aumentos gerais previstos.')]);
   }
   if(cut){
@@ -5291,14 +5322,14 @@ const SETUP=[
   {k:'milDisp',l:'Quando passaste à disponibilidade?',t:'date',h:'Copia a data de passagem à disponibilidade que consta na certidão. É o dia seguinte ao último dia de serviço.',src:'Certidão militar (campo OBS: «Passou à Situação de Disponibilidade em…»).'},
   {k:'ssStart',l:'Quando fizeste o primeiro desconto para a Segurança Social?',t:'date',req:1,h:'Conta qualquer trabalho. A data está no extrato da carreira contributiva, na '+SSD+'.'},
   {k:'tapStart',l:'Data de admissão na companhia',t:'date',req:1,h:'Usa a data que os Recursos Humanos reconhecem para contar a tua antiguidade. Pode ser diferente da data em que começaste a voar.'},
-  {k:'R',l:'Em que dia queres começar a receber a pensão?',t:'date',req:1,h:'Escolhe uma data para simular. Podes alterá-la sem fazer qualquer pedido à Segurança Social.'},
+  {k:'R',l:'Em que data te queres reformar?',t:'date',req:1,h:'É só para simular: podes mudá-la quando quiseres. Nada é enviado à Segurança Social.'},
   {k:'refYear',l:'De que ano são os salários que vais usar como ponto de partida?',t:'number',step:1,req:1,h:'Por exemplo, se usas salários de 2026 e queres reformar-te em 2028, indica aqui 2026. Em Perfil, escolhe a data da reforma em 2028. Não mudes este ano só por ter mudado o calendário: ele avança sozinho quando importas um extrato da Segurança Social com salários do ano novo. Se o mudares à mão, confere também o IAS e as tabelas de IRS.'}],
   tables:['presets']},
  {id:'bonus',title:'3 · Tempo de piloto e acesso à reforma',fields:[
   {k:'pilotStart',l:'Quando começaste a descontar como piloto?',t:'date',req:1,h:'Indica o primeiro dia em que descontaste para a Segurança Social como piloto, mesmo noutra companhia. O serviço militar é indicado à parte.'},
   {k:'bonus',t:'calc',calc:'bonus',l:'Tempo de piloto que conta a mais sem pagamento',h:'Art. 5.º do DL 156/2009. Até ao fim de 2001 contam os anos contributivos de todas as atividades. Com 15 ou mais anos aplicam-se 15%. Com menos, aplicam-se 10% se já inscrito em 01/06/2007 e 0% nos restantes casos. Confirma a totalização FA/CGA com o CNP.'},
   {k:'extraBonus',l:'Que percentagem de tempo de piloto compraste ou vais comprar?',t:'number',step:0.1,u:'%',h:'Se não compraste nem vais comprar, deixa 0. Não incluas a bonificação automática. Se queres apenas comparar a hipótese de financiamento pela TAP, deixa 0 e consulta a linha «Hipótese» na tabela mais abaixo.'},
-  {k:'faYears',l:'Quantos anos adicionais te foram reconhecidos?',t:'number',step:0.01,u:'anos',h:'Indica o total de anos de serviço militar e de CGA que contam para a reforma e que não estão na Segurança Social. Se a certidão da CGA já inclui o serviço militar, usa só o total dela. Se tiveres dúvidas, confirma com o CNP.',src:'Certidão da CGA / Força Aérea e simulação da SS.'},
+  {k:'faYears',l:'Quantos anos adicionais te foram reconhecidos?',t:'number',step:0.01,u:'anos',h:'Anos civis de serviço militar e de CGA que não estão no extrato da Segurança Social. Até 1993 conta cada ano com pelo menos um dia; desde 1994, só os anos com 120 dias ou mais. Não copies o total em anos, meses e dias da certidão. Se tiveres dúvidas, confirma com o CNP.',src:'Certidão da CGA / Força Aérea e simulação da SS.'},
   {k:'smoYears',l:'Desses anos, quantos são de serviço militar que a CGA não contou?',t:'number',step:0.01,u:'anos',h:'Se a certidão da CGA já inclui todo o serviço militar, deixa 0. O serviço militar obrigatório que mais nenhum regime contou aumenta a percentagem da pensão da Segurança Social, a teu pedido (DL 187/2007, art. 48.º). Os anos da CGA contam para a idade de acesso, mas não para essa percentagem.',src:'Certidão da CGA (contagem de tempo).'},
   {k:'ipp',lock:2,l:'Idade de acesso dos pilotos',t:'number',step:0.01,u:'anos',req:1,h:'65 (DL 156/2009, art. 4.º): idade-base de que parte a idade pessoal e limite da licença.'},
   {k:'ippvRedMonths',lock:2,l:'Redução da idade por ano de carreira acima de 40',t:'number',step:1,u:'meses',h:'4 meses (DL 119/2018).'},
@@ -5323,11 +5354,11 @@ const SETUP=[
   {k:'payCop',l:'Anuidades de copiloto',t:'number',step:1},
   {k:'payCmd',l:'Anuidades de comandante',t:'number',step:1},
   {k:'paySen',l:'Senioridades no recibo',t:'number',step:1,h:'Quantidade indicada na linha 1091.'},
-  {k:'includeSteps',l:'Somar as anuidades e a senioridade ao bruto anual?',t:'bool',h:'Escolhe «Não» se já incluíste essas progressões nas taxas do bruto anual. Esta opção não altera a remuneração mensal da companhia.'},
+  {k:'includeSteps',l:'Juntar as anuidades e a senioridade novas ao total declarado?',t:'bool',h:'Escolhe «Não» só se já as contaste na percentagem.'},
    {k:'techLimit',l:'Recebeste a anuidade técnica adicional de 2024?',t:'select',opts:[['32','Não · limite de 32'],['33','Sim · limite de 33']],h:'Com 33 anuidades identificadas no recibo, o simulador já considera a adicional.'},
   {k:'senMonth',l:'Mês da senioridade',t:'number',step:1,h:'Preenchido a partir dos recibos. Corrige só se souberes que está errado: 1 para janeiro, 2 para fevereiro e assim sucessivamente. 0 usa o mês da largada de copiloto ou, se faltar, o da admissão.'},
    {k:'nextAnnuity',l:'Próxima anuidade se foi adiada',t:'month',h:'Opcional. Indica o mês comunicado pela companhia, já com o adiamento. Depois de outubro, a projeção salta o janeiro seguinte.'},
-  {k:'gRB',l:'Aumento anual da tabela salarial',t:'number',step:0.1,u:'%',h:'Se não prevês aumentos gerais, mantém 0%. As anuidades e a senioridade são calculadas à parte.'}],
+  {k:'gRB',l:'Quanto esperas que a TAP aumente os salários por ano?',t:'number',step:0.1,u:'%',h:'Se não esperas aumentos, deixa 0. As anuidades e a senioridade já contam à parte.'}],
   tables:['salaryRates','rbHist'],after:'<p class="note" id="rbhistNote"></p>'},
  {id:'rem',title:'5 · Dias e remunerações da Segurança Social',fields:[
   {k:'partialMonth',l:'Até que mês há salários no extrato?',t:'month',h:'Escolhe o mês do último salário registado e o respetivo ano. A data em que descarregaste o PDF pode ser posterior.'},
@@ -5335,7 +5366,7 @@ const SETUP=[
   {k:'autoYear',l:'Completar o ano em curso automaticamente com os recibos?',t:'bool',h:'«Sim»: o simulador lê nos recibos a remuneração por declarar, estima o que ainda não existe pela média dos meses lidos e acerta o total do ano sempre que juntas um recibo. Alterar à mão o mês, o valor declarado ou o que falta passa a «Não».'},
   {k:'continuous',l:'Posso contar como completos os anos sem indicação dos dias de descontos?',t:'bool',h:'Escolhe «Sim» só se descontaste sem interrupções nesses anos. Caso contrário, escolhe «Não» e preenche os dias na tabela. Escreve 0 nos anos em que não descontaste.'},
 
-  {k:'gRem',l:'Variação do bruto anual sujeito a descontos',t:'number',step:0.1,u:'%/ano',h:'Estima a variação do total declarado à Segurança Social, incluindo a parte variável. A taxa da tabela salarial não é aplicada automaticamente ao total.'}],rem:true},
+  {k:'gRem',l:'Outra percentagem para a Segurança Social',t:'number',step:0.1,u:'%',h:'Só se o total que a TAP declara por ano, com a parte variável, subir de forma diferente. Em branco, usa a de cima.'}],rem:true},
  {id:'ss',title:'6 · Remunerações de referência e pensão da SS',note:'O cálculo pela carreira usa a etapa Carreira. Para reproduzir uma simulação externa podes escolher o modo de mapa.',fields:[
   {k:'rrMode',l:'Como queres obter os salários de referência para calcular a pensão?',h:'Usa a carreira da Segurança Social, a menos que tenhas um mapa com os valores de RR1 e RR2 para as datas que queres comparar.',t:'select',opts:[['career','Usar o extrato de salários'],['map','Usar um mapa de pensão']]},
   {k:'futureI',l:'Atualização anual dos salários antigos pelo Anexo I após 2026',t:'number',step:0.1,u:'%',h:'Estimativa usada para calcular a RR1 e, na RR2, os salários anteriores a 2002. Não é um aumento do vencimento.'},
@@ -5413,7 +5444,7 @@ const SETUP=[
 ];
 const TABLES={
  presets:{title:'Datas de reforma a comparar',note:'Aparecem nos gráficos e na tabela em Simulação → Comparar datas. A data em que fazes a idade de acesso entra sempre. São também os botões «Datas rápidas» da Simulação. A etiqueta é opcional e aparece ao lado da data.',cols:[{f:'d',l:'Data',t:'date'},{f:'l',l:'Etiqueta (opcional)',t:'text'}],blank:{d:'',l:''}},
- salaryRates:{title:'Variações salariais por ano',note:'Cada linha substitui as taxas gerais apenas nesse ano. A taxa da tabela aplica-se à remuneração base ou, após a reforma, ao complemento TAP. O bruto anual inclui a parte variável. Indica 0 para manter o valor anterior ou deixa uma taxa vazia para usar a taxa geral.',cols:[{f:'y',l:'Ano',t:'number',step:1},{f:'base',l:'Tabela salarial (%)',t:'number',step:0.1},{f:'gross',l:'Bruto anual (%)',t:'number',step:0.1}],blank:{y:null,base:null,gross:null}},
+ salaryRates:{title:'Um ano diferente dos outros',note:'Só para um ano com um aumento diferente. Se nesse ano não houver aumento, escreve 0. «Segurança Social» em branco segue o aumento desse ano, ou a outra percentagem, se a indicaste. Depois da reforma, o aumento é o do complemento da TAP.',cols:[{f:'y',l:'Ano',t:'number',step:1},{f:'base',l:'Aumento da TAP (%)',t:'number',step:0.1},{f:'gross',l:'Segurança Social (%)',t:'number',step:0.1}],blank:{y:null,base:null,gross:null}},
  rbHist:{title:'Histórico das folhas de vencimento',note:'Serve para comparar o crescimento real da RB com o pressuposto. Para datas de reforma ou de perda de licença já passadas, o complemento e o prémio usam a folha desse mês. Uma linha por folha relevante (mês, VB, VE, VS).',cols:[{f:'m',l:'Mês',t:'month'},{f:'vb',l:'VB (€)',t:'number',step:0.01},{f:'ve',l:'VE (€)',t:'number',step:0.01},{f:'vs',l:'VS (€)',t:'number',step:0.01},{f:'sen',l:'Senioridades',t:'number',step:1}],blank:{m:'',vb:null,ve:null,vs:null,sen:null}},
  rrPts:{title:'Mapa externo · RR1 e RR2 por data de reforma',note:'Para inscrições desde 2002 basta RR2. RR1 = remuneração de referência da fórmula P1 (10 melhores anos dos últimos 15); RR2 = a da carreira completa (P2). Copia-as do mapa/simulação da pensão (linhas «RR1» e «RR2», uma coluna por data de reforma simulada). O simulador interpola entre datas e, depois da última, mantém o valor.',cols:[{f:'d',l:'Data de reforma da coluna',t:'date'},{f:'rr1',l:'RR1 (€/mês)',t:'number',step:0.01},{f:'rr2',l:'RR2 (€/mês)',t:'number',step:0.01}],blank:{d:'',rr1:null,rr2:null}},
  FS:{title:'Fator de sustentabilidade por ano',note:'Só se aplica a reformas antes da idade pessoal e com a opção ligada. Usa o fator do ano em que a pensão começa (o de 2027 é 0,8196, da Portaria n.º 583/2026/1). Anos sem valor usam o fator por defeito.',cols:[{f:'y',l:'Ano',t:'number',step:1},{f:'f',l:'Fator',t:'number',step:0.0001}],blank:{y:null,f:null}},
@@ -5435,6 +5466,8 @@ function fieldHTML(f){
   const field=`<label><span class="${f.req?'req':''}">${f.l}${f.u?` <span class="unit">(${f.u})</span>`:''}${f.lock?' <span class="lockTag">'+(f.lock===2?'legal':'do acordo')+' · só de leitura</span>':''}</span>${inp}${f.h?`<span class="h">${f.h}</span>`:''}${f.src?`<span class="h src">Onde obter: ${f.src}</span>`:''}</label>`;
   // A bola fica fora do rótulo: dentro dele, um toque no título acionava o botão.
   if(f.k==='smoYears')return '<div id="smoBox">'+field+'</div>';
+  // Quando o recibo já responde, a pergunta dá lugar a esta frase (ver refreshStatus).
+  if(f.k==='techLimit')return '<div>'+field+'<p class="guide" id="extraAnnuity" hidden>O recibo mostra 33 anuidades: já tens a anuidade técnica adicional de 2024. <button id="extraInfo" type="button" aria-label="O que é a anuidade técnica adicional de 2024" aria-haspopup="dialog" aria-controls="extraHelp">i</button></p></div>';
   if(f.k==='jubileeManual')return '<div class="withInfo">'+field+'<button id="jubInfo" type="button" aria-label="Explicar a data dos meses extra do prémio" aria-haspopup="dialog" aria-controls="jubHelp">i</button></div>';
   return field;
 }
@@ -5574,7 +5607,7 @@ const steps=[
  ['Reforma','Datas de acesso e bonificações','Confere a data de acesso, introduz as confirmações que recebeste e escolhe outras datas para comparar.','M3 5h18v16H3z M7 3v5 M17 3v5 M3 11h18 M8 16h3'],
  ['Benefícios TAP','Benefícios da companhia','Verifica se tens direito a um complemento mensal ou a um prémio pago uma única vez pela TAP.','M12 2l9 4v6q0 6-9 10Q3 18 3 12V6z M8 12l3 3 5-6'],
  ['Fiscalidade','Fiscalidade e rendimentos','Indica se entregas o IRS em conjunto e se tens outros rendimentos. Estes dados ajudam a estimar quanto recebes depois do imposto.','M5 2h14v20H5z M8 6h8v4H8z M9 14h1 M14 14h1 M9 18h1 M14 18h1'],
- ['Documentos','Vamos preparar a tua reforma','Começa pelos recibos de vencimento dos últimos 13 meses e pelo extrato da Segurança Social. Os ficheiros são lidos só neste dispositivo. Se não os tens contigo, podes preencher os valores à mão.','M3 5h7l3 3h8v12H3z M3 11h18'],
+ ['Documentos','Vamos preparar a tua reforma','Começa pelos recibos dos últimos 13 meses, pelo extrato da Segurança Social e pela simulação da pensão. Os ficheiros são lidos só neste dispositivo. Sem recibos ou extrato, podes escrever os valores à mão.','M3 5h7l3 3h8v12H3z M3 11h18'],
  ['Avançado','Configurações avançadas','Podes manter os valores iniciais. Altera-os se tiveres um mapa de pensão, uma simulação oficial ou valores atualizados.','M4 6h16 M4 12h16 M4 18h16 M8 4v4 M16 10v4 M10 16v4'],
   ['Confirmar dados','Está tudo certo?','Confere os valores e a origem de cada dado. Podes corrigir qualquer campo antes de veres a estimativa.','M4 12l5 5L20 6 M3 3h18v18H3z'],
    ['Diligências e confirmações','Diligências e confirmações','Confere os dados do teu perfil e acompanha os pedidos enviados. Podes simular enquanto aguardas respostas.','M3 4h18v13H9l-6 4z M7 9h10 M7 13h6']
@@ -5698,12 +5731,12 @@ function showDocuments(){
   renderAutoYear();
   const enabled=S.payMode!=='off';
   $('payCounts').hidden=!enabled;
-  $('grossAdjusted').hidden=!S.grossAdjusted;
+  // A frase só é verdade enquanto não houver aumento nenhum no total declarado.
+  $('grossAdjusted').hidden=!S.grossAdjusted||!!(S.gRem??S.gRB);
   $('stepOption').hidden=!enabled;
-  const steps=enabled&&S.includeSteps&&!payProblem(S);
-  $('grossAdvice').textContent=steps?'O bruto anual inclui as progressões estimadas em 14 pagamentos. Não as voltes a incluir nas percentagens do bruto.':'O bruto anual usa apenas as taxas que indicares para a Segurança Social.';
   const found=suggestPay(S,S.payMode==='cmd');
   const exact=found&&found.payCmd===S.payCmd&&found.payCop===S.payCop&&found.paySen===S.paySen;
+  const known33=!!exact&&found.payCop+found.payCmd===33&&S.techLimit===33;
   renderPayCoverage();
   if($('senMonthInfo')){
     const f=detectSenMonth(S.rbHist);
@@ -5711,12 +5744,12 @@ function showDocuments(){
       'Os recibos importados não mostram em que mês sobe a senioridade. Importa os recibos dos últimos 13 meses seguidos. Até lá, o simulador usa '+MONTH_NAMES[seniorMonth(S)-1]+'.';
   }
    $('payAdvice').textContent=enabled?(S.payMode==='cmd'?'Comandante':'Copiloto')+' · '+(payProblem(S)||
-     (exact?'Contagens calculadas a partir do recibo. Confirma o limite e o mês da senioridade.':'Confirma as contagens com a companhia. A estimativa conserva os valores atuais do recibo.')):
+     (exact?'Contagens calculadas a partir do recibo. Confirma '+(known33?'':'o limite e ')+'o mês da senioridade.':'Confirma as contagens com a companhia. A estimativa conserva os valores atuais do recibo.')):
      'Indica as datas de largada em Perfil para calcular a progressão. Sem a função identificada, a previsão só inclui aumentos gerais.';
    const cmdInput=document.querySelector?.('[data-k="payCmd"]');
    if(cmdInput)cmdInput.readOnly=S.payMode==='cop';
    const limit=document.querySelector?.('[data-k="techLimit"]');
-   if(limit)limit.disabled=!!exact&&found.payCop+found.payCmd===33&&S.techLimit===33;
+   if(limit){limit.disabled=known33;limit.closest('label').hidden=known33;$('extraAnnuity').hidden=!known33;}
    $('payForecast').textContent='Preenche o vencimento, o ano de partida e a data de reforma para veres a projeção.';
   if(payProblem(S)||!isDate(S.R)||!S.VB||!(S.refYear>=1900&&S.refYear<=2200))return;
   const y=+S.R.slice(0,4),ref=payYear(S);
@@ -5729,7 +5762,7 @@ function showDocuments(){
       const diff=previous===null?null:p.RB-previous;
       previous=p.RB;
       return '<tr><td>'+iso(d).slice(0,7)+'</td><td>'+(year===ref?'—':pct(salaryRate(S,year,'base',S.gRB)/100,1))+'</td><td>'+eur(p.VB,2)+'</td><td>'+eur(p.VE,2)+(enabled?'<br>'+p.cop+' de copiloto + '+p.cmd+' de comandante':'')+'</td><td>'+eur(p.VS,2)+(enabled?'<br>'+p.sen+' anos':'')+'</td><td><b>'+eur(p.RB,2)+'</b></td><td>'+(diff===null?'—':(diff>0?'+':'')+eur(diff,2))+'</td></tr>';
-    }).join('')+'</tbody></table></div><p class="note">'+(enabled?'A estimativa mantém a função atual. Quando atinges o limite de anuidades, cada nova anuidade de comandante substitui uma de copiloto. ':'')+'Para a Segurança Social, a variação anual prevista é de '+pct(S.gRem/100,1)+(steps?', mais as progressões.':'.')+(S.salaryRates.length?' Confere as exceções nas opções avançadas.':'')+'</p>'+monthlyPayHTML(enabled);
+    }).join('')+'</tbody></table></div><p class="note">'+(enabled?'A estimativa mantém a função atual. Quando atinges o limite de anuidades, cada nova anuidade de comandante substitui uma de copiloto. ':'')+'Para a Segurança Social, a variação anual prevista é de '+pct((S.gRem??S.gRB)/100,1)+(steps?', mais as progressões.':'.')+(S.salaryRates.length?' Confere as exceções nas opções avançadas.':'')+'</p>'+monthlyPayHTML(enabled);
 }
 function buildSetup(){
   const fields=(...keys)=>'<div class="params">'+keys.map(k=>fieldHTML(FIELD[k])).join('')+'</div>';
@@ -5742,11 +5775,11 @@ function buildSetup(){
   const pages=[
     card('Identificação e reforma',fields('birth','R')+fold('Nome e função (opcionais)',fields('name','role')))+
     card('Admissão e largadas','<p class="guide">Introduz as datas manualmente. A admissão e a primeira largada podem ocorrer em dias diferentes.</p>'+fields('tapStart','copRelease','cmdRelease'))+
-    card('Descontos para a Segurança Social',fields('pilotStart')+'<div class="params"><label>Já descontavas antes de ser piloto?<select id="earlierWork"><option value="no">Não</option><option value="yes">Sim</option></select></label></div><p class="note" id="earlierNote" role="status" hidden></p><div id="ssStartBox">'+fields('ssStart')+'</div>')+
-     card('Outros períodos de serviço',fields('milService')+'<div id="milDetails">'+fields('milStart','cgaStart','milDisp','faYears','smoYears','faEvidence','faChecked')+'</div>')+
+    card('Descontos para a Segurança Social',fields('pilotStart')+'<div class="params" id="earlierBox"><label>Já descontavas para a Segurança Social antes de ser piloto?<select id="earlierWork"><option value="no">Não</option><option value="yes">Sim</option></select></label></div><p class="note" id="earlierNote" role="status" hidden></p><div id="ssStartBox">'+fields('ssStart')+'</div>')+
+     card('Outros períodos de serviço',fields('milService')+'<div id="milDetails">'+fields('milStart','cgaStart','milDisp','faYears','smoYears')+'<div id="milCount" class="note" role="status" hidden></div>'+fields('faEvidence','faChecked')+'</div>')+
      card('Enquadramento na TAP',fields('annex')+'<div id="profileTap">'+fields('otherPension','unified','adiantRecebido')+'<div id="resgateFields"><h3>Resgate antecipado do jubileu</h3>'+
        fields('resgateDate','premioResgatado')+'</div></div>'),
-    card('Registos anuais',status('careerStats')+'<div id="continuousBox">'+fields('continuous')+'</div>'+'<button data-step="6">Importar extrato</button>')+
+    card('Registos anuais',status('careerStats')+'<div id="continuousBox">'+fields('continuous')+'</div>'+'<p class="guide" id="careerImportNote" hidden>Só é preciso um extrato novo quando a Segurança Social mostrar salários mais recentes ou corrigidos. Os salários e os dias dos anos que ele trouxer substituem os que aqui estão.</p><button id="careerImport" data-step="6">Importar extrato</button>')+
      fold('Ano em curso: o que falta no extrato da Segurança Social',partialPanel(),'id="partialBox"')+
     fold('Salários e dias de descontos por ano',table('rem'),'id="annualBox"'),
     card('Os três valores do recibo','<button data-step="6">Importar recibos</button>'+'<p class="guide" id="payValuesNote"></p>'+fields('VB','VE','VS','payMonth')+status('payStats'))+
@@ -5756,8 +5789,8 @@ function buildSetup(){
     '<p class="guide" style="margin-top:16px">Como se contam as anuidades e a senioridade, e de onde vêm as regras <button id="annInfo" type="button" aria-label="Como se contam as anuidades e a senioridade, e de onde vêm as regras" aria-haspopup="dialog" aria-controls="annHelp">i</button></p>'+
      '<details><summary>Quando ganho uma anuidade?</summary><p>A primeira pressupõe um ano de serviço e vence no janeiro seguinte. A primeira como comandante vence em janeiro após a passagem a comando. Em regra são precisas 75% das horas médias ponderadas na mesma função e equipamento, considerando créditos e impedimentos imputáveis à companhia. Se faltarem horas, a anuidade passa para o primeiro dia do mês seguinte ao cumprimento. A média seguinte é proporcional e exige pelo menos três meses. <a href="https://bte.dgcp.mtsss.gov.pt/documentos/2025/17/02940296.pdf" target="_blank" rel="noopener">Consultar a deliberação de maio de 2025</a>. Sem informação sobre adiamentos, estimamos serviço efetivo normal.</p><p>A reposição histórica de senioridades e a unidade adicional de 2024 podem já constar do recibo. Não as voltes a somar.</p></details>'+
      '<p class="guide" id="senMonthInfo"></p><details id="senMonthBox"><summary>Corrigir o mês da senioridade</summary>'+fields('senMonth')+'</details>'+'</div>')+
-     card('Aumentos gerais',fields('gRB')+'<p id="grossAdjusted" class="guide" hidden>O perfil previa 3% de crescimento do bruto anual. Passámos a usar apenas as progressões calculadas. Podes rever a previsão nas opções avançadas.</p>'+
-       '<details id="salaryOptions"><summary>Opções avançadas · Variações salariais por ano</summary>'+fields('gRem')+'<div id="stepOption">'+fields('includeSteps')+'</div><p class="guide" id="grossAdvice"></p>'+table('salaryRates')+'</details>')+
+     card('Aumentos de salário até à reforma',fields('gRB')+'<p id="grossAdjusted" class="guide" hidden>O perfil previa um aumento de 3 % por ano no total declarado à Segurança Social. Passámos a contar apenas as anuidades e a senioridade. Se esperas aumentos, indica a percentagem aqui em cima.</p>'+
+       '<details id="salaryOptions"><summary>Opções avançadas</summary>'+fields('gRem')+'<div id="stepOption">'+fields('includeSteps')+'</div>'+table('salaryRates')+'</details>')+
     card('Quanto vou receber por mês?',status('payForecast'))+
     fold('Histórico de recibos',table('rbHist')+status('rbhistNote')),
     card('Datas de acesso','<button id="reviewRetirementDate" data-manual="R">Escolher data da reforma</button> <button id="ageWhatOpen" type="button" aria-haspopup="dialog" aria-controls="ageWhat">Como calcular a idade pessoal</button>'+bonusSetup()+group('bonus').after,'sg_bonus')+
@@ -5771,15 +5804,14 @@ function buildSetup(){
      '<p>Dizer que a TAP paga a compra não chega para ela entrar nas contas: é preciso pôr aqui a percentagem.</p></details>')+card('Complemento mensal e prémio de jubilação da TAP',tapSetup(group('tap')),'sg_tap'),
     card('Como entregas o IRS?',fields('quociente','spouseWork','spousePension'))+card('Deduções e benefício municipal','<p class="guide">Opcional. Os dois números estão na demonstração de liquidação de IRS, no Portal das Finanças. Só mudam os valores líquidos.</p>'+fields('taxCredits','muniRate'))+card('Desconto mensal de IRS','<p class="guide">Quem paga a pensão desconta IRS todos os meses, por tabelas próprias para reformados. A declaração anual acerta a diferença.</p>'+fields('holdTable','holdDeps','holdCga'))+fold('Pensão da CGA ou outros rendimentos',fields('other','cga'),'id="otherIncome"')+
     fold('Dedução e tabelas de IRS',fields('dedEsp')+table('irs')+table('irsSol')),
-    '<div id="docInputs" class="documentPair">'+upload('pay')+upload('ss')+'</div>'+
+    '<div id="docInputs" class="documentPair">'+upload('pay')+upload('ss')+upload('sim')+'</div>'+
     '<p class="guide" id="autoYearDocs" role="status" hidden></p>'+
      card('Ano de partida da simulação',status('projectionDates')+fields('refYear')),
      card('Que salários entram no cálculo da pensão?','<p class="guide">O simulador calcula os salários de referência a partir do extrato. A RR1 e a RR2 são valores usados nas fórmulas. Não tens de escolher uma delas nem de as calcular à mão.</p>'+fields('rrMode','futureI','futureII','mapDate','mapRem','rrRevalue','rrScale')+table('rrPts'))+
     fold('Ajustar o cálculo com uma simulação oficial da Segurança Social',fields('IAS','nMax','penMonthly','fsApply','fsDefault','calDate','calValue','calMonths','calBought','calBonus','calScope')+table('FS')+status('calnote2'))+
     fold('Marcos e contactos',fields('spacContact')+table('events')),
+     '<div id="simCompare" hidden>'+card('Comparação com a simulação da Segurança Social',status('simResult')+'<h4>A simulação que importaste</h4>'+fields('simBought','simBonus','simScope'))+'</div>'+
      card('Dados usados no cálculo',status('reviewData'))+
-     '<div id="docSim" class="documentPair">'+upload('sim')+'</div>'+
-     '<div id="simPurchase" hidden>'+card('A simulação que importaste',fields('simBought','simBonus','simScope'))+'</div>'+
      card('O que falta esclarecer?',status('reviewPending')+'<button data-step="9">Diligências e confirmações</button>'),
      card('O que falta fazer',status('taskOverview')+status('checklist'))+
      card('Dados a confirmar','<div class="duo"><span></span><button id="toggleDocs" aria-controls="docSections">Expande todas</button></div><p class="guide">Quando receberes uma resposta do CNP, da TAP ou da CGA, regista-a aqui. O simulador mostra o que muda e só altera o perfil se confirmares.</p><button id="setupReply" class="on" aria-haspopup="dialog" aria-controls="reply">Recebi uma resposta</button><div id="docSections">'+status('docList')+
@@ -5821,7 +5853,6 @@ function targetFor(key){
   if(!document.querySelector)return null;
   const aliases={days:'rem',reportedDays:'rem',pilotDays:'rem',bonus:'pilotStart',military:'milService'};
   const k=aliases[key]||key;
-  if(k==='simImport')return $('simImport');
   if(k==='ssStart'&&$('ssStartBox')?.hidden)return $('earlierWork');
   return document.querySelector('#viewSetup [data-k="'+k+'"],#viewSetup [data-tk="'+k+'"]');
 }
@@ -6035,7 +6066,6 @@ function updateWizard(v,r){
      review('Base mensal de referência',base,moneySource,'VB',importedPay?'ok':''),
      review('Categoria · anuidades · senioridade',salary?[S.VB,S.VE,S.VS].map(n=>eur(n,2)).join(' + '):'',moneySource,'VE'),
      review('Progressão',S.payMode==='off'?'Confirma as largadas':payProblem(S)||S.payCop+' de copiloto · '+S.payCmd+' de comandante · '+S.paySen+' senioridades','Estimativa',S.payMode==='off'?'copRelease':'payCop','calc'),
-     review('Conferência com a simulação da Segurança Social',simSummary().text,S.ssSim?'Simulação de '+(S.ssSim.made?fd(S.ssSim.made):'data desconhecida'):'Opcional','simImport',S.ssSim?simSummary().kind:'opt'),
      review('Início da reforma',date(S.R),'Perfil','R'),
      review('Primeiro acesso sem penalização',r?fd(r.ippv):date(S.ippvManual),!S.ippvManual?'Estimativa':S.ippvConfirmed?'Confirmado pelo CNP':'Por confirmar com o CNP','ippvManual',S.ippvManual&&S.ippvConfirmed?'official':'est',!(S.ippvManual&&S.ippvConfirmed)&&'cnp'),
      review('Complemento e jubileu TAP',tapCovered(S)?'Anexo 2 incluído':'Anexo 2 excluído','Perfil','annex'),
@@ -6048,13 +6078,17 @@ function updateWizard(v,r){
      v.warns.map(w=>'<p class="note">'+esc(w.msg)+askButton(w.who)+'</p>').join('');
    const info=pilotBonus(S);
   $('careerStats').innerHTML='<div class="row">'+badge(...docs[0][1])+badge(Object.keys(S.reportedDays).length+' registos anuais','calc')+badge('Bonificação · '+info.label,info.uncertain?'est':'calc')+'</div>';
+  $('careerImport').textContent=S.ssSource?'Importar novo extrato':'Importar extrato';$('careerImportNote').hidden=!S.ssSource;
   $('payStats').innerHTML='<div class="row">'+badge(...docs[1][1])+(salary?badge('Base calculada · '+eur(S.VB+S.VE+S.VS,2),'calc'):'')+'</div>';
   {
     const first=firstRecordedYear(S),fromPay=isDate(S.pilotStart)&&!!first&&first<+S.pilotStart.slice(0,4),yes=S.ssDeclared||workedBefore(S);
     $('earlierWork').value=yes?'yes':'no';$('ssStartBox').hidden=!yes;
-    $('earlierNote').hidden=!fromPay;$('earlierNote').textContent=fromPay?'Os registos anuais mostram descontos desde '+first+', antes da data de piloto. Por isso a resposta é «Sim».':'';
+    // Se os registos anuais já respondem, não se pergunta: fica a frase e a data do primeiro desconto.
+    $('earlierBox').hidden=fromPay;
+    $('earlierNote').hidden=!fromPay;$('earlierNote').textContent=fromPay?'Os registos anuais mostram descontos para a Segurança Social desde '+first+', antes de seres piloto. Confere o dia do primeiro desconto.':'';
   }
   $('milDetails').hidden=!S.milService;
+  showMilitaryCount();
   $('smoBox').hidden=!S.cgaStart;
   if($('otherIncome').dataset&&!$('otherIncome').dataset.ready){
     $('otherIncome').open=!!(S.cga||S.other);
@@ -6084,7 +6118,7 @@ function readField(k,el){ const f=FIELD[k]||{}, v=el.value;
   if(k==='payMonth'){const m=/^\s*(\d{1,2})[-/](\d{4})\s*$/.exec(v);return m?m[2]+'-'+m[1].padStart(2,'0'):v.trim()||'?';}
   if(k==='techLimit')return Number(v);
    if(f.t==='bool') return v==='true';
-  if(f.t==='number'){ if(v==='') return f.req||k==='preBase'||['calMonths','spouseWork','spousePension','taxCredits','muniRate'].includes(k)||k.endsWith('Quote')||['payCop','payCmd','paySen'].includes(k)?null:0; return Number(v); }
+  if(f.t==='number'){ if(v==='') return f.req||k==='preBase'||['gRem','calMonths','spouseWork','spousePension','taxCredits','muniRate'].includes(k)||k.endsWith('Quote')||['payCop','payCmd','paySen'].includes(k)?null:0; return Number(v); }
   return v;
 }
 function readCell(el){ if(el.type==='checkbox') return !!el.checked; if(el.type==='number') return el.value===''?null:Number(el.value); return el.value; }
@@ -6112,7 +6146,14 @@ function onSetupChange(e,typing=false){
      const moves=['pilotStart','tapStart'].includes(d.k);
      if(!moves)startEdit=null;
      else if(startEdit?.k!==d.k)startEdit={k:d.k,before:{...S}};
+     const military=['milService','milStart','milDisp'].includes(d.k);
+     if(!military)militaryEdit=null;
+     else if(militaryEdit?.k!==d.k)militaryEdit={k:d.k,follows:!S.faYears||S.faYears===militaryCount(S)};
      S[d.k]=readField(d.k,el);
+     if(military&&militaryEdit.follows&&S.milService){
+       const count=militaryCount(S);
+       if(count!=null){S.faYears=count;const field=document.querySelector('[data-k="faYears"]');if(field)field.value=String(count);}
+     }
      if(d.k==='payMonth'&&S.payMonth!==S.paySource)S.paySource='';
      if(d.k==='ssStart'&&S.ssStart)S.ssDeclared=true;
      if(moves){
@@ -6123,7 +6164,7 @@ function onSetupChange(e,typing=false){
      if(['partialMonth','partialAmount'].includes(d.k))S.autoYear=false;
      if(d.k==='autoYear'&&S.autoYear)applyAutoYear(S);
      if(['partialMonth','partialAmount','autoYear'].includes(d.k)&&!typing){rebuildTable('rem');syncInputs();}
-    if(!typing&&['gRB','gRem'].includes(d.k)&&el.value==='')el.value='0';
+    if(!typing&&d.k==='gRB'&&el.value==='')el.value='0';
     if(d.k==='gRB')S.legacyRaise=false;
     if(['includeSteps','gRem'].includes(d.k))S.grossAdjusted=false;
     if(['fixedAccess','art5Age','ippvManual'].includes(d.k))S.accessChanged=false;
@@ -6183,6 +6224,11 @@ function onSetupClick(e){
     document.querySelector('[data-k="partialMonth"]').focus();
     return;
   }
+  if(e.target.id==='useMilitaryYears'){
+    const count=militaryCount(S);
+    if(count!=null){S.faYears=count;syncInputs();save();refreshStatus();}
+    return;
+  }
   if(e.target.id==='toggleDocs'){
     const expand=!syncDocToggle();
     document.querySelectorAll('#docSections .docrow').forEach(row=>row.open=expand);
@@ -6232,10 +6278,13 @@ function onSetupClick(e){
   if(btn){
     if(btn.dataset.problem!=null){jump(stepErrors[+btn.dataset.problem].k);return;}
     markSeen(step);showStep(+btn.dataset.step,true);refreshStatus();
+    // Em Documentos o extrato vem depois do recibo: sem descer até ele, parece que o botão levou ao sítio errado.
+    if(btn.id==='careerImport')$('ssImport').scrollIntoView({block:'start'});
     return;
   }
   if(e.target.id==='slipInfo'){$('slipHelp').showModal();return;}
   if(e.target.id==='annInfo'){$('annHelp').showModal();return;}
+  if(e.target.id==='extraInfo'){$('extraHelp').showModal();return;}
   if(e.target.id==='jubInfo'){$('jubHelp').showModal();return;}
   if(e.target.id==='afterInfo'){$('afterLim').textContent=eur(12*S.IAS,2)+' por mês em '+iasOwnYear(S);$('afterHelp').showModal();return;}
   if(e.target.id==='cnpInfo'){
@@ -6280,7 +6329,6 @@ function refreshStatus(){
     if(['futureI','futureII'].includes(key)) el.closest('label').hidden=S.rrMode!=='career';
   });
   document.querySelectorAll('[data-tk="rrPts"]').forEach(el=>{el.hidden=S.rrMode==='career';});
-  $('simPurchase').hidden=!S.ssSim;
   const v=validateSetup(S), bad=new Set(v.errors.map(e=>e.k)), list=(a,c)=>a.map(e=>`<div class="flag ${c}">${esc(e.msg)}</div>`).join('');
   const active=[];
   if(S.ippvManual) active.push(S.ippvConfirmed?'data do CNP':'data de acesso por confirmar');
@@ -6338,8 +6386,22 @@ let openedProfile=0;
 // O perfil antes de se começar a escrever a data de piloto ou a de admissão. Enquanto se escreve o ano passam datas
 // como 0199, por isso o primeiro desconto calcula-se sempre a partir daqui. Acaba ao sair do campo.
 let startEdit=null;
+// Ao começar a mexer numa data do serviço militar: os anos acompanham as datas se estavam vazios ou eram os da conta.
+let militaryEdit=null;
+function showMilitaryCount(){
+  const box=$('milCount');if(!box)return;
+  const m=S.milService?militaryYears(S):null;
+  box.hidden=!m;
+  if(!m)return;
+  const n=m.years.length,shown=x=>String(x).replace('.',',');
+  let text=n?'Pelas datas, '+(n===1?'é 1 ano civil':'são '+n+' anos civis')+': '+yearRanges(m.years)+'.':'Pelas datas, não há anos a juntar aos da Segurança Social.';
+  if(m.already.length)text+=' '+yearRanges(m.already)+': já '+(m.already.length>1?'estão':'está')+' no extrato da Segurança Social e não se '+(m.already.length>1?'contam':'conta')+' aqui.';
+  if(m.doubt.length)text+=' Em '+yearRanges(m.doubt)+' há serviço militar e menos de 120 dias de descontos para a Segurança Social: confirma o número com o CNP.';
+  const count=militaryCount(S),other=count!=null&&Number(S.faYears)!==count;
+  box.innerHTML=esc(text+(other?' No campo está '+shown(S.faYears??0)+'.':''))+(other?' <button type="button" id="useMilitaryYears">Usar '+count+'</button>':'');
+}
 function resetProfile(){
-  startEdit=null;
+  startEdit=null;militaryEdit=null;
   openedProfile++;
   step=6;seen.clear();(S.stepsSeen||[]).forEach(i=>seen.add(i));clearTimeout(previewTimer);
   closeStatement();closePay();
@@ -6924,7 +6986,7 @@ function bindDrop(zone){
 document.querySelectorAll('[data-drop]').forEach(bindDrop);
 $('incomplete').addEventListener('click',e=>{ if(e.target&&e.target.dataset&&e.target.dataset.act==='setup') showView('setup'); });
 $('viewSetup').addEventListener('change',onSetupChange);
-$('viewSetup').addEventListener('focusout',()=>{startEdit=null;});
+$('viewSetup').addEventListener('focusout',()=>{startEdit=null;militaryEdit=null;});
 $('viewSetup').addEventListener('click',onSetupClick);
 $('viewSetup').addEventListener('toggle',e=>{
   if(e.target.matches('#docSections .docrow'))syncDocToggle();
@@ -7161,14 +7223,17 @@ function renderSim(){
   if(!box||!box.querySelector)return;
   const has=!!S.ssSim;
   for(const el of box.querySelectorAll(':scope > p,:scope > details,[data-drop]'))el.hidden=has;
-  $('simReplace').hidden=!has;$('simRemove').hidden=!has;
+  $('simReplace').hidden=!has;$('simRemove').hidden=!has;$('simWhere').hidden=!has;
+  $('simBadge').innerHTML=has?badge('Importada · reforma simulada em '+fd(S.ssSim.access),'ok'):'';
+  // O quadro está em «Confirmar dados», que só existe depois de montar a configuração.
   const out=$('simResult');
-  if(!has){out.hidden=true;out.innerHTML='';$('simBadge').innerHTML='';return;}
-  $('simBadge').innerHTML=badge('Importada · reforma simulada em '+fd(S.ssSim.access),'ok');
-  let cmp=null,problem='';
-  try{cmp=ssSimCompare(S);}catch(e){problem='Completa o perfil (datas e carreira) para conferir os valores.';}
-  out.hidden=false;
-  if(!cmp){out.innerHTML='<p class="note">'+esc(problem)+'</p>';return;}
+  if(!out)return;
+  $('simCompare').hidden=!has;
+  if(!has){out.innerHTML='';return;}
+  // Com o perfil por completar não há números nossos para pôr ao lado dos oficiais.
+  let cmp=null;
+  if(!validateSetup(S).errors.length)try{cmp=ssSimCompare(S);}catch(e){}
+  if(!cmp){out.innerHTML='<p class="note">Completa o perfil (datas e carreira) para conferir os valores.</p>';return;}
   const fmt=(r,x)=>r.kind==='eur'?eur(x,2):String(x);
   const maxPct=Math.max(...cmp.rows.filter(r=>r.kind==='eur').map(r=>Math.abs(r.pct)));
   out.innerHTML=(cmp.ok?'<p class="flag good">✓ Os valores coincidem (diferença máxima '+pct(maxPct,2)+').</p>':'<p class="flag warn">Há diferenças em relação à simulação oficial. Vê as causas prováveis abaixo.</p>')+
